@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_colors.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/widget/app_button.dart';
-import 'package:housizy/core/widget/app_logo.dart';
-import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_state.dart';
+import 'package:housizy/features/onboarding/widgets/future_item.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -28,108 +29,249 @@ class _OnboardingView extends StatelessWidget {
     return BlocListener<OnboardingCubit, OnboardingState>(
       listener: (context, state) {
         if (state.navigateToAuth) {
-          context.go(AppRoutes.login);        }
+          context.go(AppRoutes.login);
+        }
       },
-      child: AppPageScaffold(
-        child: Column(
-          children: [
-            const SizedBox(height: 24),
-
-            const AppLogo(size: 80),
-
-            const SizedBox(height: 24),
-
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.symmetric(horizontal: 24),
-                child: Column(
-                  children: [
-                    Container(
-                      width: double.infinity,
-                      height: 420,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        borderRadius: BorderRadius.circular(36),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.04),
-                            blurRadius: 30,
-                            offset: const Offset(0, 10),
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
+      child: Scaffold(
+        backgroundColor: AppColors.white,
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      Stack(
                         children: [
                           Container(
-                            width: 160,
-                            height: 160,
-                            decoration: const BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: Color(0xFFF5F5F5),
-                            ),
-                            child: const Icon(
-                              Icons.home_work_rounded,
-                              size: 80,
-                              color: Color(0xFFC8334D),
+                            width: double.infinity,
+                            height: context.hp(50),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(
+                                context.radius(34),
+                              ),
+                              image: const DecorationImage(
+                                image: AssetImage(
+                                  'assets/images/onboarding.png',
+                                ),
+                                fit: BoxFit.cover,
+                              ),
                             ),
                           ),
 
-                          const SizedBox(height: 32),
+                          Positioned(
+                            top: context.hp(5),
+                            left: context.wp(6),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.spacing(14),
+                                vertical: context.spacing(6),
+                              ),
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.white.withValues(alpha: 0.65),
+                                    AppColors.white.withValues(alpha: 0.45),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(30),
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: context.spacing(8),
+                                    height: context.spacing(8),
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
 
-                          const Text(
-                            'Construction\nIllustration',
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 22,
-                              fontWeight: FontWeight.w700,
+                                  SizedBox(width: context.spacing(8)),
+
+                                  Text(
+                                    'ORIBRIX',
+                                    style: TextStyle(
+                                      fontSize: context.sp(12),
+                                      fontWeight: FontWeight.w800,
+                                      letterSpacing: 1.3,
+                                      color: AppColors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+
+                          Positioned(
+                            bottom: context.spacing(20),
+                            left: context.spacing(20),
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.spacing(14),
+                                vertical: context.spacing(6),
+                              ),
+                              decoration: BoxDecoration(
+                                 gradient: LinearGradient(
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                  colors: [
+                                    AppColors.white.withValues(alpha: 0.85),
+                                    AppColors.white.withValues(alpha: 0.75),
+                                  ],
+                                ),
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(30),
+                                ),
+                              ),
+                              child: Row(
+                                children: [
+                                  Container(
+                                    padding: EdgeInsets.all(context.spacing(3)),
+                                    decoration: BoxDecoration(
+                                      color: AppColors.primary.withValues(
+                                        alpha: 0.08,
+                                      ),
+                                      shape: BoxShape.circle,
+                                    ),
+                                    child: Icon(
+                                      Icons.verified_user_outlined,
+                                      size: context.sp(18),
+                                      color: AppColors.primary,
+                                    ),
+                                  ),
+
+                                  SizedBox(width: context.spacing(12)),
+
+                                  Text(
+                                    'On-time. Every time.',
+                                    style: TextStyle(
+                                      fontSize: context.sp(14),
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.textPrimary,
+                                      letterSpacing: -0.2,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ],
                       ),
-                    ),
 
-                    const SizedBox(height: 40),
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.spacing(26),
+                          vertical: context.spacing(20),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            RichText(
+                              text: TextSpan(
+                                children: [
+                                  TextSpan(
+                                    text: 'Build it.\n',
+                                    style: TextStyle(
+                                      fontSize: context.sp(30),
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.08,
+                                      color: AppColors.textPrimary,
+                                      letterSpacing: -1,
+                                    ),
+                                  ),
 
-                    const Text(
-                      'Everything For\nModern Construction',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 32,
-                        fontWeight: FontWeight.w700,
-                        height: 1.15,
-                        letterSpacing: -0.5,
+                                  TextSpan(
+                                    text: 'Delivered in 60 min.',
+                                    style: TextStyle(
+                                      fontSize: context.sp(30),
+                                      fontWeight: FontWeight.w800,
+                                      height: 1.08,
+                                      color: AppColors.primary,
+                                      letterSpacing: -1,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+
+                            SizedBox(height: context.spacing(15)),
+
+                            Text(
+                              'Cement, steel and bricks for your site — at bulk prices, on your schedule.',
+                              style: TextStyle(
+                                fontSize: context.sp(15),
+                                fontWeight: FontWeight.w400,
+                                height: 1.7,
+                                color: AppColors.textSecondary,
+                              ),
+                            ),
+
+                            SizedBox(height: context.spacing(20)),
+
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: FeatureItem(
+                                    icon: Icons.access_time_rounded,
+                                    title: '60 min\nDelivery',
+                                  ),
+                                ),
+
+                                Container(
+                                  width: 1,
+                                  height: context.hp(7),
+                                  color: AppColors.border,
+                                ),
+
+                                Expanded(
+                                  child: FeatureItem(
+                                    icon: Icons.workspace_premium_outlined,
+                                    title: 'Best\nQuality',
+                                  ),
+                                ),
+
+                                Container(
+                                  width: 1,
+                                  height: context.hp(7),
+                                  color: AppColors.border,
+                                ),
+
+                                Expanded(
+                                  child: FeatureItem(
+                                    icon: Icons.local_offer_outlined,
+                                    title: 'Bulk\nPrices',
+                                  ),
+                                ),
+                              ],
+                            ),
+
+                            SizedBox(height: context.spacing(20)),
+
+                            AppButton(
+                              suffix: Icon(Icons.arrow_forward, size: 20),
+                              text: 'Get Started',
+                              onTap: () {
+                                context.read<OnboardingCubit>().getStarted();
+                              },
+                            ),
+
+                            SizedBox(height: context.spacing(28)),
+                          ],
+                        ),
                       ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    const Text(
-                      'Order premium construction materials, manage projects, and connect with trusted suppliers from one platform.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        fontSize: 15,
-                        height: 1.6,
-                        color: Color(0xFF757575),
-                      ),
-                    ),
-
-                    const SizedBox(height: 40),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
-
-            Padding(
-              padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-              child: AppButton(
-                text: 'Get Started',
-                onTap: () {
-                  context.read<OnboardingCubit>().getStarted();
-                },
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

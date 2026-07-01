@@ -5,13 +5,109 @@ import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.d
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource_impl.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository_impl.dart';
-import 'package:housizy/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
+import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource.dart';
+import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource_impl.dart';
+import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
+import 'package:housizy/features/cart/domain/repository/cart_repository_impl.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:housizy/features/discover/domain/datasource/discover_remote_datasource.dart';
+import 'package:housizy/features/discover/domain/datasource/discover_remote_datasource_impl.dart';
+import 'package:housizy/features/discover/domain/repository/discover_repository.dart';
+import 'package:housizy/features/discover/domain/repository/discover_repository_impl.dart';
+import 'package:housizy/features/discover/presentation/bloc/discover_bloc.dart';
+import 'package:housizy/features/home/domain/datasource/home_remote_datasource.dart';
+import 'package:housizy/features/home/domain/datasource/home_remote_datasource_impl.dart';
+import 'package:housizy/features/home/domain/repository/home_repository.dart';
+import 'package:housizy/features/home/domain/repository/home_repository_impl.dart';
+import 'package:housizy/features/home/presentation/bloc/home_bloc.dart';
+import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource.dart';
+import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource_impl.dart';
+import 'package:housizy/features/orders/domain/datasource/orders/orders_remote_datasource.dart';
+import 'package:housizy/features/orders/domain/datasource/orders/orders_remote_datasource_impl.dart';
+import 'package:housizy/features/orders/domain/datasource/track/tracking_remote_datasource.dart';
+import 'package:housizy/features/orders/domain/datasource/track/tracking_remote_datasource_impl.dart';
+import 'package:housizy/features/orders/domain/repository/delivered/delivered_order_repository.dart';
+import 'package:housizy/features/orders/domain/repository/delivered/delivered_order_repository_impl.dart';
+import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
+import 'package:housizy/features/orders/domain/repository/orders/orders_repository_impl.dart';
+import 'package:housizy/features/orders/domain/repository/track/tracking_repository.dart';
+import 'package:housizy/features/orders/domain/repository/track/tracking_repository_impl.dart';
+import 'package:housizy/features/orders/presentation/bloc/delivered/delivered_order_bloc.dart';
+import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
+import 'package:housizy/features/orders/presentation/bloc/track/tracking_bloc.dart';
+import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/projects_sites/projects_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/projects_sites/projects_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/refer_earn/refer_earn_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/refer_earn/refer_earn_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/return_claim/return_claim_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/return_claim/return_claim_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/rfq/rfq_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/rfq/rfq_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/team_approvals/team_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/team_approvals/team_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
+import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/gst/gst_repository.dart';
+import 'package:housizy/features/profile/domain/repository/gst/gst_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
+import 'package:housizy/features/profile/domain/repository/profile/profile_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository.dart';
+import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/refer_earn/refer_earn_repository.dart';
+import 'package:housizy/features/profile/domain/repository/refer_earn/refer_earn_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/return_claim/return_claim_repository.dart';
+import 'package:housizy/features/profile/domain/repository/return_claim/return_claim_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/rfq/rfq_repository.dart';
+import 'package:housizy/features/profile/domain/repository/rfq/rfq_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/team_approvals/team_repository.dart';
+import 'package:housizy/features/profile/domain/repository/team_approvals/team_repository_impl.dart';
+import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/gst/gst_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/return_claim/return_claim_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/team_approvals/team_bloc.dart';
+import 'package:housizy/features/setup_account/domain/datasource/setup_account_remote_datasource.dart';
+import 'package:housizy/features/setup_account/domain/datasource/setup_account_remote_datasource_impl.dart';
+import 'package:housizy/features/setup_account/domain/repository/setup_account_repository.dart';
+import 'package:housizy/features/setup_account/domain/repository/setup_account_repository_impl.dart';
+import 'package:housizy/features/setup_account/presentation/bloc/setup_account_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
 Future<void> setupServiceLocator() async {
   await _registerCore();
   await _registerAuth();
+  await _registerSetupAccount();
+  await _registerHome();
+  await _registerDiscover();
+  await _registerCart();
+  await _registerOrders();
+  await _registerProfile();
+
+  await registerProjectsAndSites();
+  await registerTeamAndApprovals();
+  await registerRfq();
+  await registerAddressPincode();
+  await registerGstBilling();
+  await registerReferEarn();
+  await registerReturnClaim();
+  await registerLogout();
+
+  await registerTracking();
+  await registerDeliveredOrder();
 }
 
 Future<void> _registerCore() async {
@@ -24,18 +120,192 @@ Future<void> _registerCore() async {
 
 Future<void> _registerAuth() async {
   sl.registerLazySingleton<AuthRemoteDatasource>(
-    () => AuthRemoteDatasourceImpl(
-      sl(),
-    ),
+    () => AuthRemoteDatasourceImpl(sl()),
   );
   sl.registerLazySingleton<AuthRepository>(
-    () => AuthRepositoryImpl(
-      sl<AuthRemoteDatasource>(),
-    ),
+    () => AuthRepositoryImpl(sl<AuthRemoteDatasource>()),
   );
-  sl.registerFactory<LoginBloc>(
-    () => LoginBloc(
-      sl<AuthRepository>(),
-    ),
+  sl.registerFactory<LoginBloc>(() => LoginBloc(sl<AuthRepository>()));
+
+  sl.registerFactory(() => SignupBloc(sl<AuthRepository>()));
+
+  sl.registerFactory<OtpBloc>(() => OtpBloc(sl<AuthRepository>()));
+}
+
+Future<void> _registerSetupAccount() async {
+  sl.registerLazySingleton<SetupAccountRemoteDatasource>(
+    () => SetupAccountRemoteDatasourceImpl(),
   );
+
+  sl.registerLazySingleton<SetupAccountRepository>(
+    () => SetupAccountRepositoryImpl(sl<SetupAccountRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => SetupAccountBloc(sl<SetupAccountRepository>()));
+}
+
+Future<void> _registerHome() async {
+  sl.registerLazySingleton<HomeRemoteDatasource>(
+    () => HomeRemoteDatasourceImpl(sl()),
+  );
+
+  sl.registerLazySingleton<HomeRepository>(
+    () => HomeRepositoryImpl(sl<HomeRemoteDatasource>()),
+  );
+
+  sl.registerFactory<HomeBloc>(() => HomeBloc(sl<HomeRepository>()));
+}
+
+Future<void> _registerDiscover() async {
+  sl.registerLazySingleton<DiscoverRemoteDatasource>(
+    () => DiscoverRemoteDatasourceImpl(sl()),
+  );
+
+  sl.registerLazySingleton<DiscoverRepository>(
+    () => DiscoverRepositoryImpl(sl()),
+  );
+
+  sl.registerFactory(() => DiscoverBloc(sl<DiscoverRepository>()));
+}
+
+Future<void> _registerCart() async {
+  sl.registerLazySingleton<CartRemoteDatasource>(
+    () => CartRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<CartRepository>(
+    () => CartRepositoryImpl(sl<CartRemoteDatasource>()),
+  );
+
+  sl.registerFactory<CartBloc>(() => CartBloc(sl<CartRepository>()));
+}
+
+Future<void> _registerOrders() async {
+  sl.registerLazySingleton<OrdersRemoteDatasource>(
+    () => OrdersRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<OrdersRepository>(
+    () => OrdersRepositoryImpl(sl<OrdersRemoteDatasource>()),
+  );
+
+  sl.registerFactory<OrdersBloc>(() => OrdersBloc(sl<OrdersRepository>()));
+}
+
+Future<void> _registerProfile() async {
+  sl.registerLazySingleton<ProfileRemoteDatasource>(
+    () => ProfileRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<ProfileRepository>(
+    () => ProfileRepositoryImpl(sl<ProfileRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => ProfileBloc(sl<ProfileRepository>()));
+}
+
+Future<void> registerProjectsAndSites() async {
+  sl.registerLazySingleton<ProjectsRemoteDatasource>(
+    () => ProjectsRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<ProjectsRepository>(
+    () => ProjectsRepositoryImpl(sl<ProjectsRemoteDatasource>()),
+  );
+  sl.registerFactory(() => ProjectsBloc(sl<ProjectsRepository>()));
+}
+
+Future<void> registerTeamAndApprovals() async {
+  sl.registerLazySingleton<TeamRemoteDatasource>(
+    () => TeamRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<TeamRepository>(
+    () => TeamRepositoryImpl(sl<TeamRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => TeamBloc(sl<TeamRepository>()));
+}
+
+Future<void> registerRfq() async {
+  sl.registerLazySingleton<RfqRemoteDatasource>(
+    () => RfqRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<RfqRepository>(
+    () => RfqRepositoryImpl(sl<RfqRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => RfqBloc(sl<RfqRepository>()));
+}
+
+Future<void> registerAddressPincode() async {
+  sl.registerLazySingleton<AddressRemoteDatasource>(
+    () => AddressRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<AddressRepository>(
+    () => AddressRepositoryImpl(sl<AddressRemoteDatasource>()),
+  );
+  sl.registerFactory(() => AddressBloc(sl<AddressRepository>()));
+}
+
+Future<void> registerGstBilling() async {
+  sl.registerLazySingleton<GstRemoteDatasource>(
+    () => GstRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<GstRepository>(
+    () => GstRepositoryImpl(sl<GstRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => GstBloc(sl<GstRepository>()));
+}
+
+Future<void> registerReferEarn() async {
+  sl.registerLazySingleton<ReferEarnRemoteDatasource>(
+    () => ReferEarnRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<ReferEarnRepository>(
+    () => ReferEarnRepositoryImpl(sl<ReferEarnRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => ReferEarnBloc(sl<ReferEarnRepository>()));
+}
+
+Future<void> registerReturnClaim() async {
+  sl.registerLazySingleton<ReturnClaimRemoteDatasource>(
+    () => ReturnClaimRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<ReturnClaimRepository>(
+    () => ReturnClaimRepositoryImpl(sl<ReturnClaimRemoteDatasource>()),
+  );
+  sl.registerFactory(() => ReturnClaimBloc(sl<ReturnClaimRepository>()));
+}
+
+Future<void> registerLogout() async {
+  sl.registerFactory(() => LogoutBloc());
+}
+
+Future<void> registerTracking() async {
+  sl.registerLazySingleton<TrackingRemoteDatasource>(
+    () => TrackingRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<TrackingRepository>(
+    () => TrackingRepositoryImpl(sl<TrackingRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => TrackingBloc(sl<TrackingRepository>()));
+}
+
+Future<void> registerDeliveredOrder() async {
+  sl.registerLazySingleton<DeliveredOrderRemoteDatasource>(
+    () => DeliveredOrderRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<DeliveredOrderRepository>(
+    () => DeliveredOrderRepositoryImpl(sl<DeliveredOrderRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => DeliveredOrderBloc(sl<DeliveredOrderRepository>()));
 }

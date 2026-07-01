@@ -1,20 +1,54 @@
-
 class AppRoutes {
   AppRoutes._();
 
-  static const String onboarding = '/';
+  static const String splash = '/splash';
+  static const String splashName = 'splash';
 
+  static const String onboarding = '/';
   static const String onboardingName = 'onboarding';
 
   static const String login = '/login';
-
   static const String loginName = 'login';
 
   static const String signup = '/signup';
-
   static const String signupName = 'signup';
 
-  static const String dashboard = '/dashboard';
+  static const String otp = '/otp';
+  static const String otpName = 'otp';
 
+  static const setupAccount = '/setup-account';
+  static const setupAccountName = 'setup-account';
+
+  static const String dashboard = '/dashboard';
   static const String dashboardName = 'dashboard';
+
+  static const projectsAndSites = '/projects-and-sites';
+  static const projectsAndSitesName = "projects-and-sites";
+
+  static const teamAndApprovals = '/team-and-approvals';
+  static const teamAndApprovalsName = "team-and-approvals";
+
+  static const rfq = '/request-quote';
+  static const rfqName = 'request-quote';
+
+  static const addressPincodes = '/address-pincodes';
+  static const addressPincodesName = "address-pincodes";
+
+  static const addAddress = '/add-address';
+  static const addAddressName = "add-address";
+
+  static const gstBilling = '/gst-billing';
+  static const gstBillingName = 'gst-billing';
+
+  static const referEarn = "/refer-earn";
+  static const referEarnName = 'refer-earn';
+
+  static const returnClaim = '/return-claim';
+  static const returnClaimName = 'return-claim';
+
+  static const orderTracking = '/order-tracking';
+  static const orderTrackingName = 'order-tracking';
+
+  static const String deliveredOrder = '/delivered-order';
+  static const String deliveredOrderName = 'delivered-order';
 }

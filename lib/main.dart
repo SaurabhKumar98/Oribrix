@@ -9,3 +9,4 @@ Future<void> main() async {
   await setupServiceLocator();
   runApp(const HousizyApp());
 }
+      

@@ -1,0 +1,197 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_colors.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/logout/logout_event.dart';
+import 'package:housizy/features/profile/presentation/bloc/logout/logout_state.dart';
+
+Future<void> showLogoutBottomsheet(BuildContext context) {
+  return showModalBottomSheet(
+    context: context,
+    backgroundColor: Colors.transparent,
+    isScrollControlled: true,
+
+    builder: (_) {
+      return BlocProvider(
+        create: (_) => LogoutBloc(),
+
+        child: const _LogoutBottomsheetView(),
+      );
+    },
+  );
+}
+
+class _LogoutBottomsheetView extends StatelessWidget {
+  const _LogoutBottomsheetView();
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<LogoutBloc, LogoutState>(
+      listener: (context, state) {
+        if (state.success) {
+          context.go(AppRoutes.login);
+        }
+      },
+
+      builder: (context, state) {
+        return Container(
+          padding: EdgeInsets.all(context.wp(5)),
+
+          decoration: const BoxDecoration(
+            color: Colors.white,
+
+            borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+          ),
+
+          child: SafeArea(
+            top: false,
+
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+
+              children: [
+                Container(
+                  width: 50,
+                  height: 5,
+
+                  decoration: BoxDecoration(
+                    color: Colors.grey.shade300,
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+
+                SizedBox(height: context.hp(3)),
+
+                Container(
+                  width: context.wp(18),
+                  height: context.wp(18),
+
+                  decoration: BoxDecoration(
+                    color: AppColors.primary.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
+
+                  child: const Icon(
+                    Icons.logout_rounded,
+                    color: AppColors.primary,
+                    size: 32,
+                  ),
+                ),
+
+                SizedBox(height: context.hp(2.5)),
+
+                Text(
+                  'Logout?',
+                  style: TextStyle(
+                    fontSize: context.sp(24),
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+
+                SizedBox(height: context.hp(1)),
+
+                Text(
+                  'Are you sure you want to logout from your account?',
+                  textAlign: TextAlign.center,
+
+                  style: TextStyle(
+                    fontSize: context.sp(14),
+                    color: Colors.grey.shade600,
+                    height: 1.5,
+                  ),
+                ),
+
+                SizedBox(height: context.hp(4)),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: SizedBox(
+                        height: context.hp(6.5),
+
+                        child: OutlinedButton(
+                          style: OutlinedButton.styleFrom(
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40),
+                            ),
+
+                            side: BorderSide(color: Colors.grey.shade300),
+                          ),
+
+                          onPressed: () {
+                            context.pop();
+                          },
+
+                          child: Text(
+                            'Cancel',
+                            style: TextStyle(
+                              fontSize: context.sp(16),
+                              fontWeight: FontWeight.w700,
+                              color: Colors.black,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    SizedBox(width: context.wp(4)),
+
+                    Expanded(
+                      child: SizedBox(
+                        height: context.hp(6.5),
+
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+
+                            elevation: 0,
+
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(40),
+                            ),
+                          ),
+
+                          onPressed: state.loading
+                              ? null
+                              : () {
+                                  context.read<LogoutBloc>().add(
+                                    const LogoutPressed(),
+                                  );
+                                },
+
+                          child: state.loading
+                              ? const SizedBox(
+                                  width: 20,
+                                  height: 20,
+
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Text(
+                                  'Logout',
+                                  style: TextStyle(
+                                    fontSize: context.sp(16),
+                                    fontWeight: FontWeight.w700,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+
+                SizedBox(height: context.hp(1)),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

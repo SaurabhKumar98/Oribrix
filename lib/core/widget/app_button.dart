@@ -78,7 +78,7 @@ class AppButton extends StatelessWidget {
                       overflow:
                           TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 18,
                         fontWeight:
                             FontWeight.w700,
                         letterSpacing: -0.2,

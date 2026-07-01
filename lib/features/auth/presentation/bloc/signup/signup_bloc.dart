@@ -1,0 +1,171 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
+import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
+import 'signup_event.dart';
+import 'signup_state.dart';
+
+class SignupBloc extends Bloc<SignupEvent, SignupState> {
+  final AuthRepository authRepository;
+
+  SignupBloc(this.authRepository) : super(const SignupState()) {
+    on<SignupFullNameChanged>(_onFullNameChanged);
+
+    on<SignupPhoneChanged>(_onPhoneChanged);
+
+    on<SignupEmailChanged>(_onEmailChanged);
+
+    on<SignupPasswordChanged>(_onPasswordChanged);
+
+    on<SignupPincodeChanged>(_onPincodeChanged);
+
+    on<SignupTermsToggled>(_onTermsToggled);
+
+    on<SignupSubmitted>(_onSignupSubmitted);
+
+    on<SignupMessagesCleared>(_onMessagesCleared);
+  }
+
+  void _onFullNameChanged(
+    SignupFullNameChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        fullName: event.fullName,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
+  void _onPhoneChanged(SignupPhoneChanged event, Emitter<SignupState> emit) {
+    final phone = event.phone.replaceAll(RegExp(r'[^0-9]'), '');
+
+    emit(state.copyWith(phone: phone, clearError: true, clearSuccess: true));
+  }
+
+  void _onEmailChanged(SignupEmailChanged event, Emitter<SignupState> emit) {
+    emit(
+      state.copyWith(
+        email: event.email.trim(),
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
+  void _onPasswordChanged(
+    SignupPasswordChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        password: event.password,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
+  void _onPincodeChanged(
+    SignupPincodeChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    final pincode = event.pincode.replaceAll(RegExp(r'[^0-9]'), '');
+
+    emit(
+      state.copyWith(pincode: pincode, clearError: true, clearSuccess: true),
+    );
+  }
+
+  void _onTermsToggled(SignupTermsToggled event, Emitter<SignupState> emit) {
+    emit(state.copyWith(acceptTerms: !state.acceptTerms, clearError: true));
+  }
+
+  Future<void> _onSignupSubmitted(
+    SignupSubmitted event,
+    Emitter<SignupState> emit,
+  ) async {
+    if (state.isLoading) {
+      return;
+    }
+
+    // if (!state.isValidFullName) {
+    //   emit(state.copyWith(errorMessage: 'Please enter valid full name.'));
+    //   return;
+    // }
+
+    // if (!state.isValidPhone) {
+    //   emit(state.copyWith(errorMessage: 'Please enter valid mobile number.'));
+    //   return;
+    // }
+
+    // if (!state.isValidEmail) {
+    //   emit(state.copyWith(errorMessage: 'Please enter valid email address.'));
+    //   return;
+    // }
+
+    // if (!state.isValidPassword) {
+    //   emit(
+    //     state.copyWith(
+    //       errorMessage: 'Password must contain minimum 6 characters.',
+    //     ),
+    //   );
+    //   return;
+    // }
+
+    // if (!state.isValidPincode) {
+    //   emit(state.copyWith(errorMessage: 'Please enter valid pincode.'));
+    //   return;
+    // }
+
+    // if (!state.acceptTerms) {
+    //   emit(
+    //     state.copyWith(errorMessage: 'Please accept Terms & Privacy Policy.'),
+    //   );
+    //   return;
+    // }
+
+    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
+
+    // final result = await authRepository.signup(
+    //   fullName: state.fullName,
+    //   phone: state.phone,
+    //   email: state.email,
+    //   password: state.password,
+    //   pincode: state.pincode,
+    // );
+
+    // if (result.isSuccess && result.data != null) {
+    // final response = result.data!;
+
+    // await AppPreferences.saveSession(
+    //   accessToken: response.accessToken ?? '',
+    //   refreshToken: response.refreshToken ?? '',
+    //   userId: response.userId ?? '',
+    // );
+
+    emit(
+      state.copyWith(
+        isLoading: false,
+        isSuccess: true,
+        successMessage: "response.message",
+      ),
+    );
+    // } else {
+    //   emit(
+    //     state.copyWith(
+    //       isLoading: false,
+    //       errorMessage: result.error ?? 'Signup failed.',
+    //     ),
+    //   );
+    // }
+  }
+
+  void _onMessagesCleared(
+    SignupMessagesCleared event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(state.copyWith(clearError: true, clearSuccess: true));
+  }
+}
