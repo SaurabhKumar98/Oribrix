@@ -10,6 +10,10 @@ import 'package:housizy/features/auth/presentation/screens/otp_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/signup_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
+import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
+import 'package:housizy/features/home/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/track/order_tracking_screen.dart';
@@ -166,6 +170,42 @@ class AppRouter {
         builder: (context, state) {
           final orderId = state.extra as String? ?? '';
           return DeliveredOrderScreen(orderId: orderId);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.discoverProducts,
+        name: AppRoutes.discoverProductsName,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+
+          return DiscoverProductsScreen(
+            category: data['title'],
+            image: data['image'],
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.productDetails,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return ProductDetailsScreen(productName: extra['productName']);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.reorderHistory,
+        name: AppRoutes.reorderHistoryName,
+        builder: (context, state) {
+          return const ReorderHistoryScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: AppRoutes.notificationsName,
+        builder: (context, state) {
+          return const NotificationsScreen();
         },
       ),
     ],

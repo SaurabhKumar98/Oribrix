@@ -1,5 +1,4 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'signup_event.dart';
 import 'signup_state.dart';

@@ -26,37 +26,36 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
   Widget build(BuildContext context) {
     return AppBar(
       automaticallyImplyLeading: false,
+
       elevation: 0,
       scrolledUnderElevation: 0,
-      centerTitle: false,
+
       backgroundColor: Colors.white,
+
+      centerTitle: true,
 
       toolbarHeight: context.hp(9),
 
-      titleSpacing: context.wp(4),
-      title: Row(
-        children: [
-          if (showBackButton) ...[
-            AppBackButton(onTap: onBackTap),
+      leadingWidth: showBackButton ? context.wp(18) : 0,
 
-            SizedBox(width: context.wp(3)),
-          ],
+      leading: showBackButton
+          ? Padding(
+              padding: EdgeInsets.all(context.wp(3.5)),
+              child: AppBackButton(onTap: onBackTap),
+            )
+          : null,
 
-          Expanded(
-            child: Text(
-              title,
+      title: Text(
+        title,
 
-              overflow: TextOverflow.ellipsis,
+        overflow: TextOverflow.ellipsis,
 
-              style: TextStyle(
-                fontSize: context.sp(22),
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFF111111),
-                letterSpacing: -0.3,
-              ),
-            ),
-          ),
-        ],
+        style: TextStyle(
+          fontSize: context.sp(22),
+          fontWeight: FontWeight.w700,
+          color: const Color(0xFF111111),
+          letterSpacing: -0.3,
+        ),
       ),
 
       actions: actions,

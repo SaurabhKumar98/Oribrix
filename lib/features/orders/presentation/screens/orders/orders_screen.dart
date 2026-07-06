@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/features/cart/presentation/widgets/header.dart';
 import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
@@ -10,6 +9,7 @@ import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.da
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_state.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/onetap_order.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/order_card.dart';
+import 'package:housizy/features/orders/presentation/widgets/orders/orders_header.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/tabs.dart';
 
 class OrdersScreen extends StatelessWidget {
@@ -49,7 +49,7 @@ class _OrdersView extends StatelessWidget {
                   sliver: SliverToBoxAdapter(
                     child: Column(
                       children: [
-                        header(context),
+                        ordersHeader(context),
 
                         SizedBox(height: context.hp(2)),
 

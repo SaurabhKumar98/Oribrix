@@ -51,4 +51,16 @@ class AppRoutes {
 
   static const String deliveredOrder = '/delivered-order';
   static const String deliveredOrderName = 'delivered-order';
+
+  static const discoverProducts = '/discover-products';
+  static const discoverProductsName = 'discover-products';
+
+  static const String productDetails = '/product-details';
+  static const String productDetailsName = 'product-details';
+
+  static const String reorderHistory = "/reorder-history";
+  static const String reorderHistoryName = "reorder-history";
+
+  static const notifications = '/notifications';
+  static const notificationsName = "notifications";
 }

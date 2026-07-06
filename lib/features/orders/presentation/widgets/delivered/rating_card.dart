@@ -60,7 +60,14 @@ Widget ratingCard(
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(30),
-                border: Border.all(color: Colors.grey.shade300),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    offset: Offset(0, 4),
+                    blurRadius: 5,
+                    color: AppColors.primary.withValues(alpha: 0.3),
+                  ),
+                ],
               ),
               child: Text(
                 chip,

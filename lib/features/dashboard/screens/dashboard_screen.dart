@@ -1,11 +1,12 @@
+import 'package:double_tap_to_exit/double_tap_to_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/features/cart/presentation/screeens/cart_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:housizy/features/discover/presentation/screens/discover_screen.dart';
-import 'package:housizy/features/home/presentation/screens/home_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/discover/discover_screen.dart';
+import 'package:housizy/features/home/presentation/screens/home/home_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/orders/orders_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/profile/profile_screen.dart';
 
@@ -32,101 +33,177 @@ class _DashboardView extends StatelessWidget {
       builder: (context, currentIndex) {
         return SafeArea(
           top: false,
-          child: Scaffold(
-            backgroundColor: const Color(0xFFF8F8F8),
+          child: DoubleTapToExit(
+            snackBar: SnackBar(
+              behavior: SnackBarBehavior.floating,
 
-            body: _screens[currentIndex],
+              elevation: 0,
 
-            bottomNavigationBar: Container(
-              height: context.hp(8),
-              margin: EdgeInsets.only(
-                left: context.wp(4),
-                right: context.wp(4),
-                bottom: context.hp(1),
-                top: context.hp(1),
+              margin: EdgeInsets.symmetric(
+                horizontal: context.wp(5),
+                vertical: context.hp(1),
               ),
-              padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(context.radius(40)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.06),
-                    blurRadius: 20,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _navItem(
-                    context,
-                    currentIndex: currentIndex,
-                    index: 0,
-                    icon: Icons.home_outlined,
-                    selectedIcon: Icons.home,
-                    label: 'Home',
+
+              backgroundColor: Colors.transparent,
+
+              content: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(4),
+                  vertical: context.hp(1),
+                ),
+
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(context.radius(18)),
+
+                  gradient: LinearGradient(
+                    colors: [const Color(0xFF1F1F1F), const Color(0xFF2D2D2D)],
                   ),
 
-                  _navItem(
-                    context,
-                    currentIndex: currentIndex,
-                    index: 1,
-                    icon: Icons.explore_outlined,
-                    selectedIcon: Icons.explore,
-                    label: 'Discover',
-                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.18),
 
-                  Transform.translate(
-                    offset: Offset(0, -context.hp(3)),
-                    child: GestureDetector(
-                      onTap: () {
-                        context.read<DashboardCubit>().changeTab(2);
-                      },
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 250),
-                        width: context.wp(17),
-                        height: context.wp(17),
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: AppColors.primary,
-                          border: Border.all(color: Colors.white, width: 4),
-                          boxShadow: [
-                            BoxShadow(
-                              color: AppColors.primary.withValues(alpha: 0.28),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                            ),
-                          ],
-                        ),
-                        child: Icon(
-                          Icons.shopping_cart_outlined,
+                      blurRadius: 18,
+
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+
+                child: Row(
+                  children: [
+                    Container(
+                      width: context.wp(10),
+                      height: context.wp(10),
+
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.12),
+
+                        shape: BoxShape.circle,
+                      ),
+
+                      child: Icon(
+                        Icons.exit_to_app_rounded,
+                        color: Colors.white,
+                        size: context.sp(18),
+                      ),
+                    ),
+
+                    SizedBox(width: context.wp(3)),
+
+                    Expanded(
+                      child: Text(
+                        'Tap again to exit',
+
+                        style: TextStyle(
+                          fontSize: context.sp(14),
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
-                          size: context.sp(24),
+                          letterSpacing: 0.2,
                         ),
                       ),
                     ),
-                  ),
+                  ],
+                ),
+              ),
+            ),
 
-                  _navItem(
-                    context,
-                    currentIndex: currentIndex,
-                    index: 3,
-                    icon: Icons.inventory_2_outlined,
-                    selectedIcon: Icons.inventory_2,
-                    label: 'Orders',
-                  ),
+            child: Scaffold(
+              backgroundColor: const Color(0xFFF8F8F8),
+              body: _screens[currentIndex],
+              bottomNavigationBar: Container(
+                height: context.hp(8),
+                margin: EdgeInsets.only(
+                  left: context.wp(4),
+                  right: context.wp(4),
+                  bottom: context.hp(1),
+                  top: context.hp(1),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(context.radius(40)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.06),
+                      blurRadius: 20,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: [
+                    _navItem(
+                      context,
+                      currentIndex: currentIndex,
+                      index: 0,
+                      icon: Icons.home_outlined,
+                      selectedIcon: Icons.home,
+                      label: 'Home',
+                    ),
 
-                  _navItem(
-                    context,
-                    currentIndex: currentIndex,
-                    index: 4,
-                    icon: Icons.person_outline,
-                    selectedIcon: Icons.person,
-                    label: 'Profile',
-                  ),
-                ],
+                    _navItem(
+                      context,
+                      currentIndex: currentIndex,
+                      index: 1,
+                      icon: Icons.explore_outlined,
+                      selectedIcon: Icons.explore,
+                      label: 'Discover',
+                    ),
+
+                    Transform.translate(
+                      offset: Offset(0, -context.hp(3)),
+                      child: GestureDetector(
+                        onTap: () {
+                          context.read<DashboardCubit>().changeTab(2);
+                        },
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 250),
+                          width: context.wp(17),
+                          height: context.wp(17),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: AppColors.primary,
+                            border: Border.all(color: Colors.white, width: 4),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppColors.primary.withValues(
+                                  alpha: 0.28,
+                                ),
+                                blurRadius: 18,
+                                offset: const Offset(0, 8),
+                              ),
+                            ],
+                          ),
+                          child: Icon(
+                            Icons.shopping_cart_outlined,
+                            color: Colors.white,
+                            size: context.sp(24),
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    _navItem(
+                      context,
+                      currentIndex: currentIndex,
+                      index: 3,
+                      icon: Icons.inventory_2_outlined,
+                      selectedIcon: Icons.inventory_2,
+                      label: 'Orders',
+                    ),
+
+                    _navItem(
+                      context,
+                      currentIndex: currentIndex,
+                      index: 4,
+                      icon: Icons.person_outline,
+                      selectedIcon: Icons.person,
+                      label: 'Profile',
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

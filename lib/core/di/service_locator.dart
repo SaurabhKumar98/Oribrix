@@ -13,16 +13,36 @@ import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource_i
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository_impl.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
-import 'package:housizy/features/discover/domain/datasource/discover_remote_datasource.dart';
-import 'package:housizy/features/discover/domain/datasource/discover_remote_datasource_impl.dart';
-import 'package:housizy/features/discover/domain/repository/discover_repository.dart';
-import 'package:housizy/features/discover/domain/repository/discover_repository_impl.dart';
-import 'package:housizy/features/discover/presentation/bloc/discover_bloc.dart';
-import 'package:housizy/features/home/domain/datasource/home_remote_datasource.dart';
-import 'package:housizy/features/home/domain/datasource/home_remote_datasource_impl.dart';
-import 'package:housizy/features/home/domain/repository/home_repository.dart';
-import 'package:housizy/features/home/domain/repository/home_repository_impl.dart';
-import 'package:housizy/features/home/presentation/bloc/home_bloc.dart';
+import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource.dart';
+import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource_impl.dart';
+import 'package:housizy/features/discover/domain/datasource/discover_products/discover_products_remote_datasource.dart';
+import 'package:housizy/features/discover/domain/datasource/discover_products/discover_products_remote_datasource_impl.dart';
+import 'package:housizy/features/discover/domain/datasource/product_details/product_details_remote_datasource.dart';
+import 'package:housizy/features/discover/domain/datasource/product_details/product_details_remote_datasource_impl.dart';
+import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
+import 'package:housizy/features/discover/domain/repository/discover/discover_repository_impl.dart';
+import 'package:housizy/features/discover/domain/repository/discover_products/discover_products_repository.dart';
+import 'package:housizy/features/discover/domain/repository/discover_products/discover_products_repository_impl.dart';
+import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
+import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository_impl.dart';
+import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
+import 'package:housizy/features/discover/presentation/bloc/discover_products/discover_products_bloc.dart';
+import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
+import 'package:housizy/features/home/domain/datasource/home/home_remote_datasource.dart';
+import 'package:housizy/features/home/domain/datasource/home/home_remote_datasource_impl.dart';
+import 'package:housizy/features/home/domain/datasource/notifications/notifications_remote_datasource.dart';
+import 'package:housizy/features/home/domain/datasource/notifications/notifications_remote_datasource_impl.dart';
+import 'package:housizy/features/home/domain/datasource/reorder_history/reorder_history_remote_datasource.dart';
+import 'package:housizy/features/home/domain/datasource/reorder_history/reorder_history_remote_datasource_impl.dart';
+import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
+import 'package:housizy/features/home/domain/repository/home/home_repository_impl.dart';
+import 'package:housizy/features/home/domain/repository/notifications/notifications_repository.dart';
+import 'package:housizy/features/home/domain/repository/notifications/notifications_repository_impl.dart';
+import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository.dart';
+import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository_impl.dart';
+import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
+import 'package:housizy/features/home/presentation/bloc/notifications/notifications_bloc.dart';
+import 'package:housizy/features/home/presentation/bloc/reorder_history/reorder_history_bloc.dart';
 import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource.dart';
 import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource_impl.dart';
 import 'package:housizy/features/orders/domain/datasource/orders/orders_remote_datasource.dart';
@@ -108,6 +128,11 @@ Future<void> setupServiceLocator() async {
 
   await registerTracking();
   await registerDeliveredOrder();
+
+  await registerDiscoverProducts();
+  await registerProductDetails();
+  await registerReorderHistory();
+  await registerNotifications();
 }
 
 Future<void> _registerCore() async {
@@ -308,4 +333,51 @@ Future<void> registerDeliveredOrder() async {
   );
 
   sl.registerFactory(() => DeliveredOrderBloc(sl<DeliveredOrderRepository>()));
+}
+
+Future<void> registerDiscoverProducts() async {
+  sl.registerLazySingleton<DiscoverProductsRemoteDatasource>(
+    () => DiscoverProductsRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<DiscoverProductsRepository>(
+    () =>
+        DiscoverProductsRepositoryImpl(sl<DiscoverProductsRemoteDatasource>()),
+  );
+
+  sl.registerFactory(
+    () => DiscoverProductsBloc(sl<DiscoverProductsRepository>()),
+  );
+}
+
+Future<void> registerProductDetails() async {
+  sl.registerLazySingleton<ProductDetailsRemoteDatasource>(
+    () => ProductDetailsRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<ProductDetailsRepository>(
+    () => ProductDetailsRepositoryImpl(sl<ProductDetailsRemoteDatasource>()),
+  );
+  sl.registerFactory(() => ProductDetailsBloc(sl<ProductDetailsRepository>()));
+}
+
+Future<void> registerReorderHistory() async {
+  sl.registerLazySingleton<ReorderHistoryRemoteDatasource>(
+    () => ReorderHistoryRemoteDatasourceImpl(),
+  );
+  sl.registerLazySingleton<ReorderHistoryRepository>(
+    () => ReorderHistoryRepositoryImpl(sl<ReorderHistoryRemoteDatasource>()),
+  );
+  sl.registerFactory(() => ReorderHistoryBloc(sl<ReorderHistoryRepository>()));
+}
+
+Future<void> registerNotifications() async {
+  sl.registerLazySingleton<NotificationsRemoteDatasource>(
+    () => NotificationsRemoteDatasourceImpl(),
+  );
+
+  sl.registerLazySingleton<NotificationsRepository>(
+    () => NotificationsRepositoryImpl(sl<NotificationsRemoteDatasource>()),
+  );
+
+  sl.registerFactory(() => NotificationsBloc(sl<NotificationsRepository>()));
 }

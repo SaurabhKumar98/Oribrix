@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
@@ -19,9 +18,10 @@ Widget cartItemCard(
     child: Row(
       children: [
         Container(
-          width: context.wp(20),
-          height: context.wp(20),
+          width: context.wp(19),
+          height: context.wp(19),
           decoration: BoxDecoration(
+            border: Border.all(color: Colors.grey.shade200, width: 0.5),
             borderRadius: BorderRadius.circular(context.radius(20)),
             image: DecorationImage(
               image: AssetImage(item.image),
@@ -64,7 +64,7 @@ Widget cartItemCard(
                   vertical: context.hp(0.5),
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFCECEF),
+                  color: Colors.orangeAccent.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(context.radius(30)),
                 ),
                 child: Row(
@@ -72,7 +72,7 @@ Widget cartItemCard(
                   children: [
                     Icon(
                       Icons.location_on_outlined,
-                      color: AppColors.primary,
+                      color: Colors.orangeAccent,
                       size: context.sp(13),
                     ),
 
@@ -83,7 +83,7 @@ Widget cartItemCard(
                       style: TextStyle(
                         fontSize: context.sp(11),
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primary,
+                        color: Colors.orangeAccent,
                       ),
                     ),
                   ],
@@ -101,7 +101,7 @@ Widget cartItemCard(
             Container(
               padding: EdgeInsets.symmetric(
                 horizontal: context.wp(3),
-                vertical: context.hp(0.7),
+                vertical: context.hp(0.5),
               ),
               decoration: BoxDecoration(
                 color: const Color(0xFFF5F5F5),
@@ -113,7 +113,7 @@ Widget cartItemCard(
                     onTap: () {
                       bloc.add(CartQuantityDecreased(item.id));
                     },
-                    child: Icon(Icons.remove, size: context.sp(18)),
+                    child: Icon(Icons.remove, size: context.sp(15)),
                   ),
 
                   SizedBox(width: context.wp(3)),
@@ -132,20 +132,20 @@ Widget cartItemCard(
                     onTap: () {
                       bloc.add(CartQuantityIncreased(item.id));
                     },
-                    child: Icon(Icons.add, size: context.sp(18)),
+                    child: Icon(Icons.add, size: context.sp(15)),
                   ),
                 ],
               ),
             ),
 
-            SizedBox(height: context.hp(1.2)),
+            SizedBox(height: context.hp(1.5)),
 
             Text(
               '₹${item.price}',
               style: TextStyle(
-                fontSize: context.sp(18),
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.w700,
-                color: AppColors.primary,
+                color: Colors.teal,
               ),
             ),
           ],

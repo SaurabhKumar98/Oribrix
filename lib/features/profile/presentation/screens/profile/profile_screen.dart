@@ -84,13 +84,18 @@ class _ProfileView extends StatelessWidget {
 
                       borderRadius: BorderRadius.circular(context.radius(32)),
 
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 18,
-                          offset: const Offset(0, 8),
-                        ),
-                      ],
+                      border: Border.all(
+                        color: const Color(0xFFEAEAEA),
+                        width: 1.5,
+                      ),
+
+                      // boxShadow: [
+                      //   BoxShadow(
+                      //     color: Colors.black.withValues(alpha: 0.03),
+                      //     blurRadius: 18,
+                      //     offset: const Offset(0, 8),
+                      //   ),
+                      // ],
                     ),
 
                     child: Column(

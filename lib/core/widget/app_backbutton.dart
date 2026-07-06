@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 
 class AppBackButton extends StatelessWidget {
@@ -47,14 +48,11 @@ class AppBackButton extends StatelessWidget {
           color: backgroundColor,
 
           borderRadius: BorderRadius.circular(buttonSize / 2),
-
-          border: Border.all(color: const Color(0xFFE8E8E8)),
-
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.03),
-              blurRadius: 12,
-              offset: const Offset(0, 4),
+              color: AppColors.primary.withValues(alpha: 0.2),
+              offset: Offset(0, 4),
+              blurRadius: 10,
             ),
           ],
         ),
