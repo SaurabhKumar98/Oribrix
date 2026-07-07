@@ -23,7 +23,7 @@ class HousizyApp extends StatelessWidget {
           return MaterialApp.router(
             debugShowCheckedModeBanner: false,
 
-            title: 'Housizy',
+            title: 'oribrix',
 
             theme: AppTheme.lightTheme,
 

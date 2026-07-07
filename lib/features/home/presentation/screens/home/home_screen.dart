@@ -46,8 +46,8 @@ class _HomeView extends StatelessWidget {
                   context.push(AppRoutes.reorderHistory);
                 },
                 child: Container(
-                  width: context.wp(15),
-                  height: context.wp(15),
+                  width: context.wp(14),
+                  height: context.wp(14),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
                     border: Border.all(color: AppColors.white, width: 2),
@@ -71,8 +71,8 @@ class _HomeView extends StatelessWidget {
               SizedBox(height: context.hp(1.5)),
 
               Container(
-                width: context.wp(15),
-                height: context.wp(15),
+                width: context.wp(14),
+                height: context.wp(14),
                 decoration: BoxDecoration(
                   color: const Color(0xFF25D366),
                   shape: BoxShape.circle,
@@ -85,11 +85,7 @@ class _HomeView extends StatelessWidget {
                     ),
                   ],
                 ),
-                child: Icon(
-                  Icons.chat_bubble_outline,
-                  color: Colors.white,
-                  size: context.sp(24),
-                ),
+                child: Image.asset("assets/images/social.png"),
               ),
             ],
           ),

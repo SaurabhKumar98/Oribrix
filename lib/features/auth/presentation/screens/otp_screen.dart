@@ -72,17 +72,17 @@ class _OtpScreenState extends State<OtpScreen> {
         child: BlocConsumer<OtpBloc, OtpState>(
           listener: (context, state) {
             if (state.errorMessage != null) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+              // ScaffoldMessenger.of(
+              //   context,
+              // ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
 
               context.read<OtpBloc>().add(const OtpMessagesCleared());
             }
 
             if (state.successMessage != null) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.successMessage!)));
+              // ScaffoldMessenger.of(
+              //   context,
+              // ).showSnackBar(SnackBar(content: Text(state.successMessage!)));
 
               context.read<OtpBloc>().add(const OtpMessagesCleared());
             }

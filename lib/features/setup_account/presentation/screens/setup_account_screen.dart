@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository.dart';
 import 'package:housizy/features/setup_account/presentation/bloc/setup_account_bloc.dart';
@@ -54,6 +56,7 @@ class _SetupAccountView extends StatelessWidget {
                 borderRadius: context.radius(40),
                 isLoading: state.isLoading,
                 onTap: () {
+                  context.go(AppRoutes.dashboard, extra: 0);
                   context.read<SetupAccountBloc>().add(
                     const SetupAccountSubmitted(),
                   );
@@ -183,8 +186,7 @@ class _SetupAccountView extends StatelessWidget {
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
                     itemCount: state.sites.length,
-                    separatorBuilder: (_, _) =>
-                        SizedBox(height: context.hp(2)),
+                    separatorBuilder: (_, _) => SizedBox(height: context.hp(2)),
                     itemBuilder: (context, index) {
                       return SiteCard(
                         site: state.sites[index],

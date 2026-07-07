@@ -189,7 +189,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                       GestureDetector(
                         onTap: () {
-                          context.goNamed(AppRoutes.signupName);
+                          context.pushNamed(AppRoutes.signupName);
                         },
                         child: Text(
                           'Create Account',
