@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/features/home/domain/models/reorder_history/reorder_order_model.dart';
-import 'package:housizy/features/home/presentation/widgets/reorder_history/order_action_button.dart';
+import 'package:housizy/features/orders/domain/models/reorder_history/reorder_order_model.dart';
+import 'package:housizy/features/orders/presentation/widgets/reorder_history/order_action_button.dart';
 
 Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
   return Container(

@@ -1,47 +1,51 @@
 import 'package:equatable/equatable.dart';
 
-abstract class LoginEvent
-    extends Equatable {
+abstract class LoginEvent extends Equatable {
   const LoginEvent();
 
   @override
   List<Object?> get props => [];
 }
 
-class LoginPhoneChanged
-    extends LoginEvent {
-  final String phone;
+class LoginIdentifierChanged extends LoginEvent {
+  final String identifier;
 
-  const LoginPhoneChanged(
-    this.phone,
-  );
+  const LoginIdentifierChanged(this.identifier);
 
   @override
-  List<Object?> get props => [
-        phone,
-      ];
+  List<Object?> get props => [identifier];
 }
 
-class LoginPasswordChanged
-    extends LoginEvent {
+class LoginPasswordChanged extends LoginEvent {
   final String password;
 
-  const LoginPasswordChanged(
-    this.password,
-  );
+  const LoginPasswordChanged(this.password);
 
   @override
-  List<Object?> get props => [
-        password,
-      ];
+  List<Object?> get props => [password];
 }
 
-class LoginSubmitted
-    extends LoginEvent {
+class LoginOtpChanged extends LoginEvent {
+  final String otp;
+
+  const LoginOtpChanged(this.otp);
+
+  @override
+  List<Object?> get props => [otp];
+}
+
+class LoginSubmitted extends LoginEvent {
   const LoginSubmitted();
 }
 
-class LoginMessagesCleared
-    extends LoginEvent {
+class LoginWithOtpSubmitted extends LoginEvent {
+  const LoginWithOtpSubmitted();
+}
+
+class VerifyLoginOtpSubmitted extends LoginEvent {
+  const VerifyLoginOtpSubmitted();
+}
+
+class LoginMessagesCleared extends LoginEvent {
   const LoginMessagesCleared();
 }

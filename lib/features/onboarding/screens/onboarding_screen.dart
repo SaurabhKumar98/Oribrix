@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_state.dart';
@@ -28,9 +29,9 @@ class _OnboardingView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocListener<OnboardingCubit, OnboardingState>(
       listener: (context, state) {
-        if (state.navigateToAuth) {
-          context.go(AppRoutes.login);
-        }
+        // if (state.navigateToAuth) {
+        //   context.go(AppRoutes.login);
+        // }
       },
       child: Scaffold(
         backgroundColor: AppColors.white,
@@ -118,7 +119,7 @@ class _OnboardingView extends StatelessWidget {
                                 vertical: context.spacing(6),
                               ),
                               decoration: BoxDecoration(
-                                 gradient: LinearGradient(
+                                gradient: LinearGradient(
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
@@ -258,7 +259,17 @@ class _OnboardingView extends StatelessWidget {
                               suffix: Icon(Icons.arrow_forward, size: 20),
                               text: 'Get Started',
                               onTap: () {
-                                context.read<OnboardingCubit>().getStarted();
+                                final token = AppPreferences.getAccessToken();
+                                print("Access Token :$token");
+
+                                if (token != null && token.isNotEmpty) {
+                                  context.goNamed(
+                                    AppRoutes.dashboardName,
+                                    extra: 0,
+                                  );
+                                } else {
+                                  context.goNamed(AppRoutes.loginName);
+                                }
                               },
                             ),
 

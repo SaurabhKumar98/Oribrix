@@ -26,7 +26,6 @@ class HousizyApp extends StatelessWidget {
             title: 'oribrix',
 
             theme: AppTheme.lightTheme,
-
             routerConfig: AppRouter.router,
           );
         },

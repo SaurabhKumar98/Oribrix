@@ -30,60 +30,63 @@ class _ProjectsAndSitesView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProjectsBloc, ProjectsState>(
       builder: (context, state) {
-        return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
-
-          appBar: AppAppBar(title: "Projects & Sites"),
-
-          body: state.isLoading
-              ? const Center(child: CircularProgressIndicator())
-              : ListView(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(4),
-                    vertical: context.hp(1),
-                  ),
-                  children: [
-                    ...state.projects.map(
-                      (project) => Padding(
-                        padding: EdgeInsets.only(bottom: context.hp(1.5)),
-                        child: _projectCard(
-                          context,
-                          site: project.siteName,
-                          amount: project.amount,
-                          active: project.isActive,
+        return SafeArea(
+          top: false,
+          child: Scaffold(
+            backgroundColor: const Color(0xFFF8F8F8),
+          
+            appBar: AppAppBar(title: "Projects & Sites"),
+          
+            body: state.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ListView(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(4),
+                      vertical: context.hp(1),
+                    ),
+                    children: [
+                      ...state.projects.map(
+                        (project) => Padding(
+                          padding: EdgeInsets.only(bottom: context.hp(1.5)),
+                          child: _projectCard(
+                            context,
+                            site: project.siteName,
+                            amount: project.amount,
+                            active: project.isActive,
+                          ),
                         ),
                       ),
-                    ),
-
-                    GestureDetector(
-                      onTap: () {
-                        showAddSiteBottomsheet(context);
-                      },
-                      child: Container(
-                        height: context.hp(7),
-                        decoration: BoxDecoration(
-                          color: AppColors.primary,
-                          borderRadius: BorderRadius.circular(
-                            context.radius(18),
+          
+                      GestureDetector(
+                        onTap: () {
+                          showAddSiteBottomsheet(context);
+                        },
+                        child: Container(
+                          height: context.hp(7),
+                          decoration: BoxDecoration(
+                            color: AppColors.primary,
+                            borderRadius: BorderRadius.circular(
+                              context.radius(18),
+                            ),
+                            border: Border.all(color: const Color(0xFFE2E2E2)),
                           ),
-                          border: Border.all(color: const Color(0xFFE2E2E2)),
-                        ),
-                        child: Center(
-                          child: Text(
-                            '+ Add new site',
-                            style: TextStyle(
-                              fontSize: context.sp(16),
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.white,
+                          child: Center(
+                            child: Text(
+                              '+ Add new site',
+                              style: TextStyle(
+                                fontSize: context.sp(16),
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.white,
+                              ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-
-                    SizedBox(height: context.hp(3)),
-                  ],
-                ),
+          
+                      SizedBox(height: context.hp(3)),
+                    ],
+                  ),
+          ),
         );
       },
     );

@@ -1,8 +1,7 @@
 import 'dart:async';
-
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-
 import 'otp_event.dart';
 import 'otp_state.dart';
 
@@ -28,7 +27,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
   void _onOtpChanged(OtpChanged event, Emitter<OtpState> emit) {
     final otp = event.otp.replaceAll(RegExp(r'[^0-9]'), '');
 
-    emit(state.copyWith(otp: otp, clearError: true, clearSuccess: true));
+    emit(state.copyWith(otp: otp, clearError: true));
   }
 
   Future<void> _onOtpSubmitted(
@@ -39,39 +38,67 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       return;
     }
 
-    // if (!state.isValidOtp) {
-    //   emit(state.copyWith(errorMessage: 'Please enter valid OTP.'));
-    //   return;
-    // }
+    if (state.otp.length != 6) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Please enter valid OTP',
+          clearSuccess: true,
+          isVerified: false,
+        ),
+      );
 
-    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
+      return;
+    }
 
-    // final result = await authRepository.verifyOtp(
-    //   phone: event.phone,
-    //   otp: state.otp,
-    // );
-
-    // if (result.isSuccess && result.data != null) {
     emit(
       state.copyWith(
-        isLoading: false,
-        isVerified: true,
-        successMessage: "result.data!.message",
+        isLoading: true,
+        clearError: true,
+        clearSuccess: true,
+        isVerified: false,
       ),
     );
-    // } else {
-    //   emit(
-    //     state.copyWith(
-    //       isLoading: false,
-    //       errorMessage: result.error ?? 'OTP verification failed.',
-    //     ),
-    //   );
-    // }
+
+    final result = await authRepository.verifyOtp(
+      identifier: event.identifier,
+      otp: state.otp,
+    );
+
+    if (result.isSuccess && result.data != null) {
+      final response = result.data ?? null;
+
+      await AppPreferences.saveSession(
+        accessToken: response?.accessToken ?? '',
+        refreshToken: response?.refreshToken ?? '',
+        userId: response?.userId ?? '',
+      );
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isVerified: true,
+          successMessage: response?.message,
+          clearError: true,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isVerified: false,
+          clearSuccess: true,
+          errorMessage: result.error ?? 'OTP verification failed',
+        ),
+      );
+    }
   }
 
   void _onTimerTicked(OtpTimerTicked event, Emitter<OtpState> emit) {
     if (state.secondsRemaining <= 0) {
       _timer?.cancel();
+
+      emit(state.copyWith(secondsRemaining: 0));
+
       return;
     }
 
@@ -85,12 +112,14 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     emit(
       state.copyWith(
         secondsRemaining: 24,
-        successMessage: 'OTP sent again successfully.',
         clearError: true,
+        clearSuccess: true,
       ),
     );
 
     _startTimer();
+
+    emit(state.copyWith(successMessage: 'OTP sent again successfully.'));
   }
 
   void _onMessagesCleared(OtpMessagesCleared event, Emitter<OtpState> emit) {
@@ -101,7 +130,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     _timer?.cancel();
 
     _timer = Timer.periodic(const Duration(seconds: 1), (_) {
-      add(OtpTimerTicked());
+      add(const OtpTimerTicked());
     });
   }
 

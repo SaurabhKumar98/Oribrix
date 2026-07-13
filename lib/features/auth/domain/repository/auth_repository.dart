@@ -1,12 +1,23 @@
 import 'package:housizy/core/errors/result.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
+import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
+import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
+import 'package:housizy/features/auth/domain/models/login/send_login_otp_request_model.dart';
+import 'package:housizy/features/auth/domain/models/login/send_login_otp_response_model.dart';
 import 'package:housizy/features/auth/domain/models/otp/verify_otp_response_model.dart';
 import 'package:housizy/features/auth/domain/models/signup/signup_response_model.dart';
 
 abstract class AuthRepository {
-  Future<Result<LoginResponseModel>> login({
-    required String phone,
-    required String password,
+  Future<Result<LoginResponseModel>> loginWithPassword({
+    required LoginWithPasswordRequestModel request,
+  });
+
+  Future<Result<SendLoginOtpResponseModel>> sendLoginOtp({
+    required SendLoginOtpRequestModel request,
+  });
+
+  Future<Result<LoginResponseModel>> loginWithOtp({
+    required LoginWithOtpRequestModel request,
   });
 
   Future<Result<SignupResponseModel>> signup({
@@ -18,7 +29,7 @@ abstract class AuthRepository {
   });
 
   Future<Result<VerifyOtpResponseModel>> verifyOtp({
-    required String phone,
+    required String identifier,
     required String otp,
   });
 }

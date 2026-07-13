@@ -6,6 +6,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
@@ -27,15 +28,21 @@ class _SignupScreenState extends State<SignupScreen> {
       child: BlocConsumer<SignupBloc, SignupState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
-            ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+            AppToast.error(context, state.errorMessage ?? "Signup Failed");
 
             context.read<SignupBloc>().add(const SignupMessagesCleared());
           }
 
           if (state.successMessage != null) {
+            final message = state.successMessage ?? '';
+
             context.pushNamed(AppRoutes.otpName, extra: state.phone);
+
+            Future.delayed(const Duration(milliseconds: 200), () {
+              AppToast.success(context, message);
+            });
+
+            context.read<SignupBloc>().add(const SignupMessagesCleared());
           }
         },
         builder: (context, state) {
@@ -148,6 +155,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   _field(
                     context,
+                    isPincode: true,
                     hint: '560066',
                     keyboardType: TextInputType.number,
                     onChanged: (value) {
@@ -271,6 +279,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
   Widget _field(
     BuildContext context, {
+    bool isPincode = false,
     required String hint,
     required Function(String value) onChanged,
     TextInputType keyboardType = TextInputType.text,
@@ -285,13 +294,15 @@ class _SignupScreenState extends State<SignupScreen> {
       ),
       child: Center(
         child: TextField(
-          keyboardType: keyboardType,
+          maxLength: isPincode ? 6 : null,
+          keyboardType: isPincode ? TextInputType.number : keyboardType,
           cursorColor: AppColors.primary,
           style: TextStyle(
             fontSize: context.sp(16),
             fontWeight: FontWeight.w500,
           ),
           decoration: InputDecoration(
+            counterText: "",
             hintText: hint,
             hintStyle: TextStyle(
               fontSize: context.sp(16),
@@ -345,6 +356,7 @@ class _SignupScreenState extends State<SignupScreen> {
 
           Expanded(
             child: TextField(
+              maxLength: 10,
               keyboardType: TextInputType.phone,
               cursorColor: AppColors.primary,
               style: TextStyle(
@@ -352,6 +364,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 fontWeight: FontWeight.w500,
               ),
               decoration: InputDecoration(
+                counterText: "",
                 hintText: '98765 43210',
                 hintStyle: TextStyle(
                   fontSize: context.sp(16),

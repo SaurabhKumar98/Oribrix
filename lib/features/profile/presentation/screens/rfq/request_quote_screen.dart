@@ -42,7 +42,7 @@ class _RequestQuoteView extends StatelessWidget {
                 context.hp(1),
               ),
               child: SizedBox(
-                height: context.hp(7),
+                height: context.hp(6),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
@@ -111,6 +111,13 @@ class _RequestQuoteView extends StatelessWidget {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(context.radius(32)),
+        boxShadow: [
+          BoxShadow(
+            offset: Offset(0, 0),
+            blurRadius: 10,
+            color: AppColors.primary.withValues(alpha: 0.25),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -239,7 +246,7 @@ class _RequestQuoteView extends StatelessWidget {
         fontSize: context.sp(13),
         fontWeight: FontWeight.w800,
         letterSpacing: 1,
-        color: const Color(0xFF9A9A9A),
+        color: AppColors.black,
       ),
     );
   }

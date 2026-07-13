@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/navigator_key.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
@@ -13,12 +14,13 @@ import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
 import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
-import 'package:housizy/features/home/presentation/screens/reorder_history/reorder_history_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/track/order_tracking_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/add_address_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/address_pincodes_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/gst_billing_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
@@ -32,6 +34,7 @@ class AppRouter {
   AppRouter._();
 
   static final GoRouter router = GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: AppRoutes.onboarding,
 
     routes: [
@@ -77,7 +80,7 @@ class AppRouter {
 
           return BlocProvider(
             create: (_) => sl<OtpBloc>(),
-            child: OtpScreen(phone: phone),
+            child: OtpScreen(identifier: phone),
           );
         },
       ),
@@ -146,6 +149,12 @@ class AppRouter {
         builder: (context, state) {
           return const ReferEarnScreen();
         },
+      ),
+
+      GoRoute(
+        path: AppRoutes.claimVoucher,
+        name: AppRoutes.claimVoucherName,
+        builder: (context, state) => const ClaimVoucherScreen(),
       ),
       GoRoute(
         path: AppRoutes.returnClaim,

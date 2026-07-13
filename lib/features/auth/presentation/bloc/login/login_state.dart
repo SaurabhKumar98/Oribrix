@@ -1,86 +1,101 @@
 import 'package:equatable/equatable.dart';
 
 class LoginState extends Equatable {
-  final String phone;
-
+  final String identifier;
   final String password;
+  final String otp;
 
-  final bool isValidPhone;
-
+  final bool isValidIdentifier;
   final bool isValidPassword;
+  final bool isValidOtp;
 
   final bool isLoading;
 
+  /// Password login success
   final bool isAuthenticated;
 
-  final String? errorMessage;
+  /// OTP request success
+  final bool isOtpSent;
 
+  final String? errorMessage;
   final String? successMessage;
 
   const LoginState({
-    this.phone = '',
+    this.identifier = '',
     this.password = '',
-    this.isValidPhone = false,
+    this.otp = '',
+    this.isValidIdentifier = false,
     this.isValidPassword = false,
+    this.isValidOtp = false,
     this.isLoading = false,
     this.isAuthenticated = false,
+    this.isOtpSent = false,
     this.errorMessage,
     this.successMessage,
   });
 
-  bool get canLogin =>
-      isValidPhone &&
-      isValidPassword &&
-      !isLoading;
+  bool get canLogin => isValidIdentifier && isValidPassword && !isLoading;
+
+  bool get canRequestOtp => isValidIdentifier && !isLoading;
+
+  bool get canVerifyOtp => isValidIdentifier && isValidOtp && !isLoading;
 
   LoginState copyWith({
-    String? phone,
+    String? identifier,
     String? password,
-    bool? isValidPhone,
+    String? otp,
+
+    bool? isValidIdentifier,
     bool? isValidPassword,
+    bool? isValidOtp,
+
     bool? isLoading,
     bool? isAuthenticated,
+    bool? isOtpSent,
+
     String? errorMessage,
-    bool clearError = false,
     String? successMessage,
+
+    bool clearError = false,
     bool clearSuccess = false,
   }) {
     return LoginState(
-      phone: phone ?? this.phone,
-      password:
-          password ?? this.password,
-      isValidPhone:
-          isValidPhone ??
-          this.isValidPhone,
-      isValidPassword:
-          isValidPassword ??
-          this.isValidPassword,
-      isLoading:
-          isLoading ?? this.isLoading,
-      isAuthenticated:
-          isAuthenticated ??
-          this.isAuthenticated,
-      errorMessage: clearError
+      identifier: identifier ?? this.identifier,
+      password: password ?? this.password,
+      otp: otp ?? this.otp,
+
+      isValidIdentifier: isValidIdentifier ?? this.isValidIdentifier,
+
+      isValidPassword: isValidPassword ?? this.isValidPassword,
+
+      isValidOtp: isValidOtp ?? this.isValidOtp,
+
+      isLoading: isLoading ?? this.isLoading,
+
+      isAuthenticated: isAuthenticated ?? this.isAuthenticated,
+
+      isOtpSent: isOtpSent ?? this.isOtpSent,
+
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+
+      successMessage: clearSuccess
           ? null
-          : errorMessage ??
-                this.errorMessage,
-      successMessage:
-          clearSuccess
-          ? null
-          : successMessage ??
-                this.successMessage,
+          : successMessage ?? this.successMessage,
     );
   }
 
   @override
   List<Object?> get props => [
-        phone,
-        password,
-        isValidPhone,
-        isValidPassword,
-        isLoading,
-        isAuthenticated,
-        errorMessage,
-        successMessage,
-      ];
+    identifier,
+    password,
+    otp,
+    isValidIdentifier,
+    isValidPassword,
+    isValidOtp,
+    isLoading,
+    isAuthenticated,
+    isOtpSent,
+    errorMessage,
+    successMessage,
+  ];
 }

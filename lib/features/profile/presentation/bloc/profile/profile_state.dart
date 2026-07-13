@@ -15,6 +15,8 @@ class ProfileState extends Equatable {
 
   final List<ProfileMenuModel> logoutMenu;
 
+  final String? errorMessage;
+
   const ProfileState({
     this.isLoading = false,
     this.profile,
@@ -22,6 +24,7 @@ class ProfileState extends Equatable {
     this.accountMenus = const [],
     this.supportMenus = const [],
     this.logoutMenu = const [],
+    this.errorMessage,
   });
 
   ProfileState copyWith({
@@ -31,6 +34,8 @@ class ProfileState extends Equatable {
     List<ProfileMenuModel>? accountMenus,
     List<ProfileMenuModel>? supportMenus,
     List<ProfileMenuModel>? logoutMenu,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return ProfileState(
       isLoading: isLoading ?? this.isLoading,
@@ -39,6 +44,7 @@ class ProfileState extends Equatable {
       accountMenus: accountMenus ?? this.accountMenus,
       supportMenus: supportMenus ?? this.supportMenus,
       logoutMenu: logoutMenu ?? this.logoutMenu,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
   }
 
@@ -50,5 +56,6 @@ class ProfileState extends Equatable {
     accountMenus,
     supportMenus,
     logoutMenu,
+    errorMessage,
   ];
 }

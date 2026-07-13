@@ -22,7 +22,7 @@ class OtpState extends Equatable {
     this.successMessage,
   });
 
-  bool get isValidOtp => otp.length == 6;
+  bool get isValidOtp => otp.trim().length == 6;
 
   bool get canResendOtp => secondsRemaining == 0;
 
@@ -38,10 +38,15 @@ class OtpState extends Equatable {
   }) {
     return OtpState(
       otp: otp ?? this.otp,
+
       isLoading: isLoading ?? this.isLoading,
+
       isVerified: isVerified ?? this.isVerified,
+
       secondsRemaining: secondsRemaining ?? this.secondsRemaining,
+
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+
       successMessage: clearSuccess
           ? null
           : successMessage ?? this.successMessage,

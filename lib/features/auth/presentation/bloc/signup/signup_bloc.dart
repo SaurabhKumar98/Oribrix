@@ -89,76 +89,70 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       return;
     }
 
-    // if (!state.isValidFullName) {
-    //   emit(state.copyWith(errorMessage: 'Please enter valid full name.'));
-    //   return;
-    // }
+    if (!state.isValidFullName) {
+      emit(state.copyWith(errorMessage: 'Please enter valid full name.'));
+      return;
+    }
 
-    // if (!state.isValidPhone) {
-    //   emit(state.copyWith(errorMessage: 'Please enter valid mobile number.'));
-    //   return;
-    // }
+    if (!state.isValidPhone) {
+      emit(state.copyWith(errorMessage: 'Please enter valid mobile number.'));
+      return;
+    }
 
-    // if (!state.isValidEmail) {
-    //   emit(state.copyWith(errorMessage: 'Please enter valid email address.'));
-    //   return;
-    // }
+    if (!state.isValidEmail) {
+      emit(state.copyWith(errorMessage: 'Please enter valid email address.'));
+      return;
+    }
 
-    // if (!state.isValidPassword) {
-    //   emit(
-    //     state.copyWith(
-    //       errorMessage: 'Password must contain minimum 6 characters.',
-    //     ),
-    //   );
-    //   return;
-    // }
+    if (!state.isValidPassword) {
+      emit(
+        state.copyWith(
+          errorMessage: 'Password must contain minimum 6 characters.',
+        ),
+      );
+      return;
+    }
 
-    // if (!state.isValidPincode) {
-    //   emit(state.copyWith(errorMessage: 'Please enter valid pincode.'));
-    //   return;
-    // }
+    if (!state.isValidPincode) {
+      emit(state.copyWith(errorMessage: 'Please enter valid pincode.'));
+      return;
+    }
 
-    // if (!state.acceptTerms) {
-    //   emit(
-    //     state.copyWith(errorMessage: 'Please accept Terms & Privacy Policy.'),
-    //   );
-    //   return;
-    // }
+    if (!state.acceptTerms) {
+      emit(
+        state.copyWith(errorMessage: 'Please accept Terms & Privacy Policy.'),
+      );
+      return;
+    }
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    // final result = await authRepository.signup(
-    //   fullName: state.fullName,
-    //   phone: state.phone,
-    //   email: state.email,
-    //   password: state.password,
-    //   pincode: state.pincode,
-    // );
-
-    // if (result.isSuccess && result.data != null) {
-    // final response = result.data!;
-
-    // await AppPreferences.saveSession(
-    //   accessToken: response.accessToken ?? '',
-    //   refreshToken: response.refreshToken ?? '',
-    //   userId: response.userId ?? '',
-    // );
-
-    emit(
-      state.copyWith(
-        isLoading: false,
-        isSuccess: true,
-        successMessage: "response.message",
-      ),
+    final result = await authRepository.signup(
+      fullName: state.fullName,
+      phone: state.phone,
+      email: state.email,
+      password: state.password,
+      pincode: state.pincode,
     );
-    // } else {
-    //   emit(
-    //     state.copyWith(
-    //       isLoading: false,
-    //       errorMessage: result.error ?? 'Signup failed.',
-    //     ),
-    //   );
-    // }
+
+    if (result.isSuccess && result.data != null) {
+      final response = result.data!;
+
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isSuccess: true,
+          successMessage: response.message,
+        ),
+      );
+    } else {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          errorMessage: result.error ?? 'Signup failed.',
+        ),
+      );
+    }
   }
 
   void _onMessagesCleared(

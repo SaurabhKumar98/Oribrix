@@ -3,7 +3,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
-import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/features/home/domain/repository/notifications/notifications_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/notifications/notifications_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/notifications/notifications_event.dart';

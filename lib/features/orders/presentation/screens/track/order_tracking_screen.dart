@@ -118,7 +118,7 @@ class _OrderTrackingView extends StatelessWidget {
                           SizedBox(width: context.wp(2)),
 
                           Text(
-                            "WhatsApp",
+                            "Get in Touch",
 
                             style: TextStyle(
                               fontSize: context.sp(15),

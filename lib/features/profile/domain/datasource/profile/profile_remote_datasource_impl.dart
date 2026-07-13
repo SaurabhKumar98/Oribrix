@@ -1,23 +1,28 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
+import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_menu_model.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 
-class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
+class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
+    implements ProfileRemoteDatasource {
+  final Dio dio;
+
+  ProfileRemoteDatasourceImpl(this.dio);
+
   @override
   Future<ProfileModel> getProfile() async {
-    return const ProfileModel(
-      image: 'assets/images/home.jpg',
-      username: '@rameshk_acme',
-      name: 'Ramesh',
-      tier: 'Gold Tier',
-      joinedYear: '2024',
-      orders: 42,
-      sites: 4,
-      oneTap: 8,
-      description:
-          'Civil contractor running multi-site projects across Whitefield & KR Puram.',
-    );
+    try {
+      final response = await dio.get(ApiConstants.profile);
+
+      final data = validateResponse(response);
+      debugPrint(data.toString());
+      return ProfileModel.fromJson(data['data']);
+    } catch (e) {
+      handleError(e);
+    }
   }
 
   @override
@@ -26,13 +31,13 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
       ProfileMenuModel(
         icon: Icons.business_center_outlined,
         title: 'Projects & sites',
-        subtitle: '3 Active',
+        subtitle: '',
       ),
 
       ProfileMenuModel(
         icon: Icons.groups_2_outlined,
         title: 'Team & approvals',
-        subtitle: '2 pending',
+        subtitle: '',
       ),
 
       ProfileMenuModel(
@@ -62,6 +67,12 @@ class ProfileRemoteDatasourceImpl implements ProfileRemoteDatasource {
         icon: Icons.card_giftcard_outlined,
         title: 'Refer & Earn',
         subtitle: '₹500 per converted invite',
+      ),
+
+      ProfileMenuModel(
+        icon: Icons.card_giftcard_outlined,
+        title: 'Claim Vouchers',
+        subtitle: '',
       ),
     ];
   }

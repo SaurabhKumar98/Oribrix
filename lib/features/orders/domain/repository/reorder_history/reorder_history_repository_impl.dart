@@ -1,6 +1,6 @@
-import 'package:housizy/features/home/domain/datasource/reorder_history/reorder_history_remote_datasource.dart';
-import 'package:housizy/features/home/domain/models/reorder_history/reorder_order_model.dart';
-import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository.dart';
+import 'package:housizy/features/orders/domain/datasource/reorder_history/reorder_history_remote_datasource.dart';
+import 'package:housizy/features/orders/domain/models/reorder_history/reorder_order_model.dart';
+import 'package:housizy/features/orders/domain/repository/reorder_history/reorder_history_repository.dart';
 
 class ReorderHistoryRepositoryImpl implements ReorderHistoryRepository {
   final ReorderHistoryRemoteDatasource remoteDatasource;

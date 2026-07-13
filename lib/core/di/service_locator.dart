@@ -32,17 +32,17 @@ import 'package:housizy/features/home/domain/datasource/home/home_remote_datasou
 import 'package:housizy/features/home/domain/datasource/home/home_remote_datasource_impl.dart';
 import 'package:housizy/features/home/domain/datasource/notifications/notifications_remote_datasource.dart';
 import 'package:housizy/features/home/domain/datasource/notifications/notifications_remote_datasource_impl.dart';
-import 'package:housizy/features/home/domain/datasource/reorder_history/reorder_history_remote_datasource.dart';
-import 'package:housizy/features/home/domain/datasource/reorder_history/reorder_history_remote_datasource_impl.dart';
+import 'package:housizy/features/orders/domain/datasource/reorder_history/reorder_history_remote_datasource.dart';
+import 'package:housizy/features/orders/domain/datasource/reorder_history/reorder_history_remote_datasource_impl.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository_impl.dart';
 import 'package:housizy/features/home/domain/repository/notifications/notifications_repository.dart';
 import 'package:housizy/features/home/domain/repository/notifications/notifications_repository_impl.dart';
-import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository.dart';
-import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository_impl.dart';
+import 'package:housizy/features/orders/domain/repository/reorder_history/reorder_history_repository.dart';
+import 'package:housizy/features/orders/domain/repository/reorder_history/reorder_history_repository_impl.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/notifications/notifications_bloc.dart';
-import 'package:housizy/features/home/presentation/bloc/reorder_history/reorder_history_bloc.dart';
+import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_bloc.dart';
 import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource.dart';
 import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource_impl.dart';
 import 'package:housizy/features/orders/domain/datasource/orders/orders_remote_datasource.dart';
@@ -91,6 +91,7 @@ import 'package:housizy/features/profile/domain/repository/rfq/rfq_repository_im
 import 'package:housizy/features/profile/domain/repository/team_approvals/team_repository.dart';
 import 'package:housizy/features/profile/domain/repository/team_approvals/team_repository_impl.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/claim_voucher/claim_voucher_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/gst/gst_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
@@ -123,6 +124,7 @@ Future<void> setupServiceLocator() async {
   await registerAddressPincode();
   await registerGstBilling();
   await registerReferEarn();
+  await registerClaimVoucher();
   await registerReturnClaim();
   await registerLogout();
 
@@ -219,14 +221,14 @@ Future<void> _registerOrders() async {
 
 Future<void> _registerProfile() async {
   sl.registerLazySingleton<ProfileRemoteDatasource>(
-    () => ProfileRemoteDatasourceImpl(),
+    () => ProfileRemoteDatasourceImpl(sl()),
   );
 
   sl.registerLazySingleton<ProfileRepository>(
     () => ProfileRepositoryImpl(sl<ProfileRemoteDatasource>()),
   );
 
-  sl.registerFactory(() => ProfileBloc(sl<ProfileRepository>()));
+  sl.registerFactory<ProfileBloc>(() => ProfileBloc(sl<ProfileRepository>()));
 }
 
 Future<void> registerProjectsAndSites() async {
@@ -295,6 +297,10 @@ Future<void> registerReferEarn() async {
   );
 
   sl.registerFactory(() => ReferEarnBloc(sl<ReferEarnRepository>()));
+}
+
+Future<void> registerClaimVoucher() async {
+  sl.registerFactory<ClaimVoucherBloc>(() => ClaimVoucherBloc());
 }
 
 Future<void> registerReturnClaim() async {

@@ -43,6 +43,9 @@ class AppRoutes {
   static const referEarn = "/refer-earn";
   static const referEarnName = 'refer-earn';
 
+  static const String claimVoucher = '/claim-voucher';
+  static const String claimVoucherName = 'claim-voucher';
+
   static const returnClaim = '/return-claim';
   static const returnClaimName = 'return-claim';
 

@@ -1,7 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/features/home/domain/repository/reorder_history/reorder_history_repository.dart';
-import 'package:housizy/features/home/presentation/bloc/reorder_history/reorder_history_event.dart';
-import 'package:housizy/features/home/presentation/bloc/reorder_history/reorder_history_state.dart';
+import 'package:housizy/features/orders/domain/repository/reorder_history/reorder_history_repository.dart';
+import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_event.dart';
+import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_state.dart';
 
 class ReorderHistoryBloc
     extends Bloc<ReorderHistoryEvent, ReorderHistoryState> {

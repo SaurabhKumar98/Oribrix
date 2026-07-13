@@ -17,12 +17,12 @@ class OtpChanged extends OtpEvent {
 }
 
 class OtpSubmitted extends OtpEvent {
-  final String phone;
+  final String identifier;
 
-  const OtpSubmitted({required this.phone});
+  const OtpSubmitted({required this.identifier});
 
   @override
-  List<Object?> get props => [phone];
+  List<Object?> get props => [identifier];
 }
 
 class OtpTimerTicked extends OtpEvent {
@@ -30,12 +30,12 @@ class OtpTimerTicked extends OtpEvent {
 }
 
 class OtpResendRequested extends OtpEvent {
-  final String phone;
+  final String identifier;
 
-  const OtpResendRequested({required this.phone});
+  const OtpResendRequested({required this.identifier});
 
   @override
-  List<Object?> get props => [phone];
+  List<Object?> get props => [identifier];
 }
 
 class OtpMessagesCleared extends OtpEvent {

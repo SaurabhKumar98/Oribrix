@@ -6,13 +6,16 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/widget/app_logo.dart';
+import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/profile/edit_profile_bottomsheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/info_tile.dart';
 import 'package:housizy/features/profile/presentation/widgets/logout/logout_bottomsheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/menu_container.dart';
+import 'package:housizy/features/profile/presentation/widgets/profile/profile_image_picker_dialog.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -35,13 +38,20 @@ class _ProfileView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
-        if (state.profile == null) {
+        if (state.isLoading) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        final profile = state.profile!;
+        final profile =
+            state.profile ??
+            const ProfileModel(
+              name: "Not found",
+              photo: "",
+              email: "Not Found",
+              mobile: "Not Found",
+            );
 
         return Scaffold(
           backgroundColor: const Color(0xFFF8F8F8),
@@ -75,8 +85,8 @@ class _ProfileView extends StatelessWidget {
                   Container(
                     width: double.infinity,
                     padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(5),
-                      vertical: context.hp(3),
+                      horizontal: context.wp(3),
+                      vertical: context.hp(2),
                     ),
 
                     decoration: BoxDecoration(
@@ -88,18 +98,52 @@ class _ProfileView extends StatelessWidget {
                         color: const Color(0xFFEAEAEA),
                         width: 1.5,
                       ),
-
-                      // boxShadow: [
-                      //   BoxShadow(
-                      //     color: Colors.black.withValues(alpha: 0.03),
-                      //     blurRadius: 18,
-                      //     offset: const Offset(0, 8),
-                      //   ),
-                      // ],
                     ),
 
                     child: Column(
                       children: [
+                        Align(
+                          alignment: Alignment.topRight,
+                          child: GestureDetector(
+                            onTap: () {
+                              showEditProfileDialog(
+                                context,
+                                name: profile.name,
+                                email: profile.email,
+                              );
+                            },
+                            child: Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(2),
+                                vertical: context.hp(0.5),
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(10),
+                                ),
+                                color: AppColors.primary,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.edit,
+                                    color: AppColors.white,
+                                    size: context.radius(15),
+                                  ),
+                                  SizedBox(width: context.wp(1)),
+                                  Text(
+                                    "Edit",
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
                         Stack(
                           children: [
                             Container(
@@ -116,7 +160,17 @@ class _ProfileView extends StatelessWidget {
 
                               child: CircleAvatar(
                                 radius: context.wp(14),
-                                backgroundImage: AssetImage(profile.image),
+                                backgroundColor: Colors.grey.shade200,
+                                backgroundImage: profile.photo.isNotEmpty
+                                    ? NetworkImage(profile.photo)
+                                    : null,
+                                child: profile.photo.isEmpty
+                                    ? Icon(
+                                        Icons.person,
+                                        size: context.sp(40),
+                                        color: Colors.grey,
+                                      )
+                                    : null,
                               ),
                             ),
 
@@ -124,33 +178,41 @@ class _ProfileView extends StatelessWidget {
                               bottom: 0,
                               right: 0,
 
-                              child: Container(
-                                padding: EdgeInsets.all(context.wp(2.2)),
+                              child: GestureDetector(
+                                onTap: () {
+                                  showProfileImageDialog(
+                                    context,
+                                    profile.photo,
+                                  );
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.all(context.wp(2.2)),
 
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF12A8F4),
-                                  shape: BoxShape.circle,
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFF12A8F4),
+                                    shape: BoxShape.circle,
 
-                                  border: Border.all(
-                                    color: Colors.white,
-                                    width: 3,
+                                    border: Border.all(
+                                      color: Colors.white,
+                                      width: 3,
+                                    ),
+
+                                    boxShadow: [
+                                      BoxShadow(
+                                        color: Colors.black.withValues(
+                                          alpha: 0.08,
+                                        ),
+                                        blurRadius: 10,
+                                        offset: const Offset(0, 4),
+                                      ),
+                                    ],
                                   ),
 
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.08,
-                                      ),
-                                      blurRadius: 10,
-                                      offset: const Offset(0, 4),
-                                    ),
-                                  ],
-                                ),
-
-                                child: Icon(
-                                  Icons.camera_alt_rounded,
-                                  color: Colors.white,
-                                  size: context.sp(16),
+                                  child: Icon(
+                                    Icons.camera_alt_rounded,
+                                    color: Colors.white,
+                                    size: context.sp(16),
+                                  ),
                                 ),
                               ),
                             ),
@@ -169,17 +231,7 @@ class _ProfileView extends StatelessWidget {
                           ),
                         ),
 
-                        // SizedBox(height: context.hp(0.7)),
-
-                        // Text(
-                        //   profile.username,
-                        //   style: TextStyle(
-                        //     fontSize: context.sp(14),
-                        //     fontWeight: FontWeight.w500,
-                        //     color: const Color(0xFF8A8A8A),
-                        //   ),
-                        // ),
-                        SizedBox(height: context.hp(2.2)),
+                        SizedBox(height: context.hp(1)),
 
                         Wrap(
                           alignment: WrapAlignment.center,
@@ -187,48 +239,6 @@ class _ProfileView extends StatelessWidget {
                           runSpacing: context.hp(1),
 
                           children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4),
-                                vertical: context.hp(0.9),
-                              ),
-
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF4EC),
-
-                                borderRadius: BorderRadius.circular(
-                                  context.radius(40),
-                                ),
-
-                                border: Border.all(
-                                  color: const Color(0xFFFFDFC2),
-                                ),
-                              ),
-
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-
-                                children: [
-                                  Icon(
-                                    Icons.workspace_premium_rounded,
-                                    color: const Color(0xFFFF8A00),
-                                    size: context.sp(17),
-                                  ),
-
-                                  SizedBox(width: context.wp(1.5)),
-
-                                  Text(
-                                    profile.tier,
-                                    style: TextStyle(
-                                      color: const Color(0xFFFF8A00),
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: context.sp(13.5),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
                             Container(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(4),
@@ -272,20 +282,6 @@ class _ProfileView extends StatelessWidget {
                             ),
                           ],
                         ),
-
-                        // SizedBox(height: context.hp(2.5)),
-
-                        // Text(
-                        //   profile.description,
-                        //   textAlign: TextAlign.center,
-
-                        //   style: TextStyle(
-                        //     fontSize: context.sp(14),
-                        //     height: 1.6,
-                        //     color: const Color(0xFF6F6F6F),
-                        //     fontWeight: FontWeight.w500,
-                        //   ),
-                        // ),
                       ],
                     ),
                   ),
@@ -309,7 +305,7 @@ class _ProfileView extends StatelessWidget {
                         context,
                         icon: Icons.email_outlined,
                         title: 'E-mail',
-                        value: 'ramesh@acme.in',
+                        value: profile.email,
                         valueColor: AppColors.primary,
                       ),
 
@@ -319,7 +315,7 @@ class _ProfileView extends StatelessWidget {
                         context,
                         icon: Icons.phone_outlined,
                         title: 'Phone',
-                        value: '+91 98xxxxxx12',
+                        value: profile.mobile,
                       ),
                     ],
                   ),
@@ -383,6 +379,9 @@ class _ProfileView extends StatelessWidget {
 
                       if (menu.title == 'Refer & Earn') {
                         context.push(AppRoutes.referEarn);
+                      }
+                      if (menu.title == 'Claim Vouchers') {
+                        context.push(AppRoutes.claimVoucher);
                       }
                     },
                   ),

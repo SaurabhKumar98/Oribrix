@@ -1,10 +1,10 @@
 class VerifyOtpRequestModel {
-  final String phone;
+  final String identifier;
   final String otp;
 
-  const VerifyOtpRequestModel({required this.phone, required this.otp});
+  const VerifyOtpRequestModel({required this.identifier, required this.otp});
 
   Map<String, dynamic> toJson() {
-    return {'phone': phone, 'otp': otp};
+    return {"identifier": identifier, "otp": otp};
   }
 }

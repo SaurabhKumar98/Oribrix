@@ -28,7 +28,7 @@ class AppBackButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final buttonSize = size ?? context.wp(11);
+    final buttonSize = size ?? context.wp(12);
     final buttonIconSize = iconSize ?? context.sp(18);
 
     return GestureDetector(
@@ -46,12 +46,11 @@ class AppBackButton extends StatelessWidget {
 
         decoration: BoxDecoration(
           color: backgroundColor,
-
-          borderRadius: BorderRadius.circular(buttonSize / 2),
+          shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.2),
-              offset: Offset(0, 4),
+              color: AppColors.primary.withValues(alpha: 0.3),
+              offset: Offset(0, 0),
               blurRadius: 10,
             ),
           ],

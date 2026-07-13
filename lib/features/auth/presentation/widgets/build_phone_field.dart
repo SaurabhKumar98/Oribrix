@@ -4,12 +4,17 @@ import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 
-Widget buildPhoneField(BuildContext context) {
+Widget buildPhoneField(
+  BuildContext context, {
+  Key? key,
+  bool showSendOtp = false,
+}) {
   return Container(
-    key: const ValueKey('phone'),
+    key: key,
     height: context.hp(6.6),
-    padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
+    padding: EdgeInsets.only(left: context.wp(5), right: context.wp(2)),
     decoration: BoxDecoration(
       color: Colors.white,
       borderRadius: BorderRadius.circular(context.radius(40)),
@@ -18,54 +23,78 @@ Widget buildPhoneField(BuildContext context) {
     child: Row(
       children: [
         Text(
-          '+91',
+          "+91",
           style: TextStyle(
-            fontSize: context.sp(16),
+            fontSize: context.sp(15),
             fontWeight: FontWeight.w600,
-            color: const Color(0xFF8F8F8F),
           ),
         ),
 
-        SizedBox(width: context.wp(3)),
-
-        Container(
-          width: 1,
-          height: context.hp(2.2),
-          color: const Color(0xFFE5E5E5),
-        ),
-
-        SizedBox(width: context.wp(3)),
+        SizedBox(width: context.wp(2.5)),
 
         Expanded(
           child: TextField(
+            maxLength: 10,
             keyboardType: TextInputType.phone,
             cursorColor: AppColors.primary,
-            style: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w500,
-              color: const Color(0xFF1D1D1D),
-            ),
-            decoration: InputDecoration(
-              hintText: 'Enter Mobile Number',
-              hintStyle: TextStyle(
-                fontSize: context.sp(15),
-                fontWeight: FontWeight.w500,
-                color: AppColors.hintText,
-              ),
+            decoration: const InputDecoration(
+              counterText: "",
+              hintText: "Enter mobile number",
               border: InputBorder.none,
               enabledBorder: InputBorder.none,
               focusedBorder: InputBorder.none,
               disabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              isCollapsed: true,
-              contentPadding: EdgeInsets.zero,
             ),
             onChanged: (value) {
-              context.read<LoginBloc>().add(LoginPhoneChanged(value));
+              context.read<LoginBloc>().add(LoginIdentifierChanged(value));
             },
           ),
         ),
+
+        if (showSendOtp)
+          BlocBuilder<LoginBloc, LoginState>(
+            buildWhen: (previous, current) =>
+                previous.isLoading != current.isLoading,
+            builder: (context, state) {
+              return GestureDetector(
+                onTap: state.isLoading
+                    ? null
+                    : () {
+                        context.read<LoginBloc>().add(
+                          const LoginWithOtpSubmitted(),
+                        );
+                      },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 250),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.wp(3),
+                    vertical: context.hp(.8),
+                  ),
+                  decoration: BoxDecoration(
+                    color: AppColors.primary,
+                    borderRadius: BorderRadius.circular(context.radius(20)),
+                  ),
+                  child: state.isLoading
+                      ? SizedBox(
+                          width: context.sp(16),
+                          height: context.sp(16),
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Text(
+                          "Send OTP",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                            fontSize: context.sp(12),
+                          ),
+                        ),
+                ),
+              );
+            },
+          ),
       ],
     ),
   );

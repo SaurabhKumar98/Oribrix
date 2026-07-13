@@ -41,45 +41,16 @@ class _HomeView extends StatelessWidget {
           floatingActionButton: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              InkWell(
-                onTap: () {
-                  context.push(AppRoutes.reorderHistory);
-                },
-                child: Container(
-                  width: context.wp(14),
-                  height: context.wp(14),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary,
-                    border: Border.all(color: AppColors.white, width: 2),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.25),
-                        blurRadius: 12,
-                        offset: const Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Icon(
-                    Icons.refresh_rounded,
-                    color: Colors.white,
-                    size: context.sp(25),
-                  ),
-                ),
-              ),
-
-              SizedBox(height: context.hp(1.5)),
-
               Container(
-                width: context.wp(14),
-                height: context.wp(14),
+                width: context.wp(13),
+                height: context.wp(13),
                 decoration: BoxDecoration(
                   color: const Color(0xFF25D366),
                   shape: BoxShape.circle,
                   border: Border.all(color: AppColors.white, width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFF25D366).withValues(alpha: 0.25),
+                      color: AppColors.primary.withValues(alpha: 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -174,9 +145,9 @@ class _HomeView extends StatelessWidget {
                   orderDeliveryCard(context),
                   SizedBox(height: context.hp(2)),
                   InkWell(
-                    onTap: () {
-                      context.push(AppRoutes.rfq);
-                    },
+                    // onTap: () {
+                    //   context.push(AppRoutes.rfq);
+                    // },
                     child: Container(
                       width: double.infinity,
                       padding: EdgeInsets.symmetric(
@@ -234,29 +205,29 @@ class _HomeView extends StatelessWidget {
                             ),
                           ),
 
-                          Container(
-                            width: context.wp(10),
-                            height: context.wp(10),
+                          // Container(
+                          //   width: context.wp(10),
+                          //   height: context.wp(10),
 
-                            decoration: BoxDecoration(
-                              color: AppColors.primary,
+                          //   decoration: BoxDecoration(
+                          //     color: AppColors.primary,
 
-                              shape: BoxShape.circle,
-                              boxShadow: [
-                                BoxShadow(
-                                  offset: Offset(0, 0),
-                                  color: AppColors.white.withValues(alpha: 0.3),
-                                  blurRadius: 10,
-                                ),
-                              ],
-                            ),
+                          //     shape: BoxShape.circle,
+                          //     boxShadow: [
+                          //       BoxShadow(
+                          //         offset: Offset(0, 0),
+                          //         color: AppColors.white.withValues(alpha: 0.3),
+                          //         blurRadius: 10,
+                          //       ),
+                          //     ],
+                          //   ),
 
-                            child: Icon(
-                              Icons.arrow_forward_ios_rounded,
-                              color: AppColors.white,
-                              size: context.sp(17),
-                            ),
-                          ),
+                          //   child: Icon(
+                          //     Icons.arrow_forward_ios_rounded,
+                          //     color: AppColors.white,
+                          //     size: context.sp(17),
+                          //   ),
+                          // ),
                         ],
                       ),
                     ),

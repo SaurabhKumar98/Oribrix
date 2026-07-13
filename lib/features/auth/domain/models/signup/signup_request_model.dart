@@ -15,8 +15,8 @@ class SignupRequestModel {
 
   Map<String, dynamic> toJson() {
     return {
-      'full_name': fullName,
-      'phone': phone,
+      'fullName': fullName,
+      'mobile': phone,
       'email': email,
       'password': password,
       'pincode': pincode,
