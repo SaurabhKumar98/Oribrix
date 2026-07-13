@@ -2,6 +2,7 @@ import 'package:get_it/get_it.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/network/network_client.dart';
 import 'package:housizy/core/session/session_manager.dart';
+import 'package:housizy/core/shared/cubits/session/session_service.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource_impl.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
@@ -144,6 +145,7 @@ Future<void> _registerCore() async {
   sl.registerLazySingleton<NetworkClient>(
     () => NetworkClient(sl<SessionManager>()),
   );
+  sl.registerLazySingleton<SessionService>(() => SessionService());
 }
 
 Future<void> _registerAuth() async {
