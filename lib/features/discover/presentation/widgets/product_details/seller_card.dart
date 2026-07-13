@@ -1,0 +1,78 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/app_colors.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
+import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
+
+class SellerCard extends StatelessWidget {
+  const SellerCard({super.key});
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+      builder: (context, state) {
+        final seller = state.product!.seller;
+        return Container(
+          padding: EdgeInsets.all(context.wp(4)),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(context.radius(26)),
+            boxShadow: [
+              BoxShadow(
+                color: AppColors.primary.withValues(alpha: 0.25),
+                offset: Offset(0, 4),
+                blurRadius: 10,
+              ),
+            ],
+          ),
+          child: Row(
+            children: [
+              Container(
+                width: context.wp(14),
+                height: context.wp(14),
+                decoration: const BoxDecoration(
+                  color: Colors.black,
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(Icons.storefront, color: Colors.white),
+              ),
+              SizedBox(width: context.wp(3)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'SOLD BY',
+                      style: TextStyle(
+                        fontSize: context.sp(11),
+                        fontWeight: FontWeight.w700,
+                        color: Colors.grey.shade500,
+                      ),
+                    ),
+                    SizedBox(height: context.hp(0.3)),
+                    Text(
+                      seller.name,
+                      style: TextStyle(
+                        fontSize: context.sp(20),
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    SizedBox(height: context.hp(0.4)),
+                    Text(
+                      '${seller.verified} · ${seller.rating}★ · ${seller.onTime}',
+                      style: TextStyle(
+                        fontSize: context.sp(13),
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(Icons.chevron_right, color: Colors.grey.shade500),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}

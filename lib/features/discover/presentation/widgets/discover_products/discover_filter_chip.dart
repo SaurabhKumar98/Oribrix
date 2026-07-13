@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
+
+Widget discoverFilterChip(
+  BuildContext context, {
+  required String title,
+  required bool selected,
+}) {
+  return Container(
+    padding: EdgeInsets.symmetric(
+      horizontal: context.wp(4),
+      vertical: context.hp(0.9),
+    ),
+    decoration: BoxDecoration(
+      color: selected ? const Color(0xFF11A8FD) : Colors.white,
+      borderRadius: BorderRadius.circular(context.radius(30)),
+      border: Border.all(color: const Color(0xFFE4E4E4)),
+    ),
+    child: Text(
+      title,
+      style: TextStyle(
+        fontSize: context.sp(13),
+        fontWeight: FontWeight.w600,
+        color: selected ? Colors.white : Colors.black,
+      ),
+    ),
+  );
+}

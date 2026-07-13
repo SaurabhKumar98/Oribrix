@@ -1,41 +1,24 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_assets.dart';
-import 'app_svg.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
 
 class AppLogo extends StatelessWidget {
-  final double size;
+  final double? size;
 
-  final bool showShadow;
+  final BorderRadius? borderRadius;
 
-  final EdgeInsetsGeometry? padding;
-
-  const AppLogo({
-    super.key,
-    this.size = 90,
-    this.showShadow = true,
-    this.padding,
-  });
+  const AppLogo({super.key, this.size, this.borderRadius});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      padding: padding ?? const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        boxShadow: showShadow
-            ? [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.08),
-                  blurRadius: 24,
-                  offset: const Offset(0, 8),
-                ),
-              ]
-            : null,
+    return SizedBox(
+      width: context.wp(10),
+      height: context.wp(10),
+
+      child: ClipRRect(
+        borderRadius: borderRadius ?? BorderRadius.circular(30),
+
+        child: Image.asset("assets/images/appsymbol.png", fit: BoxFit.contain),
       ),
-      child: const AppSvg(asset: AppAssets.logo),
     );
   }
 }

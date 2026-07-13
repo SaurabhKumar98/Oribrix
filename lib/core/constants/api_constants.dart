@@ -1,6 +1,20 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'https://api.housizy.com/api/v1';
-  static const String login = '/api/login';
+  static const String baseUrl = 'https://verceloribrixbackend.onrender.com';
+  //Signup
+  static const String signup = '/api/auth/register';
+  static const String verifyOtp = "/api/auth/verify-otp";
+  //Login
+  static const String login = '/api/auth/customer-login';
+  static const String sendOTP = '/api/auth/send-otp';
+  //Profile
+  static const String profile = '/api/customer/v1/profile';
+
+  //Projects & Sites
+  static const String addSite = "/api/customer/v1/add-sites";
+  static const String projectsAndSites = "/api/customer/v1/display-sites";
+
+  static const String home = '/home';
+  static const String discover = '/discover';
 }

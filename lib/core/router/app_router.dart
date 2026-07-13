@@ -1,18 +1,50 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/navigator_key.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/features/auth/presentation/bloc/login_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_bloc.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/screens/login_screen.dart';
+import 'package:housizy/features/auth/presentation/screens/otp_screen.dart';
+import 'package:housizy/features/auth/presentation/screens/signup_screen.dart';
+import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
+import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/track/order_tracking_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/add_address_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/address_pincodes_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/gst/gst_billing_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
+import 'package:housizy/features/setup_account/presentation/screens/setup_account_screen.dart';
+import 'package:housizy/features/splash/presentation/splash_screen.dart';
 
 class AppRouter {
   AppRouter._();
 
   static final GoRouter router = GoRouter(
+    navigatorKey: navigatorKey,
     initialLocation: AppRoutes.onboarding,
 
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        name: AppRoutes.splashName,
+        builder: (context, state) {
+          return const SplashScreen();
+        },
+      ),
       GoRoute(
         path: AppRoutes.onboarding,
         name: AppRoutes.onboardingName,
@@ -28,6 +60,161 @@ class AppRouter {
             create: (_) => sl<LoginBloc>(),
             child: const LoginScreen(),
           );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.signup,
+        name: AppRoutes.signupName,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (_) => sl<SignupBloc>(),
+            child: const SignupScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.otp,
+        name: AppRoutes.otpName,
+        builder: (context, state) {
+          final phone = state.extra as String? ?? '';
+
+          return BlocProvider(
+            create: (_) => sl<OtpBloc>(),
+            child: OtpScreen(identifier: phone),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.setupAccount,
+        name: AppRoutes.setupAccountName,
+        builder: (_, state) => const SetupAccountScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.dashboard,
+        name: AppRoutes.dashboardName,
+        builder: (context, state) {
+          final index = state.extra as int? ?? 0;
+
+          return BlocProvider(
+            create: (_) => DashboardCubit(),
+            child: DashboardScreen(initialIndex: index),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.projectsAndSites,
+        name: AppRoutes.projectsAndSitesName,
+        builder: (context, state) {
+          return const ProjectsAndSitesScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.teamAndApprovals,
+        name: AppRoutes.teamAndApprovalsName,
+        builder: (context, state) {
+          return const TeamAndApprovalsScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rfq,
+        name: AppRoutes.rfqName,
+        builder: (context, state) {
+          return const RequestQuoteScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.addressPincodes,
+        name: AppRoutes.addressPincodesName,
+        builder: (context, state) {
+          return const AddressPincodesScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.addAddress,
+        name: AppRoutes.addAddressName,
+        builder: (context, state) => const AddAddressScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.gstBilling,
+        name: AppRoutes.gstBillingName,
+        builder: (context, state) {
+          return const GstBillingScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.referEarn,
+        name: AppRoutes.referEarnName,
+        builder: (context, state) {
+          return const ReferEarnScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.claimVoucher,
+        name: AppRoutes.claimVoucherName,
+        builder: (context, state) => const ClaimVoucherScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.returnClaim,
+        name: AppRoutes.returnClaimName,
+        builder: (context, state) {
+          return const ReturnClaimScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.orderTracking,
+        name: AppRoutes.orderTrackingName,
+        builder: (context, state) {
+          final orderId = state.extra as String? ?? '';
+          return OrderTrackingScreen(orderId: orderId);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.deliveredOrder,
+        name: AppRoutes.deliveredOrderName,
+        builder: (context, state) {
+          final orderId = state.extra as String? ?? '';
+          return DeliveredOrderScreen(orderId: orderId);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.discoverProducts,
+        name: AppRoutes.discoverProductsName,
+        builder: (context, state) {
+          final data = state.extra as Map<String, dynamic>;
+
+          return DiscoverProductsScreen(
+            category: data['title'],
+            image: data['image'],
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.productDetails,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+          return ProductDetailsScreen(productName: extra['productName']);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.reorderHistory,
+        name: AppRoutes.reorderHistoryName,
+        builder: (context, state) {
+          return const ReorderHistoryScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.notifications,
+        name: AppRoutes.notificationsName,
+        builder: (context, state) {
+          return const NotificationsScreen();
         },
       ),
     ],
