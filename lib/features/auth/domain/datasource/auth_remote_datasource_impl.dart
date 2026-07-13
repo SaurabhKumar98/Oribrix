@@ -1,4 +1,3 @@
-import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
@@ -34,71 +33,43 @@ class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<SendLoginOtpResponseModel> sendLoginOtp({
     required SendLoginOtpRequestModel request,
   }) async {
-    try {
-      final response = await dio.post(
-        ApiConstants.sendOTP,
-        data: request.toJson(),
-      );
-
-      final data = validateResponse(response);
-
-      return SendLoginOtpResponseModel.fromJson(data);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.post(
+      url: ApiConstants.sendOTP,
+      data: request.toJson(),
+      parser: SendLoginOtpResponseModel.fromJson,
+    );
   }
 
   @override
   Future<LoginResponseModel> loginWithOtp({
     required LoginWithOtpRequestModel request,
   }) async {
-    try {
-      final response = await dio.post(
-        ApiConstants.login,
-        data: request.toJson(),
-      );
-
-      final data = validateResponse(response);
-
-      return LoginResponseModel.fromJson(data);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.post(
+      url: ApiConstants.login,
+      data: request.toJson(),
+      parser: LoginResponseModel.fromJson,
+    );
   }
 
   @override
   Future<SignupResponseModel> signup({
     required SignupRequestModel request,
   }) async {
-    try {
-      final response = await dio.post(
-        ApiConstants.signup,
-        data: request.toJson(),
-      );
-
-      final data = validateResponse(response);
-
-      return SignupResponseModel.fromJson(data);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.post(
+      url: ApiConstants.signup,
+      data: request.toJson(),
+      parser: SignupResponseModel.fromJson,
+    );
   }
 
   @override
   Future<VerifyOtpResponseModel> verifyOtp({
     required VerifyOtpRequestModel request,
   }) async {
-    try {
-      final response = await dio.post(
-        ApiConstants.verifyOtp,
-        data: request.toJson(),
-      );
-
-      final data = validateResponse(response);
-
-      return VerifyOtpResponseModel.fromJson(data);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.post(
+      url: ApiConstants.verifyOtp,
+      data: request.toJson(),
+      parser: VerifyOtpResponseModel.fromJson,
+    );
   }
 }
