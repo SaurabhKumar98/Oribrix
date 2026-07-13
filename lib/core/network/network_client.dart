@@ -1,10 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
-import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/api_constants.dart';
-import 'package:housizy/core/constants/navigator_key.dart';
-import 'package:housizy/core/network/network_error_handler.dart';
-import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/session/session_manager.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/utils/logger.dart';
@@ -16,13 +12,15 @@ class NetworkClient {
 
   bool _isHandlingSessionExpiry = false;
 
-  NetworkClient(this.sessionManager) {
+  NetworkClient(
+    this.sessionManager,
+  ) {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
-        connectTimeout: const Duration(seconds: 60),
-        receiveTimeout: const Duration(seconds: 60),
-        sendTimeout: const Duration(seconds: 60),
+        connectTimeout: const Duration(seconds: 30),
+        receiveTimeout: const Duration(seconds: 30),
+        sendTimeout: const Duration(seconds: 30),
         responseType: ResponseType.json,
         headers: const {
           'Accept': 'application/json',
@@ -36,9 +34,7 @@ class NetworkClient {
         onRequest: (options, handler) async {
           final token = AppPreferences.getAccessToken();
 
-          AppLogger.debug("Access Token : $token");
-
-          if (token != null && token.isNotEmpty) {
+          if (token != null && token.trim().isNotEmpty) {
             options.headers['Authorization'] = 'Bearer $token';
           }
 
@@ -53,14 +49,20 @@ class NetworkClient {
             }
 
             AppLogger.debug(
-              '[$requestId] REQUEST => '
-              '[${options.method}] '
-              '${options.baseUrl}${options.path}',
+              '[$requestId] REQUEST => [${options.method}] ${options.baseUrl}${options.path}',
             );
 
-            AppLogger.debug('[$requestId] HEADERS => $safeHeaders');
-            AppLogger.debug('[$requestId] QUERY => ${options.queryParameters}');
-            AppLogger.debug('[$requestId] BODY => ${options.data}');
+            AppLogger.debug(
+              '[$requestId] HEADERS => $safeHeaders',
+            );
+
+            AppLogger.debug(
+              '[$requestId] QUERY => ${options.queryParameters}',
+            );
+
+            AppLogger.debug(
+              '[$requestId] BODY => ${options.data}',
+            );
           }
 
           handler.next(options);
@@ -68,50 +70,54 @@ class NetworkClient {
 
         onResponse: (response, handler) {
           if (kDebugMode) {
-            final requestId = response.requestOptions.extra['requestId'];
+            final requestId =
+                response.requestOptions.extra['requestId'];
+
+            final responseData = response.data.toString();
 
             AppLogger.info(
-              '[$requestId] RESPONSE => '
-              '[${response.statusCode}] '
-              '${response.requestOptions.path}',
+              '[$requestId] RESPONSE => [${response.statusCode}] ${response.requestOptions.path}',
             );
 
-            AppLogger.debug('[$requestId] RESPONSE BODY => ${response.data}');
+            AppLogger.debug(
+              '[$requestId] DATA => ${responseData.length > 2000 ? '${responseData.substring(0, 2000)}...' : responseData}',
+            );
           }
 
           handler.next(response);
         },
 
-        onError: (DioException error, handler) async {
-          final requestId = error.requestOptions.extra['requestId'];
-
-          final networkError = NetworkErrorHandler.handle(error);
-
-          AppLogger.error('[$requestId] ${networkError.message}');
+        onError: (error, handler) async {
+          final requestId =
+              error.requestOptions.extra['requestId'];
 
           if (kDebugMode) {
-            AppLogger.debug(
-              '[$requestId] ERROR BODY => ${error.response?.data}',
+            AppLogger.error(
+              '[$requestId] ERROR => '
+              '[${error.requestOptions.method}] '
+              '${error.requestOptions.path} '
+              '[${error.response?.statusCode ?? 'NO_STATUS'}] '
+              '${error.message}',
+              error: error,
+              stackTrace: error.stackTrace,
             );
           }
 
-          if (error.response?.statusCode == 401 && !_isHandlingSessionExpiry) {
+          final statusCode = error.response?.statusCode;
+
+          if (statusCode == 401 &&
+              !_isHandlingSessionExpiry) {
             _isHandlingSessionExpiry = true;
 
-            AppLogger.debug("========== SESSION EXPIRED ==========");
-
-            await AppPreferences.clearSession();
-
-            await sessionManager.notifySessionExpired();
-
-            navigatorKey.currentContext?.go(AppRoutes.login);
-
-            // AppRouter.router.go(AppRoutes.login);
-
-            _isHandlingSessionExpiry = false;
+            try {
+              await AppPreferences.clearSession();
+              await sessionManager.notifySessionExpired();
+            } finally {
+              _isHandlingSessionExpiry = false;
+            }
           }
 
-          handler.reject(error);
+          handler.next(error);
         },
       ),
     );

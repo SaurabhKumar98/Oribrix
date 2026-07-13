@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
@@ -14,26 +15,19 @@ import 'package:housizy/features/auth/domain/models/signup/signup_response_model
 
 class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
     implements AuthRemoteDatasource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  AuthRemoteDatasourceImpl(this.dio);
+  AuthRemoteDatasourceImpl(this.apiClient);
 
   @override
   Future<LoginResponseModel> loginWithPassword({
     required LoginWithPasswordRequestModel request,
   }) async {
-    try {
-      final response = await dio.post(
-        ApiConstants.login,
-        data: request.toJson(),
-      );
-
-      final data = validateResponse(response);
-
-      return LoginResponseModel.fromJson(data);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.post(
+      url: ApiConstants.login,
+      data: request.toJson(),
+      parser: LoginResponseModel.fromJson,
+    );
   }
 
   @override

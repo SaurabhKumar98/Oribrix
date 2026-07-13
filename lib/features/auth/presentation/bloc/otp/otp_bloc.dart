@@ -7,9 +7,7 @@ import 'otp_state.dart';
 
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
   final AuthRepository authRepository;
-
   Timer? _timer;
-
   OtpBloc(this.authRepository) : super(const OtpState()) {
     on<OtpChanged>(_onOtpChanged);
 
