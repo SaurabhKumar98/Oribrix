@@ -15,11 +15,9 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
     on<LoginIdentifierChanged>(_onIdentifierChanged);
     on<LoginPasswordChanged>(_onPasswordChanged);
     on<LoginOtpChanged>(_onOtpChanged);
-
     on<LoginSubmitted>(_onPasswordLogin);
     on<LoginWithOtpSubmitted>(_onRequestOtp);
     on<VerifyLoginOtpSubmitted>(_onVerifyOtp);
-
     on<LoginMessagesCleared>(_onMessagesCleared);
   }
 
@@ -189,6 +187,7 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
         refreshToken: response.refreshToken ?? '',
         userId: response.userId ?? '',
       );
+
 
       emit(
         state.copyWith(
