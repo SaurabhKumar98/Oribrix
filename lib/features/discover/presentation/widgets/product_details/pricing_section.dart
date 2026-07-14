@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/quantity_selector.dart';
@@ -17,7 +17,7 @@ class PricingSection extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(context.wp(5)),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.15),
+            color: context.appTheme.primary.withValues(alpha: 0.15),
             borderRadius: BorderRadius.circular(context.radius(28)),
           ),
           child: Column(
@@ -28,7 +28,7 @@ class PricingSection extends StatelessWidget {
                 style: TextStyle(
                   fontSize: context.sp(13),
                   fontWeight: FontWeight.w600,
-                  color: Colors.grey.shade700,
+                  color: context.appTheme.textSecondary,
                 ),
               ),
               SizedBox(height: context.hp(1)),
@@ -44,14 +44,14 @@ class PricingSection extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(30),
                           fontWeight: FontWeight.w800,
-                          color: Colors.blue,
+                          color: context.appTheme.primary,
                         ),
                       ),
                       Text(
                         'per sqft',
                         style: TextStyle(
                           fontSize: context.sp(12),
-                          color: Colors.grey.shade700,
+                          color: context.appTheme.textSecondary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),

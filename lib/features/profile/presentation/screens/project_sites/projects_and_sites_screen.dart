@@ -4,10 +4,12 @@ import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/projects_sites/project_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/projects_sites/show_add_site_bottomsheet.dart';
 
 class ProjectsAndSitesScreen extends StatelessWidget {
@@ -28,125 +30,162 @@ class _ProjectsAndSitesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProjectsBloc, ProjectsState>(
+    return BlocConsumer<ProjectsBloc, ProjectsState>(
+      listener: (context, state) {
+        if (state.successMessage != null) {
+          AppToast.success(context, state.successMessage!);
+
+          context.read<ProjectsBloc>().add(const ClearProjectMessage());
+        }
+
+        if (state.errorMessage != null) {
+          AppToast.error(context, state.errorMessage!);
+
+          context.read<ProjectsBloc>().add(const ClearProjectMessage());
+        }
+      },
       builder: (context, state) {
-        return SafeArea(
-          top: false,
-          child: Scaffold(
-            backgroundColor: const Color(0xFFF8F8F8),
-          
-            appBar: AppAppBar(title: "Projects & Sites"),
-          
-            body: state.isLoading
-                ? const Center(child: CircularProgressIndicator())
-                : ListView(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(4),
-                      vertical: context.hp(1),
-                    ),
-                    children: [
-                      ...state.projects.map(
-                        (project) => Padding(
-                          padding: EdgeInsets.only(bottom: context.hp(1.5)),
-                          child: _projectCard(
-                            context,
-                            site: project.siteName,
-                            amount: project.amount,
-                            active: project.isActive,
+        return Stack(
+          children: [
+            SafeArea(
+              top: false,
+              child: Scaffold(
+                backgroundColor: const Color(0xFFF8F8F8),
+                appBar: AppAppBar(title: "Projects & Sites"),
+
+                body: state.isLoading
+                    ? const SizedBox.shrink()
+                    : state.projects.isEmpty
+                    ? _emptyView(context)
+                    : RefreshIndicator(
+                        onRefresh: () async {
+                          context.read<ProjectsBloc>().add(
+                            const RefreshProjects(),
+                          );
+                        },
+                        child: ListView.separated(
+                          physics: const AlwaysScrollableScrollPhysics(),
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4),
+                            vertical: context.hp(2),
                           ),
+                          itemCount: state.projects.length,
+                          separatorBuilder: (_, __) =>
+                              SizedBox(height: context.hp(1.5)),
+                          itemBuilder: (_, index) {
+                            final project = state.projects[index];
+
+                            return projectCard(context, project: project);
+                          },
                         ),
                       ),
-          
-                      GestureDetector(
-                        onTap: () {
-                          showAddSiteBottomsheet(context);
-                        },
-                        child: Container(
-                          height: context.hp(7),
-                          decoration: BoxDecoration(
-                            color: AppColors.primary,
+
+                bottomNavigationBar: SafeArea(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(
+                      context.wp(4),
+                      context.hp(1),
+                      context.wp(4),
+                      context.hp(2),
+                    ),
+                    child: SizedBox(
+                      height: context.hp(7),
+                      child: ElevatedButton.icon(
+                        icon: state.isSubmitting
+                            ? SizedBox(
+                                width: context.sp(18),
+                                height: context.sp(18),
+                                child: const CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Colors.white,
+                                ),
+                              )
+                            : const Icon(Icons.add, color: Colors.white),
+                        label: Text(
+                          state.isSubmitting ? "Adding..." : "Add New Site",
+                          style: TextStyle(
+                            fontSize: context.sp(16),
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        onPressed: state.isSubmitting
+                            ? null
+                            : () {
+                                showAddSiteBottomsheet(
+                                  context,
+                                  bloc: context.read<ProjectsBloc>(),
+                                );
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
                               context.radius(18),
                             ),
-                            border: Border.all(color: const Color(0xFFE2E2E2)),
-                          ),
-                          child: Center(
-                            child: Text(
-                              '+ Add new site',
-                              style: TextStyle(
-                                fontSize: context.sp(16),
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.white,
-                              ),
-                            ),
                           ),
                         ),
                       ),
-          
-                      SizedBox(height: context.hp(3)),
-                    ],
+                    ),
                   ),
-          ),
+                ),
+              ),
+            ),
+
+            if (state.isLoading || state.isSubmitting)
+              Positioned.fill(
+                child: ColoredBox(
+                  color: Colors.black26,
+                  child: const Center(child: CircularProgressIndicator()),
+                ),
+              ),
+          ],
         );
       },
     );
   }
 
-  Widget _projectCard(
-    BuildContext context, {
-    required String site,
-    required String amount,
-    required bool active,
-  }) {
-    return Container(
-      padding: EdgeInsets.all(context.wp(4)),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(context.radius(22)),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  Widget _emptyView(BuildContext context) {
+    return RefreshIndicator(
+      onRefresh: () async {
+        context.read<ProjectsBloc>().add(const RefreshProjects());
+      },
+      child: ListView(
+        physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          Text(
-            site,
-            style: TextStyle(
-              fontSize: context.sp(17),
-              fontWeight: FontWeight.w700,
-              color: const Color(0xFF1D1D1D),
-            ),
+          SizedBox(height: context.hp(20)),
+
+          Icon(
+            Icons.location_city_outlined,
+            size: context.sp(72),
+            color: Colors.grey.shade400,
           ),
 
-          SizedBox(height: context.hp(0.5)),
+          SizedBox(height: context.hp(2)),
 
-          Text(
-            amount,
-            style: TextStyle(
-              fontSize: context.sp(14),
-              fontWeight: FontWeight.w600,
-              color: const Color(0xFF7A7A7A),
-            ),
-          ),
-
-          SizedBox(height: context.hp(1.2)),
-
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: context.wp(3),
-              vertical: context.hp(0.7),
-            ),
-            decoration: BoxDecoration(
-              color: active ? const Color(0xFFEFFFF2) : const Color(0xFFF2F2F2),
-              borderRadius: BorderRadius.circular(context.radius(30)),
-            ),
+          Center(
             child: Text(
-              active ? 'Active' : 'Paused',
+              "No Sites Found",
               style: TextStyle(
-                fontSize: context.sp(11),
+                fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,
-                color: active
-                    ? const Color(0xFF1F9D55)
-                    : const Color(0xFF707070),
+                color: Colors.black87,
+              ),
+            ),
+          ),
+
+          SizedBox(height: context.hp(1)),
+
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(10)),
+            child: Text(
+              "Tap the button below to create your first site.",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                color: Colors.grey.shade600,
               ),
             ),
           ),

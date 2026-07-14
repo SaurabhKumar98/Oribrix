@@ -62,6 +62,12 @@ class AppPreferences {
     );
   }
 
+static Future<bool> isUserLoggedIn() async {
+  final String? accessToken = await getAccessToken();
+
+  return accessToken != null && accessToken.isNotEmpty;
+}
+
   static Future<void> saveSession({
     required String accessToken,
     required String refreshToken,

@@ -7,14 +7,22 @@ Widget addressCard(
   BuildContext context,
   AddressModel address, {
   required VoidCallback onDefaultTap,
+  VoidCallback? onEdit,
+  VoidCallback? onDelete,
 }) {
   return Container(
     margin: EdgeInsets.only(bottom: context.hp(2)),
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
       color: Colors.white,
-      borderRadius: BorderRadius.circular(context.radius(28)),
-      border: Border.all(color: const Color(0xFFE7E7E7)),
+      borderRadius: BorderRadius.circular(context.radius(22)),
+      boxShadow: [
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.06),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
+        ),
+      ],
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -22,118 +30,167 @@ Widget addressCard(
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: context.wp(13),
-              height: context.wp(13),
-              decoration: const BoxDecoration(
-                shape: BoxShape.circle,
-                color: Color(0xFFEAF7FF),
-              ),
-              child: const Icon(
-                Icons.location_on_outlined,
-                color: Color(0xFF11A8F3),
-              ),
-            ),
-            SizedBox(width: context.wp(3)),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(2),
-                      vertical: context.hp(0.4),
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFF1F1F1),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Text(
-                      address.type,
-                      style: TextStyle(
-                        fontSize: context.sp(10),
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF7C7C7C),
-                      ),
-                    ),
-                  ),
-                  SizedBox(height: context.hp(1)),
-                  Text(
-                    address.title,
-                    style: TextStyle(
-                      fontSize: context.sp(20),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                  SizedBox(height: context.hp(0.6)),
-                  Text(
-                    address.address,
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      height: 1.5,
-                      color: const Color(0xFF7A7A7A),
-                    ),
-                  ),
-                  SizedBox(height: context.hp(1.4)),
                   Row(
                     children: [
-                      Icon(
-                        Icons.local_shipping_outlined,
-                        size: context.sp(17),
-                        color: const Color(0xFF444444),
+                      Container(
+                        width: context.wp(10),
+                        height: context.wp(10),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: Colors.redAccent.withValues(alpha: 0.15),
+                        ),
+                        child: const Icon(
+                          Icons.location_on_outlined,
+                          color: AppColors.error,
+                        ),
                       ),
-                      SizedBox(width: context.wp(1.5)),
-                      Text(
-                        address.tag,
-                        style: TextStyle(
-                          fontSize: context.sp(13),
-                          fontWeight: FontWeight.w600,
+
+                      SizedBox(width: context.wp(3)),
+
+                      Expanded(
+                        child: Text(
+                          address.siteName,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(20),
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFF1A1A1A),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(width: context.wp(2)),
+
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.wp(3),
+                          vertical: context.hp(.45),
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.orangeAccent.withValues(alpha: .20),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          address.addressType.toUpperCase(),
+                          style: TextStyle(
+                            fontSize: context.sp(10),
+                            fontWeight: FontWeight.bold,
+                            color: const Color(0xFFE67E22),
+                          ),
                         ),
                       ),
                     ],
+                  ),
+
+                  SizedBox(height: context.hp(1)),
+
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(3),
+                      vertical: context.hp(.9),
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.primary.withValues(alpha: .08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      "${address.address}, ${address.landmark}, ${address.city}, ${address.state} - ${address.pinCode}",
+                      style: TextStyle(
+                        fontSize: context.sp(15),
+                        fontWeight: FontWeight.w500,
+                        color: const Color(0xFF555555),
+                        height: 1.45,
+                      ),
+                    ),
                   ),
                 ],
               ),
             ),
           ],
         ),
-        SizedBox(height: context.hp(2)),
+
+        SizedBox(height: context.hp(1.5)),
+
         Divider(color: Colors.grey.shade200, height: 1),
-        SizedBox(height: context.hp(1.8)),
+
+        SizedBox(height: context.hp(1.2)),
+
         Row(
           children: [
             GestureDetector(
-              onTap: () {},
-              child: Text(
-                'Edit',
-                style: TextStyle(
-                  fontSize: context.sp(15),
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF11A8F3),
+              onTap: address.isSelect ? null : onDefaultTap,
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(3),
+                  vertical: context.hp(.8),
+                ),
+                decoration: BoxDecoration(
+                  color: address.isSelect
+                      ? Colors.green.withValues(alpha: .10)
+                      : AppColors.primary.withValues(alpha: .08),
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      address.isSelect
+                          ? Icons.check_circle
+                          : Icons.check_circle_outline,
+                      size: 18,
+                      color: address.isSelect
+                          ? Colors.green
+                          : AppColors.primary,
+                    ),
+
+                    SizedBox(width: context.wp(1.2)),
+
+                    Text(
+                      address.isSelect ? "Default" : "Set as Default",
+                      style: TextStyle(
+                        fontSize: context.sp(12),
+                        fontWeight: FontWeight.w700,
+                        color: address.isSelect
+                            ? Colors.green
+                            : AppColors.primary,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
-            SizedBox(width: context.wp(4)),
-            GestureDetector(
-              onTap: onDefaultTap,
-              child: Text(
-                'Set default',
-                style: TextStyle(
-                  fontSize: context.sp(15),
-                  fontWeight: FontWeight.w700,
-                  color: address.isDefault
-                      ? AppColors.primary
-                      : const Color(0xFF7C7C7C),
-                ),
-              ),
-            ),
+
             const Spacer(),
-            Text(
-              'Remove',
-              style: TextStyle(
-                fontSize: context.sp(15),
-                fontWeight: FontWeight.w700,
-                color: const Color(0xFFB0B0B0),
+
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: IconButton(
+                onPressed: onEdit,
+                splashRadius: 20,
+                icon: const Icon(Icons.edit_outlined, color: AppColors.primary),
+              ),
+            ),
+
+            SizedBox(width: context.wp(2)),
+
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: IconButton(
+                onPressed: onDelete,
+                splashRadius: 20,
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
               ),
             ),
           ],

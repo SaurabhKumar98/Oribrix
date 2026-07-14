@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_event.dart';
 
-void showAddSiteBottomsheet(BuildContext context) {
+void showAddSiteBottomsheet(
+  BuildContext context, {
+  required ProjectsBloc bloc,
+}) {
   final siteController = TextEditingController();
   final locationController = TextEditingController();
   final pincodeController = TextEditingController();
@@ -205,25 +212,48 @@ void showAddSiteBottomsheet(BuildContext context) {
                       SizedBox(
                         width: double.infinity,
                         height: context.hp(6.8),
-
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
                             backgroundColor: AppColors.primary,
-
                             elevation: 0,
-
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
                                 context.radius(40),
                               ),
                             ),
                           ),
+                          onPressed: () {
+                            if (siteController.text.trim().isEmpty ||
+                                locationController.text.trim().isEmpty ||
+                                pincodeController.text.trim().isEmpty) {
+                              AppToast.warning(
+                                context,
+                                "Please fill all fields",
+                              );
+                              return;
+                            }
 
-                          onPressed: () {},
+                            if (members.isEmpty) {
+                              AppToast.warning(
+                                context,
+                                "Please add at least one member",
+                              );
+                              return;
+                            }
 
+                            bloc.add(
+                              AddProjectSite(
+                                siteName: siteController.text.trim(),
+                                siteAddress: locationController.text.trim(),
+                                pincode: pincodeController.text.trim(),
+                                members: members,
+                              ),
+                            );
+
+                            context.pop();
+                          },
                           child: Text(
-                            'Add site',
-
+                            'Add Site',
                             style: TextStyle(
                               fontSize: context.sp(16),
                               fontWeight: FontWeight.w700,
@@ -259,10 +289,9 @@ Widget _inputField(
         title,
 
         style: TextStyle(
-          fontSize: context.sp(12),
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF7A7A7A),
-          letterSpacing: 1,
+          fontSize: context.sp(13),
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
         ),
       ),
 

@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/constants/navigator_key.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/core/widget/app_toast.dart';
@@ -71,7 +71,7 @@ class _OtpScreenState extends State<OtpScreen> {
     return BlocProvider(
       create: (_) => OtpBloc(sl()),
       child: AppPageScaffold(
-        backgroundColor: const Color(0xFFF8F8F8),
+        backgroundColor: context.appTheme.background,
 
         child: BlocConsumer<OtpBloc, OtpState>(
           listener: (context, state) {
@@ -92,7 +92,8 @@ class _OtpScreenState extends State<OtpScreen> {
             }
 
             if (state.isVerified) {
-              final message = state.successMessage ?? 'OTP Verified SuccessFully';
+              final message =
+                  state.successMessage ?? 'OTP Verified SuccessFully';
               AppToast.success(context, message);
 
               context.go(AppRoutes.setupAccount);
@@ -134,11 +135,11 @@ class _OtpScreenState extends State<OtpScreen> {
                           height: context.wp(11),
 
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.appTheme.white,
 
                             shape: BoxShape.circle,
 
-                            border: Border.all(color: const Color(0xFFE4E4E4)),
+                            border: Border.all(color: context.appTheme.border),
                           ),
 
                           child: Icon(
@@ -146,7 +147,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                             size: context.sp(18),
 
-                            color: const Color(0xFF1D1D1D),
+                            color: context.appTheme.black,
                           ),
                         ),
                       ),
@@ -162,7 +163,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         fontWeight: FontWeight.w700,
 
-                        color: const Color(0xFF1D1D1D),
+                        color: context.appTheme.black,
                       ),
                     ),
 
@@ -178,7 +179,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         fontWeight: FontWeight.w500,
 
-                        color: const Color(0xFF7B7B7B),
+                        color: context.appTheme.textSecondary,
                       ),
                     ),
 
@@ -192,7 +193,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         fontWeight: FontWeight.w700,
 
-                        color: const Color(0xFF1D1D1D),
+                        color: context.appTheme.black,
                       ),
                     ),
 
@@ -244,7 +245,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                             fontWeight: FontWeight.w500,
 
-                            color: const Color(0xFF7A7A7A),
+                            color: context.appTheme.textSecondary,
                           ),
 
                           children: [
@@ -255,7 +256,7 @@ class _OtpScreenState extends State<OtpScreen> {
                               style: TextStyle(
                                 fontWeight: FontWeight.w700,
 
-                                color: const Color(0xFF1D1D1D),
+                                color: context.appTheme.black,
                               ),
                             ),
                           ],
@@ -279,7 +280,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                             fontWeight: FontWeight.w700,
 
-                            color: AppColors.primary,
+                            color: context.appTheme.primary,
                           ),
                         ),
                       ),
@@ -298,7 +299,7 @@ class _OtpScreenState extends State<OtpScreen> {
 
                         height: 1.5,
 
-                        color: const Color(0xFFA0A0A0),
+                        color: context.appTheme.textSecondary,
                       ),
                     ),
                   ],

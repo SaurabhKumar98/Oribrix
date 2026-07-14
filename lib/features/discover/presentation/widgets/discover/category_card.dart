@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget categoryCard(
   BuildContext context, {
@@ -10,10 +10,10 @@ Widget categoryCard(
 }) {
   return Container(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(24)),
       border: Border.all(
-        color: isSelected ? AppColors.primary : const Color(0xFFE4E4E4),
+        color: isSelected ? context.appTheme.primary : context.appTheme.border,
         width: isSelected ? 2 : 1,
       ),
     ),
@@ -46,7 +46,7 @@ Widget categoryCard(
             style: TextStyle(
               fontSize: context.sp(14),
               fontWeight: FontWeight.w700,
-              color: Colors.black,
+              color: context.appTheme.black,
             ),
           ),
         ),

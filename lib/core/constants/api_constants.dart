@@ -11,8 +11,17 @@ class ApiConstants {
   //Profile
   static const String profile = '/api/customer/v1/profile';
   //Projects & Sites
-  static const String addSite = "/api/customer/v1/add-sites";
   static const String projectsAndSites = "/api/customer/v1/display-sites";
+  static const String addSite = "/api/customer/v1/add-sites";
+  static const String editSite = "/api/customer/v1/edit-sites";
+  static const String deleteSite = "/api/customer/v1/delete-sites";
+  //Addresses
+  static const String sitesNames = "/api/customer/v1/display-sites-name";
+  static const String allAddresses = "/api/customer/v1/display-address";
+  static const String addAddress = "/api/customer/v1/add-address";
+  static const String updateAddress = "/api/customer/v1/edit-address";
+  static const String deleteAddress = "/api/customer/v1/delete-address";
+
   static const String home = '/home';
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';

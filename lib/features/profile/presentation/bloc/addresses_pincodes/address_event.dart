@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 abstract class AddressEvent extends Equatable {
   const AddressEvent();
@@ -94,4 +95,64 @@ class AddressTypeChanged extends AddressEvent {
 
 class SaveAddressPressed extends AddressEvent {
   const SaveAddressPressed();
+}
+
+class LoadSiteNames extends AddressEvent {
+  const LoadSiteNames();
+}
+
+class SiteChanged extends AddressEvent {
+  final SiteNameModel site;
+
+  const SiteChanged(this.site);
+
+  @override
+  List<Object?> get props => [site];
+}
+
+class UpdateAddressPressed extends AddressEvent {
+  const UpdateAddressPressed();
+
+  @override
+  List<Object?> get props => [];
+}
+
+class UpdateAddressEvent extends AddressEvent {
+  final String addressId;
+  final String? siteId;
+  final String fullName;
+  final String mobileNo;
+  final String address;
+  final String landmark;
+  final String city;
+  final String state;
+  final String pinCode;
+  final String addressType;
+
+  const UpdateAddressEvent({
+    required this.addressId,
+    this.siteId,
+    required this.fullName,
+    required this.mobileNo,
+    required this.address,
+    required this.landmark,
+    required this.city,
+    required this.state,
+    required this.pinCode,
+    required this.addressType,
+  });
+
+  @override
+  List<Object?> get props => [
+    addressId,
+    siteId,
+    fullName,
+    mobileNo,
+    address,
+    landmark,
+    city,
+    state,
+    pinCode,
+    addressType,
+  ];
 }

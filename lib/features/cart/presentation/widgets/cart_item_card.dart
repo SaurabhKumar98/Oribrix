@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 
@@ -11,9 +12,9 @@ Widget cartItemCard(
   return Container(
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(28)),
-      border: Border.all(color: const Color(0xFFE6E6E6)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Row(
       children: [
@@ -21,7 +22,7 @@ Widget cartItemCard(
           width: context.wp(19),
           height: context.wp(19),
           decoration: BoxDecoration(
-            border: Border.all(color: Colors.grey.shade200, width: 0.5),
+            border: Border.all(color: context.appTheme.border, width: 0.5),
             borderRadius: BorderRadius.circular(context.radius(20)),
             image: DecorationImage(
               image: AssetImage(item.image),
@@ -41,7 +42,7 @@ Widget cartItemCard(
                 style: TextStyle(
                   fontSize: context.sp(16),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1D1D1D),
+                  color: context.appTheme.black,
                 ),
               ),
 
@@ -52,7 +53,7 @@ Widget cartItemCard(
                 style: TextStyle(
                   fontSize: context.sp(12),
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF7C7C7C),
+                  color: context.appTheme.textSecondary,
                 ),
               ),
 
@@ -104,7 +105,7 @@ Widget cartItemCard(
                 vertical: context.hp(0.5),
               ),
               decoration: BoxDecoration(
-                color: const Color(0xFFF5F5F5),
+                color: context.appTheme.border,
                 borderRadius: BorderRadius.circular(context.radius(30)),
               ),
               child: Row(

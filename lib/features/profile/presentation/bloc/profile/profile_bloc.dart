@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
-
 import 'profile_event.dart';
 import 'profile_state.dart';
 
@@ -9,19 +8,24 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
 
   ProfileBloc(this.repository) : super(const ProfileState()) {
     on<ProfileInitialLoaded>(_onInitialLoaded);
+    on<UpdateProfileDetails>(_onUpdateProfileDetails);
+    on<UpdateProfilePicture>(_onUpdateProfilePicture);
   }
+
   Future<void> _onInitialLoaded(
     ProfileInitialLoaded event,
     Emitter<ProfileState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true, clearError: true));
-
-    final businessMenus = await repository.getBusinessMenus();
-    final accountMenus = await repository.getAccountMenus();
-    final supportMenus = await repository.getSupportMenus();
-    final logoutMenu = await repository.getLogOutMenu();
+    emit(
+      state.copyWith(isLoading: true, clearError: true, updateSuccess: false),
+    );
 
     try {
+      final businessMenus = await repository.getBusinessMenus();
+      final accountMenus = await repository.getAccountMenus();
+      final supportMenus = await repository.getSupportMenus();
+      final logoutMenu = await repository.getLogOutMenu();
+
       final profile = await repository.getProfile();
 
       emit(
@@ -35,13 +39,65 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
         ),
       );
     } catch (e) {
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onUpdateProfileDetails(
+    UpdateProfileDetails event,
+    Emitter<ProfileState> emit,
+  ) async {
+    emit(
+      state.copyWith(isUpdating: true, updateSuccess: false, clearError: true),
+    );
+
+    try {
+      final profile = await repository.updateProfileDetails(
+        name: event.name,
+        email: event.email,
+      );
+
       emit(
         state.copyWith(
-          isLoading: false,
-          businessMenus: businessMenus,
-          accountMenus: accountMenus,
-          supportMenus: supportMenus,
-          logoutMenu: logoutMenu,
+          isUpdating: false,
+          updateSuccess: true,
+          profile: profile,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onUpdateProfilePicture(
+    UpdateProfilePicture event,
+    Emitter<ProfileState> emit,
+  ) async {
+    emit(
+      state.copyWith(isUpdating: true, updateSuccess: false, clearError: true),
+    );
+
+    try {
+      final profile = await repository.updateProfilePicture(event.image);
+
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: true,
+          profile: profile,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: false,
           errorMessage: e.toString(),
         ),
       );

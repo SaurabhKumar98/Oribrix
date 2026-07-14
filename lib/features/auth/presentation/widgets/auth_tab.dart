@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class AuthTabSwitcher extends StatelessWidget {
   final bool isPhoneSelected;
@@ -18,7 +18,7 @@ class AuthTabSwitcher extends StatelessWidget {
       height: context.hp(5.6),
       padding: EdgeInsets.all(context.spacing(3)),
       decoration: BoxDecoration(
-        color: const Color(0xFFEAEAEA),
+        color: context.appTheme.divider,
         borderRadius: BorderRadius.circular(context.radius(40)),
       ),
       child: LayoutBuilder(
@@ -36,11 +36,11 @@ class AuthTabSwitcher extends StatelessWidget {
                 child: Container(
                   width: tabWidth,
                   decoration: BoxDecoration(
-                    color: AppColors.primary,
+                    color: context.appTheme.primary,
                     borderRadius: BorderRadius.circular(context.radius(40)),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primary.withValues(alpha: 0.18),
+                        color: context.appTheme.primary.withValues(alpha: 0.18),
                         blurRadius: 14,
                         offset: const Offset(0, 4),
                       ),
@@ -65,8 +65,8 @@ class AuthTabSwitcher extends StatelessWidget {
                             fontSize: context.sp(14.5),
                             fontWeight: FontWeight.w700,
                             color: isPhoneSelected
-                                ? Colors.white
-                                : const Color(0xFF777777),
+                                ? context.appTheme.white
+                                : context.appTheme.textSecondary,
                           ),
                           child: const Text('Phone'),
                         ),
@@ -88,8 +88,8 @@ class AuthTabSwitcher extends StatelessWidget {
                             fontSize: context.sp(14.5),
                             fontWeight: FontWeight.w700,
                             color: !isPhoneSelected
-                                ? Colors.white
-                                : const Color(0xFF777777),
+                                ? context.appTheme.white
+                                : context.appTheme.textSecondary,
                           ),
                           child: const Text('Email'),
                         ),

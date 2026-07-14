@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget priceRow(
   BuildContext context,
@@ -14,7 +15,7 @@ Widget priceRow(
         style: TextStyle(
           fontSize: context.sp(15),
           fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
-          color: const Color(0xFF4A4A4A),
+          color: context.appTheme.textSecondary,
         ),
       ),
 
@@ -25,7 +26,7 @@ Widget priceRow(
         style: TextStyle(
           fontSize: context.sp(17),
           fontWeight: FontWeight.w700,
-          color: const Color(0xFF1D1D1D),
+          color: context.appTheme.textPrimary,
         ),
       ),
     ],

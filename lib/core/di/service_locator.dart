@@ -164,7 +164,7 @@ Future<void> _registerAuth() async {
 
 Future<void> _registerSetupAccount() async {
   sl.registerLazySingleton<SetupAccountRemoteDatasource>(
-    () => SetupAccountRemoteDatasourceImpl(),
+    () => SetupAccountRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<SetupAccountRepository>(
@@ -176,7 +176,7 @@ Future<void> _registerSetupAccount() async {
 
 Future<void> _registerHome() async {
   sl.registerLazySingleton<HomeRemoteDatasource>(
-    () => HomeRemoteDatasourceImpl(sl()),
+    () => HomeRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<HomeRepository>(
@@ -188,7 +188,7 @@ Future<void> _registerHome() async {
 
 Future<void> _registerDiscover() async {
   sl.registerLazySingleton<DiscoverRemoteDatasource>(
-    () => DiscoverRemoteDatasourceImpl(sl()),
+    () => DiscoverRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<DiscoverRepository>(
@@ -224,7 +224,7 @@ Future<void> _registerOrders() async {
 
 Future<void> _registerProfile() async {
   sl.registerLazySingleton<ProfileRemoteDatasource>(
-    () => ProfileRemoteDatasourceImpl(sl()),
+    () => ProfileRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<ProfileRepository>(
@@ -236,7 +236,7 @@ Future<void> _registerProfile() async {
 
 Future<void> registerProjectsAndSites() async {
   sl.registerLazySingleton<ProjectsRemoteDatasource>(
-    () => ProjectsRemoteDatasourceImpl(),
+    () => ProjectsRemoteDatasourceImpl(sl<ApiClient>()),
   );
   sl.registerLazySingleton<ProjectsRepository>(
     () => ProjectsRepositoryImpl(sl<ProjectsRemoteDatasource>()),
@@ -270,7 +270,7 @@ Future<void> registerRfq() async {
 
 Future<void> registerAddressPincode() async {
   sl.registerLazySingleton<AddressRemoteDatasource>(
-    () => AddressRemoteDatasourceImpl(),
+    () => AddressRemoteDatasourceImpl(sl<ApiClient>()),
   );
   sl.registerLazySingleton<AddressRepository>(
     () => AddressRepositoryImpl(sl<AddressRemoteDatasource>()),

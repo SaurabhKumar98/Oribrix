@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_price_tier_model.dart';
 
 class TierPriceChip extends StatelessWidget {
@@ -14,9 +14,9 @@ class TierPriceChip extends StatelessWidget {
         vertical: context.hp(1),
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(20)),
-        border: Border.all(color: const Color(0xFFE5E5E5)),
+        border: Border.all(color: context.appTheme.border),
       ),
       child: Column(
         children: [
@@ -32,7 +32,7 @@ class TierPriceChip extends StatelessWidget {
             tier.price,
             style: TextStyle(
               fontSize: context.sp(13),
-              color: AppColors.primary,
+              color: context.appTheme.primary,
               fontWeight: FontWeight.bold,
             ),
           ),

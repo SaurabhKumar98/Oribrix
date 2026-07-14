@@ -7,6 +7,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppPreferences.init();
   await setupServiceLocator();
+  //  final bool isLoggedIn = await AppPreferences.isUserLoggedIn();
   runApp(const HousizyApp());
 }
-      

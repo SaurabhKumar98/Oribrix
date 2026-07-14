@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
@@ -19,10 +19,10 @@ class ProductInfoSection extends StatelessWidget {
               padding: EdgeInsets.all(context.wp(2)),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(30),
-                color: AppColors.white,
+                color: context.appTheme.white,
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: context.appTheme.primary.withValues(alpha: 0.3),
                     offset: Offset(0, 4),
                     blurRadius: 10,
                   ),
@@ -36,13 +36,13 @@ class ProductInfoSection extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.w700,
-                      color: Colors.grey.shade700,
+                      color: context.appTheme.textPrimary,
                     ),
                   ),
                   SizedBox(width: context.wp(2)),
                   Icon(
                     Icons.verified,
-                    color: AppColors.primary,
+                    color: context.appTheme.primary,
                     size: context.sp(18),
                   ),
                 ],
@@ -73,11 +73,11 @@ class ProductInfoSection extends StatelessWidget {
                 vertical: context.hp(1.5),
               ),
               decoration: BoxDecoration(
-                color: AppColors.white,
+                color: context.appTheme.white,
                 borderRadius: BorderRadius.circular(context.radius(30)),
                 boxShadow: [
                   BoxShadow(
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: context.appTheme.primary.withValues(alpha: 0.3),
                     offset: Offset(0, 4),
                     blurRadius: 10,
                   ),
@@ -97,13 +97,13 @@ class ProductInfoSection extends StatelessWidget {
                   ),
                   Text(
                     ' (${product.reviews})',
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: TextStyle(color: context.appTheme.textSecondary),
                   ),
                   SizedBox(width: context.wp(3)),
                   Container(
                     width: 1,
                     height: context.hp(2),
-                    color: Colors.grey.shade300,
+                    color: context.appTheme.border,
                   ),
                   SizedBox(width: context.wp(3)),
                   Text(
@@ -126,11 +126,11 @@ class ProductInfoSection extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.wp(2)),
       decoration: BoxDecoration(
-        color: AppColors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(30)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.3),
+            color: context.appTheme.primary.withValues(alpha: 0.3),
             offset: Offset(0, 4),
             blurRadius: 10,
           ),
@@ -141,7 +141,7 @@ class ProductInfoSection extends StatelessWidget {
         style: TextStyle(
           fontSize: context.sp(12),
           fontWeight: FontWeight.w600,
-          color: Colors.grey.shade700,
+          color: context.appTheme.textSecondary,
         ),
       ),
     );

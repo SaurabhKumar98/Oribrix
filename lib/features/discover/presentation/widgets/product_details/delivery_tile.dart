@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class DeliveryTile extends StatelessWidget {
   const DeliveryTile({super.key});
@@ -9,11 +9,11 @@ class DeliveryTile extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(context.wp(4)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(24)),
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.2),
+            color: context.appTheme.primary.withValues(alpha: 0.2),
             offset: Offset(0, 4),
             blurRadius: 10,
           ),
@@ -25,12 +25,12 @@ class DeliveryTile extends StatelessWidget {
             width: context.wp(14),
             height: context.wp(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFF1F8FF),
+              color: context.appTheme.primaryContainer,
               shape: BoxShape.circle,
             ),
-            child: const Icon(
+            child:  Icon(
               Icons.local_shipping_outlined,
-              color: Colors.blue,
+              color: context.appTheme.primary,
             ),
           ),
           SizedBox(width: context.wp(3)),
@@ -51,7 +51,7 @@ class DeliveryTile extends StatelessWidget {
                   style: TextStyle(
                     fontSize: context.sp(13),
                     fontWeight: FontWeight.w500,
-                    color: Colors.grey.shade600,
+                    color: context.appTheme.textSecondary,
                   ),
                 ),
               ],
@@ -60,7 +60,7 @@ class DeliveryTile extends StatelessWidget {
           Text(
             'Change',
             style: TextStyle(
-              color: Colors.blue,
+              color: context.appTheme.primary,
               fontWeight: FontWeight.w700,
               fontSize: context.sp(14),
             ),

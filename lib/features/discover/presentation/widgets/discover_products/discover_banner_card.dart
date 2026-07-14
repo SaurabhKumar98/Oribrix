@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget discoverBannerCard(
   BuildContext context, {
@@ -28,8 +29,8 @@ Widget discoverBannerCard(
           end: Alignment.topCenter,
 
           colors: [
-            Colors.black.withValues(alpha: 0.55),
-            Colors.black.withValues(alpha: 0.08),
+            context.appTheme.black.withValues(alpha: 0.55),
+            context.appTheme.black.withValues(alpha: 0.08),
           ],
         ),
       ),
@@ -45,7 +46,7 @@ Widget discoverBannerCard(
             style: TextStyle(
               fontSize: context.sp(22),
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: context.appTheme.white,
             ),
           ),
 
@@ -57,7 +58,7 @@ Widget discoverBannerCard(
             style: TextStyle(
               fontSize: context.sp(13),
               fontWeight: FontWeight.w600,
-              color: Colors.white.withValues(alpha: 0.92),
+              color: context.appTheme.white.withValues(alpha: 0.92),
             ),
           ),
 
@@ -86,14 +87,14 @@ Widget _tagChip(BuildContext context, IconData icon, String text) {
     ),
 
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.92),
+      color: context.appTheme.white.withValues(alpha: 0.92),
 
       borderRadius: BorderRadius.circular(context.radius(30)),
     ),
 
     child: Row(
       children: [
-        Icon(icon, size: context.sp(14), color: Colors.black87),
+        Icon(icon, size: context.sp(14), color: context.appTheme.black),
 
         SizedBox(width: context.wp(1.2)),
 
@@ -103,7 +104,7 @@ Widget _tagChip(BuildContext context, IconData icon, String text) {
           style: TextStyle(
             fontSize: context.sp(12),
             fontWeight: FontWeight.w700,
-            color: Colors.black87,
+            color: context.appTheme.black,
           ),
         ),
       ],

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget slotCard(
   BuildContext context, {
@@ -12,7 +12,7 @@ Widget slotCard(
     height: context.hp(10),
     padding: EdgeInsets.all(context.radius(2)),
     decoration: BoxDecoration(
-      color: selected ? AppColors.primary : const Color(0xFFF4F4F4),
+      color: selected ? context.appTheme.primary : context.appTheme.border,
       borderRadius: BorderRadius.circular(context.radius(24)),
     ),
     child: Column(
@@ -24,7 +24,9 @@ Widget slotCard(
           style: TextStyle(
             fontSize: context.sp(13),
             fontWeight: FontWeight.w700,
-            color: selected ? Colors.white : const Color(0xFF4A4A4A),
+            color: selected
+                ? context.appTheme.white
+                : context.appTheme.textSecondary,
           ),
         ),
 
@@ -36,7 +38,9 @@ Widget slotCard(
             style: TextStyle(
               fontSize: context.sp(13),
               fontWeight: FontWeight.w700,
-              color:selected ? Colors.white : const Color(0xFF4A4A4A),
+              color: selected
+                  ? context.appTheme.white
+                  : context.appTheme.textSecondary,
             ),
           ),
         ],

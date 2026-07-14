@@ -12,7 +12,7 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
   @override
   Future<HomeResponseModel> getHomeData() async {
     return apiClient.get(
-      url: ApiConstants.login,
+      url: ApiConstants.home,
       parser: HomeResponseModel.fromJson,
     );
   }

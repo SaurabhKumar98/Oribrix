@@ -1,151 +1,219 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
+import 'package:housizy/features/profile/presentation/bloc/profile/profile_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/profile/picker_button.dart';
+import 'package:image_picker/image_picker.dart';
 
 void showProfileImageDialog(BuildContext context, String image) {
+  final profileBloc = context.read<ProfileBloc>();
+
+  File? selectedImage;
+
   showDialog(
     context: context,
-    barrierDismissible: true,
+    barrierDismissible: false,
     builder: (_) {
-      return Dialog(
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(context.radius(28)),
-        ),
-        child: Padding(
-          padding: EdgeInsets.all(context.wp(5)),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      "Update Photo",
-                      style: TextStyle(
-                        fontSize: context.sp(19),
-                        fontWeight: FontWeight.w700,
+      return BlocProvider.value(
+        value: profileBloc,
+        child: StatefulBuilder(
+          builder: (dialogContext, setState) {
+            return BlocConsumer<ProfileBloc, ProfileState>(
+              listener: (context, state) {
+                if (state.updateSuccess) {
+                  AppToast.success(
+                    dialogContext,
+                    "Profile picture updated successfully",
+                  );
+                  dialogContext.pop();
+                }
+
+                if (state.errorMessage != null) {
+                  AppToast.error(dialogContext, state.errorMessage!);
+                }
+              },
+              builder: (context, state) {
+                return Dialog(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(
+                      dialogContext.radius(24),
+                    ),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(dialogContext.wp(5)),
+                    child: SingleChildScrollView(
+                      keyboardDismissBehavior:
+                          ScrollViewKeyboardDismissBehavior.onDrag,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  "Update Photo",
+                                  style: TextStyle(
+                                    fontSize: dialogContext.sp(19),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              InkWell(
+                                onTap: state.isUpdating
+                                    ? null
+                                    : () => dialogContext.pop(),
+                                child: Container(
+                                  padding: const EdgeInsets.all(6),
+                                  decoration: const BoxDecoration(
+                                    color: AppColors.primary,
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.close,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          SizedBox(height: dialogContext.hp(2)),
+
+                          CircleAvatar(
+                            radius: dialogContext.wp(16),
+                            backgroundColor: Colors.grey.shade200,
+                            backgroundImage: selectedImage != null
+                                ? FileImage(selectedImage!)
+                                : image.isNotEmpty
+                                ? NetworkImage(image)
+                                : null,
+                            child: selectedImage == null && image.isEmpty
+                                ? Icon(
+                                    Icons.person,
+                                    size: dialogContext.sp(48),
+                                    color: Colors.grey,
+                                  )
+                                : null,
+                          ),
+
+                          SizedBox(height: dialogContext.hp(3)),
+
+                          Row(
+                            children: [
+                              Expanded(
+                                child: pickerButton(
+                                  dialogContext,
+                                  icon: Icons.camera_alt,
+                                  title: "Camera",
+                                  onTap: state.isUpdating
+                                      ? null
+                                      : () async {
+                                          final picked = await ImagePicker()
+                                              .pickImage(
+                                                source: ImageSource.camera,
+                                                imageQuality: 80,
+                                              );
+
+                                          if (picked != null) {
+                                            setState(() {
+                                              selectedImage = File(picked.path);
+                                            });
+                                          }
+                                        },
+                                ),
+                              ),
+
+                              SizedBox(width: dialogContext.wp(3)),
+
+                              Expanded(
+                                child: pickerButton(
+                                  dialogContext,
+                                  icon: Icons.photo_library,
+                                  title: "Gallery",
+                                  onTap: state.isUpdating
+                                      ? null
+                                      : () async {
+                                          final picked = await ImagePicker()
+                                              .pickImage(
+                                                source: ImageSource.gallery,
+                                                imageQuality: 80,
+                                              );
+
+                                          if (picked != null) {
+                                            setState(() {
+                                              selectedImage = File(picked.path);
+                                            });
+                                          }
+                                        },
+                                ),
+                              ),
+                            ],
+                          ),
+
+                          SizedBox(height: dialogContext.hp(3)),
+
+                          SizedBox(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: state.isUpdating
+                                  ? null
+                                  : () {
+                                      if (selectedImage == null) {
+                                        AppToast.warning(
+                                          dialogContext,
+                                          "Please select an image",
+                                        );
+                                        return;
+                                      }
+
+                                      dialogContext.read<ProfileBloc>().add(
+                                        UpdateProfilePicture(selectedImage!),
+                                      );
+                                    },
+                              icon: state.isUpdating
+                                  ? const SizedBox(
+                                      width: 18,
+                                      height: 18,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Colors.white,
+                                      ),
+                                    )
+                                  : const Icon(Icons.cloud_upload),
+                              label: Text(
+                                state.isUpdating
+                                    ? "Uploading..."
+                                    : "Update Photo",
+                              ),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                minimumSize: Size(
+                                  double.infinity,
+                                  dialogContext.hp(6),
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(18),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ),
-
-                  InkWell(
-                    onTap: () => context.pop(),
-                    borderRadius: BorderRadius.circular(30),
-                    child: Container(
-                      padding: EdgeInsets.all(context.radius(3)),
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Icon(Icons.close, color: AppColors.white),
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: context.hp(2)),
-
-              CircleAvatar(
-                radius: context.wp(16),
-                backgroundColor: Colors.grey.shade200,
-                backgroundImage: image.isNotEmpty ? NetworkImage(image) : null,
-                child: image.isEmpty
-                    ? Icon(
-                        Icons.person,
-                        size: context.sp(48),
-                        color: Colors.grey,
-                      )
-                    : null,
-              ),
-
-              SizedBox(height: context.hp(3)),
-
-              Row(
-                children: [
-                  Expanded(
-                    child: _pickerButton(
-                      context,
-                      icon: Icons.camera_alt_rounded,
-                      title: "Camera",
-                      onTap: () {},
-                    ),
-                  ),
-
-                  SizedBox(width: context.wp(3)),
-
-                  Expanded(
-                    child: _pickerButton(
-                      context,
-                      icon: Icons.photo_library_rounded,
-                      title: "Gallery",
-                      onTap: () {},
-                    ),
-                  ),
-                ],
-              ),
-
-              SizedBox(height: context.hp(3)),
-
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () {},
-                  icon: const Icon(Icons.cloud_upload_rounded),
-                  label: Text(
-                    "Update Photo",
-                    style: TextStyle(
-                      fontSize: context.sp(15),
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    minimumSize: Size(double.infinity, context.hp(6)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
+                );
+              },
+            );
+          },
         ),
       );
     },
-  );
-}
-
-Widget _pickerButton(
-  BuildContext context, {
-  required IconData icon,
-  required String title,
-  required VoidCallback onTap,
-}) {
-  return InkWell(
-    onTap: onTap,
-    borderRadius: BorderRadius.circular(18),
-    child: Container(
-      padding: EdgeInsets.symmetric(vertical: context.hp(2)),
-      decoration: BoxDecoration(
-        color: AppColors.primary.withOpacity(.08),
-        borderRadius: BorderRadius.circular(18),
-      ),
-      child: Column(
-        children: [
-          Icon(icon, color: AppColors.primary, size: context.sp(28)),
-          SizedBox(height: context.hp(.8)),
-          Text(
-            title,
-            style: TextStyle(
-              fontSize: context.sp(14),
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-        ],
-      ),
-    ),
   );
 }

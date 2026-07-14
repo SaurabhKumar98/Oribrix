@@ -1,8 +1,8 @@
 import 'package:double_tap_to_exit/double_tap_to_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/screeens/cart_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/presentation/screens/discover/discover_screen.dart';
@@ -61,7 +61,7 @@ class _DashboardView extends StatelessWidget {
 
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.18),
+                      color: context.appTheme.black.withValues(alpha: 0.18),
 
                       blurRadius: 18,
 
@@ -77,14 +77,14 @@ class _DashboardView extends StatelessWidget {
                       height: context.wp(10),
 
                       decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.12),
+                        color: context.appTheme.white.withValues(alpha: 0.12),
 
                         shape: BoxShape.circle,
                       ),
 
                       child: Icon(
                         Icons.exit_to_app_rounded,
-                        color: Colors.white,
+                        color: context.appTheme.white,
                         size: context.sp(18),
                       ),
                     ),
@@ -98,7 +98,7 @@ class _DashboardView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(14),
                           fontWeight: FontWeight.w600,
-                          color: Colors.white,
+                          color: context.appTheme.white,
                           letterSpacing: 0.2,
                         ),
                       ),
@@ -109,7 +109,7 @@ class _DashboardView extends StatelessWidget {
             ),
 
             child: Scaffold(
-              backgroundColor: const Color(0xFFF8F8F8),
+              backgroundColor: context.appTheme.background,
               body: _screens[currentIndex],
               bottomNavigationBar: Container(
                 height: context.hp(8),
@@ -121,11 +121,11 @@ class _DashboardView extends StatelessWidget {
                 ),
                 padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appTheme.white,
                   borderRadius: BorderRadius.circular(context.radius(40)),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.06),
+                      color: context.appTheme.black.withValues(alpha: 0.06),
                       blurRadius: 20,
                       offset: const Offset(0, 6),
                     ),
@@ -164,11 +164,11 @@ class _DashboardView extends StatelessWidget {
                           height: context.wp(17),
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
-                            color: AppColors.primary,
+                            color: context.appTheme.primary,
                             border: Border.all(color: Colors.white, width: 4),
                             boxShadow: [
                               BoxShadow(
-                                color: AppColors.primary.withValues(
+                                color: context.appTheme.primary.withValues(
                                   alpha: 0.28,
                                 ),
                                 blurRadius: 18,
@@ -178,7 +178,7 @@ class _DashboardView extends StatelessWidget {
                           ),
                           child: Icon(
                             Icons.shopping_cart_outlined,
-                            color: Colors.white,
+                            color: context.appTheme.white,
                             size: context.sp(24),
                           ),
                         ),
@@ -241,7 +241,9 @@ class _DashboardView extends StatelessWidget {
                 isSelected ? selectedIcon : icon,
                 key: ValueKey(isSelected),
                 size: context.sp(22),
-                color: isSelected ? AppColors.primary : const Color(0xFF7A7A7A),
+                color: isSelected
+                    ? context.appTheme.primary
+                    : context.appTheme.textSecondary,
               ),
             ),
 
@@ -252,7 +254,9 @@ class _DashboardView extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(11),
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected ? AppColors.primary : const Color(0xFF7A7A7A),
+                color: isSelected
+                    ? context.appTheme.primary
+                    : context.appTheme.textSecondary,
               ),
               child: Text(label),
             ),
@@ -265,7 +269,7 @@ class _DashboardView extends StatelessWidget {
               width: isSelected ? context.wp(5) : 0,
               height: context.hp(0.35),
               decoration: BoxDecoration(
-                color: AppColors.primary,
+                color: context.appTheme.primary,
                 borderRadius: BorderRadius.circular(context.radius(20)),
               ),
             ),

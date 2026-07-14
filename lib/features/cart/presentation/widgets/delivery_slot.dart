@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
@@ -13,9 +14,9 @@ Widget deliverySlot(BuildContext context) {
         width: double.infinity,
         padding: EdgeInsets.all(context.wp(5)),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.appTheme.white,
           borderRadius: BorderRadius.circular(context.radius(30)),
-          border: Border.all(color: const Color(0xFFE7E7E7)),
+          border: Border.all(color: context.appTheme.border),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -35,7 +36,7 @@ Widget deliverySlot(BuildContext context) {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF7C7C7C),
+                color: context.appTheme.textSecondary,
               ),
             ),
 

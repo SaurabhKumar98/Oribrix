@@ -15,12 +15,10 @@ Widget addressInputField(
     children: [
       Text(
         title,
-
         style: TextStyle(
-          fontSize: context.sp(12),
-          fontWeight: FontWeight.w700,
-          color: const Color(0xFF7A7A7A),
-          letterSpacing: 1,
+          fontSize: context.sp(13),
+          fontWeight: FontWeight.bold,
+          color: Colors.black,
         ),
       ),
 

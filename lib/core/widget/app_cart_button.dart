@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class CartCubit extends Cubit<int> {
   CartCubit() : super(0);
@@ -73,24 +73,30 @@ class AppCartButtonState extends State<AppCartButton>
                 width: _isReceiving ? context.wp(11) : context.wp(10.5),
                 height: _isReceiving ? context.wp(11) : context.wp(10.5),
                 decoration: BoxDecoration(
-                  color: _isReceiving ? AppColors.primary : Colors.white,
+                  color: _isReceiving
+                      ? context.appTheme.primary
+                      : context.appTheme.white,
                   borderRadius: BorderRadius.circular(context.radius(40)),
                   border: Border.all(
                     color: _isReceiving
-                        ? AppColors.primary
-                        : Colors.grey.shade100,
+                        ? context.appTheme.primary
+                        : context.appTheme.border,
                   ),
                   boxShadow: _isReceiving
                       ? [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.35),
+                            color: context.appTheme.primary.withValues(
+                              alpha: 0.35,
+                            ),
                             blurRadius: 18,
                             spreadRadius: 2,
                           ),
                         ]
                       : [
                           BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.2),
+                            color: context.appTheme.primary.withValues(
+                              alpha: 0.2,
+                            ),
                             offset: Offset(0, 4),
                             blurRadius: 10,
                           ),
@@ -109,7 +115,9 @@ class AppCartButtonState extends State<AppCartButton>
                         ? Icons.shopping_bag_outlined
                         : Icons.shopping_cart,
                     key: ValueKey(_isReceiving),
-                    color: _isReceiving ? Colors.white : AppColors.primary,
+                    color: _isReceiving
+                        ? context.appTheme.white
+                        : context.appTheme.primary,
                     size: _isReceiving ? context.sp(23) : context.sp(20),
                   ),
                 ),
@@ -127,8 +135,8 @@ class AppCartButtonState extends State<AppCartButton>
                     child: Container(
                       width: context.wp(5),
                       height: context.wp(5),
-                      decoration: const BoxDecoration(
-                        color: Colors.red,
+                      decoration: BoxDecoration(
+                        color: context.appTheme.error,
                         shape: BoxShape.circle,
                       ),
                       child: Center(
@@ -137,7 +145,7 @@ class AppCartButtonState extends State<AppCartButton>
                           style: TextStyle(
                             fontSize: context.sp(10),
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: context.appTheme.white,
                           ),
                         ),
                       ),

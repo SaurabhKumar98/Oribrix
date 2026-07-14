@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
@@ -15,11 +15,11 @@ class SellerCard extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(context.wp(4)),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appTheme.white,
             borderRadius: BorderRadius.circular(context.radius(26)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
+                color: context.appTheme.primary.withValues(alpha: 0.25),
                 offset: Offset(0, 4),
                 blurRadius: 10,
               ),
@@ -30,11 +30,11 @@ class SellerCard extends StatelessWidget {
               Container(
                 width: context.wp(14),
                 height: context.wp(14),
-                decoration: const BoxDecoration(
-                  color: Colors.black,
+                decoration: BoxDecoration(
+                  color: context.appTheme.black,
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.storefront, color: Colors.white),
+                child: Icon(Icons.storefront, color: context.appTheme.white),
               ),
               SizedBox(width: context.wp(3)),
               Expanded(
@@ -46,7 +46,7 @@ class SellerCard extends StatelessWidget {
                       style: TextStyle(
                         fontSize: context.sp(11),
                         fontWeight: FontWeight.w700,
-                        color: Colors.grey.shade500,
+                        color: context.appTheme.textSecondary,
                       ),
                     ),
                     SizedBox(height: context.hp(0.3)),
@@ -62,13 +62,13 @@ class SellerCard extends StatelessWidget {
                       '${seller.verified} · ${seller.rating}★ · ${seller.onTime}',
                       style: TextStyle(
                         fontSize: context.sp(13),
-                        color: Colors.grey.shade600,
+                        color: context.appTheme.textSecondary,
                       ),
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: Colors.grey.shade500),
+              Icon(Icons.chevron_right, color: context.appTheme.textSecondary),
             ],
           ),
         );

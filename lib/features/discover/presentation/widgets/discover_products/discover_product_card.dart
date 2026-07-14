@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_vendor_tile.dart';
 
-Widget discoverProductCard(
-  BuildContext context,
-  DiscoverProductModel product,
-) {
+Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
   return Container(
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(26)),
-      border: Border.all(color: const Color(0xFFE6E6E6)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -24,10 +22,10 @@ Widget discoverProductCard(
               child: Container(
                 width: context.wp(16),
                 height: context.wp(16),
-                color: const Color(0xFFF5F5F5),
-                child: const Icon(
+                color: context.appTheme.border,
+                child: Icon(
                   Icons.inventory_2_outlined,
-                  color: Colors.grey,
+                  color: context.appTheme.secondary,
                 ),
               ),
             ),
@@ -75,16 +73,10 @@ Widget discoverProductCard(
 
         SizedBox(height: context.hp(1)),
 
-        Divider(
-          color: const Color(0xFFE6E6E6),
-          thickness: 0.5,
-        ),
+        Divider(color: context.appTheme.border, thickness: 0.5),
 
         ...product.warehouses.map(
-          (warehouse) => discoverVendorTile(
-            context,
-            warehouse,
-          ),
+          (warehouse) => discoverVendorTile(context, warehouse),
         ),
       ],
     ),

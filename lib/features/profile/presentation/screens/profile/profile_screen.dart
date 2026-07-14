@@ -11,7 +11,7 @@ import 'package:housizy/features/profile/domain/repository/profile/profile_repos
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_state.dart';
-import 'package:housizy/features/profile/presentation/widgets/profile/edit_profile_bottomsheet.dart';
+import 'package:housizy/features/profile/presentation/widgets/profile/edit_profile_dialog.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/info_tile.dart';
 import 'package:housizy/features/profile/presentation/widgets/logout/logout_bottomsheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/menu_container.dart';
@@ -304,7 +304,6 @@ class _ProfileView extends StatelessWidget {
                       infoTile(
                         context,
                         icon: Icons.email_outlined,
-                        title: 'E-mail',
                         value: profile.email,
                         valueColor: AppColors.primary,
                       ),
@@ -314,7 +313,6 @@ class _ProfileView extends StatelessWidget {
                       infoTile(
                         context,
                         icon: Icons.phone_outlined,
-                        title: 'Phone',
                         value: profile.mobile,
                       ),
                     ],

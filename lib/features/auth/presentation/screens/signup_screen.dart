@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/core/widget/app_toast.dart';
@@ -24,7 +24,7 @@ class _SignupScreenState extends State<SignupScreen> {
   @override
   Widget build(BuildContext context) {
     return AppPageScaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: context.appTheme.background,
       child: BlocConsumer<SignupBloc, SignupState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
@@ -65,14 +65,14 @@ class _SignupScreenState extends State<SignupScreen> {
                         width: context.wp(11),
                         height: context.wp(11),
                         decoration: BoxDecoration(
-                          color: Colors.white,
+                          color: context.appTheme.white,
                           shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE4E4E4)),
+                          border: Border.all(color: context.appTheme.border),
                         ),
                         child: Icon(
                           Icons.arrow_back_ios_new,
                           size: context.sp(18),
-                          color: const Color(0xFF1D1D1D),
+                          color: context.appTheme.black,
                         ),
                       ),
                     ),
@@ -85,7 +85,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     style: TextStyle(
                       fontSize: context.sp(30),
                       fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1D1D1D),
+                      color: context.appTheme.black,
                     ),
                   ),
 
@@ -96,7 +96,7 @@ class _SignupScreenState extends State<SignupScreen> {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF7B7B7B),
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
 
@@ -181,12 +181,12 @@ class _SignupScreenState extends State<SignupScreen> {
                           height: context.wp(5),
                           decoration: BoxDecoration(
                             color: state.acceptTerms
-                                ? AppColors.primary
+                                ? context.appTheme.primary
                                 : Colors.transparent,
                             borderRadius: BorderRadius.circular(
                               context.radius(4),
                             ),
-                            border: Border.all(color: AppColors.primary),
+                            border: Border.all(color: context.appTheme.primary),
                           ),
                           child: state.acceptTerms
                               ? Icon(
@@ -205,7 +205,7 @@ class _SignupScreenState extends State<SignupScreen> {
                             style: TextStyle(
                               fontSize: context.sp(14),
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF6E6E6E),
+                              color: context.appTheme.textSecondary,
                             ),
                           ),
                         ),
@@ -234,8 +234,8 @@ class _SignupScreenState extends State<SignupScreen> {
                         'Already have an account? ',
                         style: TextStyle(
                           fontSize: context.sp(15),
-                          fontWeight: FontWeight.w400,
-                          color: const Color(0xFF8A8A8A),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.textSecondary,
                         ),
                       ),
 
@@ -248,7 +248,7 @@ class _SignupScreenState extends State<SignupScreen> {
                           style: TextStyle(
                             fontSize: context.sp(15),
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: context.appTheme.textPrimary,
                           ),
                         ),
                       ),
@@ -269,10 +269,10 @@ class _SignupScreenState extends State<SignupScreen> {
     return Text(
       title,
       style: TextStyle(
-        fontSize: context.sp(12),
-        fontWeight: FontWeight.w700,
+        fontSize: context.sp(13),
+        fontWeight: FontWeight.bold,
         letterSpacing: 0.8,
-        color: const Color(0xFFA0A0A0),
+        color: context.appTheme.black,
       ),
     );
   }
@@ -288,15 +288,15 @@ class _SignupScreenState extends State<SignupScreen> {
       height: context.hp(6.6),
       padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: context.appTheme.border),
       ),
       child: Center(
         child: TextField(
           maxLength: isPincode ? 6 : null,
           keyboardType: isPincode ? TextInputType.number : keyboardType,
-          cursorColor: AppColors.primary,
+          cursorColor: context.appTheme.primary,
           style: TextStyle(
             fontSize: context.sp(16),
             fontWeight: FontWeight.w500,
@@ -307,7 +307,7 @@ class _SignupScreenState extends State<SignupScreen> {
             hintStyle: TextStyle(
               fontSize: context.sp(16),
               fontWeight: FontWeight.w500,
-              color: AppColors.hintText,
+              color: context.appTheme.hintText,
             ),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -329,9 +329,9 @@ class _SignupScreenState extends State<SignupScreen> {
       height: context.hp(6.6),
       padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: context.appTheme.border),
       ),
       child: Row(
         children: [
@@ -340,7 +340,7 @@ class _SignupScreenState extends State<SignupScreen> {
             style: TextStyle(
               fontSize: context.sp(16),
               fontWeight: FontWeight.w600,
-              color: const Color(0xFF8F8F8F),
+              color: context.appTheme.textSecondary,
             ),
           ),
 
@@ -349,7 +349,7 @@ class _SignupScreenState extends State<SignupScreen> {
           Container(
             width: 1,
             height: context.hp(2.4),
-            color: const Color(0xFFE5E5E5),
+            color: context.appTheme.textSecondary,
           ),
 
           SizedBox(width: context.wp(3)),
@@ -358,7 +358,7 @@ class _SignupScreenState extends State<SignupScreen> {
             child: TextField(
               maxLength: 10,
               keyboardType: TextInputType.phone,
-              cursorColor: AppColors.primary,
+              cursorColor: context.appTheme.primary,
               style: TextStyle(
                 fontSize: context.sp(16),
                 fontWeight: FontWeight.w500,
@@ -369,7 +369,7 @@ class _SignupScreenState extends State<SignupScreen> {
                 hintStyle: TextStyle(
                   fontSize: context.sp(16),
                   fontWeight: FontWeight.w500,
-                  color: AppColors.hintText,
+                  color: context.appTheme.hintText,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -395,16 +395,16 @@ class _SignupScreenState extends State<SignupScreen> {
       height: context.hp(6.6),
       padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: context.appTheme.border),
       ),
       child: Row(
         children: [
           Expanded(
             child: TextField(
               obscureText: obscurePassword,
-              cursorColor: AppColors.primary,
+              cursorColor: context.appTheme.primary,
               style: TextStyle(
                 fontSize: context.sp(16),
                 fontWeight: FontWeight.w500,
@@ -415,7 +415,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   fontSize: context.sp(16),
                   fontWeight: FontWeight.w600,
                   letterSpacing: 2,
-                  color: AppColors.hintText,
+                  color: context.appTheme.hintText,
                 ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
@@ -443,7 +443,7 @@ class _SignupScreenState extends State<SignupScreen> {
                   ? Icons.visibility_off_outlined
                   : Icons.visibility_outlined,
               size: context.sp(21),
-              color: const Color(0xFFA3A3A3),
+              color: context.appTheme.textSecondary,
             ),
           ),
         ],
