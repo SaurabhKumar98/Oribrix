@@ -346,7 +346,7 @@ Future<void> registerDeliveredOrder() async {
 
 Future<void> registerDiscoverProducts() async {
   sl.registerLazySingleton<DiscoverProductsRemoteDatasource>(
-    () => DiscoverProductsRemoteDatasourceImpl(),
+    () => DiscoverProductsRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<DiscoverProductsRepository>(

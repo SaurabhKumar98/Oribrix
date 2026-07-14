@@ -7,7 +7,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await AppPreferences.init();
   await setupServiceLocator();
-  
   runApp(const HousizyApp());
 }
       

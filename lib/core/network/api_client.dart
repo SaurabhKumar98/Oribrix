@@ -51,7 +51,6 @@ class ApiClient {
         queryParameters: queryParameters,
         options: options,
       );
-
       return parser(
         _validateResponse(response.data),
       );

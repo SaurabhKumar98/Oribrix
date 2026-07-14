@@ -189,6 +189,7 @@ class AppRouter {
           final data = state.extra as Map<String, dynamic>;
 
           return DiscoverProductsScreen(
+            categoryId: data['categoryId'],
             category: data['title'],
             image: data['image'],
           );

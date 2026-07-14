@@ -10,11 +10,12 @@ class ApiConstants {
   static const String sendOTP = '/api/auth/send-otp';
   //Profile
   static const String profile = '/api/customer/v1/profile';
-
   //Projects & Sites
   static const String addSite = "/api/customer/v1/add-sites";
   static const String projectsAndSites = "/api/customer/v1/display-sites";
-
   static const String home = '/home';
-  static const String discover = '/discover';
+  static const String discover = '/api/product/v1/categories';
+  static const String getSubCategories = '/api/v1/sub-category';
+  static const getProducts =
+    '/api/v1/vendor-product/search';
 }

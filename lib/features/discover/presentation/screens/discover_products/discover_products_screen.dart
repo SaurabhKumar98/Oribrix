@@ -12,11 +12,13 @@ import 'package:housizy/features/discover/presentation/widgets/discover_products
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 
 class DiscoverProductsScreen extends StatelessWidget {
+  final String categoryId;
   final String category;
   final String image;
 
   const DiscoverProductsScreen({
     super.key,
+    required this.categoryId,
     required this.category,
     required this.image,
   });
@@ -24,10 +26,9 @@ class DiscoverProductsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          DiscoverProductsBloc(sl<DiscoverProductsRepository>())
-            ..add(DiscoverProductsLoaded(category)),
-
+      create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
+        ..add(DiscoverSubCategoriesLoaded(categoryId))
+        ..add(const DiscoverProductsLoaded()),
       child: _DiscoverProductsView(category: category, image: image),
     );
   }
@@ -41,51 +42,107 @@ class _DiscoverProductsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DiscoverProductsBloc, DiscoverProductsState>(
+    return BlocConsumer<DiscoverProductsBloc, DiscoverProductsState>(
+      listener: (context, state) {
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
+        }
+      },
       builder: (context, state) {
         return Scaffold(
           backgroundColor: const Color(0xFFF8F8F8),
-
           appBar: AppAppBar(title: category),
-
-          body: state.loading
+          body: state.loadingSubCategories
               ? const Center(child: CircularProgressIndicator())
               : SingleChildScrollView(
                   padding: EdgeInsets.all(context.wp(4)),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       discoverBannerCard(
                         context,
                         title: category,
                         image: image,
                       ),
-                      SizedBox(height: context.hp(2)),
-                      Row(
-                        children: [
-                          discoverFilterChip(
-                            context,
-                            title: 'All',
-                            selected: true,
-                          ),
-
-                          SizedBox(width: context.wp(2)),
-
-                          discoverFilterChip(
-                            context,
-                            title: 'Express',
-                            selected: false,
-                          ),
-                        ],
-                      ),
 
                       SizedBox(height: context.hp(2)),
 
-                      ...state.products.map(
-                        (e) => Padding(
-                          padding: EdgeInsets.only(bottom: context.hp(2)),
-                          child: discoverProductCard(context, e),
+                      SizedBox(
+                        height: context.hp(5),
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: state.subCategories.length + 1,
+                          separatorBuilder: (_, __) =>
+                              SizedBox(width: context.wp(2)),
+                          itemBuilder: (context, index) {
+                            if (index == 0) {
+                              return InkWell(
+                                onTap: () {
+                                  context.read<DiscoverProductsBloc>().add(
+                                    const DiscoverSubCategorySelected(
+                                      selectedIndex: -1,
+                                    ),
+                                  );
+                                },
+                                child: discoverFilterChip(
+                                  context,
+                                  title: 'All',
+                                  selected:
+                                      state.selectedSubCategoryIndex == -1,
+                                ),
+                              );
+                            }
+
+                            final item = state.subCategories[index - 1];
+
+                            return InkWell(
+                              onTap: () {
+                                context.read<DiscoverProductsBloc>().add(
+                                  DiscoverSubCategorySelected(
+                                    selectedIndex: index - 1,
+                                    subCategoryId: item.id,
+                                  ),
+                                );
+                              },
+                              child: discoverFilterChip(
+                                context,
+                                title: item.name,
+                                selected:
+                                    state.selectedSubCategoryIndex == index - 1,
+                              ),
+                            );
+                          },
                         ),
                       ),
+
+                      SizedBox(height: context.hp(2)),
+
+                      if (state.loadingProducts)
+                        const Padding(
+                          padding: EdgeInsets.all(40),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      else if (state.products.isEmpty)
+                        Padding(
+                          padding: EdgeInsets.only(top: context.hp(10)),
+                          child: const Center(child: Text('No Products Found')),
+                        )
+                      else
+                        ListView.separated(
+                          shrinkWrap: true,
+                          physics: const NeverScrollableScrollPhysics(),
+                          itemCount: state.products.length,
+                          separatorBuilder: (_, __) =>
+                              SizedBox(height: context.hp(2)),
+                          itemBuilder: (context, index) {
+                            return discoverProductCard(
+                              context,
+                              state.products[index],
+                            );
+                          },
+                        ),
                     ],
                   ),
                 ),

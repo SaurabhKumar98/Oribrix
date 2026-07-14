@@ -8,7 +8,15 @@ class DiscoverRepositoryImpl implements DiscoverRepository {
   DiscoverRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<DiscoverResponseModel> getDiscoverData() async {
-    return await remoteDatasource.getDiscoverData();
+  Future<DiscoverResponseModel> getDiscoverData({
+    String? name,
+    int page = 1,
+    int limit = 10,
+  }) {
+    return remoteDatasource.getDiscoverData(
+      name: name,
+      page: page,
+      limit: limit,
+    );
   }
 }

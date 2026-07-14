@@ -1,14 +1,22 @@
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/discover/domain/models/discover/discover_category_model.dart';
+import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
+
+enum DiscoverStatus { initial, loading, success, failure }
+
+enum DiscoverSearchStatus { idle, searching }
 
 class DiscoverState extends Equatable {
-  final bool isLoading;
+  final DiscoverStatus status;
+  final String? errorMessage;
+  final DiscoverSearchStatus searchStatus;
   final List<DiscoverCategoryModel> categories;
   final int selectedIndex;
   final String searchQuery;
 
   const DiscoverState({
-    this.isLoading = false,
+    this.status = DiscoverStatus.initial,
+    this.searchStatus = DiscoverSearchStatus.idle,
+    this.errorMessage,
     this.categories = const [],
     this.selectedIndex = 0,
     this.searchQuery = '',
@@ -23,13 +31,17 @@ class DiscoverState extends Equatable {
   }
 
   DiscoverState copyWith({
-    bool? isLoading,
+    DiscoverStatus? status,
+    DiscoverSearchStatus? searchStatus,
+    String? errorMessage,
     List<DiscoverCategoryModel>? categories,
     int? selectedIndex,
     String? searchQuery,
   }) {
     return DiscoverState(
-      isLoading: isLoading ?? this.isLoading,
+      status: status ?? this.status,
+      searchStatus: searchStatus ?? this.searchStatus,
+      errorMessage: errorMessage ?? this.errorMessage,
       categories: categories ?? this.categories,
       selectedIndex: selectedIndex ?? this.selectedIndex,
       searchQuery: searchQuery ?? this.searchQuery,
@@ -38,9 +50,10 @@ class DiscoverState extends Equatable {
 
   @override
   List<Object?> get props => [
-    isLoading,
     categories,
     selectedIndex,
     searchQuery,
+    status,
+    errorMessage,
   ];
 }

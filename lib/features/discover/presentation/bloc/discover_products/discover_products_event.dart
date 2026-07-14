@@ -7,11 +7,37 @@ abstract class DiscoverProductsEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class DiscoverProductsLoaded extends DiscoverProductsEvent {
-  final String category;
+class DiscoverSubCategoriesLoaded extends DiscoverProductsEvent {
+  final String categoryId;
 
-  const DiscoverProductsLoaded(this.category);
+  const DiscoverSubCategoriesLoaded(this.categoryId);
 
   @override
-  List<Object?> get props => [category];
+  List<Object?> get props => [categoryId];
+}
+class DiscoverProductsLoaded extends DiscoverProductsEvent {
+  final String? subCategoryId;
+
+  const DiscoverProductsLoaded({
+    this.subCategoryId,
+  });
+
+  @override
+  List<Object?> get props => [subCategoryId];
+}
+
+class DiscoverSubCategorySelected extends DiscoverProductsEvent {
+  final int selectedIndex;
+  final String? subCategoryId;
+
+  const DiscoverSubCategorySelected({
+    required this.selectedIndex,
+    this.subCategoryId,
+  });
+
+  @override
+  List<Object?> get props => [
+        selectedIndex,
+        subCategoryId,
+      ];
 }

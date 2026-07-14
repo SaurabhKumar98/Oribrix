@@ -10,10 +10,9 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
       context.push(
         AppRoutes.discoverProducts,
         extra: {
-          'title': state.selectedCategory?.title ?? '',
-          'image':
-              state.selectedCategory?.selectedImage ??
-              'assets/images/cement_selected.png',
+          'categoryId':state.selectedCategory?.id,
+          'title': state.selectedCategory?.name ?? '',
+          'image': 'assets/images/cement_selected.png',
         },
       );
     },
@@ -24,7 +23,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
         borderRadius: BorderRadius.circular(context.radius(28)),
         image: DecorationImage(
           image: AssetImage(
-            state.selectedCategory?.selectedImage ??
+            
                 'assets/images/cement_selected.png',
           ),
           fit: BoxFit.cover,
@@ -45,7 +44,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
           mainAxisAlignment: MainAxisAlignment.end,
           children: [
             Text(
-              '${state.selectedCategory?.title ?? ''} · Premium',
+              '${state.selectedCategory?.name ?? ''} · Premium',
               style: TextStyle(
                 fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,

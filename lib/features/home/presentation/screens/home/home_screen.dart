@@ -37,7 +37,6 @@ class _HomeView extends StatelessWidget {
       builder: (context, state) {
         return Scaffold(
           backgroundColor: const Color(0xFFF8F8F8),
-
           floatingActionButton: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -73,9 +72,7 @@ class _HomeView extends StatelessWidget {
                   Row(
                     children: [
                       AppLogo(),
-
                       SizedBox(width: context.wp(3)),
-
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -102,7 +99,6 @@ class _HomeView extends StatelessWidget {
                           ],
                         ),
                       ),
-
                       _topIcon(
                         context,
                         icon: Icons.notifications_none_rounded,

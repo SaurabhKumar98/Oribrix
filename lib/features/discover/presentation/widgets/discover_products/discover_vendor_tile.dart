@@ -2,14 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/features/discover/domain/models/discover_products/discover_vendor_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 
-Widget discoverVendorTile(BuildContext context, DiscoverVendorModel vendor) {
+Widget discoverVendorTile(
+  BuildContext context,
+  WarehouseModel warehouse,
+) {
   return InkWell(
     onTap: () {
       context.push(
         AppRoutes.productDetails,
-        extra: {'productName': vendor.name},
+        extra: {
+          'productName': warehouse.vendorName,
+        },
       );
     },
     child: Padding(
@@ -20,31 +25,53 @@ Widget discoverVendorTile(BuildContext context, DiscoverVendorModel vendor) {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(
-                      vendor.name,
-                      style: TextStyle(
-                        fontSize: context.sp(15),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
+                Text(
+                  warehouse.vendorName,
+                  style: TextStyle(
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
 
                 SizedBox(height: context.hp(0.4)),
 
                 Text(
-                  '⭐ ${vendor.rating} · ${vendor.eta} · ${vendor.stock}',
+                  warehouse.warehouseName,
                   style: TextStyle(
                     fontSize: context.sp(13),
+                    fontWeight: FontWeight.w600,
+                    color: Colors.black87,
+                  ),
+                ),
+
+                SizedBox(height: context.hp(0.3)),
+
+                Text(
+                  warehouse.warehouseAddress,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w500,
                     color: Colors.blueGrey,
+                  ),
+                ),
+
+                SizedBox(height: context.hp(0.4)),
+
+                Text(
+                  'Stock: ${warehouse.stockQuantity} • Min Qty: ${warehouse.minOrderQuantity}',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w500,
+                    color: Colors.green.shade700,
                   ),
                 ),
               ],
             ),
           ),
+
+          SizedBox(width: context.wp(3)),
 
           Row(
             children: [
@@ -52,7 +79,7 @@ Widget discoverVendorTile(BuildContext context, DiscoverVendorModel vendor) {
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
                   Text(
-                    '${vendor.price}/bag',
+                    '₹${warehouse.sellingPrice.toStringAsFixed(0)}',
                     style: TextStyle(
                       fontSize: context.sp(16),
                       fontWeight: FontWeight.bold,
@@ -61,14 +88,18 @@ Widget discoverVendorTile(BuildContext context, DiscoverVendorModel vendor) {
                   ),
 
                   Text(
-                    vendor.oldPrice,
-                    style: const TextStyle(
+                    '₹${warehouse.mrp.toStringAsFixed(0)}',
+                    style: TextStyle(
                       decoration: TextDecoration.lineThrough,
+                      color: Colors.grey,
+                      fontSize: context.sp(13),
                     ),
                   ),
                 ],
               ),
+
               SizedBox(width: context.wp(3)),
+
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: context.sp(16),

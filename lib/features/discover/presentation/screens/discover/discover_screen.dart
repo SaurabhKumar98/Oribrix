@@ -33,37 +33,74 @@ class _DiscoverView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<DiscoverBloc, DiscoverState>(
-      builder: (context, state) {
-        final bool isSearching = state.searchQuery.trim().isNotEmpty;
-
-        final filteredCategories = state.categories.where((category) {
-          return category.title.toLowerCase().contains(
-            state.searchQuery.toLowerCase(),
+    return BlocConsumer<DiscoverBloc, DiscoverState>(
+      listener: (context, state) {
+        if (state.status == DiscoverStatus.failure &&
+            (state.errorMessage?.isNotEmpty ?? false)) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(state.errorMessage!),
+              backgroundColor: Colors.red,
+            ),
           );
-        }).toList();
+        }
+      },
+      builder: (context, state) {
+        if (state.status == DiscoverStatus.loading) {
+          return const Scaffold(
+            body: Center(child: CircularProgressIndicator()),
+          );
+        }
 
+        if (state.status == DiscoverStatus.failure &&
+            state.categories.isEmpty) {
+          return Scaffold(
+            backgroundColor: const Color(0xFFF8F8F8),
+            body: Center(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                  const SizedBox(height: 16),
+                  Text(
+                    state.errorMessage ?? 'Something went wrong',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      context.read<DiscoverBloc>().add(
+                        const DiscoverInitialLoaded(),
+                      );
+                    },
+                    child: const Text('Retry'),
+                  ),
+                ],
+              ),
+            ),
+          );
+        }
+        final bool isSearching = state.searchQuery.trim().isNotEmpty;
+        final filteredCategories = state.categories;
         return Scaffold(
           backgroundColor: const Color(0xFFF8F8F8),
-
           body: SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
                 horizontal: context.wp(4),
                 vertical: context.hp(1.5),
               ),
-
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
-
                 children: [
                   discoverheader(context),
-
                   SizedBox(height: context.hp(2.2)),
-
-                  searchBar(context),
-
+                  DiscoverSearchBar(),
                   SizedBox(height: context.hp(2)),
+                  if (state.searchStatus == DiscoverSearchStatus.searching)
+                    const LinearProgressIndicator(),
+                  if (state.searchStatus == DiscoverSearchStatus.searching)
+                    SizedBox(height: context.hp(1.5)),
                   if (isSearching) ...[
                     Text(
                       'Search Results',
@@ -73,9 +110,7 @@ class _DiscoverView extends StatelessWidget {
                         color: const Color(0xFF1D1D1D),
                       ),
                     ),
-
                     SizedBox(height: context.hp(2)),
-
                     ListView.separated(
                       shrinkWrap: true,
 
@@ -96,10 +131,7 @@ class _DiscoverView extends StatelessWidget {
                             );
                             context.push(
                               AppRoutes.discoverProducts,
-                              extra: {
-                                'title': category.title,
-                                'image': category.selectedImage,
-                              },
+                              extra: {'categoryId':category.id, 'title': category.name, 'image': ''},
                             );
                           },
 
@@ -160,7 +192,7 @@ class _DiscoverView extends StatelessWidget {
 
                                     children: [
                                       Text(
-                                        category.title,
+                                        category.name,
 
                                         maxLines: 2,
                                         overflow: TextOverflow.ellipsis,
@@ -220,15 +252,11 @@ class _DiscoverView extends StatelessWidget {
                         );
                       },
                     ),
-                  ]
-                  else ...[
+                  ] else ...[
                     GridView.builder(
                       shrinkWrap: true,
-
                       physics: const NeverScrollableScrollPhysics(),
-
                       itemCount: state.categories.length,
-
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: 3,
                         mainAxisSpacing: context.hp(1.8),
@@ -246,25 +274,20 @@ class _DiscoverView extends StatelessWidget {
                             );
                             context.push(
                               AppRoutes.discoverProducts,
-                              extra: {
-                                'title': category.title,
-                                'image': category.selectedImage,
-                              },
+                              extra: {'categoryId':category.id,'title': category.name, 'image': ''},
                             );
                           },
 
                           child: categoryCard(
                             context,
-                            title: category.title,
+                            title: category.name,
                             image: category.image,
                             isSelected: state.selectedIndex == index,
                           ),
                         );
                       },
                     ),
-
                     SizedBox(height: context.hp(2.5)),
-
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
 
@@ -274,7 +297,7 @@ class _DiscoverView extends StatelessWidget {
 
                           children: [
                             Text(
-                              state.selectedCategory?.title ?? '',
+                              state.selectedCategory?.name ?? '',
 
                               style: TextStyle(
                                 fontSize: context.sp(24),
@@ -298,12 +321,9 @@ class _DiscoverView extends StatelessWidget {
                         ),
                       ],
                     ),
-
                     SizedBox(height: context.hp(2)),
-
                     bannerCard(context, state),
                   ],
-
                   SizedBox(height: context.hp(4)),
                 ],
               ),
