@@ -15,7 +15,7 @@ Widget discoverBannerCard(
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(context.radius(28)),
 
-      image: DecorationImage(image: AssetImage(image), fit: BoxFit.cover),
+      image: DecorationImage(image: NetworkImage(image), fit: BoxFit.cover),
     ),
 
     child: Container(
