@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 
 Widget header(BuildContext context) {
@@ -18,7 +19,7 @@ Widget header(BuildContext context) {
               style: TextStyle(
                 fontSize: context.sp(24),
                 fontWeight: FontWeight.w700,
-                color: const Color(0xFF1D1D1D),
+                color: context.appTheme.black,
               ),
             ),
 
@@ -27,7 +28,7 @@ Widget header(BuildContext context) {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w500,
-                color: const Color(0xFF7C7C7C),
+                color: context.appTheme.textSecondary,
               ),
             ),
           ],

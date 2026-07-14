@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
@@ -9,6 +10,11 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
   AddressBloc(this.repository) : super(const AddressState()) {
     on<AddressInitialLoaded>(_onLoaded);
+    on<LoadSiteNames>(_onLoadSiteNames);
+
+    on<SiteChanged>((event, emit) {
+      emit(state.copyWith(selectedSite: event.site));
+    });
 
     on<SetDefaultAddress>(_onSetDefault);
 
@@ -51,25 +57,44 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     AddressInitialLoaded event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(loading: true));
+    emit(state.copyWith(loading: true, errorMessage: null));
 
-    final addresses = await repository.getAddresses();
+    try {
+      final addresses = await repository.getAddresses();
 
-    emit(state.copyWith(loading: false, addresses: addresses));
+      emit(state.copyWith(loading: false, addresses: addresses));
+    } catch (e) {
+      emit(state.copyWith(loading: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onLoadSiteNames(
+    LoadSiteNames event,
+    Emitter<AddressState> emit,
+  ) async {
+    emit(state.copyWith(siteLoading: true, errorMessage: null));
+
+    try {
+      final sites = await repository.getSiteNames();
+
+      emit(state.copyWith(siteLoading: false, sites: sites));
+    } catch (e) {
+      emit(state.copyWith(siteLoading: false, errorMessage: e.toString()));
+    }
   }
 
   void _onSetDefault(SetDefaultAddress event, Emitter<AddressState> emit) {
     final updated = List<AddressModel>.from(state.addresses);
 
-    for (int i = 0; i < updated.length; i++) {
-      updated[i] = AddressModel(
-        type: updated[i].type,
-        title: updated[i].title,
-        address: updated[i].address,
-        tag: updated[i].tag,
-        isDefault: i == event.index,
-      );
-    }
+    // for (int i = 0; i < updated.length; i++) {
+    //   updated[i] = AddressModel(
+    //     addressType: updated[i].addressType,
+    //     siteName: updated[i].siteName,
+    //     address: updated[i].address,
+    //     // tag: updated[i].tag,
+    //     isSelect: i == event.index,
+    //   );
+    // }
 
     emit(state.copyWith(addresses: updated));
   }
@@ -78,23 +103,32 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     SaveAddressPressed event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(loading: true));
+    emit(state.copyWith(loading: true, success: false, errorMessage: null));
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      final model = AddAddressModel(
+        siteId: state.selectedSite?.id,
+        fullName: state.fullName,
+        mobileNo: state.mobile,
+        address: state.address,
+        landmark: state.landmark,
+        city: state.city,
+        state: state.stateName,
+        pinCode: state.pincode,
+        addressType: state.type,
+      );
 
-    final updated = List<AddressModel>.from(state.addresses);
+      await repository.saveAddress(model);
 
-    updated.add(
-      AddressModel(
-        type: state.type,
-        title: state.fullName,
-        address:
-            '${state.address}, ${state.city}, ${state.stateName} - ${state.pincode}',
-        tag: state.landmark,
-        isDefault: updated.isEmpty,
-      ),
-    );
-
-    emit(state.copyWith(loading: false, success: true, addresses: updated));
+      emit(state.copyWith(loading: false, success: true));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          loading: false,
+          success: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
   }
 }

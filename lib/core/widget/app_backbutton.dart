@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class AppBackButton extends StatelessWidget {
   final VoidCallback? onTap;
@@ -49,7 +49,7 @@ class AppBackButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: AppColors.primary.withValues(alpha: 0.3),
+              color: context.appTheme.primary.withValues(alpha: 0.3),
               offset: Offset(0, 0),
               blurRadius: 10,
             ),

@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
@@ -55,12 +55,16 @@ class _DiscoverView extends StatelessWidget {
         if (state.status == DiscoverStatus.failure &&
             state.categories.isEmpty) {
           return Scaffold(
-            backgroundColor: const Color(0xFFF8F8F8),
+            backgroundColor: context.appTheme.background,
             body: Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(Icons.error_outline, size: 60, color: Colors.red),
+                  Icon(
+                    Icons.error_outline,
+                    size: 60,
+                    color: context.appTheme.error,
+                  ),
                   const SizedBox(height: 16),
                   Text(
                     state.errorMessage ?? 'Something went wrong',
@@ -83,7 +87,7 @@ class _DiscoverView extends StatelessWidget {
         final bool isSearching = state.searchQuery.trim().isNotEmpty;
         final filteredCategories = state.categories;
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
           body: SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
@@ -107,7 +111,7 @@ class _DiscoverView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: context.sp(20),
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1D1D1D),
+                        color: context.appTheme.textPrimary,
                       ),
                     ),
                     SizedBox(height: context.hp(2)),
@@ -131,7 +135,11 @@ class _DiscoverView extends StatelessWidget {
                             );
                             context.push(
                               AppRoutes.discoverProducts,
-                              extra: {'categoryId':category.id, 'title': category.name, 'image': ''},
+                              extra: {
+                                'categoryId': category.id,
+                                'title': category.name,
+                                'image': '',
+                              },
                             );
                           },
 
@@ -139,7 +147,7 @@ class _DiscoverView extends StatelessWidget {
                             padding: EdgeInsets.all(context.wp(3.5)),
 
                             decoration: BoxDecoration(
-                              color: Colors.white,
+                              color: context.appTheme.white,
 
                               borderRadius: BorderRadius.circular(
                                 context.radius(22),
@@ -147,7 +155,8 @@ class _DiscoverView extends StatelessWidget {
 
                               boxShadow: [
                                 BoxShadow(
-                                  color: Colors.grey.withValues(alpha: 0.25),
+                                  color: context.appTheme.textSecondary
+                                      .withValues(alpha: 0.25),
                                   blurRadius: 10,
                                   offset: const Offset(0, 4),
                                 ),
@@ -161,13 +170,13 @@ class _DiscoverView extends StatelessWidget {
                                   height: context.wp(16),
 
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFFF5F5F5),
+                                    color: context.appTheme.white,
 
                                     borderRadius: BorderRadius.circular(
                                       context.radius(18),
                                     ),
                                     border: Border.all(
-                                      color: const Color(0xFFEAEAEA),
+                                      color: context.appTheme.border,
                                     ),
                                   ),
 
@@ -200,7 +209,7 @@ class _DiscoverView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(17),
                                           fontWeight: FontWeight.bold,
-                                          color: const Color(0xFF1D1D1D),
+                                          color: context.appTheme.textPrimary,
                                         ),
                                       ),
 
@@ -213,7 +222,7 @@ class _DiscoverView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(14),
                                           fontWeight: FontWeight.w600,
-                                          color: const Color(0xFF7B7B7B),
+                                          color: context.appTheme.textSecondary,
                                         ),
                                       ),
                                     ],
@@ -227,13 +236,12 @@ class _DiscoverView extends StatelessWidget {
                                   height: context.wp(7),
 
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary,
+                                    color: context.appTheme.primary,
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: AppColors.primary.withValues(
-                                          alpha: 0.5,
-                                        ),
+                                        color: context.appTheme.primary
+                                            .withValues(alpha: 0.5),
                                         blurRadius: 10,
                                         offset: const Offset(0, 0),
                                       ),
@@ -242,7 +250,7 @@ class _DiscoverView extends StatelessWidget {
 
                                   child: Icon(
                                     Icons.arrow_forward_ios_rounded,
-                                    color: AppColors.white,
+                                    color: context.appTheme.white,
                                     size: context.sp(15),
                                   ),
                                 ),
@@ -274,7 +282,11 @@ class _DiscoverView extends StatelessWidget {
                             );
                             context.push(
                               AppRoutes.discoverProducts,
-                              extra: {'categoryId':category.id,'title': category.name, 'image': ''},
+                              extra: {
+                                'categoryId': category.id,
+                                'title': category.name,
+                                'image': '',
+                              },
                             );
                           },
 
@@ -302,7 +314,7 @@ class _DiscoverView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: context.sp(24),
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF1D1D1D),
+                                color: context.appTheme.textPrimary,
                               ),
                             ),
 
@@ -314,7 +326,7 @@ class _DiscoverView extends StatelessWidget {
                               style: TextStyle(
                                 fontSize: context.sp(14),
                                 fontWeight: FontWeight.w500,
-                                color: const Color(0xFF7C7C7C),
+                                color: context.appTheme.textSecondary,
                               ),
                             ),
                           ],

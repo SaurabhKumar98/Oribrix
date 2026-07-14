@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
 import 'package:housizy/features/cart/presentation/widgets/price_row.dart';
 
@@ -8,9 +9,9 @@ Widget summaryCard(BuildContext context, CartState state) {
     width: double.infinity,
     padding: EdgeInsets.all(context.wp(5)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(30)),
-      border: Border.all(color: const Color(0xFFE7E7E7)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Column(
       children: [

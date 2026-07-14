@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget orderDeliveryCard(BuildContext context) {
   return InkWell(
@@ -18,15 +18,15 @@ Widget orderDeliveryCard(BuildContext context) {
       ),
 
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
 
         borderRadius: BorderRadius.circular(context.radius(28)),
 
-        border: Border.all(color: const Color(0xFFE9F5FF)),
+        border: Border.all(color: context.appTheme.border),
 
         boxShadow: [
           BoxShadow(
-            color: AppColors.primary.withValues(alpha: 0.2),
+            color: context.appTheme.primary.withValues(alpha: 0.2),
             blurRadius: 18,
             offset: const Offset(0, 4),
           ),
@@ -41,11 +41,11 @@ Widget orderDeliveryCard(BuildContext context) {
 
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: AppColors.white,
+              color: context.appTheme.white,
 
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primary.withValues(alpha: 0.22),
+                  color: context.appTheme.primary.withValues(alpha: 0.22),
                   blurRadius: 10,
                   offset: const Offset(0, 0),
                 ),
@@ -54,7 +54,7 @@ Widget orderDeliveryCard(BuildContext context) {
 
             child: Icon(
               Icons.local_shipping_outlined,
-              color: AppColors.primary,
+              color: context.appTheme.primary,
               size: context.sp(24),
             ),
           ),
@@ -76,7 +76,7 @@ Widget orderDeliveryCard(BuildContext context) {
                   style: TextStyle(
                     fontSize: context.sp(17),
                     fontWeight: FontWeight.w700,
-                    color: const Color(0xFF1A1A1A),
+                    color: context.appTheme.textPrimary,
                     height: 1,
                   ),
                 ),
@@ -138,7 +138,7 @@ Widget orderDeliveryCard(BuildContext context) {
                         style: TextStyle(
                           fontSize: context.sp(13.2),
                           fontWeight: FontWeight.w500,
-                          color: const Color(0xFF7B7B7B),
+                          color: context.appTheme.textSecondary
                         ),
                       ),
                     ),
@@ -152,13 +152,13 @@ Widget orderDeliveryCard(BuildContext context) {
             height: context.wp(10),
 
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: context.appTheme.white,
 
               shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
                   offset: Offset(0, 0),
-                  color: AppColors.primary.withValues(alpha: 0.3),
+                  color: context.appTheme.primary.withValues(alpha: 0.3),
                   blurRadius: 10,
                 ),
               ],
@@ -166,7 +166,7 @@ Widget orderDeliveryCard(BuildContext context) {
 
             child: Icon(
               Icons.arrow_forward_ios_rounded,
-              color: AppColors.primary,
+              color: context.appTheme.primary,
               size: context.sp(17),
             ),
           ),

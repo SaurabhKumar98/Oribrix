@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/home/domain/models/notifications/notification_model.dart';
 
 Widget notificationTile(BuildContext context, NotificationModel item) {
@@ -10,7 +10,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
     padding: EdgeInsets.all(context.wp(4)),
 
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
 
       borderRadius: BorderRadius.circular(context.radius(24)),
 
@@ -25,7 +25,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
             ? BoxShadow()
             : BoxShadow(
                 offset: Offset(0, 4),
-                color: AppColors.primary.withValues(alpha: 0.3),
+                color: context.appTheme.primary.withValues(alpha: 0.3),
                 blurRadius: 10,
               ),
       ],
@@ -43,7 +43,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
             color: item.iconColor,
           ),
 
-          child: Icon(item.icon, color: Colors.white, size: context.sp(24)),
+          child: Icon(item.icon, color: context.appTheme.white, size: context.sp(24)),
         ),
 
         SizedBox(width: context.wp(3.5)),
@@ -62,7 +62,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
                       style: TextStyle(
                         fontSize: context.sp(16),
                         fontWeight: FontWeight.w700,
-                        color: const Color(0xFF1D1D1D),
+                        color: context.appTheme.textPrimary,
                       ),
                     ),
                   ),
@@ -76,7 +76,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
                 style: TextStyle(
                   fontSize: context.sp(13),
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF777777),
+                  color: context.appTheme.textSecondary
                 ),
               ),
             ],
@@ -92,8 +92,8 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
               Container(
                 width: 8,
                 height: 8,
-                decoration: const BoxDecoration(
-                  color: Color(0xFF12A8F5),
+                decoration:  BoxDecoration(
+                  color: context.appTheme.primary,
                   shape: BoxShape.circle,
                 ),
               ),
@@ -103,7 +103,7 @@ Widget notificationTile(BuildContext context, NotificationModel item) {
               style: TextStyle(
                 fontSize: context.sp(11.5),
                 fontWeight: FontWeight.w600,
-                color: const Color(0xFFA0A0A0),
+                color: context.appTheme.textSecondary
               ),
             ),
           ],

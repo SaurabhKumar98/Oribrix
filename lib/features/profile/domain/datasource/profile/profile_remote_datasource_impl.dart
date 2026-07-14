@@ -1,6 +1,9 @@
+import 'dart:io';
+
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_menu_model.dart';
@@ -8,21 +11,16 @@ import 'package:housizy/features/profile/domain/models/profile/profile_model.dar
 
 class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
     implements ProfileRemoteDatasource {
-  final Dio dio;
+  final ApiClient apiClient;
 
-  ProfileRemoteDatasourceImpl(this.dio);
+  ProfileRemoteDatasourceImpl(this.apiClient);
 
   @override
   Future<ProfileModel> getProfile() async {
-    try {
-      final response = await dio.get(ApiConstants.profile);
-
-      final data = validateResponse(response);
-      debugPrint(data.toString());
-      return ProfileModel.fromJson(data['data']);
-    } catch (e) {
-      handleError(e);
-    }
+    return apiClient.get(
+      url: ApiConstants.profile,
+      parser: ProfileModel.fromJson,
+    );
   }
 
   @override
@@ -34,11 +32,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         subtitle: '',
       ),
 
-      ProfileMenuModel(
-        icon: Icons.groups_2_outlined,
-        title: 'Team & approvals',
-        subtitle: '',
-      ),
+      // ProfileMenuModel(
+      //   icon: Icons.groups_2_outlined,
+      //   title: 'Team & approvals',
+      //   subtitle: '',
+      // ),
 
       ProfileMenuModel(
         icon: Icons.request_quote_outlined,
@@ -103,5 +101,33 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         subtitle: '',
       ),
     ];
+  }
+
+  @override
+  Future<ProfileModel> updateProfileDetails({
+    required String name,
+    required String email,
+  }) async {
+    return apiClient.patch(
+      url: ApiConstants.profile,
+      data: {"name": name, "email": email},
+      parser: ProfileModel.fromJson,
+    );
+  }
+
+  @override
+  Future<ProfileModel> updateProfilePicture(File image) async {
+    final formData = FormData.fromMap({
+      "photo": await MultipartFile.fromFile(
+        image.path,
+        filename: image.path.split('/').last,
+      ),
+    });
+
+    return apiClient.patch(
+      url: ApiConstants.profile,
+      data: formData,
+      parser: ProfileModel.fromJson,
+    );
   }
 }

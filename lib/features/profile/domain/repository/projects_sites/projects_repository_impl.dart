@@ -11,4 +11,24 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
   Future<List<ProjectSiteModel>> getProjects() {
     return remoteDatasource.getProjects();
   }
+
+  @override
+  Future<String> addProjectSite({
+    required String siteName,
+    required String siteAddress,
+    required String pincode,
+    required List<String> members,
+  }) {
+    return remoteDatasource.addProjectSite(
+      siteName: siteName,
+      siteAddress: siteAddress,
+      pincode: pincode,
+      members: members,
+    );
+  }
+
+  @override
+  Future<String> deleteProjectSite(String siteId) {
+    return remoteDatasource.deleteProjectSite(siteId);
+  }
 }

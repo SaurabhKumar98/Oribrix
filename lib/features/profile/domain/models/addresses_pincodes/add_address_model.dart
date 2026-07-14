@@ -1,55 +1,66 @@
 import 'package:equatable/equatable.dart';
 
 class AddAddressModel extends Equatable {
+  final String? siteId;
   final String fullName;
-
-  final String mobile;
-
+  final String mobileNo;
   final String address;
-
   final String landmark;
-
   final String city;
-
   final String state;
-
-  final String pincode;
-
-  final String type;
+  final String pinCode;
+  final String addressType;
 
   const AddAddressModel({
+    this.siteId,
     required this.fullName,
-    required this.mobile,
+    required this.mobileNo,
     required this.address,
     required this.landmark,
     required this.city,
     required this.state,
-    required this.pincode,
-    required this.type,
+    required this.pinCode,
+    required this.addressType,
   });
+
+  factory AddAddressModel.fromJson(Map<String, dynamic> json) {
+    return AddAddressModel(
+      siteId: json['siteId'],
+      fullName: json['fullName'] ?? '',
+      mobileNo: json['mobileNo'] ?? '',
+      address: json['address'] ?? '',
+      landmark: json['landmark'] ?? '',
+      city: json['city'] ?? '',
+      state: json['state'] ?? '',
+      pinCode: json['pinCode'].toString(),
+      addressType: json['addressType'] ?? '',
+    );
+  }
 
   Map<String, dynamic> toJson() {
     return {
-      'full_name': fullName,
-      'mobile': mobile,
-      'address': address,
-      'landmark': landmark,
-      'city': city,
-      'state': state,
-      'pincode': pincode,
-      'type': type,
+      if (siteId != null) "siteId": siteId,
+      "fullName": fullName,
+      "mobileNo": mobileNo,
+      "address": address,
+      "landmark": landmark,
+      "city": city,
+      "state": state,
+      "pinCode": int.tryParse(pinCode) ?? 0,
+      "addressType": addressType,
     };
   }
 
   @override
   List<Object?> get props => [
+    siteId,
     fullName,
-    mobile,
+    mobileNo,
     address,
     landmark,
     city,
     state,
-    pincode,
-    type,
+    pinCode,
+    addressType,
   ];
 }

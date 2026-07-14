@@ -11,6 +11,10 @@ class ProjectsLoaded extends ProjectsEvent {
   const ProjectsLoaded();
 }
 
+class RefreshProjects extends ProjectsEvent {
+  const RefreshProjects();
+}
+
 class AddProjectSite extends ProjectsEvent {
   final String siteName;
   final String siteAddress;
@@ -28,10 +32,6 @@ class AddProjectSite extends ProjectsEvent {
   List<Object?> get props => [siteName, siteAddress, pincode, members];
 }
 
-class RefreshProjects extends ProjectsEvent {
-  const RefreshProjects();
-}
-
 class DeleteProjectSite extends ProjectsEvent {
   final String siteId;
 
@@ -39,4 +39,8 @@ class DeleteProjectSite extends ProjectsEvent {
 
   @override
   List<Object?> get props => [siteId];
+}
+
+class ClearProjectMessage extends ProjectsEvent {
+  const ClearProjectMessage();
 }

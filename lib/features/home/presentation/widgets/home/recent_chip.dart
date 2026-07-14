@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget recentChip(BuildContext context, String title) {
   return Container(
@@ -9,11 +10,11 @@ Widget recentChip(BuildContext context, String title) {
     ),
 
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
 
       borderRadius: BorderRadius.circular(context.radius(40)),
 
-      border: Border.all(color: const Color(0xFFE4E4E4)),
+      border: Border.all(color: context.appTheme.border),
     ),
 
     child: Text(
@@ -22,7 +23,7 @@ Widget recentChip(BuildContext context, String title) {
       style: TextStyle(
         fontSize: context.sp(14),
         fontWeight: FontWeight.w600,
-        color: const Color(0xFF444444),
+        color: context.appTheme.textPrimary,
       ),
     ),
   );

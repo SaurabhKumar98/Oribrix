@@ -62,7 +62,7 @@ class _ClaimVoucherView extends StatelessWidget {
                 SizedBox(height: context.hp(4)),
 
                 Text(
-                  "Approved Coupons",
+                  "Vouchers",
                   style: TextStyle(
                     fontSize: context.sp(18),
                     fontWeight: FontWeight.w700,

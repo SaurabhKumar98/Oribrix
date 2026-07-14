@@ -1,38 +1,65 @@
+import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/network/api_client.dart';
+import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
-class AddressRemoteDatasourceImpl implements AddressRemoteDatasource {
+class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
+    implements AddressRemoteDatasource {
+  final ApiClient apiClient;
+
+  AddressRemoteDatasourceImpl(this.apiClient);
+
   @override
   Future<List<AddressModel>> getAddresses() async {
-    await Future.delayed(const Duration(milliseconds: 300));
-    return const [
-      AddressModel(
-        type: 'SITE',
-        title: 'Site A-04 · KR Puram',
-        address: 'Old Madras Rd, near Hopefarm, Bengaluru 560048',
-        tag: '90 min ETA',
-        isDefault: true,
-      ),
-      AddressModel(
-        type: 'WAREHOUSE',
-        title: 'Central Yard',
-        address: 'Survey 44, Hoskote Industrial Area 562114',
-        tag: 'Bulk dispatch',
-        isDefault: false,
-      ),
-      AddressModel(
-        type: 'OFFICE',
-        title: 'HQ · MG Road',
-        address: 'No. 24, MG Road, Bengaluru 560001',
-        tag: 'Invoice only',
-        isDefault: false,
-      ),
-    ];
+    try {
+      return await apiClient.get<List<AddressModel>>(
+        url: ApiConstants.allAddresses,
+        parser: (json) {
+          final List data = json['data'] as List;
+
+          return data.map((e) => AddressModel.fromJson(e)).toList();
+        },
+      );
+    } catch (e) {
+      handleError(e);
+    }
+  }
+
+  @override
+  Future<List<SiteNameModel>> getSiteNames() async {
+    try {
+      final response = await apiClient.getMap(url: ApiConstants.sitesNames);
+
+      final List list = response['data'] ?? [];
+
+      return list
+          .map((e) => SiteNameModel.fromJson(e as Map<String, dynamic>))
+          .toList();
+    } catch (e) {
+      handleError(e);
+    }
   }
 
   @override
   Future<void> saveAddress(AddAddressModel model) async {
-    await Future.delayed(const Duration(milliseconds: 500));
+    await apiClient.postVoid(
+      url: ApiConstants.addAddress,
+      data: model.toJson(),
+    );
+  }
+
+  @override
+  Future<void> updateAddress({
+    required String addressId,
+    required AddAddressModel model,
+  }) async {
+    await apiClient.patch(
+      url: "${ApiConstants.updateAddress}/$addressId",
+      data: model.toJson(),
+      parser: AddAddressModel.fromJson,
+    );
   }
 }

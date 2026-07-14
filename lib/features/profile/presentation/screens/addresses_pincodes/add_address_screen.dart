@@ -4,6 +4,8 @@ import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
+import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
@@ -17,7 +19,7 @@ class AddAddressScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => AddressBloc(sl<AddressRepository>()),
+      create: (_) => AddressBloc(sl<AddressRepository>())..add(LoadSiteNames()),
 
       child: const _AddAddressView(),
     );
@@ -32,7 +34,12 @@ class _AddAddressView extends StatelessWidget {
     return BlocConsumer<AddressBloc, AddressState>(
       listener: (context, state) {
         if (state.success) {
-          Navigator.pop(context);
+          AppToast.success(context, "Address added successfully");
+          Navigator.pop(context, true);
+        }
+
+        if (state.errorMessage != null) {
+          AppToast.error(context, state.errorMessage!);
         }
       },
 
@@ -64,9 +71,55 @@ class _AddAddressView extends StatelessWidget {
                     ),
                   ),
 
-                  onPressed: () {
-                    context.read<AddressBloc>().add(const SaveAddressPressed());
-                  },
+                  onPressed: state.loading
+                      ? null
+                      : () {
+                          if (state.fullName.trim().isEmpty) {
+                            AppToast.warning(context, "Please enter full name");
+                            return;
+                          }
+
+                          if (state.mobile.trim().length != 10) {
+                            AppToast.warning(
+                              context,
+                              "Please enter valid mobile number",
+                            );
+                            return;
+                          }
+
+                          if (state.address.trim().isEmpty) {
+                            AppToast.warning(context, "Please enter address");
+                            return;
+                          }
+
+                          if (state.landmark.trim().isEmpty) {
+                            AppToast.warning(context, "Please enter landmark");
+                            return;
+                          }
+
+                          if (state.city.trim().isEmpty) {
+                            AppToast.warning(context, "Please enter city");
+                            return;
+                          }
+
+                          if (state.stateName.trim().isEmpty) {
+                            AppToast.warning(context, "Please enter state");
+                            return;
+                          }
+
+                          if (state.pincode.length != 6 ||
+                              int.tryParse(state.pincode) == null) {
+                            AppToast.warning(
+                              context,
+                              "Please enter valid pincode",
+                            );
+                            return;
+                          }
+
+                          context.read<AddressBloc>().add(
+                            const SaveAddressPressed(),
+                          );
+                        },
 
                   child: state.loading
                       ? const CircularProgressIndicator(color: Colors.white)
@@ -145,6 +198,60 @@ class _AddAddressView extends StatelessWidget {
 
                   SizedBox(height: context.hp(2)),
 
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      "SITE",
+                      style: TextStyle(
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.bold,
+                        color: Colors.black,
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(1)),
+
+                  state.siteLoading
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 20),
+                          child: Center(child: CircularProgressIndicator()),
+                        )
+                      : DropdownButtonFormField<SiteNameModel>(
+                          initialValue: state.selectedSite,
+                          isExpanded: true,
+                          decoration: InputDecoration(
+                            hintText: "Select Site (Optional)",
+                            filled: true,
+                            fillColor: const Color(0xFFF7F7F7),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4),
+                              vertical: context.hp(2),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(
+                                context.radius(18),
+                              ),
+                              borderSide: BorderSide.none,
+                            ),
+                          ),
+                          items: state.sites
+                              .map(
+                                (site) => DropdownMenuItem<SiteNameModel>(
+                                  value: site,
+                                  child: Text(site.siteName),
+                                ),
+                              )
+                              .toList(),
+                          onChanged: (value) {
+                            if (value != null) {
+                              context.read<AddressBloc>().add(
+                                SiteChanged(value),
+                              );
+                            }
+                          },
+                        ),
+                  SizedBox(height: context.hp(2)),
                   addressInputField(
                     context,
 
@@ -220,11 +327,11 @@ class _AddAddressView extends StatelessWidget {
                       'ADDRESS TYPE',
 
                       style: TextStyle(
-                        fontSize: context.sp(12),
+                        fontSize: context.sp(13),
 
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.bold,
 
-                        color: const Color(0xFF7A7A7A),
+                        color: Colors.black,
                       ),
                     ),
                   ),

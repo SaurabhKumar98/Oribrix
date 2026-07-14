@@ -5,6 +5,10 @@ import 'package:housizy/features/profile/domain/models/profile/profile_model.dar
 class ProfileState extends Equatable {
   final bool isLoading;
 
+  final bool isUpdating;
+
+  final bool updateSuccess;
+
   final ProfileModel? profile;
 
   final List<ProfileMenuModel> businessMenus;
@@ -19,6 +23,8 @@ class ProfileState extends Equatable {
 
   const ProfileState({
     this.isLoading = false,
+    this.isUpdating = false,
+    this.updateSuccess = false,
     this.profile,
     this.businessMenus = const [],
     this.accountMenus = const [],
@@ -29,6 +35,8 @@ class ProfileState extends Equatable {
 
   ProfileState copyWith({
     bool? isLoading,
+    bool? isUpdating,
+    bool? updateSuccess,
     ProfileModel? profile,
     List<ProfileMenuModel>? businessMenus,
     List<ProfileMenuModel>? accountMenus,
@@ -39,6 +47,8 @@ class ProfileState extends Equatable {
   }) {
     return ProfileState(
       isLoading: isLoading ?? this.isLoading,
+      isUpdating: isUpdating ?? this.isUpdating,
+      updateSuccess: updateSuccess ?? this.updateSuccess,
       profile: profile ?? this.profile,
       businessMenus: businessMenus ?? this.businessMenus,
       accountMenus: accountMenus ?? this.accountMenus,
@@ -51,6 +61,8 @@ class ProfileState extends Equatable {
   @override
   List<Object?> get props => [
     isLoading,
+    isUpdating,
+    updateSuccess,
     profile,
     businessMenus,
     accountMenus,

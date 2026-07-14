@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
@@ -16,11 +16,11 @@ class ProductTabBar extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(context.wp(1)),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appTheme.white,
             borderRadius: BorderRadius.circular(context.radius(30)),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.2),
+                color: context.appTheme.primary.withValues(alpha: 0.2),
                 offset: Offset(0, 4),
                 blurRadius: 10,
               ),
@@ -40,7 +40,7 @@ class ProductTabBar extends StatelessWidget {
                     padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
                     decoration: BoxDecoration(
                       color: selected
-                          ? AppColors.primary.withValues(alpha: 0.6)
+                          ? context.appTheme.primary.withValues(alpha: 0.6)
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(context.radius(24)),
                     ),
@@ -50,7 +50,7 @@ class ProductTabBar extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(14),
                           fontWeight: FontWeight.w700,
-                          color: selected ? Colors.white : Colors.black,
+                          color: selected ? context.appTheme.white : context.appTheme.black,
                         ),
                       ),
                     ),

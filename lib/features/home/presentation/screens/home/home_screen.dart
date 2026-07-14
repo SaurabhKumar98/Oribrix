@@ -2,10 +2,10 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
@@ -36,7 +36,7 @@ class _HomeView extends StatelessWidget {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
           floatingActionButton: Column(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
@@ -46,10 +46,10 @@ class _HomeView extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: const Color(0xFF25D366),
                   shape: BoxShape.circle,
-                  border: Border.all(color: AppColors.white, width: 2),
+                  border: Border.all(color: context.appTheme.white, width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.25),
+                      color: context.appTheme.primary.withValues(alpha: 0.25),
                       blurRadius: 12,
                       offset: const Offset(0, 4),
                     ),
@@ -83,7 +83,7 @@ class _HomeView extends StatelessWidget {
                                 fontSize: context.sp(13.5),
                                 height: 1.4,
                                 fontWeight: FontWeight.w500,
-                                color: const Color(0xFF7B7B7B),
+                                color: context.appTheme.textSecondary,
                               ),
                             ),
                             SizedBox(height: context.hp(0.3)),
@@ -93,7 +93,7 @@ class _HomeView extends StatelessWidget {
                                 fontSize: context.sp(16),
                                 fontWeight: FontWeight.w800,
                                 height: 1.1,
-                                color: const Color(0xFF1D1D1D),
+                                color: context.appTheme.textPrimary,
                               ),
                             ),
                           ],
@@ -162,12 +162,12 @@ class _HomeView extends StatelessWidget {
                             width: context.wp(14),
                             height: context.wp(14),
                             decoration: BoxDecoration(
-                              color: AppColors.primary,
+                              color: context.appTheme.primary,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
                               Icons.local_offer_outlined,
-                              color: Colors.white,
+                              color: context.appTheme.white,
                               size: context.sp(26),
                             ),
                           ),
@@ -183,7 +183,7 @@ class _HomeView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: context.sp(18),
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                   ),
                                 ),
 
@@ -194,7 +194,9 @@ class _HomeView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: context.sp(13),
                                     fontWeight: FontWeight.w500,
-                                    color: Colors.white70,
+                                    color: context.appTheme.white.withValues(
+                                      alpha: 0.7,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -340,7 +342,7 @@ class _HomeView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(18),
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF1D1D1D),
+                          color: context.appTheme.textPrimary,
                         ),
                       ),
 
@@ -354,18 +356,18 @@ class _HomeView extends StatelessWidget {
                             vertical: context.hp(0.4),
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.white,
+                            color: context.appTheme.white,
                             borderRadius: BorderRadius.circular(
                               context.radius(20),
                             ),
-                            border: Border.all(color: const Color(0xFFEAEAEA)),
+                            border: Border.all(color: context.appTheme.border),
                           ),
                           child: Text(
                             "View All",
                             style: TextStyle(
                               fontSize: context.sp(13),
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: context.appTheme.primary,
                             ),
                           ),
                         ),
@@ -407,13 +409,13 @@ class _HomeView extends StatelessWidget {
                         },
                         child: Container(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: context.appTheme.white,
 
                             borderRadius: BorderRadius.circular(
                               context.radius(24),
                             ),
 
-                            border: Border.all(color: const Color(0xFFEAEAEA)),
+                            border: Border.all(color: context.appTheme.border),
                           ),
 
                           child: Column(
@@ -452,7 +454,7 @@ class _HomeView extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: context.sp(14),
                                         fontWeight: FontWeight.w700,
-                                        color: const Color(0xFF1D1D1D),
+                                        color: context.appTheme.textPrimary,
                                       ),
                                     ),
 
@@ -462,7 +464,7 @@ class _HomeView extends StatelessWidget {
                                       style: TextStyle(
                                         fontSize: context.sp(11),
                                         fontWeight: FontWeight.w500,
-                                        color: const Color(0xFF8C8C8C),
+                                        color: context.appTheme.textSecondary,
                                       ),
                                     ),
                                   ],
@@ -480,8 +482,8 @@ class _HomeView extends StatelessWidget {
                     'Trending',
                     style: TextStyle(
                       fontSize: context.sp(18),
-                      fontWeight: FontWeight.w800,
-                      color: const Color(0xFF1D1D1D),
+                      fontWeight: FontWeight.bold,
+                      color: context.appTheme.textPrimary,
                     ),
                   ),
 
@@ -535,8 +537,12 @@ class _HomeView extends StatelessWidget {
                                     end: Alignment.centerRight,
 
                                     colors: [
-                                      Colors.black.withValues(alpha: 0.15),
-                                      Colors.black.withValues(alpha: 0.15),
+                                      context.appTheme.black.withValues(
+                                        alpha: 0.15,
+                                      ),
+                                      context.appTheme.black.withValues(
+                                        alpha: 0.15,
+                                      ),
                                     ],
                                   ),
                                 ),
@@ -557,7 +563,9 @@ class _HomeView extends StatelessWidget {
                                   height: context.wp(18),
 
                                   decoration: BoxDecoration(
-                                    color: Colors.white.withValues(alpha: 0.15),
+                                    color: context.appTheme.white.withValues(
+                                      alpha: 0.15,
+                                    ),
 
                                     borderRadius: BorderRadius.circular(
                                       context.radius(18),
@@ -590,7 +598,7 @@ class _HomeView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(20),
                                           fontWeight: FontWeight.bold,
-                                          color: Colors.white,
+                                          color: context.appTheme.white,
                                         ),
                                       ),
 
@@ -601,9 +609,8 @@ class _HomeView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(16),
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.white.withValues(
-                                            alpha: 0.9,
-                                          ),
+                                          color: context.appTheme.white
+                                              .withValues(alpha: 0.9),
                                         ),
                                       ),
                                     ],
@@ -615,7 +622,7 @@ class _HomeView extends StatelessWidget {
                                   height: context.wp(11),
 
                                   decoration: BoxDecoration(
-                                    color: AppColors.primary.withValues(
+                                    color: context.appTheme.primary.withValues(
                                       alpha: 0.4,
                                     ),
                                     borderRadius: BorderRadius.circular(
@@ -625,7 +632,7 @@ class _HomeView extends StatelessWidget {
 
                                   child: Icon(
                                     Icons.trending_up_rounded,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                     size: context.sp(22),
                                   ),
                                 ),
@@ -643,8 +650,8 @@ class _HomeView extends StatelessWidget {
                     "Recently bought",
                     style: TextStyle(
                       fontSize: context.sp(18),
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF1D1D1D),
+                      fontWeight: FontWeight.bold,
+                      color: context.appTheme.textPrimary,
                     ),
                   ),
 
@@ -687,17 +694,14 @@ class _HomeView extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(context.wp(2)),
             decoration: BoxDecoration(
-              color: AppColors.white,
+              color: context.appTheme.white,
               shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.grey.withValues(alpha: 0.25),
-                width: 1,
-              ),
+              border: Border.all(color: context.appTheme.border, width: 1),
             ),
             child: Icon(
               icon,
               size: context.sp(28),
-              color: const Color(0xFF1D1D1D),
+              color: context.appTheme.textPrimary,
             ),
           ),
 
@@ -707,8 +711,8 @@ class _HomeView extends StatelessWidget {
             child: Container(
               width: context.wp(5),
               height: context.wp(5),
-              decoration: const BoxDecoration(
-                color: AppColors.primary,
+              decoration: BoxDecoration(
+                color: context.appTheme.primary,
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
@@ -717,7 +721,7 @@ class _HomeView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: context.sp(9),
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: context.appTheme.white,
                 ),
               ),
             ),

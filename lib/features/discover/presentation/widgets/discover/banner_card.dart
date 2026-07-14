@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
 
 Widget bannerCard(BuildContext context, DiscoverState state) {
@@ -10,7 +11,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
       context.push(
         AppRoutes.discoverProducts,
         extra: {
-          'categoryId':state.selectedCategory?.id,
+          'categoryId': state.selectedCategory?.id,
           'title': state.selectedCategory?.name ?? '',
           'image': 'assets/images/cement_selected.png',
         },
@@ -22,10 +23,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(context.radius(28)),
         image: DecorationImage(
-          image: AssetImage(
-            
-                'assets/images/cement_selected.png',
-          ),
+          image: AssetImage('assets/images/cement_selected.png'),
           fit: BoxFit.cover,
         ),
       ),
@@ -36,7 +34,10 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
           gradient: LinearGradient(
             begin: Alignment.bottomCenter,
             end: Alignment.topCenter,
-            colors: [Colors.black.withValues(alpha: 0.55), Colors.transparent],
+            colors: [
+              context.appTheme.black.withValues(alpha: 0.55),
+              Colors.transparent,
+            ],
           ),
         ),
         child: Column(
@@ -48,7 +49,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
               style: TextStyle(
                 fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: context.appTheme.white,
               ),
             ),
 
@@ -59,7 +60,7 @@ Widget bannerCard(BuildContext context, DiscoverState state) {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w500,
-                color: Colors.white,
+                color: context.appTheme.white,
               ),
             ),
           ],

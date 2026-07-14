@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
@@ -16,32 +17,41 @@ Widget buildEmailField(
     height: context.hp(6.6),
     padding: EdgeInsets.only(left: context.wp(5), right: context.wp(2)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(40)),
-      border: Border.all(color: const Color(0xFFE2E2E2)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Row(
       children: [
-        const Icon(Icons.email_outlined, color: Color(0xFFA0A0A0)),
+        Icon(Icons.email_outlined, color: context.appTheme.black),
 
         SizedBox(width: context.wp(2.5)),
 
         Expanded(
-          child: TextField(
-            keyboardType: TextInputType.emailAddress,
-            cursorColor: AppColors.primary,
-            decoration: const InputDecoration(
-              hintText: "Enter email address",
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
+          child: Material(
+            color: Colors.transparent,
+            child: TextField(
+              keyboardType: TextInputType.emailAddress,
+              cursorColor: AppColors.primary,
+              style: TextStyle(fontSize: context.sp(15)),
+              decoration: InputDecoration(
+                hintText: "Enter email address",
+                border: InputBorder.none,
+                enabledBorder: InputBorder.none,
+                focusedBorder: InputBorder.none,
+                disabledBorder: InputBorder.none,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
+                isDense: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
+              ),
+              onChanged: (value) {
+                context.read<LoginBloc>().add(LoginIdentifierChanged(value));
+              },
             ),
-            onChanged: (value) {
-              context.read<LoginBloc>().add(LoginIdentifierChanged(value));
-            },
           ),
         ),
-
         if (showSendOtp)
           BlocBuilder<LoginBloc, LoginState>(
             buildWhen: (p, c) => p.isLoading != c.isLoading,

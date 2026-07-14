@@ -1,7 +1,8 @@
+import 'dart:io';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_menu_model.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
-import 'profile_repository.dart';
+import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
 
 class ProfileRepositoryImpl implements ProfileRepository {
   final ProfileRemoteDatasource datasource;
@@ -31,5 +32,18 @@ class ProfileRepositoryImpl implements ProfileRepository {
   @override
   Future<List<ProfileMenuModel>> getLogOutMenu() {
     return datasource.getLogoutMenu();
+  }
+
+  @override
+  Future<ProfileModel> updateProfileDetails({
+    required String name,
+    required String email,
+  }) {
+    return datasource.updateProfileDetails(name: name, email: email);
+  }
+
+  @override
+  Future<ProfileModel> updateProfilePicture(File image) {
+    return datasource.updateProfilePicture(image);
   }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/animated_cart_fly.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
 
@@ -38,12 +38,12 @@ class BottomActionBar extends StatelessWidget {
               child: Container(
                 height: context.hp(5),
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: context.appTheme.white,
                   borderRadius: BorderRadius.circular(context.radius(40)),
                   // border: Border.all(color: const Color(0xFFE4E4E4)),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primary.withValues(alpha: 0.3),
+                      color: context.appTheme.primary.withValues(alpha: 0.3),
                       offset: Offset(0, 4),
                       blurRadius: 10,
                     ),
@@ -70,11 +70,11 @@ class BottomActionBar extends StatelessWidget {
               child: Container(
                 height: context.hp(5),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.appTheme.primary,
                   borderRadius: BorderRadius.circular(context.radius(40)),
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.black.withValues(alpha: 0.3),
+                      color: context.appTheme.black.withValues(alpha: 0.3),
                       offset: Offset(0, 4),
                       blurRadius: 10,
                     ),
@@ -86,7 +86,7 @@ class BottomActionBar extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(16),
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: context.appTheme.white,
                     ),
                   ),
                 ),
