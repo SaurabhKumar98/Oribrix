@@ -11,6 +11,7 @@ abstract class DiscoverProductsRemoteDatasource {
 
   Future<DiscoverProductResponseModel> getProducts({
   String? subCategoryId,
+  String? categoryId,
   int page = 1,
   int limit = 10,
 });

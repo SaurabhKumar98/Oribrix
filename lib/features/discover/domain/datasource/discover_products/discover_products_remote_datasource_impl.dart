@@ -27,14 +27,18 @@ class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource
   @override
   Future<DiscoverProductResponseModel> getProducts({
     String? subCategoryId,
+    String? categoryId,
     int page = 1,
     int limit = 10,
   }) {
+
     return apiClient.get(
       url: ApiConstants.getProducts,
       queryParameters: {
         if (subCategoryId != null && subCategoryId.isNotEmpty)
           'subCategoryId': subCategoryId,
+        if (categoryId != null && categoryId.isNotEmpty)
+          'categoryId': categoryId,
         'page': page,
         'limit': limit,
       },

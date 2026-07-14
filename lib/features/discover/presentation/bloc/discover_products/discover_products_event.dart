@@ -17,27 +17,32 @@ class DiscoverSubCategoriesLoaded extends DiscoverProductsEvent {
 }
 class DiscoverProductsLoaded extends DiscoverProductsEvent {
   final String? subCategoryId;
+  final String? categoryId;
 
   const DiscoverProductsLoaded({
     this.subCategoryId,
+    this.categoryId
   });
 
   @override
-  List<Object?> get props => [subCategoryId];
+  List<Object?> get props => [subCategoryId,categoryId];
 }
 
 class DiscoverSubCategorySelected extends DiscoverProductsEvent {
   final int selectedIndex;
   final String? subCategoryId;
+  final String? categoryId;
 
   const DiscoverSubCategorySelected({
     required this.selectedIndex,
     this.subCategoryId,
+    this.categoryId
   });
 
   @override
   List<Object?> get props => [
         selectedIndex,
         subCategoryId,
+        categoryId
       ];
 }

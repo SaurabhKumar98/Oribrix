@@ -9,8 +9,9 @@ abstract class DiscoverProductsRepository {
   });
 
   Future<DiscoverProductResponseModel> getProducts({
-  String? subCategoryId,
-  int page = 1,
-  int limit = 10,
-});
+    String? subCategoryId,
+    String? categoryId,
+    int page = 1,
+    int limit = 10,
+  });
 }

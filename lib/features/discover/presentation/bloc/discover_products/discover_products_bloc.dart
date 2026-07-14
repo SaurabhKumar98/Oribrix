@@ -7,8 +7,7 @@ class DiscoverProductsBloc
     extends Bloc<DiscoverProductsEvent, DiscoverProductsState> {
   final DiscoverProductsRepository repository;
 
-  DiscoverProductsBloc(this.repository)
-      : super(const DiscoverProductsState()) {
+  DiscoverProductsBloc(this.repository) : super(const DiscoverProductsState()) {
     on<DiscoverSubCategoriesLoaded>(_onSubCategoriesLoaded);
     on<DiscoverProductsLoaded>(_onProductsLoaded);
     on<DiscoverSubCategorySelected>(_onSubCategorySelected);
@@ -18,12 +17,7 @@ class DiscoverProductsBloc
     DiscoverSubCategoriesLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        loadingSubCategories: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(loadingSubCategories: true, errorMessage: null));
 
     try {
       final response = await repository.getSubCategories(
@@ -38,10 +32,7 @@ class DiscoverProductsBloc
       );
     } catch (e) {
       emit(
-        state.copyWith(
-          loadingSubCategories: false,
-          errorMessage: e.toString(),
-        ),
+        state.copyWith(loadingSubCategories: false, errorMessage: e.toString()),
       );
     }
   }
@@ -50,18 +41,14 @@ class DiscoverProductsBloc
     DiscoverProductsLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        loadingProducts: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(loadingProducts: true, errorMessage: null));
 
     try {
+
       final response = await repository.getProducts(
+        categoryId: event.categoryId,
         subCategoryId: event.subCategoryId,
       );
-
       emit(
         state.copyWith(
           loadingProducts: false,
@@ -69,12 +56,7 @@ class DiscoverProductsBloc
         ),
       );
     } catch (e) {
-      emit(
-        state.copyWith(
-          loadingProducts: false,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(loadingProducts: false, errorMessage: e.toString()));
     }
   }
 
@@ -82,15 +64,12 @@ class DiscoverProductsBloc
     DiscoverSubCategorySelected event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        selectedSubCategoryIndex: event.selectedIndex,
-      ),
-    );
+    emit(state.copyWith(selectedSubCategoryIndex: event.selectedIndex));
 
     add(
       DiscoverProductsLoaded(
         subCategoryId: event.subCategoryId,
+        categoryId: event.categoryId,
       ),
     );
   }

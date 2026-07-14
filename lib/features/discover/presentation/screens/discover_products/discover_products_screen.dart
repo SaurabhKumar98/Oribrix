@@ -25,10 +25,11 @@ class DiscoverProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    
     return BlocProvider(
       create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
         ..add(DiscoverSubCategoriesLoaded(categoryId))
-        ..add(const DiscoverProductsLoaded()),
+        ..add( DiscoverProductsLoaded(categoryId: categoryId)),
       child: _DiscoverProductsView(category: category, image: image),
     );
   }
@@ -66,9 +67,7 @@ class _DiscoverProductsView extends StatelessWidget {
                         title: category,
                         image: image,
                       ),
-
                       SizedBox(height: context.hp(2)),
-
                       SizedBox(
                         height: context.hp(5),
                         child: ListView.separated(
