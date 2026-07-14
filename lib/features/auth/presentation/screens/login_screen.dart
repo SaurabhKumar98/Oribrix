@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/core/widget/app_toast.dart';
@@ -47,7 +47,7 @@ class _LoginViewState extends State<_LoginView> {
   @override
   Widget build(BuildContext context) {
     return AppPageScaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: context.appTheme.background,
 
       child: BlocConsumer<LoginBloc, LoginState>(
         listener: (context, state) {
@@ -92,7 +92,7 @@ class _LoginViewState extends State<_LoginView> {
                       fontSize: context.sp(30),
                       fontWeight: FontWeight.w700,
                       height: 1,
-                      color: const Color(0xFF1D1D1D),
+                      color: context.appTheme.textPrimary,
                     ),
                   ),
 
@@ -104,7 +104,7 @@ class _LoginViewState extends State<_LoginView> {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF767676),
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
 
@@ -147,7 +147,7 @@ class _LoginViewState extends State<_LoginView> {
                                 fontSize: context.sp(13),
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
-                                color: const Color(0xFFA0A0A0),
+                                color: context.appTheme.hintText,
                               ),
                             ),
                           ),
@@ -207,7 +207,7 @@ class _LoginViewState extends State<_LoginView> {
                                   fontSize: context.sp(13),
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,
-                                  color: const Color(0xFFA0A0A0),
+                                  color: context.appTheme.hintText,
                                 ),
                               ),
                             ),
@@ -270,7 +270,7 @@ class _LoginViewState extends State<_LoginView> {
                             style: TextStyle(
                               fontSize: context.sp(14),
                               fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
+                              color: context.appTheme.primary,
                             ),
                           ),
                         ),
@@ -333,12 +333,12 @@ class _LoginViewState extends State<_LoginView> {
                           ),
 
                           decoration: BoxDecoration(
-                            color: AppColors.white,
+                            color: context.appTheme.white,
                             borderRadius: BorderRadius.circular(20),
                             boxShadow: [
                               BoxShadow(
                                 offset: const Offset(0, 4),
-                                color: AppColors.primary.withValues(alpha: 0.2),
+                                color: context.appTheme.primary.withValues(alpha: 0.2),
                                 blurRadius: 10,
                               ),
                             ],
@@ -352,7 +352,7 @@ class _LoginViewState extends State<_LoginView> {
                             style: TextStyle(
                               fontSize: context.sp(14),
                               fontWeight: FontWeight.w700,
-                              color: AppColors.primary,
+                              color: context.appTheme.primary,
                             ),
                           ),
                         ),
@@ -387,7 +387,7 @@ class _LoginViewState extends State<_LoginView> {
                           style: TextStyle(
                             fontSize: context.sp(15),
                             fontWeight: FontWeight.w700,
-                            color: AppColors.primary,
+                            color: context.appTheme.primary,
                           ),
                         ),
                       ),
@@ -416,11 +416,11 @@ class _LoginViewState extends State<_LoginView> {
           padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
 
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appTheme.white,
 
             borderRadius: BorderRadius.circular(context.radius(40)),
 
-            border: Border.all(color: const Color(0xFFE2E2E2)),
+            border: Border.all(color: context.appTheme.border),
           ),
 
           child: Row(
@@ -429,12 +429,12 @@ class _LoginViewState extends State<_LoginView> {
                 child: TextField(
                   obscureText: uiState.obscurePassword,
 
-                  cursorColor: AppColors.primary,
+                  cursorColor: context.appTheme.primary,
 
                   style: TextStyle(
                     fontSize: context.sp(16),
                     fontWeight: FontWeight.w500,
-                    color: const Color(0xFF1D1D1D),
+                    color: context.appTheme.textPrimary,
                   ),
 
                   decoration: InputDecoration(
@@ -443,7 +443,7 @@ class _LoginViewState extends State<_LoginView> {
                     hintStyle: TextStyle(
                       fontSize: context.sp(15),
                       fontWeight: FontWeight.w500,
-                      color: AppColors.hintText,
+                      color: context.appTheme.hintText,
                     ),
 
                     border: InputBorder.none,
@@ -504,15 +504,15 @@ class _LoginViewState extends State<_LoginView> {
       textStyle: TextStyle(
         fontSize: context.sp(20),
         fontWeight: FontWeight.w700,
-        color: const Color(0xFF1D1D1D),
+        color: context.appTheme.textPrimary,
       ),
 
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
 
         borderRadius: BorderRadius.circular(context.radius(18)),
 
-        border: Border.all(color: const Color(0xFFE2E2E2)),
+        border: Border.all(color: context.appTheme.border),
       ),
     );
 
@@ -530,11 +530,11 @@ class _LoginViewState extends State<_LoginView> {
 
         focusedPinTheme: defaultPinTheme.copyWith(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appTheme.white,
 
             borderRadius: BorderRadius.circular(context.radius(18)),
 
-            border: Border.all(color: AppColors.primary, width: 1.5),
+            border: Border.all(color: context.appTheme.primary, width: 1.5),
           ),
         ),
 
@@ -547,7 +547,7 @@ class _LoginViewState extends State<_LoginView> {
         cursor: Container(
           width: 2,
           height: context.hp(2.5),
-          color: AppColors.primary,
+          color: context.appTheme.primary,
         ),
 
         onChanged: (value) {

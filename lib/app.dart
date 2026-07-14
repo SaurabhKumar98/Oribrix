@@ -14,17 +14,13 @@ class HousizyApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ThemeCubit()),
-
         BlocProvider(create: (_) => CartCubit()),
       ],
-
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {
           return MaterialApp.router(
             debugShowCheckedModeBanner: false,
-
             title: 'oribrix',
-
             theme: AppTheme.lightTheme,
             routerConfig: AppRouter.router,
           );

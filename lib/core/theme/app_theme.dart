@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../constants/app_colors.dart';
 import 'app_theme_extension.dart';
 
@@ -8,24 +9,37 @@ class AppTheme {
   static ThemeData lightTheme = ThemeData(
     useMaterial3: true,
     scaffoldBackgroundColor: AppColors.background,
-
     colorScheme: const ColorScheme.light(
       primary: AppColors.primary,
+      secondary: AppColors.secondary,
       surface: AppColors.white,
+      error: AppColors.error,
     ),
-
     extensions: const [
       AppThemeExtension(
         primary: AppColors.primary,
+        primaryContainer: AppColors.primaryContainer,
+        secondary: AppColors.secondary,
         background: AppColors.background,
+        surface: AppColors.white,
+        surfaceSecondary: AppColors.surfaceSecondary,
         cardBackground: AppColors.white,
         border: AppColors.border,
+        divider: AppColors.divider,
         textPrimary: AppColors.textPrimary,
         textSecondary: AppColors.textSecondary,
         hintText: AppColors.hintText,
+        disabledText: AppColors.disabledText,
+        success: AppColors.success,
+        warning: AppColors.warning,
+        error: AppColors.error,
+        info: AppColors.info,
+        white: AppColors.white,
+        black: AppColors.black,
+        icon: AppColors.icon,
+        shadow: AppColors.shadow,
       ),
     ],
-
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
       fillColor: AppColors.white,
@@ -49,6 +63,19 @@ class AppTheme {
         borderRadius: BorderRadius.circular(28),
         borderSide: const BorderSide(
           color: AppColors.primary,
+          width: 1.2,
+        ),
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(28),
+        borderSide: const BorderSide(
+          color: AppColors.error,
+        ),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(28),
+        borderSide: const BorderSide(
+          color: AppColors.error,
           width: 1.2,
         ),
       ),
