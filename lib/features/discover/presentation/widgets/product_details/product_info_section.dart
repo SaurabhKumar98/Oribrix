@@ -7,11 +7,14 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 
 class ProductInfoSection extends StatelessWidget {
   const ProductInfoSection({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final product = state.product!;
+        final details = state.product!;
+        final product = details.product;
+        final seller = details.seller;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -56,65 +59,22 @@ class ProductInfoSection extends StatelessWidget {
                 fontWeight: FontWeight.bold,
               ),
             ),
-            SizedBox(height: context.hp(1)),
+            SizedBox(height: context.hp(.8)),
+            Text(
+              product.description,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                color: Colors.grey.shade700,
+              ),
+            ),
+            SizedBox(height: context.hp(1.5)),
             Wrap(
               spacing: context.wp(3),
               runSpacing: context.hp(1),
               children: [
-                _chip(context, product.subtitle),
-                _chip(context, '# HSN —'),
-                _chip(context, 'Carton'),
+                _chip(context, product.category),
+                _chip(context, product.subCategory),
               ],
-            ),
-            SizedBox(height: context.hp(2)),
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1.5),
-              ),
-              decoration: BoxDecoration(
-                color: context.appTheme.white,
-                borderRadius: BorderRadius.circular(context.radius(30)),
-                boxShadow: [
-                  BoxShadow(
-                    color: context.appTheme.primary.withValues(alpha: 0.3),
-                    offset: Offset(0, 4),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.star, color: Colors.orange, size: 18),
-                  SizedBox(width: context.wp(1)),
-                  Text(
-                    '${product.rating}',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: context.sp(15),
-                    ),
-                  ),
-                  Text(
-                    ' (${product.reviews})',
-                    style: TextStyle(color: context.appTheme.textSecondary),
-                  ),
-                  SizedBox(width: context.wp(3)),
-                  Container(
-                    width: 1,
-                    height: context.hp(2),
-                    color: context.appTheme.border,
-                  ),
-                  SizedBox(width: context.wp(3)),
-                  Text(
-                    '${product.soldCount} sold this week',
-                    style: TextStyle(
-                      fontWeight: FontWeight.w700,
-                      fontSize: context.sp(14),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ],
         );
@@ -124,7 +84,10 @@ class ProductInfoSection extends StatelessWidget {
 
   Widget _chip(BuildContext context, String text) {
     return Container(
-      padding: EdgeInsets.all(context.wp(2)),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(3),
+        vertical: context.hp(.8),
+      ),
       decoration: BoxDecoration(
         color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(30)),

@@ -7,11 +7,13 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 
 class SellerCard extends StatelessWidget {
   const SellerCard({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
         final seller = state.product!.seller;
+
         return Container(
           padding: EdgeInsets.all(context.wp(4)),
           decoration: BoxDecoration(
@@ -36,7 +38,9 @@ class SellerCard extends StatelessWidget {
                 ),
                 child: Icon(Icons.storefront, color: context.appTheme.white),
               ),
+
               SizedBox(width: context.wp(3)),
+
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -49,7 +53,9 @@ class SellerCard extends StatelessWidget {
                         color: context.appTheme.textSecondary,
                       ),
                     ),
-                    SizedBox(height: context.hp(0.3)),
+
+                    SizedBox(height: context.hp(.3)),
+
                     Text(
                       seller.name,
                       style: TextStyle(
@@ -57,18 +63,45 @@ class SellerCard extends StatelessWidget {
                         fontWeight: FontWeight.w800,
                       ),
                     ),
-                    SizedBox(height: context.hp(0.4)),
-                    Text(
-                      '${seller.verified} · ${seller.rating}★ · ${seller.onTime}',
-                      style: TextStyle(
-                        fontSize: context.sp(13),
-                        color: context.appTheme.textSecondary,
-                      ),
+
+                    SizedBox(height: context.hp(.5)),
+
+                    Row(
+                      children: [
+                        Icon(
+                          seller.isKycVerified
+                              ? Icons.verified
+                              : Icons.error_outline,
+                          color: seller.isKycVerified
+                              ? Colors.green
+                              : Colors.orange,
+                          size: context.sp(16),
+                        ),
+
+                        SizedBox(width: context.wp(1.5)),
+
+                        Text(
+                          seller.isKycVerified
+                              ? 'KYC Verified'
+                              : 'KYC Pending',
+                          style: TextStyle(
+                            fontSize: context.sp(13),
+                            fontWeight: FontWeight.w600,
+                            color: seller.isKycVerified
+                                ? Colors.green
+                                : Colors.orange,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
               ),
-              Icon(Icons.chevron_right, color: context.appTheme.textSecondary),
+
+              Icon(
+                Icons.chevron_right,
+                color: Colors.grey.shade500,
+              ),
             ],
           ),
         );

@@ -27,4 +27,6 @@ class ApiConstants {
   static const String getSubCategories = '/api/v1/sub-category';
   static const getProducts =
     '/api/v1/vendor-product/search';
+    static const getProductDetails =
+    '/api/v1/vendor-product/details';
 }

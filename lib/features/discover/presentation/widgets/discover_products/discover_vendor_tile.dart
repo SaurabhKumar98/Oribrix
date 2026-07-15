@@ -14,7 +14,7 @@ Widget discoverVendorTile(
       context.push(
         AppRoutes.productDetails,
         extra: {
-          'productName': warehouse.vendorName,
+          'productId': warehouse.listingId,
         },
       );
     },

@@ -7,19 +7,25 @@ class ProductDetailsState extends Equatable {
   final int quantity;
   final int selectedImage;
   final int selectedTab;
+  final String? errorMessage;
+
   const ProductDetailsState({
     this.loading = false,
     this.product,
-    this.quantity = 10,
+    this.quantity = 0,
     this.selectedImage = 0,
     this.selectedTab = 0,
+    this.errorMessage,
   });
+
   ProductDetailsState copyWith({
     bool? loading,
     ProductDetailsModel? product,
     int? quantity,
     int? selectedImage,
     int? selectedTab,
+    String? errorMessage,
+    bool clearError = false,
   }) {
     return ProductDetailsState(
       loading: loading ?? this.loading,
@@ -27,15 +33,19 @@ class ProductDetailsState extends Equatable {
       quantity: quantity ?? this.quantity,
       selectedImage: selectedImage ?? this.selectedImage,
       selectedTab: selectedTab ?? this.selectedTab,
+      errorMessage: clearError
+          ? null
+          : (errorMessage ?? this.errorMessage),
     );
   }
 
   @override
   List<Object?> get props => [
-    loading,
-    product,
-    quantity,
-    selectedImage,
-    selectedTab,
-  ];
+        loading,
+        product,
+        quantity,
+        selectedImage,
+        selectedTab,
+        errorMessage,
+      ];
 }

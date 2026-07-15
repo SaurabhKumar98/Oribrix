@@ -21,14 +21,15 @@ import 'package:housizy/features/discover/presentation/widgets/product_details/s
 import 'package:housizy/features/discover/presentation/widgets/product_details/specs_tab_section.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
-  final String productName;
-  const ProductDetailsScreen({super.key, required this.productName});
+
+  final String productId;
+  const ProductDetailsScreen({super.key, required this.productId});
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
           ProductDetailsBloc(sl<ProductDetailsRepository>())
-            ..add(ProductDetailsLoaded(productName)),
+            ..add(ProductDetailsLoaded(productId)),
       child: const _ProductDetailsView(),
     );
   }
@@ -63,7 +64,6 @@ class _ProductDetailsView extends StatelessWidget {
 
                     children: [
                       AppBackButton(),
-
                       InkWell(
                         onTap: () {
                           context.push(AppRoutes.dashboard, extra: 2);
@@ -73,9 +73,7 @@ class _ProductDetailsView extends StatelessWidget {
                     ],
                   ),
                 ),
-
                 SizedBox(height: context.hp(1)),
-
                 Expanded(
                   child: SingleChildScrollView(
                     padding: EdgeInsets.symmetric(

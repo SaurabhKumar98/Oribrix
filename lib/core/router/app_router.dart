@@ -200,7 +200,7 @@ class AppRouter {
         path: AppRoutes.productDetails,
         builder: (context, state) {
           final extra = state.extra as Map<String, dynamic>;
-          return ProductDetailsScreen(productName: extra['productName']);
+          return ProductDetailsScreen(productId: extra['productId']);
         },
       ),
 

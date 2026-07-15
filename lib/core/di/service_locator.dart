@@ -361,7 +361,7 @@ Future<void> registerDiscoverProducts() async {
 
 Future<void> registerProductDetails() async {
   sl.registerLazySingleton<ProductDetailsRemoteDatasource>(
-    () => ProductDetailsRemoteDatasourceImpl(),
+    () => ProductDetailsRemoteDatasourceImpl(sl<ApiClient>()),
   );
   sl.registerLazySingleton<ProductDetailsRepository>(
     () => ProductDetailsRepositoryImpl(sl<ProductDetailsRemoteDatasource>()),

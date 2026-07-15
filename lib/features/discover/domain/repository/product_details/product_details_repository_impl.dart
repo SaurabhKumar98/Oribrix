@@ -6,7 +6,7 @@ class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
   final ProductDetailsRemoteDatasource datasource;
   ProductDetailsRepositoryImpl(this.datasource);
   @override
-  Future<ProductDetailsModel> getProductDetails(String productName) {
+  Future<ProductDetailsResponseModel> getProductDetails(String productName) {
     return datasource.getProductDetails(productName);
   }
 }

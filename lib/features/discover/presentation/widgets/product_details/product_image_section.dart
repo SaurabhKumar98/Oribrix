@@ -8,11 +8,17 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 
 class ProductImageSection extends StatelessWidget {
   const ProductImageSection({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final product = state.product!;
+        const placeholderImages = [
+          'assets/images/tiles.png',
+          'assets/images/tiles.png',
+          'assets/images/tiles.png',
+        ];
+
         return Container(
           padding: EdgeInsets.all(context.wp(4)),
           decoration: BoxDecoration(
@@ -30,15 +36,17 @@ class ProductImageSection extends StatelessWidget {
                 child: ClipRRect(
                   borderRadius: BorderRadius.circular(context.radius(24)),
                   child: Image.asset(
-                    product.gallery[state.selectedImage],
+                    placeholderImages[state.selectedImage],
                     fit: BoxFit.contain,
                   ),
                 ),
               ),
+
               SizedBox(height: context.hp(2)),
+
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
-                children: List.generate(product.gallery.length, (index) {
+                children: List.generate(placeholderImages.length, (index) {
                   final selected = state.selectedImage == index;
                   return GestureDetector(
                     onTap: () {
@@ -56,18 +64,9 @@ class ProductImageSection extends StatelessWidget {
                           width: 2,
                         ),
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(context.radius(14)),
-                        child: Image.asset(
-                          product.gallery[index],
-                          width: context.wp(18),
-                          height: context.wp(18),
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  );
-                }),
+                  ));
+                  },
+                ),
               ),
             ],
           ),

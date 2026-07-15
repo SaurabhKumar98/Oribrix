@@ -7,11 +7,22 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 
 class SpecsTabSection extends StatelessWidget {
   const SpecsTabSection({super.key});
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final product = state.product!;
+        final product = state.product!.product;
+
+        final specs = <MapEntry<String, String>>[
+          MapEntry('Brand', product.brand),
+          MapEntry('Category', product.category),
+          MapEntry('Sub Category', product.subCategory),
+          ...product.attributes.map(
+            (e) => MapEntry(e.name, e.value),
+          ),
+        ];
+
         return Container(
           decoration: BoxDecoration(
             color: context.appTheme.white,
@@ -25,34 +36,48 @@ class SpecsTabSection extends StatelessWidget {
             ],
           ),
           child: Column(
-            children: product.specs.map((spec) {
-              return Padding(
-                padding: EdgeInsets.symmetric(
-                  horizontal: context.wp(4),
-                  vertical: context.hp(2),
-                ),
-                child: Row(
-                  children: [
-                    Expanded(
-                      child: Text(
-                        spec.title,
-                        style: TextStyle(
-                          color: context.appTheme.textSecondary,
-                          fontSize: context.sp(14),
+            children: List.generate(specs.length, (index) {
+              final spec = specs[index];
+
+              return Column(
+                children: [
+                  Padding(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(4),
+                      vertical: context.hp(2),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            spec.key,
+                            style: TextStyle(
+                              color: Colors.grey.shade700,
+                              fontSize: context.sp(14),
+                            ),
+                          ),
                         ),
-                      ),
+                        Flexible(
+                          child: Text(
+                            spec.value,
+                            textAlign: TextAlign.end,
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: context.sp(14),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    Text(
-                      spec.value,
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: context.sp(14),
-                      ),
+                  ),
+                  if (index != specs.length - 1)
+                    Divider(
+                      height: 1,
+                      color: Colors.grey.shade200,
                     ),
-                  ],
-                ),
+                ],
               );
-            }).toList(),
+            }),
           ),
         );
       },
