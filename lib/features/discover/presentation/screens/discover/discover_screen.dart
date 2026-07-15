@@ -5,6 +5,7 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
@@ -185,9 +186,8 @@ class _DiscoverView extends StatelessWidget {
                                       context.radius(18),
                                     ),
 
-                                    child: Image.asset(
-                                      category.image,
-                                      fit: BoxFit.cover,
+                                    child: AppCachedImage(
+                                      imageUrl: category.image,
                                     ),
                                   ),
                                 ),
