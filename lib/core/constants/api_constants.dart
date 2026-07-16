@@ -25,8 +25,8 @@ class ApiConstants {
   static const String home = '/home';
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';
-  static const getProducts =
-    '/api/v1/vendor-product/search';
-    static const getProductDetails =
-    '/api/v1/vendor-product/details';
+  static const String getProducts = '/api/v1/vendor-product/search';
+  static const String getProductDetails = '/api/v1/vendor-product/details';
+  static const String updateCart = '/api/v1/cart/item';
+  static const String getCart = '/api/v1/cart';
 }

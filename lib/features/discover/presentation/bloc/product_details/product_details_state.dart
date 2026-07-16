@@ -5,6 +5,7 @@ class ProductDetailsState extends Equatable {
   final bool loading;
   final ProductDetailsModel? product;
   final int quantity;
+  final bool cartLoading;
   final int selectedImage;
   final int selectedTab;
   final String? errorMessage;
@@ -13,6 +14,7 @@ class ProductDetailsState extends Equatable {
     this.loading = false,
     this.product,
     this.quantity = 0,
+    this.cartLoading = false,
     this.selectedImage = 0,
     this.selectedTab = 0,
     this.errorMessage,
@@ -22,6 +24,7 @@ class ProductDetailsState extends Equatable {
     bool? loading,
     ProductDetailsModel? product,
     int? quantity,
+    bool? cartLoading,
     int? selectedImage,
     int? selectedTab,
     String? errorMessage,
@@ -31,11 +34,11 @@ class ProductDetailsState extends Equatable {
       loading: loading ?? this.loading,
       product: product ?? this.product,
       quantity: quantity ?? this.quantity,
+      cartLoading: cartLoading ?? this.cartLoading,
       selectedImage: selectedImage ?? this.selectedImage,
       selectedTab: selectedTab ?? this.selectedTab,
-      errorMessage: clearError
-          ? null
-          : (errorMessage ?? this.errorMessage),
+      errorMessage:
+          clearError ? null : (errorMessage ?? this.errorMessage),
     );
   }
 
@@ -44,6 +47,7 @@ class ProductDetailsState extends Equatable {
         loading,
         product,
         quantity,
+        cartLoading,
         selectedImage,
         selectedTab,
         errorMessage,

@@ -13,6 +13,10 @@ class ProductDetailsLoaded extends ProductDetailsEvent {
   List<Object?> get props => [productName];
 }
 
+class ProductAddToCartPressed extends ProductDetailsEvent {
+  const ProductAddToCartPressed();
+}
+
 class ProductQuantityChanged extends ProductDetailsEvent {
   final int quantity;
   const ProductQuantityChanged(this.quantity);

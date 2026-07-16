@@ -1,24 +1,49 @@
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/cart/domain/models/cart_item_model.dart';
+import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/models/delivery_slot_model.dart';
 
 class CartState extends Equatable {
-  final List<CartItemModel> cartItems;
-
+  final bool loading;
+final String? updatingCartItemId;  final CartDataModel? cart;
   final List<DeliverySlotModel> deliverySlots;
+  final String? errorMessage;
 
-  const CartState({this.cartItems = const [], this.deliverySlots = const []});
+const CartState({
+  this.loading = false,
+  this.updatingCartItemId,
+  this.cart,
+  this.deliverySlots = const [],
+  this.errorMessage,
+});
 
   CartState copyWith({
-    List<CartItemModel>? cartItems,
-    List<DeliverySlotModel>? deliverySlots,
-  }) {
-    return CartState(
-      cartItems: cartItems ?? this.cartItems,
-      deliverySlots: deliverySlots ?? this.deliverySlots,
-    );
-  }
+  bool? loading,
+  String? updatingCartItemId,
+  bool clearUpdatingCartItem = false,
+  CartDataModel? cart,
+  List<DeliverySlotModel>? deliverySlots,
+  String? errorMessage,
+  bool clearError = false,
+}) {
+  return CartState(
+    loading: loading ?? this.loading,
+    updatingCartItemId: clearUpdatingCartItem
+        ? null
+        : (updatingCartItemId ?? this.updatingCartItemId),
+    cart: cart ?? this.cart,
+    deliverySlots: deliverySlots ?? this.deliverySlots,
+    errorMessage: clearError
+        ? null
+        : (errorMessage ?? this.errorMessage),
+  );
+}
 
-  @override
-  List<Object?> get props => [cartItems, deliverySlots];
+@override
+List<Object?> get props => [
+  loading,
+  updatingCartItemId,
+  cart,
+  deliverySlots,
+  errorMessage,
+];
 }

@@ -1,4 +1,6 @@
 import 'package:housizy/features/discover/domain/datasource/product_details/product_details_remote_datasource.dart';
+import 'package:housizy/features/discover/domain/models/cart/cart_change_response_model.dart';
+import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_details_model.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
 
@@ -8,5 +10,14 @@ class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
   @override
   Future<ProductDetailsResponseModel> getProductDetails(String productName) {
     return datasource.getProductDetails(productName);
+  }
+
+    @override
+  Future<CartResponseModel> updateCart({
+    required UpdateCartRequestModel request,
+  }) {
+    return datasource.updateCart(
+      request: request,
+    );
   }
 }

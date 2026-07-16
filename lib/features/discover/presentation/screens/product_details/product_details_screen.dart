@@ -52,7 +52,6 @@ class _ProductDetailsView extends StatelessWidget {
           top: false,
           child: Scaffold(
             backgroundColor: context.appTheme.background,
-
             bottomNavigationBar: BottomActionBar(cartKey: cartKey),
             body: Column(
               children: [
@@ -61,7 +60,6 @@ class _ProductDetailsView extends StatelessWidget {
                   padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
                     children: [
                       AppBackButton(),
                       InkWell(

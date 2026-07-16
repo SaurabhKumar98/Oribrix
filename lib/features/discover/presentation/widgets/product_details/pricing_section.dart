@@ -77,9 +77,7 @@ class PricingSection extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       SizedBox(height: context.hp(.6)),
-
                       Text(
                         'Minimum Order : ${inventory.minOrderQuantity}',
                         style: TextStyle(
@@ -90,7 +88,6 @@ class PricingSection extends StatelessWidget {
                       ),
                     ],
                   ),
-
                   const QuantitySelector(),
                 ],
               ),

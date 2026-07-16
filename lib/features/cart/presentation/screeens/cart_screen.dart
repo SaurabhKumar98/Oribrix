@@ -31,9 +31,9 @@ class _CartView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
+        final items = state.cart?.items ?? [];
         return Scaffold(
           backgroundColor: context.appTheme.background,
-
           body: SafeArea(
             child: SingleChildScrollView(
               padding: EdgeInsets.symmetric(
@@ -44,38 +44,28 @@ class _CartView extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   header(context),
-
                   SizedBox(height: context.hp(2.2)),
-
                   ListView.separated(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
-                    itemCount: state.cartItems.length,
-                    separatorBuilder: (_, child) =>
+                    itemCount: items.length,
+                    separatorBuilder: (_, __) =>
                         SizedBox(height: context.hp(1.5)),
                     itemBuilder: (context, index) {
-                      final item = state.cartItems[index];
-
+                      final item = items[index];
                       return cartItemCard(
                         context,
-                        item: item,
+                        item: item ,
                         bloc: context.read<CartBloc>(),
                       );
                     },
                   ),
-
                   SizedBox(height: context.hp(2.2)),
-
                   deliverySlot(context),
-
                   SizedBox(height: context.hp(2.2)),
-
                   summaryCard(context, state),
-
                   SizedBox(height: context.hp(3)),
-
                   checkoutButton(context, state),
-
                   SizedBox(height: context.hp(12)),
                 ],
               ),

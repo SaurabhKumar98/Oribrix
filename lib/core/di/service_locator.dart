@@ -200,14 +200,14 @@ Future<void> _registerDiscover() async {
 
 Future<void> _registerCart() async {
   sl.registerLazySingleton<CartRemoteDatasource>(
-    () => CartRemoteDatasourceImpl(),
+    () => CartRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<CartRepository>(
     () => CartRepositoryImpl(sl<CartRemoteDatasource>()),
   );
 
-  sl.registerFactory<CartBloc>(() => CartBloc(sl<CartRepository>()));
+  sl.registerFactory(() => CartBloc(sl<CartRepository>()));
 }
 
 Future<void> _registerOrders() async {

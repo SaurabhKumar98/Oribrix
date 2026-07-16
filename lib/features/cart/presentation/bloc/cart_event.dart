@@ -12,21 +12,15 @@ class CartInitialLoaded extends CartEvent {
 }
 
 class CartQuantityIncreased extends CartEvent {
-  final int id;
+  final String cartItemId;
 
-  const CartQuantityIncreased(this.id);
-
-  @override
-  List<Object?> get props => [id];
+  const CartQuantityIncreased(this.cartItemId);
 }
 
 class CartQuantityDecreased extends CartEvent {
-  final int id;
+  final String cartItemId;
 
-  const CartQuantityDecreased(this.id);
-
-  @override
-  List<Object?> get props => [id];
+  const CartQuantityDecreased(this.cartItemId);
 }
 
 class DeliverySlotChanged extends CartEvent {

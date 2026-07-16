@@ -18,9 +18,22 @@ class ProductDetailsResponseModel {
           : null,
     );
   }
+
+  ProductDetailsResponseModel copyWith({
+    bool? success,
+    String? message,
+    ProductDetailsModel? data,
+  }) {
+    return ProductDetailsResponseModel(
+      success: success ?? this.success,
+      message: message ?? this.message,
+      data: data ?? this.data,
+    );
+  }
 }
 
 class ProductDetailsModel {
+  final int cartCount;
   final String listingId;
   final ProductModel product;
   final PricingModel pricing;
@@ -29,6 +42,7 @@ class ProductDetailsModel {
   final WarehouseModel warehouse;
 
   const ProductDetailsModel({
+    required this.cartCount,
     required this.listingId,
     required this.product,
     required this.pricing,
@@ -39,6 +53,7 @@ class ProductDetailsModel {
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
     return ProductDetailsModel(
+      cartCount: json['cartCount'] ?? 0,
       listingId: json['listingId']?.toString() ?? '',
       product: ProductModel.fromJson(json['product'] ?? {}),
       pricing: PricingModel.fromJson(json['pricing'] ?? {}),
@@ -50,6 +65,7 @@ class ProductDetailsModel {
 
   Map<String, dynamic> toJson() {
     return {
+      'cartCount': cartCount,
       'listingId': listingId,
       'product': product.toJson(),
       'pricing': pricing.toJson(),
@@ -57,6 +73,26 @@ class ProductDetailsModel {
       'seller': seller.toJson(),
       'warehouse': warehouse.toJson(),
     };
+  }
+
+  ProductDetailsModel copyWith({
+    int? cartCount,
+    String? listingId,
+    ProductModel? product,
+    PricingModel? pricing,
+    InventoryModel? inventory,
+    SellerModel? seller,
+    WarehouseModel? warehouse,
+  }) {
+    return ProductDetailsModel(
+      cartCount: cartCount ?? this.cartCount,
+      listingId: listingId ?? this.listingId,
+      product: product ?? this.product,
+      pricing: pricing ?? this.pricing,
+      inventory: inventory ?? this.inventory,
+      seller: seller ?? this.seller,
+      warehouse: warehouse ?? this.warehouse,
+    );
   }
 }
 
@@ -86,9 +122,7 @@ class ProductModel {
       name: json['name']?.toString() ?? '',
       description: json['description']?.toString() ?? '',
       thumbnail: json['thumbnail']?.toString() ?? '',
-      images: (json['images'] as List? ?? [])
-          .map((e) => e.toString())
-          .toList(),
+      images: (json['images'] as List? ?? []).map((e) => e.toString()).toList(),
       brand: json['brand']?.toString() ?? '',
       category: json['category']?.toString() ?? '',
       subCategory: json['subCategory']?.toString() ?? '',
@@ -110,16 +144,35 @@ class ProductModel {
       'attributes': attributes.map((e) => e.toJson()).toList(),
     };
   }
+
+  ProductModel copyWith({
+  String? name,
+  String? description,
+  String? thumbnail,
+  List<String>? images,
+  String? brand,
+  String? category,
+  String? subCategory,
+  List<ProductAttributeModel>? attributes,
+}) {
+  return ProductModel(
+    name: name ?? this.name,
+    description: description ?? this.description,
+    thumbnail: thumbnail ?? this.thumbnail,
+    images: images ?? this.images,
+    brand: brand ?? this.brand,
+    category: category ?? this.category,
+    subCategory: subCategory ?? this.subCategory,
+    attributes: attributes ?? this.attributes,
+  );
+}
 }
 
 class ProductAttributeModel {
   final String name;
   final String value;
 
-  const ProductAttributeModel({
-    required this.name,
-    required this.value,
-  });
+  const ProductAttributeModel({required this.name, required this.value});
 
   factory ProductAttributeModel.fromJson(Map<String, dynamic> json) {
     return ProductAttributeModel(
@@ -129,11 +182,18 @@ class ProductAttributeModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      'value': value,
-    };
+    return {'name': name, 'value': value};
   }
+
+  ProductAttributeModel copyWith({
+  String? name,
+  String? value,
+}) {
+  return ProductAttributeModel(
+    name: name ?? this.name,
+    value: value ?? this.value,
+  );
+}
 }
 
 class PricingModel {
@@ -162,6 +222,19 @@ class PricingModel {
       'discountPercentage': discountPercentage,
     };
   }
+
+  PricingModel copyWith({
+  double? mrp,
+  double? sellingPrice,
+  double? discountPercentage,
+}) {
+  return PricingModel(
+    mrp: mrp ?? this.mrp,
+    sellingPrice: sellingPrice ?? this.sellingPrice,
+    discountPercentage:
+        discountPercentage ?? this.discountPercentage,
+  );
+}
 }
 
 class InventoryModel {
@@ -190,6 +263,19 @@ class InventoryModel {
       'status': status,
     };
   }
+
+  InventoryModel copyWith({
+  int? stockQuantity,
+  int? minOrderQuantity,
+  String? status,
+}) {
+  return InventoryModel(
+    stockQuantity: stockQuantity ?? this.stockQuantity,
+    minOrderQuantity:
+        minOrderQuantity ?? this.minOrderQuantity,
+    status: status ?? this.status,
+  );
+}
 }
 
 class SellerModel {
@@ -212,12 +298,21 @@ class SellerModel {
   }
 
   Map<String, dynamic> toJson() {
-    return {
-      'vendorId': vendorId,
-      'name': name,
-      'isKycVerified': isKycVerified,
-    };
+    return {'vendorId': vendorId, 'name': name, 'isKycVerified': isKycVerified};
   }
+
+  SellerModel copyWith({
+  String? vendorId,
+  String? name,
+  bool? isKycVerified,
+}) {
+  return SellerModel(
+    vendorId: vendorId ?? this.vendorId,
+    name: name ?? this.name,
+    isKycVerified:
+        isKycVerified ?? this.isKycVerified,
+  );
+}
 }
 
 class WarehouseModel {
@@ -225,7 +320,6 @@ class WarehouseModel {
   final String name;
   final String address;
   final String operatingHours;
-
   const WarehouseModel({
     required this.warehouseId,
     required this.name,
@@ -250,4 +344,19 @@ class WarehouseModel {
       'operatingHours': operatingHours,
     };
   }
+
+  WarehouseModel copyWith({
+  String? warehouseId,
+  String? name,
+  String? address,
+  String? operatingHours,
+}) {
+  return WarehouseModel(
+    warehouseId: warehouseId ?? this.warehouseId,
+    name: name ?? this.name,
+    address: address ?? this.address,
+    operatingHours:
+        operatingHours ?? this.operatingHours,
+  );
+}
 }
