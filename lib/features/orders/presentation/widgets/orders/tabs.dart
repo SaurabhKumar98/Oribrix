@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_state.dart';
@@ -29,7 +29,9 @@ Widget tabs(BuildContext context, OrdersState state) {
             ),
 
             decoration: BoxDecoration(
-              color: isSelected ? AppColors.primary : const Color(0xFFF1F1F1),
+              color: isSelected
+                  ? context.appTheme.primary
+                  : context.appTheme.border,
 
               borderRadius: BorderRadius.circular(context.radius(40)),
             ),
@@ -42,7 +44,9 @@ Widget tabs(BuildContext context, OrdersState state) {
                   fontSize: context.sp(14),
                   fontWeight: FontWeight.w700,
 
-                  color: isSelected ? Colors.white : const Color(0xFF7A7A7A),
+                  color: isSelected
+                      ? context.appTheme.white
+                      : context.appTheme.textSecondary,
                 ),
               ),
             ),

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/gst/gst_bloc.dart';
@@ -42,7 +42,7 @@ class _GstBillingView extends StatelessWidget {
         }
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
           appBar: AppAppBar(title: 'GST & Billing'),
 
           bottomNavigationBar: SafeArea(
@@ -57,7 +57,7 @@ class _GstBillingView extends StatelessWidget {
 
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.appTheme.primary,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(context.radius(40)),
                     ),
@@ -70,7 +70,7 @@ class _GstBillingView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(16),
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: context.appTheme.white,
                     ),
                   ),
                 ),
@@ -94,7 +94,7 @@ class _GstBillingView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -103,7 +103,7 @@ class _GstBillingView extends StatelessWidget {
 
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.appTheme.white,
                       borderRadius: BorderRadius.circular(context.radius(28)),
                     ),
 
@@ -146,7 +146,7 @@ class _GstBillingView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -155,7 +155,7 @@ class _GstBillingView extends StatelessWidget {
 
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.appTheme.white,
                       borderRadius: BorderRadius.circular(context.radius(28)),
                     ),
 

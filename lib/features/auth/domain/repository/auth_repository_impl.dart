@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:housizy/core/errors/app_exception.dart';
 import 'package:housizy/core/errors/result.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
@@ -66,20 +67,24 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<Result<SignupResponseModel>> signup({
+    required File profileImage,
     required String fullName,
     required String phone,
     required String email,
     required String password,
     required String pincode,
+    String? referralCode,
   }) async {
     try {
       final response = await remoteDatasource.signup(
         request: SignupRequestModel(
+          profileImage: profileImage,
           fullName: fullName,
           phone: phone,
           email: email,
           password: password,
           pincode: pincode,
+          referralCode: referralCode,
         ),
       );
 

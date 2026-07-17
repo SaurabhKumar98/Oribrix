@@ -1,6 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
@@ -51,18 +51,21 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     });
 
     on<SaveAddressPressed>(_onSaveAddressPressed);
+
+    on<UpdateAddressEvent>(_onUpdateAddress);
+    on<DeleteAddress>(_onDeleteAddress);
   }
 
   Future<void> _onLoaded(
     AddressInitialLoaded event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(loading: true, errorMessage: null));
+    emit(state.copyWith(loading: true, clearError: true));
 
     try {
-      final addresses = await repository.getAddresses();
+      final response = await repository.getAddresses();
 
-      emit(state.copyWith(loading: false, addresses: addresses));
+      emit(state.copyWith(loading: false, addresses: response.data.addresses));
     } catch (e) {
       emit(state.copyWith(loading: false, errorMessage: e.toString()));
     }
@@ -72,7 +75,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     LoadSiteNames event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(siteLoading: true, errorMessage: null));
+    emit(state.copyWith(siteLoading: true, clearError: true));
 
     try {
       final sites = await repository.getSiteNames();
@@ -83,19 +86,13 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     }
   }
 
-  void _onSetDefault(SetDefaultAddress event, Emitter<AddressState> emit) {
+  Future<void> _onSetDefault(
+    SetDefaultAddress event,
+    Emitter<AddressState> emit,
+  ) async {
     final updated = List<AddressModel>.from(state.addresses);
 
-    // for (int i = 0; i < updated.length; i++) {
-    //   updated[i] = AddressModel(
-    //     addressType: updated[i].addressType,
-    //     siteName: updated[i].siteName,
-    //     address: updated[i].address,
-    //     // tag: updated[i].tag,
-    //     isSelect: i == event.index,
-    //   );
-    // }
-
+    // final response =  await repository.se
     emit(state.copyWith(addresses: updated));
   }
 
@@ -103,12 +100,11 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     SaveAddressPressed event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(loading: true, success: false, errorMessage: null));
+    emit(state.copyWith(loading: true, success: false, clearError: true));
 
     try {
       final model = AddAddressModel(
         siteId: state.selectedSite?.id,
-        fullName: state.fullName,
         mobileNo: state.mobile,
         address: state.address,
         landmark: state.landmark,
@@ -120,7 +116,84 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
       await repository.saveAddress(model);
 
-      emit(state.copyWith(loading: false, success: true));
+      final response = await repository.getAddresses();
+
+      emit(
+        state.copyWith(
+          loading: false,
+          success: true,
+          addresses: response.data.addresses,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          loading: false,
+          success: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onUpdateAddress(
+    UpdateAddressEvent event,
+    Emitter<AddressState> emit,
+  ) async {
+    emit(state.copyWith(loading: true, success: false, clearError: true));
+
+    try {
+      final model = AddAddressModel(
+        siteId: event.siteId,
+        mobileNo: event.mobileNo,
+        address: event.address,
+        landmark: event.landmark,
+        city: event.city,
+        state: event.state,
+        pinCode: event.pinCode,
+        addressType: event.addressType,
+      );
+
+      await repository.updateAddress(addressId: event.addressId, model: model);
+
+      final response = await repository.getAddresses();
+
+      emit(
+        state.copyWith(
+          loading: false,
+          success: true,
+          addresses: response.data.addresses,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          loading: false,
+          success: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onDeleteAddress(
+    DeleteAddress event,
+    Emitter<AddressState> emit,
+  ) async {
+    emit(state.copyWith(loading: true, success: false, clearError: true));
+
+    try {
+      await repository.deleteAddress(addressId: event.addressId);
+
+      final response = await repository.getAddresses();
+
+      emit(
+        state.copyWith(
+          loading: false,
+          success: true,
+          addresses: response.data.addresses,
+        ),
+      );
     } catch (e) {
       emit(
         state.copyWith(

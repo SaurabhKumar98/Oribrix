@@ -10,8 +10,11 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
   ProjectsBloc(this.repository) : super(const ProjectsState()) {
     on<ProjectsLoaded>(_loadProjects);
     on<RefreshProjects>(_loadProjects);
+
     on<AddProjectSite>(_addProjectSite);
+    on<UpdateProjectSite>(_updateProjectSite);
     on<DeleteProjectSite>(_deleteProjectSite);
+
     on<ClearProjectMessage>(_clearMessage);
   }
 
@@ -22,9 +25,15 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
     emit(state.copyWith(isLoading: true, clearMessage: true));
 
     try {
-      final projects = await repository.getProjects();
+      final response = await repository.getProjects();
 
-      emit(state.copyWith(isLoading: false, projects: projects));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          projects: response.data.sites,
+          pagination: response.data.pagination,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
     }
@@ -44,12 +53,43 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
         members: event.members,
       );
 
-      final projects = await repository.getProjects();
+      final response = await repository.getProjects();
 
       emit(
         state.copyWith(
           isSubmitting: false,
-          projects: projects,
+          projects: response.data.sites,
+          pagination: response.data.pagination,
+          successMessage: message,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _updateProjectSite(
+    UpdateProjectSite event,
+    Emitter<ProjectsState> emit,
+  ) async {
+    emit(state.copyWith(isSubmitting: true, clearMessage: true));
+
+    try {
+      final message = await repository.updateProjectSite(
+        siteId: event.siteId,
+        siteName: event.siteName,
+        siteAddress: event.siteAddress,
+        pincode: event.pincode,
+        members: event.members,
+      );
+
+      final response = await repository.getProjects();
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          projects: response.data.sites,
+          pagination: response.data.pagination,
           successMessage: message,
         ),
       );
@@ -67,12 +107,13 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
     try {
       final message = await repository.deleteProjectSite(event.siteId);
 
-      final projects = await repository.getProjects();
+      final response = await repository.getProjects();
 
       emit(
         state.copyWith(
           isSubmitting: false,
-          projects: projects,
+          projects: response.data.sites,
+          pagination: response.data.pagination,
           successMessage: message,
         ),
       );

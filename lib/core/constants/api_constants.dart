@@ -21,6 +21,11 @@ class ApiConstants {
   static const String addAddress = "/api/customer/v1/add-address";
   static const String updateAddress = "/api/customer/v1/edit-address";
   static const String deleteAddress = "/api/customer/v1/delete-address";
+  //Claim Vouchers
+  static const String requestclaim = "/api/coupon/v1/upload";
+  static const String allVouchers = "/api/coupon/v1/approved";
+  //Refer & Earn
+  static const String referAndEarn = "/api/customer/v1/referral";
 
   static const String home = '/home';
   static const String discover = '/api/product/v1/categories';

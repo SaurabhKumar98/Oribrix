@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget pickerButton(
   BuildContext context, {
@@ -14,12 +14,12 @@ Widget pickerButton(
     child: Container(
       padding: EdgeInsets.symmetric(vertical: context.hp(2)),
       decoration: BoxDecoration(
-        color: AppColors.primary.withValues(alpha: .08),
+        color: context.appTheme.primary.withValues(alpha: .08),
         borderRadius: BorderRadius.circular(18),
       ),
       child: Column(
         children: [
-          Icon(icon, color: AppColors.primary, size: context.sp(28)),
+          Icon(icon, color: context.appTheme.primary, size: context.sp(28)),
           SizedBox(height: context.hp(.8)),
           Text(
             title,

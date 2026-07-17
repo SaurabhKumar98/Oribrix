@@ -2,8 +2,8 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
@@ -70,13 +70,13 @@ void showProfileImageDialog(BuildContext context, String image) {
                                     : () => dialogContext.pop(),
                                 child: Container(
                                   padding: const EdgeInsets.all(6),
-                                  decoration: const BoxDecoration(
-                                    color: AppColors.primary,
+                                  decoration: BoxDecoration(
+                                    color: context.appTheme.primary,
                                     shape: BoxShape.circle,
                                   ),
-                                  child: const Icon(
+                                  child: Icon(
                                     Icons.close,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                   ),
                                 ),
                               ),
@@ -97,7 +97,7 @@ void showProfileImageDialog(BuildContext context, String image) {
                                 ? Icon(
                                     Icons.person,
                                     size: dialogContext.sp(48),
-                                    color: Colors.grey,
+                                    color: context.appTheme.textSecondary,
                                   )
                                 : null,
                           ),
@@ -177,12 +177,12 @@ void showProfileImageDialog(BuildContext context, String image) {
                                       );
                                     },
                               icon: state.isUpdating
-                                  ? const SizedBox(
+                                  ? SizedBox(
                                       width: 18,
                                       height: 18,
                                       child: CircularProgressIndicator(
                                         strokeWidth: 2,
-                                        color: Colors.white,
+                                        color: context.appTheme.white,
                                       ),
                                     )
                                   : const Icon(Icons.cloud_upload),
@@ -192,8 +192,8 @@ void showProfileImageDialog(BuildContext context, String image) {
                                     : "Update Photo",
                               ),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
-                                foregroundColor: Colors.white,
+                                backgroundColor: context.appTheme.primary,
+                                foregroundColor: context.appTheme.white,
                                 minimumSize: Size(
                                   double.infinity,
                                   dialogContext.hp(6),

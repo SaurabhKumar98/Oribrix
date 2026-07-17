@@ -1,15 +1,18 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_image_picker.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
+import 'package:image_picker/image_picker.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -20,6 +23,7 @@ class SignupScreen extends StatefulWidget {
 
 class _SignupScreenState extends State<SignupScreen> {
   bool obscurePassword = true;
+  File? profileImage;
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +106,66 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   SizedBox(height: context.hp(3)),
 
+                  Center(
+                    child: GestureDetector(
+                      onTap: () async {
+                        final source = await showPicker(context);
+
+                        if (source == null) return;
+
+                        final picker = ImagePicker();
+
+                        final file = await picker.pickImage(
+                          source: source,
+                          imageQuality: 80,
+                        );
+
+                        if (file != null && context.mounted) {
+                          context.read<SignupBloc>().add(
+                            SignupProfileImageChanged(File(file.path)),
+                          );
+                        }
+                      },
+                      child: Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: context.wp(14),
+                            backgroundColor: context.appTheme.white,
+                            backgroundImage: state.profileImage != null
+                                ? FileImage(state.profileImage!)
+                                : null,
+                            child: state.profileImage == null
+                                ? Icon(
+                                    Icons.person,
+                                    size: context.sp(40),
+                                    color: context.appTheme.primary,
+                                  )
+                                : null,
+                          ),
+
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: context.appTheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: const Icon(
+                                Icons.camera_alt,
+                                color: Colors.white,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(3)),
+
                   _title(context, 'FULL NAME'),
 
                   SizedBox(height: context.hp(1.2)),
@@ -161,6 +225,22 @@ class _SignupScreenState extends State<SignupScreen> {
                     onChanged: (value) {
                       context.read<SignupBloc>().add(
                         SignupPincodeChanged(value),
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: context.hp(2.5)),
+
+                  _title(context, 'REFERRAL CODE (OPTIONAL)'),
+
+                  SizedBox(height: context.hp(1.2)),
+
+                  _field(
+                    context,
+                    hint: 'Enter referral code',
+                    onChanged: (value) {
+                      context.read<SignupBloc>().add(
+                        SignupReferralCodeChanged(value),
                       );
                     },
                   ),

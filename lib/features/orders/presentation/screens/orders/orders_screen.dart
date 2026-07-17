@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
@@ -31,7 +32,7 @@ class _OrdersView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF8F8F8),
+      backgroundColor: context.appTheme.background,
 
       body: SafeArea(
         child: BlocBuilder<OrdersBloc, OrdersState>(

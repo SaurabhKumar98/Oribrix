@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class FeatureItem extends StatelessWidget {
   final IconData icon;
@@ -16,10 +16,14 @@ class FeatureItem extends StatelessWidget {
           width: context.spacing(54),
           height: context.spacing(54),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.08),
+            color: context.appTheme.primary.withValues(alpha: 0.08),
             shape: BoxShape.circle,
           ),
-          child: Icon(icon, color: AppColors.primary, size: context.sp(24)),
+          child: Icon(
+            icon,
+            color: context.appTheme.primary,
+            size: context.sp(24),
+          ),
         ),
 
         SizedBox(height: context.spacing(12)),
@@ -30,7 +34,7 @@ class FeatureItem extends StatelessWidget {
           style: TextStyle(
             fontSize: context.sp(13),
             fontWeight: FontWeight.w600,
-            color: AppColors.textPrimary,
+            color: context.appTheme.textPrimary,
             height: 1.4,
           ),
         ),

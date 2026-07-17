@@ -1,6 +1,7 @@
 import 'dart:io';
+
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
 
 class ClaimVoucherState extends Equatable {
   final File? selectedImage;
@@ -9,7 +10,7 @@ class ClaimVoucherState extends Equatable {
 
   final bool isSubmitting;
 
-  final List<ApprovedCouponModel> approvedCoupons;
+  final List<ApprovedVoucherModel> approvedVouchers;
 
   final String? errorMessage;
 
@@ -19,7 +20,7 @@ class ClaimVoucherState extends Equatable {
     this.selectedImage,
     this.isLoading = false,
     this.isSubmitting = false,
-    this.approvedCoupons = const [],
+    this.approvedVouchers = const [],
     this.errorMessage,
     this.successMessage,
   });
@@ -31,7 +32,7 @@ class ClaimVoucherState extends Equatable {
     bool removeImage = false,
     bool? isLoading,
     bool? isSubmitting,
-    List<ApprovedCouponModel>? approvedCoupons,
+    List<ApprovedVoucherModel>? approvedVouchers,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -41,7 +42,7 @@ class ClaimVoucherState extends Equatable {
       selectedImage: removeImage ? null : selectedImage ?? this.selectedImage,
       isLoading: isLoading ?? this.isLoading,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      approvedCoupons: approvedCoupons ?? this.approvedCoupons,
+      approvedVouchers: approvedVouchers ?? this.approvedVouchers,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       successMessage: clearSuccess
           ? null
@@ -54,7 +55,7 @@ class ClaimVoucherState extends Equatable {
     selectedImage,
     isLoading,
     isSubmitting,
-    approvedCoupons,
+    approvedVouchers,
     errorMessage,
     successMessage,
   ];

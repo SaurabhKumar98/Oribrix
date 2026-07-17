@@ -1,64 +1,41 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
+import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/claim_voucher/claim_voucher_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/claim_voucher/claim_voucher_state.dart';
 
 class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
-  ClaimVoucherBloc() : super(const ClaimVoucherState()) {
-    on<LoadApprovedCoupons>(_onLoadApprovedCoupons);
+  final ClaimVoucherRepository repository;
 
-    on<CouponImagePicked>(_onImagePicked);
-
-    on<CouponImageRemoved>(_onImageRemoved);
-
-    on<ClaimVoucherSubmitted>(_onClaimSubmitted);
-
-    on<ClaimVoucherMessagesCleared>(_onMessagesCleared);
+  ClaimVoucherBloc(this.repository) : super(const ClaimVoucherState()) {
+    on<LoadApprovedVouchers>(_onLoadApprovedVouchers);
+    on<VoucherImagePicked>(_onImagePicked);
+    on<VoucherImageRemoved>(_onImageRemoved);
+    on<RequestClaimSubmitted>(_onRequestClaimSubmitted);
+    on<ClearClaimVoucherMessages>(_onMessagesCleared);
   }
 
-  Future<void> _onLoadApprovedCoupons(
-    LoadApprovedCoupons event,
+  Future<void> _onLoadApprovedVouchers(
+    LoadApprovedVouchers event,
     Emitter<ClaimVoucherState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true));
+    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    await Future.delayed(const Duration(milliseconds: 500));
+    try {
+      final response = await repository.getApprovedVouchers();
 
-    emit(
-      state.copyWith(
-        isLoading: false,
-        approvedCoupons: const [
-          ApprovedCouponModel(
-            id: "1",
-            voucherCode: "HXR2458",
-            voucherImage: "",
-            amount: 500,
-            status: "Approved",
-            approvedDate: "08 Jul 2026",
-          ),
-          ApprovedCouponModel(
-            id: "2",
-            voucherCode: "HXR7812",
-            voucherImage: "",
-            amount: 1000,
-            status: "Approved",
-            approvedDate: "04 Jul 2026",
-          ),
-          ApprovedCouponModel(
-            id: "3",
-            voucherCode: "HXR9901",
-            voucherImage: "",
-            amount: 250,
-            status: "Approved",
-            approvedDate: "28 Jun 2026",
-          ),
-        ],
-      ),
-    );
+      emit(
+        state.copyWith(
+          isLoading: false,
+          approvedVouchers: response.data?.data.vouchers,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+    }
   }
 
   void _onImagePicked(
-    CouponImagePicked event,
+    VoucherImagePicked event,
     Emitter<ClaimVoucherState> emit,
   ) {
     emit(
@@ -71,14 +48,14 @@ class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
   }
 
   void _onImageRemoved(
-    CouponImageRemoved event,
+    VoucherImageRemoved event,
     Emitter<ClaimVoucherState> emit,
   ) {
     emit(state.copyWith(removeImage: true));
   }
 
-  Future<void> _onClaimSubmitted(
-    ClaimVoucherSubmitted event,
+  Future<void> _onRequestClaimSubmitted(
+    RequestClaimSubmitted event,
     Emitter<ClaimVoucherState> emit,
   ) async {
     if (state.selectedImage == null) {
@@ -90,19 +67,32 @@ class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
       state.copyWith(isSubmitting: true, clearError: true, clearSuccess: true),
     );
 
-    await Future.delayed(const Duration(seconds: 2));
+    try {
+      if (state.selectedImage == null) {
+        emit(state.copyWith(errorMessage: "Please select an image"));
+        return;
+      }
 
-    emit(
-      state.copyWith(
-        isSubmitting: false,
-        successMessage: "Voucher claim request submitted successfully.",
-        removeImage: true,
-      ),
-    );
+      final response = await repository.requestClaim(
+        image: state.selectedImage!,
+      );
+
+      emit(
+        state.copyWith(
+          isSubmitting: false,
+          removeImage: true,
+          successMessage: response.data?.message ?? "Requested Successfully",
+        ),
+      );
+
+      add(const LoadApprovedVouchers());
+    } catch (e) {
+      emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
+    }
   }
 
   void _onMessagesCleared(
-    ClaimVoucherMessagesCleared event,
+    ClearClaimVoucherMessages event,
     Emitter<ClaimVoucherState> emit,
   ) {
     emit(state.copyWith(clearError: true, clearSuccess: true));

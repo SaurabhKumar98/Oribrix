@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/features/profile/domain/models/refer_earn/refer_earn_model.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/profile/domain/models/refer_earn/referral_response_model.dart';
 import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_event.dart';
 
-Widget referBannerCard(BuildContext context, ReferEarnModel data) {
+Widget referBannerCard(BuildContext context, ReferralData? data) {
   return Container(
     width: double.infinity,
     padding: EdgeInsets.all(context.wp(6)),
@@ -26,16 +26,20 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
       crossAxisAlignment: CrossAxisAlignment.start,
 
       children: [
-        Icon(Icons.card_giftcard, color: Colors.white, size: context.sp(34)),
+        Icon(
+          Icons.card_giftcard,
+          color: context.appTheme.white,
+          size: context.sp(34),
+        ),
 
         SizedBox(height: context.hp(2)),
 
         Text(
-          'Earn ₹500 for every contractor you bring.',
+          data?.title ?? 'Earn ₹ 500 For Every Contractor you Bring',
           style: TextStyle(
             fontSize: context.sp(22),
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: context.appTheme.white,
             height: 1.2,
           ),
         ),
@@ -43,13 +47,13 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
         SizedBox(height: context.hp(1.5)),
 
         Text(
-          'They get ₹250 off their first order. '
-          'You get ₹500 credit once they place it.',
+          data?.description ??
+              'They get ₹250 off their first order. '
+                  'You get ₹500 credit once they place it.',
           style: TextStyle(
             fontSize: context.sp(13),
             fontWeight: FontWeight.w500,
-            color: Colors.white.withValues(alpha: 0.92),
-            height: 1.5,
+            color: context.appTheme.white.withValues(alpha: 0.92),
           ),
         ),
 
@@ -59,7 +63,7 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
           padding: EdgeInsets.all(context.wp(4)),
 
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.12),
+            color: context.appTheme.white.withValues(alpha: 0.12),
 
             borderRadius: BorderRadius.circular(context.radius(26)),
           ),
@@ -76,18 +80,17 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
                       style: TextStyle(
                         fontSize: context.sp(12),
                         fontWeight: FontWeight.w700,
-                        color: Colors.white70,
+                        color: context.appTheme.white.withValues(alpha: 0.7),
                         letterSpacing: 1,
                       ),
                     ),
 
-                    // SizedBox(height: context.hp(0.8)),
                     Text(
-                      data.referralCode,
+                      data?.myReferralCode ?? '------------',
                       style: TextStyle(
                         fontSize: context.sp(20),
                         fontWeight: FontWeight.w800,
-                        color: Colors.white,
+                        color: context.appTheme.white,
                       ),
                     ),
                   ],
@@ -98,7 +101,9 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
                 borderRadius: BorderRadius.circular(context.radius(40)),
 
                 onTap: () {
-                  context.read<ReferEarnBloc>().add(const CopyCodePressed());
+                  context.read<ReferEarnBloc>().add(
+                    const CopyReferralCodePressed(),
+                  );
                 },
 
                 child: Container(
@@ -108,7 +113,7 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
                   ),
 
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.12),
+                    color: context.appTheme.white.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(context.radius(40)),
                   ),
 
@@ -117,7 +122,7 @@ Widget referBannerCard(BuildContext context, ReferEarnModel data) {
                     style: TextStyle(
                       fontSize: context.sp(15),
                       fontWeight: FontWeight.w700,
-                      color: AppColors.white,
+                      color: context.appTheme.white,
                     ),
                   ),
                 ),

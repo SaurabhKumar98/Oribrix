@@ -96,7 +96,7 @@ class _OtpScreenState extends State<OtpScreen> {
                   state.successMessage ?? 'OTP Verified SuccessFully';
               AppToast.success(context, message);
 
-              context.go(AppRoutes.setupAccount);
+              context.go(AppRoutes.dashboard, extra: 0);
 
               WidgetsBinding.instance.addPostFrameCallback((_) {
                 final currentContext = navigatorKey.currentContext;

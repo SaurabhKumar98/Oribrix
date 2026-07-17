@@ -11,6 +11,10 @@ class ReferEarnInitialLoaded extends ReferEarnEvent {
   const ReferEarnInitialLoaded();
 }
 
-class CopyCodePressed extends ReferEarnEvent {
-  const CopyCodePressed();
+class CopyReferralCodePressed extends ReferEarnEvent {
+  const CopyReferralCodePressed();
+}
+
+class ReferEarnMessagesCleared extends ReferEarnEvent {
+  const ReferEarnMessagesCleared();
 }

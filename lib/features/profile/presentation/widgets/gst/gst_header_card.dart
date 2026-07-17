@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/profile/domain/models/gst/gst_profile_model.dart';
 import 'package:housizy/features/profile/presentation/widgets/gst/gst_tag.dart';
 
@@ -23,7 +24,11 @@ Widget gstHeaderCard(BuildContext context, GstProfileModel profile) {
       children: [
         Row(
           children: [
-            const Icon(Icons.verified_outlined, color: Colors.white, size: 18),
+            Icon(
+              Icons.verified_outlined,
+              color: context.appTheme.white,
+              size: 18,
+            ),
 
             SizedBox(width: context.wp(1.5)),
 
@@ -32,7 +37,7 @@ Widget gstHeaderCard(BuildContext context, GstProfileModel profile) {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w700,
-                color: Colors.white70,
+                color: context.appTheme.white.withValues(alpha: 0.7),
                 letterSpacing: 1,
               ),
             ),
@@ -46,7 +51,7 @@ Widget gstHeaderCard(BuildContext context, GstProfileModel profile) {
           style: TextStyle(
             fontSize: context.sp(22),
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: context.appTheme.white,
           ),
         ),
 
@@ -57,7 +62,7 @@ Widget gstHeaderCard(BuildContext context, GstProfileModel profile) {
           style: TextStyle(
             fontSize: context.sp(14),
             fontWeight: FontWeight.w500,
-            color: Colors.white70,
+            color: context.appTheme.white.withValues(alpha: 0.7),
           ),
         ),
 

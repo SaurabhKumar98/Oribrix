@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget gstInfoTile(
   BuildContext context, {
@@ -16,7 +17,7 @@ Widget gstInfoTile(
     decoration: BoxDecoration(
       border: isLast
           ? null
-          : const Border(bottom: BorderSide(color: Color(0xFFF0F0F0))),
+          : Border(bottom: BorderSide(color: context.appTheme.border)),
     ),
 
     child: Row(
@@ -42,7 +43,7 @@ Widget gstInfoTile(
             style: TextStyle(
               fontSize: context.sp(15),
               fontWeight: FontWeight.w700,
-              color: const Color(0xFF222222),
+              color: context.appTheme.textPrimary,
             ),
           ),
         ),

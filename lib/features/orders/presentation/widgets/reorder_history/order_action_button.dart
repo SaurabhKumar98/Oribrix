@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget orderActionButton(
   BuildContext context, {
@@ -14,15 +14,15 @@ Widget orderActionButton(
       child: Container(
         height: context.hp(5),
         decoration: BoxDecoration(
-          color: isPrimary ? AppColors.primary : const Color(0xFFF3F3F3),
+          color: isPrimary ? context.appTheme.primary : context.appTheme.border,
           borderRadius: BorderRadius.circular(context.radius(40)),
           boxShadow: [
             BoxShadow(
               offset: Offset(0, 4),
-              color: AppColors.primary.withValues(alpha: 0.25),
-              blurRadius: 1
-            )
-          ]
+              color: context.appTheme.primary.withValues(alpha: 0.25),
+              blurRadius: 1,
+            ),
+          ],
         ),
         child: Center(
           child: Text(
@@ -30,7 +30,9 @@ Widget orderActionButton(
             style: TextStyle(
               fontSize: context.sp(14),
               fontWeight: FontWeight.w700,
-              color: isPrimary ? Colors.white : const Color(0xFF1D1D1D),
+              color: isPrimary
+                  ? context.appTheme.white
+                  : context.appTheme.textPrimary,
             ),
           ),
         ),

@@ -62,6 +62,8 @@ import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dar
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_bloc.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_voucher_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_voucher_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
@@ -78,6 +80,8 @@ import 'package:housizy/features/profile/domain/datasource/team_approvals/team_r
 import 'package:housizy/features/profile/domain/datasource/team_approvals/team_remote_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository.dart';
+import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository_impl.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository_impl.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
@@ -292,18 +296,30 @@ Future<void> registerGstBilling() async {
 
 Future<void> registerReferEarn() async {
   sl.registerLazySingleton<ReferEarnRemoteDatasource>(
-    () => ReferEarnRemoteDatasourceImpl(),
+    () => ReferEarnRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<ReferEarnRepository>(
     () => ReferEarnRepositoryImpl(sl<ReferEarnRemoteDatasource>()),
   );
 
-  sl.registerFactory(() => ReferEarnBloc(sl<ReferEarnRepository>()));
+  sl.registerFactory<ReferEarnBloc>(
+    () => ReferEarnBloc(sl<ReferEarnRepository>()),
+  );
 }
 
 Future<void> registerClaimVoucher() async {
-  sl.registerFactory<ClaimVoucherBloc>(() => ClaimVoucherBloc());
+  sl.registerLazySingleton<ClaimVoucherDatasource>(
+    () => ClaimVoucherDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<ClaimVoucherRepository>(
+    () => ClaimVoucherRepositoryImpl(sl<ClaimVoucherDatasource>()),
+  );
+
+  sl.registerFactory<ClaimVoucherBloc>(
+    () => ClaimVoucherBloc(sl<ClaimVoucherRepository>()),
+  );
 }
 
 Future<void> registerReturnClaim() async {

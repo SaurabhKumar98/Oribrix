@@ -19,6 +19,10 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
 
     on<SignupTermsToggled>(_onTermsToggled);
 
+    on<SignupProfileImageChanged>(_onProfileImageChanged);
+
+    on<SignupReferralCodeChanged>(_onReferralCodeChanged);
+
     on<SignupSubmitted>(_onSignupSubmitted);
 
     on<SignupMessagesCleared>(_onMessagesCleared);
@@ -81,11 +85,42 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(state.copyWith(acceptTerms: !state.acceptTerms, clearError: true));
   }
 
+  void _onProfileImageChanged(
+    SignupProfileImageChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        profileImage: event.image,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
+  void _onReferralCodeChanged(
+    SignupReferralCodeChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        referralCode: event.referralCode.trim(),
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
   Future<void> _onSignupSubmitted(
     SignupSubmitted event,
     Emitter<SignupState> emit,
   ) async {
     if (state.isLoading) {
+      return;
+    }
+
+    if (state.profileImage == null) {
+      emit(state.copyWith(errorMessage: 'Please upload image.'));
       return;
     }
 
@@ -128,11 +163,13 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
     final result = await authRepository.signup(
+      profileImage: state.profileImage!,
       fullName: state.fullName,
       phone: state.phone,
       email: state.email,
       password: state.password,
       pincode: state.pincode,
+      referralCode: state.referralCode,
     );
 
     if (result.isSuccess && result.data != null) {

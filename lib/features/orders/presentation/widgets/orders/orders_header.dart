@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 
 Widget ordersHeader(BuildContext context) {
@@ -28,7 +28,7 @@ Widget ordersHeader(BuildContext context) {
               'Track active · view delivered',
               style: TextStyle(
                 fontSize: context.sp(13),
-                color: const Color(0xFF7B7B7B),
+                color: context.appTheme.textSecondary,
               ),
             ),
           ],
@@ -43,11 +43,11 @@ Widget ordersHeader(BuildContext context) {
           width: context.wp(12),
           height: context.wp(12),
           decoration: BoxDecoration(
-            color: AppColors.primary,
+            color: context.appTheme.primary,
             shape: BoxShape.circle,
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.25),
+                color: context.appTheme.primary.withValues(alpha: 0.25),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -55,7 +55,7 @@ Widget ordersHeader(BuildContext context) {
           ),
           child: Icon(
             Icons.refresh_rounded,
-            color: AppColors.white,
+            color: context.appTheme.white,
             size: context.sp(25),
           ),
         ),

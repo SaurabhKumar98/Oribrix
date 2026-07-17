@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/reorder_history/reorder_order_model.dart';
 import 'package:housizy/features/orders/presentation/widgets/reorder_history/order_action_button.dart';
 
@@ -11,13 +11,13 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
     width: double.infinity,
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(28)),
       boxShadow: [
         BoxShadow(
           offset: Offset(0, 4),
           blurRadius: 10,
-          color: AppColors.primary.withValues(alpha: 0.3),
+          color: context.appTheme.primary.withValues(alpha: 0.3),
         ),
       ],
     ),
@@ -37,7 +37,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
                         style: TextStyle(
                           fontSize: context.sp(18),
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF1D1D1D),
+                          color: context.appTheme.textPrimary,
                         ),
                       ),
                       SizedBox(width: context.wp(2)),
@@ -48,7 +48,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
                         ),
                         decoration: BoxDecoration(
                           color: order.isActive
-                              ? AppColors.primary.withValues(alpha: 0.12)
+                              ? context.appTheme.primary.withValues(alpha: 0.12)
                               : Colors.green.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(
                             context.radius(40),
@@ -60,7 +60,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
                             fontSize: context.sp(11),
                             fontWeight: FontWeight.w700,
                             color: order.isActive
-                                ? AppColors.primary
+                                ? context.appTheme.primary
                                 : Colors.green,
                           ),
                         ),
@@ -73,7 +73,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
                     style: TextStyle(
                       fontSize: context.sp(12),
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF7A7A7A),
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
                   SizedBox(height: context.hp(0.7)),
@@ -82,7 +82,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.w600,
-                      color: const Color(0xFF4E4E4E),
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
                 ],
@@ -93,7 +93,7 @@ Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
               style: TextStyle(
                 fontSize: context.sp(19),
                 fontWeight: FontWeight.w800,
-                color: const Color(0xFF1D1D1D),
+                color: context.appTheme.textPrimary,
               ),
             ),
           ],

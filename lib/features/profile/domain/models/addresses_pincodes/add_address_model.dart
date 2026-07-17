@@ -2,7 +2,6 @@ import 'package:equatable/equatable.dart';
 
 class AddAddressModel extends Equatable {
   final String? siteId;
-  final String fullName;
   final String mobileNo;
   final String address;
   final String landmark;
@@ -13,7 +12,6 @@ class AddAddressModel extends Equatable {
 
   const AddAddressModel({
     this.siteId,
-    required this.fullName,
     required this.mobileNo,
     required this.address,
     required this.landmark,
@@ -25,22 +23,20 @@ class AddAddressModel extends Equatable {
 
   factory AddAddressModel.fromJson(Map<String, dynamic> json) {
     return AddAddressModel(
-      siteId: json['siteId'],
-      fullName: json['fullName'] ?? '',
-      mobileNo: json['mobileNo'] ?? '',
-      address: json['address'] ?? '',
-      landmark: json['landmark'] ?? '',
-      city: json['city'] ?? '',
-      state: json['state'] ?? '',
-      pinCode: json['pinCode'].toString(),
-      addressType: json['addressType'] ?? '',
+      siteId: json['siteId']?.toString(),
+      mobileNo: json['mobileNo']?.toString() ?? '',
+      address: json['address']?.toString() ?? '',
+      landmark: json['landmark']?.toString() ?? '',
+      city: json['city']?.toString() ?? '',
+      state: json['state']?.toString() ?? '',
+      pinCode: json['pinCode']?.toString() ?? '',
+      addressType: json['addressType']?.toString() ?? '',
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       if (siteId != null) "siteId": siteId,
-      "fullName": fullName,
       "mobileNo": mobileNo,
       "address": address,
       "landmark": landmark,
@@ -54,7 +50,6 @@ class AddAddressModel extends Equatable {
   @override
   List<Object?> get props => [
     siteId,
-    fullName,
     mobileNo,
     address,
     landmark,

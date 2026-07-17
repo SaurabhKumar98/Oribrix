@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
@@ -45,7 +45,7 @@ class _AddAddressView extends StatelessWidget {
 
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
 
           appBar: const AppAppBar(title: 'Add Address'),
 
@@ -62,7 +62,7 @@ class _AddAddressView extends StatelessWidget {
 
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.appTheme.primary,
 
                     elevation: 0,
 
@@ -74,11 +74,6 @@ class _AddAddressView extends StatelessWidget {
                   onPressed: state.loading
                       ? null
                       : () {
-                          if (state.fullName.trim().isEmpty) {
-                            AppToast.warning(context, "Please enter full name");
-                            return;
-                          }
-
                           if (state.mobile.trim().length != 10) {
                             AppToast.warning(
                               context,
@@ -122,7 +117,7 @@ class _AddAddressView extends StatelessWidget {
                         },
 
                   child: state.loading
-                      ? const CircularProgressIndicator(color: Colors.white)
+                      ? CircularProgressIndicator(color: context.appTheme.white)
                       : Text(
                           'Save Address',
 
@@ -130,7 +125,7 @@ class _AddAddressView extends StatelessWidget {
                             fontSize: context.sp(16),
                             fontWeight: FontWeight.w700,
 
-                            color: Colors.white,
+                            color: context.appTheme.white,
                           ),
                         ),
                 ),
@@ -145,9 +140,16 @@ class _AddAddressView extends StatelessWidget {
               padding: EdgeInsets.all(context.wp(5)),
 
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.appTheme.white,
 
                 borderRadius: BorderRadius.circular(context.radius(28)),
+                boxShadow: [
+                  BoxShadow(
+                    color: context.appTheme.shadow,
+                    blurRadius: 20,
+                    offset: const Offset(0, 10),
+                  ),
+                ],
               ),
 
               child: Column(
@@ -155,21 +157,7 @@ class _AddAddressView extends StatelessWidget {
                   addressInputField(
                     context,
 
-                    title: 'FULL NAME',
-
-                    hint: 'Enter full name',
-
-                    onChanged: (value) {
-                      context.read<AddressBloc>().add(FullNameChanged(value));
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(2)),
-
-                  addressInputField(
-                    context,
-
-                    title: 'MOBILE NUMBER',
+                    title: 'ALTERNATE MOBILE NUMBER',
 
                     hint: 'Enter mobile number',
 
@@ -205,7 +193,7 @@ class _AddAddressView extends StatelessWidget {
                       style: TextStyle(
                         fontSize: context.sp(13),
                         fontWeight: FontWeight.bold,
-                        color: Colors.black,
+                        color: context.appTheme.black,
                       ),
                     ),
                   ),
@@ -331,7 +319,7 @@ class _AddAddressView extends StatelessWidget {
 
                         fontWeight: FontWeight.bold,
 
-                        color: Colors.black,
+                        color: context.appTheme.black,
                       ),
                     ),
                   ),

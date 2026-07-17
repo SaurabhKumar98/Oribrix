@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/rfq/rfq_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
@@ -29,7 +29,7 @@ class _RequestQuoteView extends StatelessWidget {
     return BlocBuilder<RfqBloc, RfqState>(
       builder: (context, state) {
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
           appBar: AppAppBar(title: "Request a Quote"),
 
           bottomNavigationBar: SafeArea(
@@ -45,7 +45,7 @@ class _RequestQuoteView extends StatelessWidget {
                 height: context.hp(6),
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: context.appTheme.primary,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(context.radius(40)),
@@ -62,7 +62,7 @@ class _RequestQuoteView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(18),
                           fontWeight: FontWeight.w700,
-                          color: Colors.white,
+                          color: context.appTheme.white,
                         ),
                       ),
 
@@ -70,7 +70,7 @@ class _RequestQuoteView extends StatelessWidget {
 
                       Icon(
                         Icons.arrow_forward,
-                        color: Colors.white,
+                        color: context.appTheme.white,
                         size: context.sp(20),
                       ),
                     ],
@@ -109,13 +109,13 @@ class _RequestQuoteView extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(context.wp(5)),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: context.appTheme.white,
         borderRadius: BorderRadius.circular(context.radius(32)),
         boxShadow: [
           BoxShadow(
             offset: Offset(0, 0),
             blurRadius: 10,
-            color: AppColors.primary.withValues(alpha: 0.25),
+            color: context.appTheme.primary.withValues(alpha: 0.25),
           ),
         ],
       ),
@@ -170,7 +170,7 @@ class _RequestQuoteView extends StatelessWidget {
                     'Attach BOQ / drawing (PDF, XLS)',
                     style: TextStyle(
                       fontSize: context.sp(15),
-                      color: const Color(0xFF6E6E6E),
+                      color: context.appTheme.textSecondary,
                       fontWeight: FontWeight.w500,
                     ),
                   ),
@@ -182,14 +182,14 @@ class _RequestQuoteView extends StatelessWidget {
                     vertical: context.hp(1),
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF121212),
+                    color: context.appTheme.textPrimary,
                     borderRadius: BorderRadius.circular(context.radius(30)),
                   ),
                   child: Text(
                     'Browse',
                     style: TextStyle(
                       fontSize: context.sp(13),
-                      color: Colors.white,
+                      color: context.appTheme.white,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -216,7 +216,10 @@ class _RequestQuoteView extends StatelessWidget {
             ),
             child: Row(
               children: [
-                Icon(Icons.location_on_outlined, color: AppColors.primary),
+                Icon(
+                  Icons.location_on_outlined,
+                  color: context.appTheme.primary,
+                ),
 
                 SizedBox(width: context.wp(2)),
 
@@ -246,7 +249,7 @@ class _RequestQuoteView extends StatelessWidget {
         fontSize: context.sp(13),
         fontWeight: FontWeight.w800,
         letterSpacing: 1,
-        color: AppColors.black,
+        color: context.appTheme.black,
       ),
     );
   }
@@ -272,7 +275,7 @@ class _RequestQuoteView extends StatelessWidget {
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: BorderRadius.circular(context.radius(22)),
-          borderSide: BorderSide(color: AppColors.primary),
+          borderSide: BorderSide(color: context.appTheme.primary),
         ),
       ),
     );
@@ -283,7 +286,7 @@ class _RequestQuoteView extends StatelessWidget {
       width: double.infinity,
       padding: EdgeInsets.all(context.wp(5)),
       decoration: BoxDecoration(
-        color: const Color(0xFF121212),
+        color: context.appTheme.textPrimary,
         borderRadius: BorderRadius.circular(context.radius(30)),
       ),
       child: Column(
@@ -294,7 +297,7 @@ class _RequestQuoteView extends StatelessWidget {
             style: TextStyle(
               fontSize: context.sp(20),
               fontWeight: FontWeight.w800,
-              color: Colors.white,
+              color: context.appTheme.white,
             ),
           ),
 
@@ -305,7 +308,7 @@ class _RequestQuoteView extends StatelessWidget {
             style: TextStyle(
               fontSize: context.sp(14),
               fontWeight: FontWeight.w500,
-              color: Colors.white.withValues(alpha: 0.75),
+              color: context.appTheme.white.withValues(alpha: 0.75),
             ),
           ),
         ],

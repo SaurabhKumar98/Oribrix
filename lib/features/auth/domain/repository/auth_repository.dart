@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:housizy/core/errors/result.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
@@ -21,11 +23,13 @@ abstract class AuthRepository {
   });
 
   Future<Result<SignupResponseModel>> signup({
+    required File profileImage,
     required String fullName,
     required String phone,
     required String email,
     required String password,
     required String pincode,
+    String? referralCode,
   });
 
   Future<Result<VerifyOtpResponseModel>> verifyOtp({

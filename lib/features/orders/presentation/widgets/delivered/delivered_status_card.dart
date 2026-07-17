@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget deliveredStatusCard(
   BuildContext context, {
@@ -9,20 +10,24 @@ Widget deliveredStatusCard(
   return Container(
     padding: EdgeInsets.all(context.wp(6)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(28)),
-      border: Border.all(color: const Color(0xFFEAEAEA)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Column(
       children: [
         Container(
           width: context.wp(18),
           height: context.wp(18),
-          decoration: const BoxDecoration(
-            color: Color(0xFF12A8F5),
+          decoration: BoxDecoration(
+            color: context.appTheme.primary,
             shape: BoxShape.circle,
           ),
-          child: Icon(Icons.check, color: Colors.white, size: context.sp(32)),
+          child: Icon(
+            Icons.check,
+            color: context.appTheme.white,
+            size: context.sp(32),
+          ),
         ),
 
         SizedBox(height: context.hp(1)),
@@ -43,7 +48,7 @@ Widget deliveredStatusCard(
           style: TextStyle(
             fontSize: context.sp(13),
             fontWeight: FontWeight.bold,
-            color: Colors.grey,
+            color: context.appTheme.textSecondary,
           ),
         ),
       ],

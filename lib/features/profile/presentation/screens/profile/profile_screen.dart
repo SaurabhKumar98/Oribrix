@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
@@ -54,7 +54,7 @@ class _ProfileView extends StatelessWidget {
             );
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
 
           body: SafeArea(
             child: SingleChildScrollView(
@@ -74,7 +74,7 @@ class _ProfileView extends StatelessWidget {
                         style: TextStyle(
                           fontSize: context.sp(24),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF111111),
+                          color: context.appTheme.textPrimary,
                           letterSpacing: -0.3,
                         ),
                       ),
@@ -90,12 +90,12 @@ class _ProfileView extends StatelessWidget {
                     ),
 
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.appTheme.white,
 
                       borderRadius: BorderRadius.circular(context.radius(32)),
 
                       border: Border.all(
-                        color: const Color(0xFFEAEAEA),
+                        color: context.appTheme.border,
                         width: 1.5,
                       ),
                     ),
@@ -121,14 +121,14 @@ class _ProfileView extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(
                                   context.radius(10),
                                 ),
-                                color: AppColors.primary,
+                                color: context.appTheme.primary,
                               ),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(
                                     Icons.edit,
-                                    color: AppColors.white,
+                                    color: context.appTheme.white,
                                     size: context.radius(15),
                                   ),
                                   SizedBox(width: context.wp(1)),
@@ -136,7 +136,7 @@ class _ProfileView extends StatelessWidget {
                                     "Edit",
                                     style: TextStyle(
                                       fontWeight: FontWeight.w600,
-                                      color: AppColors.white,
+                                      color: context.appTheme.white,
                                     ),
                                   ),
                                 ],
@@ -153,7 +153,7 @@ class _ProfileView extends StatelessWidget {
                                 shape: BoxShape.circle,
 
                                 border: Border.all(
-                                  color: const Color(0xFFEAEAEA),
+                                  color: context.appTheme.border,
                                   width: 2,
                                 ),
                               ),
@@ -189,19 +189,18 @@ class _ProfileView extends StatelessWidget {
                                   padding: EdgeInsets.all(context.wp(2.2)),
 
                                   decoration: BoxDecoration(
-                                    color: const Color(0xFF12A8F4),
+                                    color: context.appTheme.primary,
                                     shape: BoxShape.circle,
 
                                     border: Border.all(
-                                      color: Colors.white,
+                                      color: context.appTheme.white,
                                       width: 3,
                                     ),
 
                                     boxShadow: [
                                       BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.08,
-                                        ),
+                                        color: context.appTheme.black
+                                            .withValues(alpha: 0.08),
                                         blurRadius: 10,
                                         offset: const Offset(0, 4),
                                       ),
@@ -210,7 +209,7 @@ class _ProfileView extends StatelessWidget {
 
                                   child: Icon(
                                     Icons.camera_alt_rounded,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                     size: context.sp(16),
                                   ),
                                 ),
@@ -226,7 +225,7 @@ class _ProfileView extends StatelessWidget {
                           style: TextStyle(
                             fontSize: context.sp(24),
                             fontWeight: FontWeight.w800,
-                            color: const Color(0xFF111111),
+                            color: context.appTheme.textPrimary,
                             letterSpacing: -0.4,
                           ),
                         ),
@@ -253,7 +252,7 @@ class _ProfileView extends StatelessWidget {
                                 ),
 
                                 border: Border.all(
-                                  color: const Color(0xFFCFF3D6),
+                                  color: context.appTheme.border,
                                 ),
                               ),
 
@@ -293,7 +292,7 @@ class _ProfileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                     ),
                   ),
 
@@ -305,7 +304,7 @@ class _ProfileView extends StatelessWidget {
                         context,
                         icon: Icons.email_outlined,
                         value: profile.email,
-                        valueColor: AppColors.primary,
+                        valueColor: context.appTheme.primary,
                       ),
 
                       SizedBox(height: context.hp(1.2)),
@@ -325,7 +324,7 @@ class _ProfileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                     ),
                   ),
 
@@ -357,7 +356,7 @@ class _ProfileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                     ),
                   ),
 
@@ -391,7 +390,7 @@ class _ProfileView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                     ),
                   ),
 

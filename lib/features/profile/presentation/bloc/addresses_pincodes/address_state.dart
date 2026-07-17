@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 class AddressState extends Equatable {
@@ -12,6 +12,8 @@ class AddressState extends Equatable {
   final List<SiteNameModel> sites;
   final SiteNameModel? selectedSite;
 
+  final AddressModel? selectedAddress;
+
   final String fullName;
   final String mobile;
   final String address;
@@ -23,8 +25,6 @@ class AddressState extends Equatable {
 
   final String? errorMessage;
 
-  final AddressModel? selectedAddress;
-
   const AddressState({
     this.loading = false,
     this.siteLoading = false,
@@ -32,6 +32,7 @@ class AddressState extends Equatable {
     this.addresses = const [],
     this.sites = const [],
     this.selectedSite,
+    this.selectedAddress,
     this.fullName = '',
     this.mobile = '',
     this.address = '',
@@ -41,7 +42,6 @@ class AddressState extends Equatable {
     this.pincode = '',
     this.type = 'Home',
     this.errorMessage,
-    this.selectedAddress,
   });
 
   AddressState copyWith({
@@ -51,6 +51,8 @@ class AddressState extends Equatable {
     List<AddressModel>? addresses,
     List<SiteNameModel>? sites,
     SiteNameModel? selectedSite,
+    AddressModel? selectedAddress,
+    bool clearSelectedAddress = false,
     String? fullName,
     String? mobile,
     String? address,
@@ -61,7 +63,6 @@ class AddressState extends Equatable {
     String? type,
     String? errorMessage,
     bool clearError = false,
-    AddressModel? selectedAddress,
   }) {
     return AddressState(
       loading: loading ?? this.loading,
@@ -70,6 +71,9 @@ class AddressState extends Equatable {
       addresses: addresses ?? this.addresses,
       sites: sites ?? this.sites,
       selectedSite: selectedSite ?? this.selectedSite,
+      selectedAddress: clearSelectedAddress
+          ? null
+          : selectedAddress ?? this.selectedAddress,
       fullName: fullName ?? this.fullName,
       mobile: mobile ?? this.mobile,
       address: address ?? this.address,
@@ -90,6 +94,7 @@ class AddressState extends Equatable {
     addresses,
     sites,
     selectedSite,
+    selectedAddress,
     fullName,
     mobile,
     address,

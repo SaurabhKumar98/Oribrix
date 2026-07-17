@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget menuContainer(
   BuildContext context, {
@@ -9,7 +9,7 @@ Widget menuContainer(
 }) {
   return Container(
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(28)),
       border: Border.all(color: Colors.grey.shade200, width: 1.5),
     ),
@@ -50,12 +50,12 @@ Widget menuContainer(
 
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: context.appTheme.primary.withValues(alpha: 0.15),
                   ),
 
                   child: Icon(
                     menu.icon,
-                    color: AppColors.primary,
+                    color: context.appTheme.primary,
                     size: context.sp(22),
                   ),
                 ),
@@ -71,7 +71,7 @@ Widget menuContainer(
                         style: TextStyle(
                           fontSize: context.sp(15.5),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF1D1D1D),
+                          color: context.appTheme.textPrimary,
                         ),
                       ),
 
@@ -83,7 +83,7 @@ Widget menuContainer(
                             style: TextStyle(
                               fontSize: context.sp(12.5),
                               fontWeight: FontWeight.w500,
-                              color: const Color(0xFF8A8A8A),
+                              color: context.appTheme.textSecondary,
                             ),
                           ),
                         ),
@@ -93,7 +93,7 @@ Widget menuContainer(
 
                 Icon(
                   Icons.chevron_right_rounded,
-                  color: const Color(0xFFB0B0B0),
+                  color: context.appTheme.textSecondary,
                   size: context.sp(24),
                 ),
               ],

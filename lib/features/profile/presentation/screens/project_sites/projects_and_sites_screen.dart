@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository.dart';
@@ -50,7 +50,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
             SafeArea(
               top: false,
               child: Scaffold(
-                backgroundColor: const Color(0xFFF8F8F8),
+                backgroundColor: context.appTheme.background,
                 appBar: AppAppBar(title: "Projects & Sites"),
 
                 body: state.isLoading
@@ -83,10 +83,10 @@ class _ProjectsAndSitesView extends StatelessWidget {
                 bottomNavigationBar: SafeArea(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      context.wp(4),
+                      context.wp(2),
                       context.hp(1),
-                      context.wp(4),
-                      context.hp(2),
+                      context.wp(2),
+                      context.hp(1),
                     ),
                     child: SizedBox(
                       height: context.hp(7),
@@ -95,18 +95,22 @@ class _ProjectsAndSitesView extends StatelessWidget {
                             ? SizedBox(
                                 width: context.sp(18),
                                 height: context.sp(18),
-                                child: const CircularProgressIndicator(
+                                child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: context.appTheme.white,
                                 ),
                               )
-                            : const Icon(Icons.add, color: Colors.white),
+                            : Icon(
+                                Icons.add,
+                                color: context.appTheme.white,
+                                size: context.sp(24),
+                              ),
                         label: Text(
                           state.isSubmitting ? "Adding..." : "Add New Site",
                           style: TextStyle(
                             fontSize: context.sp(16),
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: context.appTheme.white,
                           ),
                         ),
                         onPressed: state.isSubmitting
@@ -118,8 +122,8 @@ class _ProjectsAndSitesView extends StatelessWidget {
                                 );
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.appTheme.primary,
+                          foregroundColor: context.appTheme.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
@@ -137,7 +141,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
             if (state.isLoading || state.isSubmitting)
               Positioned.fill(
                 child: ColoredBox(
-                  color: Colors.black26,
+                  color: context.appTheme.black.withValues(alpha: 0.26),
                   child: const Center(child: CircularProgressIndicator()),
                 ),
               ),
@@ -171,7 +175,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,
-                color: Colors.black87,
+                color: context.appTheme.black.withValues(alpha: 0.87),
               ),
             ),
           ),

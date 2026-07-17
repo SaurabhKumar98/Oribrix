@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -52,11 +53,11 @@ class _SplashScreenState extends State<SplashScreen>
                   end: Alignment.bottomCenter,
 
                   colors: [
-                    Colors.black.withValues(alpha: 0.08),
+                    context.appTheme.black.withValues(alpha: 0.08),
 
-                    Colors.black.withValues(alpha: 0.15),
+                    context.appTheme.black.withValues(alpha: 0.15),
 
-                    Colors.black.withValues(alpha: 0.55),
+                    context.appTheme.black.withValues(alpha: 0.55),
                   ],
                 ),
               ),
@@ -69,7 +70,7 @@ class _SplashScreenState extends State<SplashScreen>
                   radius: 1.2,
 
                   colors: [
-                    const Color(0xFF00BFFF).withValues(alpha: 0.18),
+                    context.appTheme.primary.withValues(alpha: 0.18),
 
                     Colors.transparent,
                   ],
@@ -92,15 +93,14 @@ class _SplashScreenState extends State<SplashScreen>
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(30),
 
-                      color: Colors.white.withValues(alpha: 0.08),
+                      color: context.appTheme.white.withValues(alpha: 0.08),
 
                       // border: Border.all(
                       //   color: Colors.white.withValues(alpha: 0.18),
                       // ),
-
                       boxShadow: [
                         BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.25),
+                          color: context.appTheme.black.withValues(alpha: 0.25),
 
                           blurRadius: 20,
                           offset: const Offset(0, 8),
@@ -122,8 +122,8 @@ class _SplashScreenState extends State<SplashScreen>
 
                             backgroundColor: Colors.transparent,
 
-                            valueColor: const AlwaysStoppedAnimation(
-                              Color(0xFF39B8FF),
+                            valueColor: AlwaysStoppedAnimation(
+                              context.appTheme.primary,
                             ),
                           );
                         },

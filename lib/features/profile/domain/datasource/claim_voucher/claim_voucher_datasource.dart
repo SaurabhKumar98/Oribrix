@@ -1,11 +1,10 @@
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/claim_voucher_request_model.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/claim_voucher_response_model.dart';
+import 'dart:io';
+
+import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/request_claim_response_model.dart';
 
 abstract class ClaimVoucherDatasource {
-  Future<ClaimVoucherResponseModel> claimVoucher({
-    required ClaimVoucherRequestModel request,
-  });
+  Future<RequestClaimResponseModel> requestClaim({required File image});
 
-  Future<ApprovedCouponResponseModel> getApprovedCoupons();
+  Future<ApprovedVouchersResponseModel> getApprovedVouchers();
 }

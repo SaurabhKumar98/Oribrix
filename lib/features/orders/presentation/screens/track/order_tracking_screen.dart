@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/orders/domain/repository/track/tracking_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_bloc.dart';
@@ -47,7 +47,7 @@ class _OrderTrackingView extends StatelessWidget {
         final tracking = state.tracking!;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF7F7F7),
+          backgroundColor: context.appTheme.background,
 
           appBar: AppAppBar(title: "Order $orderId"),
 
@@ -66,7 +66,7 @@ class _OrderTrackingView extends StatelessWidget {
                       height: context.hp(6),
 
                       decoration: BoxDecoration(
-                        color: Colors.black,
+                        color: context.appTheme.black,
 
                         borderRadius: BorderRadius.circular(context.radius(40)),
                       ),
@@ -75,7 +75,10 @@ class _OrderTrackingView extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
 
                         children: [
-                          const Icon(Icons.call_outlined, color: Colors.white),
+                          Icon(
+                            Icons.call_outlined,
+                            color: context.appTheme.white,
+                          ),
 
                           SizedBox(width: context.wp(2)),
 
@@ -83,7 +86,7 @@ class _OrderTrackingView extends StatelessWidget {
                             "Call driver",
 
                             style: TextStyle(
-                              color: Colors.white,
+                              color: context.appTheme.white,
 
                               fontSize: context.sp(15),
 
@@ -102,11 +105,11 @@ class _OrderTrackingView extends StatelessWidget {
                       height: context.hp(6),
 
                       decoration: BoxDecoration(
-                        color: Colors.white,
+                        color: context.appTheme.white,
 
                         borderRadius: BorderRadius.circular(context.radius(40)),
 
-                        border: Border.all(color: const Color(0xFFE1E1E1)),
+                        border: Border.all(color: context.appTheme.border),
                       ),
 
                       child: Row(
@@ -273,7 +276,7 @@ class _OrderTrackingView extends StatelessWidget {
                   padding: EdgeInsets.all(context.wp(5)),
 
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: context.appTheme.white,
 
                     borderRadius: BorderRadius.circular(context.radius(30)),
                     border: Border.all(color: Colors.grey.shade300),
@@ -298,23 +301,23 @@ class _OrderTrackingView extends StatelessWidget {
                                   color: step.completed
                                       ? Colors.black
                                       : step.active
-                                      ? AppColors.primary
+                                      ? context.appTheme.primary
                                       : const Color(0xFFEAEAEA),
 
                                   shape: BoxShape.circle,
                                 ),
 
                                 child: step.completed
-                                    ? const Icon(
+                                    ? Icon(
                                         Icons.check,
-                                        color: Colors.white,
+                                        color: context.appTheme.white,
 
                                         size: 18,
                                       )
                                     : step.active
-                                    ? const Icon(
+                                    ? Icon(
                                         Icons.local_shipping,
-                                        color: Colors.white,
+                                        color: context.appTheme.white,
                                         size: 18,
                                       )
                                     : Center(
@@ -323,7 +326,7 @@ class _OrderTrackingView extends StatelessWidget {
 
                                           style: TextStyle(
                                             color: step.active
-                                                ? Colors.white
+                                                ? context.appTheme.white
                                                 : Colors.grey,
 
                                             fontWeight: FontWeight.w700,
@@ -338,7 +341,7 @@ class _OrderTrackingView extends StatelessWidget {
 
                                   height: context.hp(4.5),
 
-                                  color: Colors.black,
+                                  color: context.appTheme.black,
                                 ),
                             ],
                           ),
@@ -362,8 +365,8 @@ class _OrderTrackingView extends StatelessWidget {
                                       fontWeight: FontWeight.w700,
 
                                       color: step.active
-                                          ? AppColors.primary
-                                          : Colors.black,
+                                          ? context.appTheme.primary
+                                          : context.appTheme.black,
                                     ),
                                   ),
 

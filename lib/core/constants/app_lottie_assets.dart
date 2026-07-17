@@ -1,0 +1,11 @@
+class AppLottieAssets {
+  AppLottieAssets._();
+
+  static const notFound = 'assets/lottie/notfound.json';
+  // static const empty = 'assets/lottie/empty.json';
+  // static const noAddress = 'assets/lottie/no_address.json';
+  // static const noData = 'assets/lottie/no_data.json';
+  // static const success = 'assets/lottie/success.json';
+  // static const error = 'assets/lottie/error.json';
+  // static const noInternet = 'assets/lottie/no_internet.json';
+}

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget gstTag(BuildContext context, String title) {
   return Container(
@@ -9,7 +10,7 @@ Widget gstTag(BuildContext context, String title) {
     ),
 
     decoration: BoxDecoration(
-      color: Colors.white.withValues(alpha: 0.2),
+      color: context.appTheme.white.withValues(alpha: 0.2),
       borderRadius: BorderRadius.circular(context.radius(30)),
     ),
 
@@ -18,7 +19,7 @@ Widget gstTag(BuildContext context, String title) {
       style: TextStyle(
         fontSize: context.sp(12),
         fontWeight: FontWeight.w700,
-        color: Colors.white,
+        color: context.appTheme.white,
       ),
     ),
   );

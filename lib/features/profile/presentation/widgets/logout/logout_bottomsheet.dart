@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_state.dart';
@@ -40,8 +40,8 @@ class _LogoutBottomsheetView extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(context.wp(5)),
 
-          decoration: const BoxDecoration(
-            color: Colors.white,
+          decoration: BoxDecoration(
+            color: context.appTheme.white,
 
             borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
           ),
@@ -70,13 +70,13 @@ class _LogoutBottomsheetView extends StatelessWidget {
                   height: context.wp(18),
 
                   decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
+                    color: context.appTheme.primary.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
 
-                  child: const Icon(
+                  child: Icon(
                     Icons.logout_rounded,
-                    color: AppColors.primary,
+                    color: context.appTheme.primary,
                     size: 32,
                   ),
                 ),
@@ -99,7 +99,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
 
                   style: TextStyle(
                     fontSize: context.sp(14),
-                    color: Colors.grey.shade600,
+                    color: context.appTheme.textSecondary,
                     height: 1.5,
                   ),
                 ),
@@ -130,7 +130,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
                             style: TextStyle(
                               fontSize: context.sp(16),
                               fontWeight: FontWeight.w700,
-                              color: Colors.black,
+                              color: context.appTheme.black,
                             ),
                           ),
                         ),
@@ -145,7 +145,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
 
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: context.appTheme.primary,
 
                             elevation: 0,
 
@@ -163,13 +163,13 @@ class _LogoutBottomsheetView extends StatelessWidget {
                                 },
 
                           child: state.loading
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 20,
                                   height: 20,
 
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                   ),
                                 )
                               : Text(
@@ -177,7 +177,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
                                   style: TextStyle(
                                     fontSize: context.sp(16),
                                     fontWeight: FontWeight.w700,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                   ),
                                 ),
                         ),

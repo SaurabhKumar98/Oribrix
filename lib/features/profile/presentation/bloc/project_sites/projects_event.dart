@@ -32,6 +32,25 @@ class AddProjectSite extends ProjectsEvent {
   List<Object?> get props => [siteName, siteAddress, pincode, members];
 }
 
+class UpdateProjectSite extends ProjectsEvent {
+  final String siteId;
+  final String siteName;
+  final String siteAddress;
+  final String pincode;
+  final List<String> members;
+
+  const UpdateProjectSite({
+    required this.siteId,
+    required this.siteName,
+    required this.siteAddress,
+    required this.pincode,
+    required this.members,
+  });
+
+  @override
+  List<Object?> get props => [siteId, siteName, siteAddress, pincode, members];
+}
+
 class DeleteProjectSite extends ProjectsEvent {
   final String siteId;
 

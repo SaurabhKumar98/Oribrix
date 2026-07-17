@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/return_claim/return_claim_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/return_claim/return_claim_bloc.dart';
@@ -36,7 +37,7 @@ class _ReturnClaimView extends StatelessWidget {
         final order = state.orders.isNotEmpty ? state.orders.first : null;
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
+          backgroundColor: context.appTheme.background,
 
           appBar: AppAppBar(title: "Return / issue / damage claim"),
 
@@ -55,10 +56,10 @@ class _ReturnClaimView extends StatelessWidget {
 
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF12A8F4),
+                    backgroundColor: context.appTheme.primary,
 
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(40),
+                      borderRadius: BorderRadius.circular(context.radius(40)),
                     ),
                   ),
 
@@ -68,12 +69,12 @@ class _ReturnClaimView extends StatelessWidget {
                     );
                   },
 
-                  child: const Text(
+                  child: Text(
                     'Submit claim',
                     style: TextStyle(
-                      fontSize: 18,
+                      fontSize: context.sp(18),
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: context.appTheme.white,
                     ),
                   ),
                 ),
@@ -82,7 +83,7 @@ class _ReturnClaimView extends StatelessWidget {
           ),
 
           body: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(context.sp(20)),
 
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -93,7 +94,7 @@ class _ReturnClaimView extends StatelessWidget {
                   style: TextStyle(
                     fontSize: context.sp(13),
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: context.appTheme.black,
                     letterSpacing: 1.2,
                   ),
                 ),
@@ -102,19 +103,19 @@ class _ReturnClaimView extends StatelessWidget {
 
                 if (order != null) selectedOrderCard(order),
 
-                const SizedBox(height: 28),
+                SizedBox(height: context.hp(2)),
 
                 Text(
                   'ISSUE TYPE',
                   style: TextStyle(
                     fontSize: context.sp(13),
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: context.appTheme.black,
                     letterSpacing: 1.2,
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                SizedBox(height: context.hp(2)),
 
                 Wrap(
                   spacing: 10,
@@ -137,19 +138,19 @@ class _ReturnClaimView extends StatelessWidget {
                       .toList(),
                 ),
 
-                const SizedBox(height: 28),
+                SizedBox(height: context.hp(2)),
 
                 Text(
                   'PHOTO EVIDENCE',
                   style: TextStyle(
                     fontSize: context.sp(13),
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: context.appTheme.black,
                     letterSpacing: 1.2,
                   ),
                 ),
 
-                const SizedBox(height: 18),
+                SizedBox(height: context.hp(2)),
 
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -161,19 +162,19 @@ class _ReturnClaimView extends StatelessWidget {
                   ],
                 ),
 
-                const SizedBox(height: 28),
+                SizedBox(height: context.hp(2)),
 
                 Text(
                   'DESCRIBE THE ISSUE',
                   style: TextStyle(
                     fontSize: context.sp(13),
                     fontWeight: FontWeight.bold,
-                    color: Colors.black,
+                    color: context.appTheme.black,
                     letterSpacing: 1.2,
                   ),
                 ),
 
-                const SizedBox(height: 14),
+                SizedBox(height: context.hp(1)),
 
                 TextField(
                   maxLines: 5,
@@ -189,20 +190,22 @@ class _ReturnClaimView extends StatelessWidget {
                         'Describe shortage, damage, wrong item or return reason...',
 
                     filled: true,
-                    fillColor: Colors.white,
+                    fillColor: context.appTheme.white,
 
-                    contentPadding: const EdgeInsets.all(20),
+                    contentPadding: EdgeInsets.all(
+                      context.radius(context.radius(20)),
+                    ),
 
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(context.radius(28)),
 
-                      borderSide: const BorderSide(color: Color(0xFFE7E7E7)),
+                      borderSide: BorderSide(color: context.appTheme.border),
                     ),
 
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(28),
+                      borderRadius: BorderRadius.circular(context.radius(28)),
 
-                      borderSide: const BorderSide(color: Color(0xFFE7E7E7)),
+                      borderSide: BorderSide(color: context.appTheme.border),
                     ),
                   ),
                 ),

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_event.dart';
@@ -35,8 +35,8 @@ void showAddSiteBottomsheet(
               child: Container(
                 padding: EdgeInsets.all(context.wp(5)),
 
-                decoration: const BoxDecoration(
-                  color: Colors.white,
+                decoration: BoxDecoration(
+                  color: context.appTheme.white,
 
                   borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                 ),
@@ -68,7 +68,7 @@ void showAddSiteBottomsheet(
                         style: TextStyle(
                           fontSize: context.sp(24),
                           fontWeight: FontWeight.w800,
-                          color: const Color(0xFF111111),
+                          color: context.appTheme.textPrimary,
                         ),
                       ),
 
@@ -107,7 +107,7 @@ void showAddSiteBottomsheet(
                         style: TextStyle(
                           fontSize: context.sp(12),
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF7A7A7A),
+                          color: context.appTheme.black,
                           letterSpacing: 1,
                         ),
                       ),
@@ -144,7 +144,7 @@ void showAddSiteBottomsheet(
                                     context.radius(18),
                                   ),
                                   borderSide: BorderSide(
-                                    color: AppColors.primary,
+                                    color: context.appTheme.primary,
                                   ),
                                 ),
                               ),
@@ -157,7 +157,7 @@ void showAddSiteBottomsheet(
                             height: context.hp(6),
                             child: ElevatedButton(
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: AppColors.primary,
+                                backgroundColor: context.appTheme.primary,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(15),
                                 ),
@@ -172,9 +172,9 @@ void showAddSiteBottomsheet(
 
                                 memberController.clear();
                               },
-                              child: const Text(
+                              child: Text(
                                 "Add",
-                                style: TextStyle(color: Colors.white),
+                                style: TextStyle(color: context.appTheme.white),
                               ),
                             ),
                           ),
@@ -192,9 +192,8 @@ void showAddSiteBottomsheet(
                             final member = entry.value;
 
                             return Chip(
-                              backgroundColor: AppColors.primary.withValues(
-                                alpha: .1,
-                              ),
+                              backgroundColor: context.appTheme.primary
+                                  .withValues(alpha: .1),
                               label: Text(member),
                               deleteIcon: const Icon(Icons.close, size: 18),
                               onDeleted: () {
@@ -214,7 +213,7 @@ void showAddSiteBottomsheet(
                         height: context.hp(6.8),
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
+                            backgroundColor: context.appTheme.primary,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -257,7 +256,7 @@ void showAddSiteBottomsheet(
                             style: TextStyle(
                               fontSize: context.sp(16),
                               fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                              color: context.appTheme.white,
                             ),
                           ),
                         ),
@@ -291,7 +290,7 @@ Widget _inputField(
         style: TextStyle(
           fontSize: context.sp(13),
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: context.appTheme.black,
         ),
       ),
 
@@ -327,7 +326,7 @@ Widget _inputField(
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(context.radius(18)),
 
-            borderSide: BorderSide(color: AppColors.primary),
+            borderSide: BorderSide(color: context.appTheme.primary),
           ),
         ),
       ),

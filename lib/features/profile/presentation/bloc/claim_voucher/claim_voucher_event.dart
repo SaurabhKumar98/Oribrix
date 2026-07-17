@@ -9,27 +9,27 @@ abstract class ClaimVoucherEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class CouponImagePicked extends ClaimVoucherEvent {
+class VoucherImagePicked extends ClaimVoucherEvent {
   final File image;
 
-  const CouponImagePicked(this.image);
+  const VoucherImagePicked(this.image);
 
   @override
   List<Object?> get props => [image];
 }
 
-class CouponImageRemoved extends ClaimVoucherEvent {
-  const CouponImageRemoved();
+class VoucherImageRemoved extends ClaimVoucherEvent {
+  const VoucherImageRemoved();
 }
 
-class ClaimVoucherSubmitted extends ClaimVoucherEvent {
-  const ClaimVoucherSubmitted();
+class RequestClaimSubmitted extends ClaimVoucherEvent {
+  const RequestClaimSubmitted();
 }
 
-class LoadApprovedCoupons extends ClaimVoucherEvent {
-  const LoadApprovedCoupons();
+class LoadApprovedVouchers extends ClaimVoucherEvent {
+  const LoadApprovedVouchers();
 }
 
-class ClaimVoucherMessagesCleared extends ClaimVoucherEvent {
-  const ClaimVoucherMessagesCleared();
+class ClearClaimVoucherMessages extends ClaimVoucherEvent {
+  const ClearClaimVoucherMessages();
 }

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget ratingCard(
   BuildContext context, {
@@ -12,9 +12,9 @@ Widget ratingCard(
   return Container(
     padding: EdgeInsets.all(context.wp(5)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(28)),
-      border: Border.all(color: const Color(0xFFEAEAEA)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,7 +56,7 @@ Widget ratingCard(
           runSpacing: 8,
           children: chips.map((chip) {
             return Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
               decoration: BoxDecoration(
                 color: Colors.grey.shade100,
                 borderRadius: BorderRadius.circular(30),
@@ -65,7 +65,7 @@ Widget ratingCard(
                   BoxShadow(
                     offset: Offset(0, 4),
                     blurRadius: 5,
-                    color: AppColors.primary.withValues(alpha: 0.3),
+                    color: context.appTheme.primary.withValues(alpha: 0.3),
                   ),
                 ],
               ),
@@ -87,7 +87,7 @@ Widget ratingCard(
           height: context.hp(6),
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: context.appTheme.primary,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(context.radius(40)),
               ),
@@ -98,7 +98,7 @@ Widget ratingCard(
               style: TextStyle(
                 fontSize: context.sp(16),
                 fontWeight: FontWeight.w700,
-                color: Colors.white,
+                color: context.appTheme.white,
               ),
             ),
           ),

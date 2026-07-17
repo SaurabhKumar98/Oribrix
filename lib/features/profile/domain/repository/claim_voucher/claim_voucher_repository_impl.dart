@@ -1,9 +1,10 @@
+import 'dart:io';
+
 import 'package:housizy/core/errors/app_exception.dart';
 import 'package:housizy/core/errors/result.dart';
 import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_voucher_datasource.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/claim_voucher_request_model.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/claim_voucher_response_model.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/request_claim_response_model.dart';
 import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository.dart';
 
 class ClaimVoucherRepositoryImpl implements ClaimVoucherRepository {
@@ -12,11 +13,11 @@ class ClaimVoucherRepositoryImpl implements ClaimVoucherRepository {
   ClaimVoucherRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<Result<ClaimVoucherResponseModel>> claimVoucher({
-    required ClaimVoucherRequestModel request,
+  Future<Result<RequestClaimResponseModel>> requestClaim({
+    required File image,
   }) async {
     try {
-      final response = await remoteDatasource.claimVoucher(request: request);
+      final response = await remoteDatasource.requestClaim(image: image);
 
       return Result.success(response);
     } on AppException catch (e) {
@@ -27,9 +28,9 @@ class ClaimVoucherRepositoryImpl implements ClaimVoucherRepository {
   }
 
   @override
-  Future<Result<ApprovedCouponResponseModel>> getApprovedCoupons() async {
+  Future<Result<ApprovedVouchersResponseModel>> getApprovedVouchers() async {
     try {
-      final response = await remoteDatasource.getApprovedCoupons();
+      final response = await remoteDatasource.getApprovedVouchers();
 
       return Result.success(response);
     } on AppException catch (e) {

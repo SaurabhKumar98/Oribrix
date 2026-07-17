@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
@@ -55,9 +56,23 @@ class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<SignupResponseModel> signup({
     required SignupRequestModel request,
   }) async {
+    final formData = FormData.fromMap({
+      'fullName': request.fullName,
+      'mobile': request.phone,
+      'email': request.email,
+      'password': request.password,
+      'pincode': request.pincode,
+      if (request.referralCode != null && request.referralCode!.isNotEmpty)
+        'referralCode': request.referralCode,
+      'photo': await MultipartFile.fromFile(
+        request.profileImage.path,
+        filename: request.profileImage.path.split('/').last,
+      ),
+    });
+
     return apiClient.post(
       url: ApiConstants.signup,
-      data: request.toJson(),
+      data: formData,
       parser: SignupResponseModel.fromJson,
     );
   }

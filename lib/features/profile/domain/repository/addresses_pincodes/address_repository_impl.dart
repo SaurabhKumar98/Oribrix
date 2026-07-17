@@ -1,6 +1,6 @@
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 
@@ -10,7 +10,7 @@ class AddressRepositoryImpl implements AddressRepository {
   AddressRepositoryImpl(this.datasource);
 
   @override
-  Future<List<AddressModel>> getAddresses() {
+  Future<AddressResponseModel> getAddresses() {
     return datasource.getAddresses();
   }
 
@@ -30,5 +30,10 @@ class AddressRepositoryImpl implements AddressRepository {
     required AddAddressModel model,
   }) {
     return datasource.updateAddress(addressId: addressId, model: model);
+  }
+
+  @override
+  Future<void> deleteAddress({required String addressId}) {
+    return datasource.deleteAddress(addressId: addressId);
   }
 }

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
 
 Widget orderCard(BuildContext context, OrderModel order) {
@@ -10,11 +10,11 @@ Widget orderCard(BuildContext context, OrderModel order) {
     padding: EdgeInsets.all(context.wp(4)),
 
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
 
       borderRadius: BorderRadius.circular(context.radius(26)),
 
-      border: Border.all(color: const Color(0xFFE5E5E5)),
+      border: Border.all(color: context.appTheme.border),
     ),
 
     child: Column(
@@ -43,7 +43,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     style: TextStyle(
                       fontSize: context.sp(14),
                       fontWeight: FontWeight.w500,
-                      color: const Color(0xFF7B7B7B),
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
                 ],
@@ -59,7 +59,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
               decoration: BoxDecoration(
                 color: order.isDelivered
                     ? Colors.green.withValues(alpha: 0.15)
-                    : AppColors.primary.withValues(alpha: 0.15),
+                    : context.appTheme.primary.withValues(alpha: 0.15),
 
                 borderRadius: BorderRadius.circular(context.radius(30)),
               ),
@@ -71,7 +71,9 @@ Widget orderCard(BuildContext context, OrderModel order) {
                   fontSize: context.sp(12),
                   fontWeight: FontWeight.w700,
 
-                  color: order.isDelivered ? Colors.green : AppColors.primary,
+                  color: order.isDelivered
+                      ? Colors.green
+                      : context.appTheme.primary,
                 ),
               ),
             ),
@@ -87,7 +89,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                 height: context.hp(4.8),
 
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.15),
+                  color: context.appTheme.primary.withValues(alpha: 0.15),
 
                   borderRadius: BorderRadius.circular(context.radius(40)),
                 ),
@@ -125,7 +127,9 @@ Widget orderCard(BuildContext context, OrderModel order) {
                   height: context.hp(4.8),
 
                   decoration: BoxDecoration(
-                    color: order.isDelivered ? Colors.black : AppColors.primary,
+                    color: order.isDelivered
+                        ? context.appTheme.black
+                        : context.appTheme.primary,
 
                     borderRadius: BorderRadius.circular(context.radius(40)),
                   ),
@@ -137,7 +141,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                       style: TextStyle(
                         fontSize: context.sp(14),
                         fontWeight: FontWeight.w700,
-                        color: Colors.white,
+                        color: context.appTheme.white,
                       ),
                     ),
                   ),

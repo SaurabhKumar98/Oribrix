@@ -1,9 +1,9 @@
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 abstract class AddressRepository {
-  Future<List<AddressModel>> getAddresses();
+  Future<AddressResponseModel> getAddresses();
 
   Future<List<SiteNameModel>> getSiteNames();
 
@@ -13,4 +13,6 @@ abstract class AddressRepository {
     required String addressId,
     required AddAddressModel model,
   });
+
+  Future<void> deleteAddress({required String addressId});
 }

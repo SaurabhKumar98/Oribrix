@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class OnboardingProductChip extends StatelessWidget {
   final String title;
@@ -14,44 +15,26 @@ class OnboardingProductChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 14,
-        vertical: 10,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(
-          18,
-        ),
+        color: context.appTheme.white,
+        borderRadius: BorderRadius.circular(18),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(
-              alpha: 0.06,
-            ),
+            color: context.appTheme.black.withValues(alpha: 0.06),
             blurRadius: 16,
-            offset: const Offset(
-              0,
-              6,
-            ),
+            offset: const Offset(0, 6),
           ),
         ],
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(
-            icon,
-            size: 16,
-          ),
-          const SizedBox(
-            width: 8,
-          ),
+          Icon(icon, size: 16),
+          const SizedBox(width: 8),
           Text(
             title,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-            ),
+            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
           ),
         ],
       ),

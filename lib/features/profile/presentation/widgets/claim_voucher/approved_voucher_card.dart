@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
 
-class ApprovedCouponCard extends StatelessWidget {
-  final ApprovedCouponModel coupon;
+class ApprovedVoucherCard extends StatelessWidget {
+  final ApprovedVoucherModel voucher;
 
-  const ApprovedCouponCard({super.key, required this.coupon});
+  const ApprovedVoucherCard({super.key, required this.voucher});
 
   @override
   Widget build(BuildContext context) {
@@ -15,11 +15,11 @@ class ApprovedCouponCard extends StatelessWidget {
       children: [
         Container(
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: context.appTheme.white,
             borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: AppColors.primary.withValues(alpha: .06),
+                color: context.appTheme.primary.withValues(alpha: .06),
                 blurRadius: 12,
                 offset: const Offset(0, 4),
               ),
@@ -35,12 +35,12 @@ class ApprovedCouponCard extends StatelessWidget {
                       width: context.wp(15),
                       height: context.wp(15),
                       decoration: BoxDecoration(
-                        color: AppColors.primary.withValues(alpha: .1),
+                        color: context.appTheme.primary.withValues(alpha: .1),
                         borderRadius: BorderRadius.circular(16),
                       ),
                       child: Icon(
                         Icons.local_offer_rounded,
-                        color: AppColors.primary,
+                        color: context.appTheme.primary,
                         size: context.sp(28),
                       ),
                     ),
@@ -60,7 +60,7 @@ class ApprovedCouponCard extends StatelessWidget {
                           ),
                           SizedBox(height: context.hp(.3)),
                           Text(
-                            coupon.voucherCode,
+                            voucher.slug,
                             style: TextStyle(
                               fontSize: context.sp(18),
                               fontWeight: FontWeight.bold,
@@ -131,9 +131,9 @@ class ApprovedCouponCard extends StatelessWidget {
                           ),
                           SizedBox(height: context.hp(.1)),
                           Text(
-                            "₹ ${coupon.amount}",
+                            "₹ ${voucher.amount}",
                             style: TextStyle(
-                              color: AppColors.primary,
+                              color: context.appTheme.primary,
                               fontWeight: FontWeight.w800,
                               fontSize: context.sp(24),
                             ),
@@ -155,7 +155,7 @@ class ApprovedCouponCard extends StatelessWidget {
                         ),
                         SizedBox(height: context.hp(.1)),
                         Text(
-                          coupon.approvedDate,
+                          voucher.createdAt,
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: context.sp(13),

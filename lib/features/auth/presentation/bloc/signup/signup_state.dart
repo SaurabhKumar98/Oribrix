@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 
 class SignupState extends Equatable {
@@ -6,6 +8,8 @@ class SignupState extends Equatable {
   final String email;
   final String password;
   final String pincode;
+  final File? profileImage;
+  final String referralCode;
 
   final bool acceptTerms;
 
@@ -16,6 +20,8 @@ class SignupState extends Equatable {
   final String? successMessage;
 
   const SignupState({
+    this.profileImage,
+    this.referralCode = '',
     this.fullName = '',
     this.phone = '',
     this.email = '',
@@ -40,6 +46,7 @@ class SignupState extends Equatable {
   bool get isValidPincode => pincode.length == 6;
 
   bool get canSubmit =>
+      profileImage != null &&
       isValidFullName &&
       isValidPhone &&
       isValidEmail &&
@@ -48,6 +55,9 @@ class SignupState extends Equatable {
       acceptTerms;
 
   SignupState copyWith({
+    File? profileImage,
+    bool removeProfileImage = false,
+    String? referralCode,
     String? fullName,
     String? phone,
     String? email,
@@ -62,6 +72,10 @@ class SignupState extends Equatable {
     bool clearSuccess = false,
   }) {
     return SignupState(
+      profileImage: removeProfileImage
+          ? null
+          : profileImage ?? this.profileImage,
+      referralCode: referralCode ?? this.referralCode,
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,
       email: email ?? this.email,
@@ -79,6 +93,8 @@ class SignupState extends Equatable {
 
   @override
   List<Object?> get props => [
+    profileImage,
+    referralCode,
     fullName,
     phone,
     email,
