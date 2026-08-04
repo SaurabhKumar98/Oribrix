@@ -1,6 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
@@ -75,14 +74,20 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     LoadSiteNames event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(siteLoading: true, clearError: true));
+    emit(state.copyWith(siteLoading: true, loading: true, clearError: true));
 
     try {
       final sites = await repository.getSiteNames();
 
-      emit(state.copyWith(siteLoading: false, sites: sites));
+      emit(state.copyWith(siteLoading: false, loading: false, sites: sites));
     } catch (e) {
-      emit(state.copyWith(siteLoading: false, errorMessage: e.toString()));
+      emit(
+        state.copyWith(
+          siteLoading: false,
+          loading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -90,10 +95,29 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     SetDefaultAddress event,
     Emitter<AddressState> emit,
   ) async {
-    final updated = List<AddressModel>.from(state.addresses);
+    emit(state.copyWith(loading: true, success: false, clearError: true));
 
-    // final response =  await repository.se
-    emit(state.copyWith(addresses: updated));
+    try {
+      await repository.setDefaultAddress(addressId: event.id);
+
+      final response = await repository.getAddresses();
+
+      emit(
+        state.copyWith(
+          loading: false,
+          success: true,
+          addresses: response.data.addresses,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          loading: false,
+          success: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
   }
 
   Future<void> _onSaveAddressPressed(

@@ -14,7 +14,6 @@ class ProductInfoSection extends StatelessWidget {
       builder: (context, state) {
         final details = state.product!;
         final product = details.product;
-        final seller = details.seller;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [

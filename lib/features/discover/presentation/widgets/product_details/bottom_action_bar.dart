@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/core/widget/animated_cart_fly.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
@@ -19,7 +20,7 @@ class BottomActionBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final cartCount = state.product?.cartCount ?? 0;
+        final itemCount = state.product?.itemCount ?? 0;
 
         return Container(
           padding: EdgeInsets.fromLTRB(
@@ -31,67 +32,60 @@ class BottomActionBar extends StatelessWidget {
           child: Row(
             children: [
               Expanded(
-                child: cartCount > 0
+                child: itemCount > 0
                     ? _buildQuantityStepper(context, state)
                     : AnimatedCartFly(
                         cartKey: cartKey,
-                        flyingWidget: Container(
-                          width: 100,
-                          height: 100,
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(18),
-                            image: const DecorationImage(
-                              image: AssetImage("assets/images/cement.png"),
+                        flyingWidget: ClipRRect(
+                          borderRadius: BorderRadius.circular(18),
+                          child: SizedBox(
+                            width: 100,
+                            height: 100,
+                            child: AppCachedImage(
+                              imageUrl: state.product?.product.thumbnail ?? '',
                               fit: BoxFit.cover,
                             ),
                           ),
                         ),
-                        child: InkWell(
-                          onTap: state.cartLoading
-                              ? null
-                              : () {
-                                  context.read<ProductDetailsBloc>().add(
-                                    const ProductAddToCartPressed(),
-                                  );
-                                },
-                          borderRadius: BorderRadius.circular(
-                            context.radius(40),
-                          ),
-                          child: Container(
-                            height: context.hp(5),
-                            decoration: BoxDecoration(
-                              color: context.appTheme.white,
-                              borderRadius: BorderRadius.circular(
-                                context.radius(40),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: context.appTheme.primary.withValues(
-                                    alpha: 0.3,
-                                  ),
-                                  offset: const Offset(0, 4),
-                                  blurRadius: 10,
+                        onCompleted: () async {
+                          context.read<ProductDetailsBloc>().add(
+                            const ProductAddToCartPressed(),
+                          );
+                        },
+                        child: Container(
+                          height: context.hp(5),
+                          decoration: BoxDecoration(
+                            color: context.appTheme.white,
+                            borderRadius: BorderRadius.circular(
+                              context.radius(40),
+                            ),
+                            boxShadow: [
+                              BoxShadow(
+                                color: context.appTheme.primary.withValues(
+                                  alpha: 0.3,
                                 ),
-                              ],
-                            ),
-                            child: Center(
-                              child: state.cartLoading
-                                  ? SizedBox(
-                                      width: context.wp(5),
-                                      height: context.wp(5),
-                                      child: CircularProgressIndicator(
-                                        strokeWidth: 2,
-                                        color: context.appTheme.primary,
-                                      ),
-                                    )
-                                  : Text(
-                                      'Add to cart',
-                                      style: TextStyle(
-                                        fontSize: context.sp(16),
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                                offset: const Offset(0, 4),
+                                blurRadius: 10,
+                              ),
+                            ],
+                          ),
+                          child: Center(
+                            child: state.cartLoading
+                                ? SizedBox(
+                                    width: context.wp(5),
+                                    height: context.wp(5),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: context.appTheme.primary,
                                     ),
-                            ),
+                                  )
+                                : Text(
+                                    'Add to cart',
+                                    style: TextStyle(
+                                      fontSize: context.sp(16),
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
                           ),
                         ),
                       ),
@@ -100,7 +94,7 @@ class BottomActionBar extends StatelessWidget {
               Expanded(
                 child: InkWell(
                   onTap: () {
-                    context.push(AppRoutes.dashboard, extra: 2);
+                    context.push(AppRoutes.cart,extra: true);
                   },
                   child: Container(
                     height: context.hp(5),
@@ -135,79 +129,73 @@ class BottomActionBar extends StatelessWidget {
     );
   }
 
- Widget _buildQuantityStepper(
-  BuildContext context,
-  ProductDetailsState state,
-) {
-  final cartCount = state.product?.cartCount ?? 0;
+  Widget _buildQuantityStepper(
+    BuildContext context,
+    ProductDetailsState state,
+  ) {
+    final itemCount = state.product?.itemCount ?? 0;
 
-  return Container(
-    height: context.hp(5),
-    decoration: BoxDecoration(
-      color: context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(40)),
-      boxShadow: [
-        BoxShadow(
-          color: context.appTheme.primary.withValues(alpha: 0.3),
-          offset: const Offset(0, 4),
-          blurRadius: 10,
-        ),
-      ],
-    ),
-    child: Row(
-      children: [
-        Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(context.radius(40)),
-            onTap: state.cartLoading
-                ? null
-                : () {
-                    if (cartCount > 1) {
+    return Container(
+      height: context.hp(5),
+      decoration: BoxDecoration(
+        color: context.appTheme.white,
+        borderRadius: BorderRadius.circular(context.radius(40)),
+        boxShadow: [
+          BoxShadow(
+            color: context.appTheme.primary.withValues(alpha: .30),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(context.radius(40)),
+              onTap: state.cartLoading
+                  ? null
+                  : () {
                       context.read<ProductDetailsBloc>().add(
-                        ProductQuantityChanged(cartCount - 1),
+                        ProductQuantityChanged(quantity: itemCount - 1),
                       );
-                    }
-                  },
-            child: Icon(
-              Icons.remove,
-              color: context.appTheme.primary,
+                    },
+              child: Icon(Icons.remove, color: context.appTheme.primary),
             ),
           ),
-        ),
-        state.cartLoading
-            ? SizedBox(
-                width: context.wp(5),
-                height: context.wp(5),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: context.appTheme.primary,
+
+          state.cartLoading
+              ? SizedBox(
+                  width: context.wp(5),
+                  height: context.wp(5),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: context.appTheme.primary,
+                  ),
+                )
+              : Text(
+                  "$itemCount",
+                  style: TextStyle(
+                    fontSize: context.sp(18),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
-              )
-            : Text(
-                '$cartCount',
-                style: TextStyle(
-                  fontSize: context.sp(18),
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-        Expanded(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(context.radius(40)),
-            onTap: state.cartLoading
-                ? null
-                : () {
-                    context.read<ProductDetailsBloc>().add(
-                      ProductQuantityChanged(cartCount + 1),
-                    );
-                  },
-            child: Icon(
-              Icons.add,
-              color: context.appTheme.primary,
+
+          Expanded(
+            child: InkWell(
+              borderRadius: BorderRadius.circular(context.radius(40)),
+              onTap: state.cartLoading
+                  ? null
+                  : () {
+                      context.read<ProductDetailsBloc>().add(
+                        ProductQuantityChanged(quantity: itemCount + 1),
+                      );
+                    },
+              child: Icon(Icons.add, color: context.appTheme.primary),
             ),
           ),
-        ),
-      ],
-    ),
-  );
-}
+        ],
+      ),
+    );
+  }
 }

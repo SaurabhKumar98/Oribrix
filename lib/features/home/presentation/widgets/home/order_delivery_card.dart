@@ -3,11 +3,15 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
-Widget orderDeliveryCard(BuildContext context) {
+Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
   return InkWell(
     onTap: () {
-      context.push(AppRoutes.orderTracking, extra: "HZ-88421");
+      context.push(
+        AppRoutes.orderTracking,
+        extra: order?.orderId ?? "HZ-88421",
+      );
     },
     child: Container(
       width: double.infinity,
@@ -67,7 +71,7 @@ Widget orderDeliveryCard(BuildContext context) {
 
               children: [
                 Text(
-                  "Order HZ-88421",
+                  order?.orderId ?? "Order HZ-88421",
 
                   maxLines: 1,
 
@@ -102,7 +106,7 @@ Widget orderDeliveryCard(BuildContext context) {
                   ),
 
                   child: Text(
-                    "Out for delivery",
+                    order?.status ?? "Out for delivery",
 
                     style: TextStyle(
                       fontSize: context.sp(12.5),
@@ -120,7 +124,7 @@ Widget orderDeliveryCard(BuildContext context) {
                       height: 6,
 
                       decoration: BoxDecoration(
-                        color: const Color(0xFF32C759),
+                        color: context.appTheme.success,
                         shape: BoxShape.circle,
                       ),
                     ),
@@ -129,7 +133,7 @@ Widget orderDeliveryCard(BuildContext context) {
 
                     Expanded(
                       child: Text(
-                        "Ravi K. driving",
+                        order?.driverName ?? "Ravi K. driving",
 
                         maxLines: 1,
 
@@ -138,7 +142,7 @@ Widget orderDeliveryCard(BuildContext context) {
                         style: TextStyle(
                           fontSize: context.sp(13.2),
                           fontWeight: FontWeight.w500,
-                          color: context.appTheme.textSecondary
+                          color: context.appTheme.textSecondary,
                         ),
                       ),
                     ),

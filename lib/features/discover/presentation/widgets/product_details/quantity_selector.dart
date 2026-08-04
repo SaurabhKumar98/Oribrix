@@ -12,80 +12,137 @@ class QuantitySelector extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+      buildWhen: (previous, current) =>
+          previous.itemCount != current.itemCount ||
+          previous.cartLoading != current.cartLoading,
       builder: (context, state) {
-        final cartCount = state.product?.cartCount ?? 0;
+        final quantity = state.itemCount;
 
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.wp(2),
-            vertical: context.hp(0.8),
-          ),
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          height: context.hp(5.3),
+          padding: EdgeInsets.symmetric(horizontal: context.wp(2)),
           decoration: BoxDecoration(
             color: context.appTheme.white,
-            borderRadius: BorderRadius.circular(
-              context.radius(30),
+            borderRadius: BorderRadius.circular(context.radius(40)),
+            border: Border.all(
+              color: context.appTheme.primary.withValues(alpha: .15),
             ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: .05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
+              ),
+            ],
           ),
-          child: state.cartLoading
-              ? SizedBox(
-                  width: context.wp(18),
-                  child: Center(
-                    child: SizedBox(
-                      width: context.wp(4),
-                      height: context.wp(4),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: context.appTheme.primary,
-                      ),
-                    ),
-                  ),
-                )
-              : Row(
-                  children: [
-                    GestureDetector(
-                      onTap: cartCount > 1
-                          ? () {
-                              context.read<ProductDetailsBloc>().add(
-                                    ProductQuantityChanged(
-                                      cartCount - 1,
-                                    ),
-                                  );
-                            }
-                          : null,
-                      child: Icon(
-                        Icons.remove,
-                        size: context.sp(20),
-                        color: cartCount > 1
-                            ? context.appTheme.textPrimary
-                            : context.appTheme.disabledText,
-                      ),
-                    ),
-                    SizedBox(width: context.wp(5)),
-                    Text(
-                      '$cartCount',
-                      style: TextStyle(
-                        fontSize: context.sp(17),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(width: context.wp(5)),
-                    GestureDetector(
-                      onTap: () {
-                        context.read<ProductDetailsBloc>().add(
-                              ProductQuantityChanged(
-                                cartCount + 1,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _ActionButton(
+                icon: Icons.remove,
+                enabled: !state.cartLoading && quantity > 1,
+                onTap: () {
+                  context.read<ProductDetailsBloc>().add(
+                    ProductQuantityChanged(quantity: quantity - 1),
+                  );
+                },
+              ),
+
+              SizedBox(width: context.wp(3)),
+
+              SizedBox(
+                width: context.wp(10),
+                child: Center(
+                  child: state.cartLoading
+                      ? SizedBox(
+                          width: context.wp(4),
+                          height: context.wp(4),
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: context.appTheme.primary,
+                          ),
+                        )
+                      : AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 200),
+                          transitionBuilder: (child, animation) {
+                            return ScaleTransition(
+                              scale: animation,
+                              child: FadeTransition(
+                                opacity: animation,
+                                child: child,
                               ),
                             );
-                      },
-                      child: Icon(
-                        Icons.add,
-                        size: context.sp(20),
-                      ),
-                    ),
-                  ],
+                          },
+                          child: Text(
+                            "$quantity",
+                            key: ValueKey(quantity),
+                            style: TextStyle(
+                              fontSize: context.sp(18),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.textPrimary,
+                            ),
+                          ),
+                        ),
                 ),
+              ),
+
+              SizedBox(width: context.wp(3)),
+
+              _ActionButton(
+                icon: Icons.add,
+                enabled: !state.cartLoading,
+                onTap: () {
+                  context.read<ProductDetailsBloc>().add(
+                    ProductQuantityChanged(quantity: quantity + 1),
+                  );
+                },
+              ),
+            ],
+          ),
         );
       },
+    );
+  }
+}
+
+class _ActionButton extends StatelessWidget {
+  final IconData icon;
+  final bool enabled;
+  final VoidCallback onTap;
+
+  const _ActionButton({
+    required this.icon,
+    required this.enabled,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(100),
+        onTap: enabled ? onTap : null,
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          width: context.wp(8),
+          height: context.wp(8),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: enabled
+                ? context.appTheme.primary.withValues(alpha: .10)
+                : Colors.grey.shade100,
+          ),
+          child: Icon(
+            icon,
+            size: context.sp(17),
+            color: enabled
+                ? context.appTheme.primary
+                : context.appTheme.disabledText,
+          ),
+        ),
+      ),
     );
   }
 }

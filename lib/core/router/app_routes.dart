@@ -66,4 +66,13 @@ class AppRoutes {
 
   static const notifications = '/notifications';
   static const notificationsName = "notifications";
+
+  static const cart = "/cart";
+  static const cartName = "cart";
+
+  static const cartOffers = "/cart-offers";
+  static const cartOffersName = "cart-offers";
+
+  static const orderDetails = "/order-details";
+  static const orderDetailsName = "order-details";
 }

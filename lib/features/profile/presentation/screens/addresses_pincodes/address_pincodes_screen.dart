@@ -1,12 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
@@ -21,9 +19,9 @@ class AddressPincodesScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          AddressBloc(sl<AddressRepository>())
-            ..add(const AddressInitialLoaded()),
+      create: (_) => AddressBloc(sl<AddressRepository>())
+        ..add(const AddressInitialLoaded())
+        ..add(LoadSiteNames()),
       child: const _AddressPincodesView(),
     );
   }
@@ -123,7 +121,6 @@ class _AddressPincodesView extends StatelessWidget {
                                       //   width: context.wp(55),
                                       //   height: context.wp(55),
                                       // ),
-
                                       SizedBox(height: context.hp(2)),
 
                                       Text(
@@ -159,7 +156,9 @@ class _AddressPincodesView extends StatelessWidget {
                                       onDefaultTap: () {
                                         debugPrint("On DeFault Tapped");
                                         context.read<AddressBloc>().add(
-                                          SetDefaultAddress(index),
+                                          SetDefaultAddress(
+                                            id: address.addressId,
+                                          ),
                                         );
                                       },
                                       onEdit: () {
@@ -171,6 +170,9 @@ class _AddressPincodesView extends StatelessWidget {
                                           state: address.state,
                                           pinCode: address.pinCode.toString(),
                                           addressType: address.addressType,
+                                          siteId: address.siteId,
+                                          siteName: address.siteName,
+                                          sites: state.sites,
                                           onUpdate:
                                               ({
                                                 required address,
@@ -179,15 +181,14 @@ class _AddressPincodesView extends StatelessWidget {
                                                 required stateName,
                                                 required pinCode,
                                                 required addressType,
-                                              }) {
+                                                String? siteId,
+                                              }) async {
                                                 context.read<AddressBloc>().add(
                                                   UpdateAddressEvent(
                                                     addressId: state
                                                         .addresses[index]
                                                         .addressId,
-                                                    siteId: state
-                                                        .addresses[index]
-                                                        .siteId,
+                                                    siteId: siteId,
                                                     mobileNo: state
                                                         .addresses[index]
                                                         .mobileNo,

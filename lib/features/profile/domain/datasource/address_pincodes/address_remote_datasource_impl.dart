@@ -60,6 +60,14 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<void> setDefaultAddress({required String addressId}) async {
+    await apiClient.patchVoid(
+      url: "${ApiConstants.updateAddress}/$addressId",
+      data: {"isSelect": true},
+    );
+  }
+
+  @override
   Future<void> deleteAddress({required String addressId}) async {
     await apiClient.delete(
       url: "${ApiConstants.deleteAddress}/$addressId",

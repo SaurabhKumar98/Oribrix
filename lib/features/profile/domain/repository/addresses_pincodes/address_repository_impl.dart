@@ -33,6 +33,11 @@ class AddressRepositoryImpl implements AddressRepository {
   }
 
   @override
+  Future<void> setDefaultAddress({required String addressId}) {
+    return datasource.setDefaultAddress(addressId: addressId);
+  }
+
+  @override
   Future<void> deleteAddress({required String addressId}) {
     return datasource.deleteAddress(addressId: addressId);
   }

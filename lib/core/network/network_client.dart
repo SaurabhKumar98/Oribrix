@@ -1,6 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/constants/navigator_key.dart';
+import 'package:housizy/core/network/token_refresh_service.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/session/session_manager.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/utils/logger.dart';
@@ -10,11 +14,10 @@ class NetworkClient {
 
   late final Dio dio;
 
-  bool _isHandlingSessionExpiry = false;
+  // bool _isHandlingSessionExpiry = false;
+  bool _isRefreshing = false;
 
-  NetworkClient(
-    this.sessionManager,
-  ) {
+  NetworkClient(this.sessionManager) {
     dio = Dio(
       BaseOptions(
         baseUrl: ApiConstants.baseUrl,
@@ -52,17 +55,11 @@ class NetworkClient {
               '[$requestId] REQUEST => [${options.method}] ${options.baseUrl}${options.path}',
             );
 
-            AppLogger.debug(
-              '[$requestId] HEADERS => $safeHeaders',
-            );
+            AppLogger.debug('[$requestId] HEADERS => $safeHeaders');
 
-            AppLogger.debug(
-              '[$requestId] QUERY => ${options.queryParameters}',
-            );
+            AppLogger.debug('[$requestId] QUERY => ${options.queryParameters}');
 
-            AppLogger.debug(
-              '[$requestId] BODY => ${options.data}',
-            );
+            AppLogger.debug('[$requestId] BODY => ${options.data}');
           }
 
           handler.next(options);
@@ -70,8 +67,7 @@ class NetworkClient {
 
         onResponse: (response, handler) {
           if (kDebugMode) {
-            final requestId =
-                response.requestOptions.extra['requestId'];
+            final requestId = response.requestOptions.extra['requestId'];
 
             final responseData = response.data.toString();
 
@@ -88,8 +84,7 @@ class NetworkClient {
         },
 
         onError: (error, handler) async {
-          final requestId =
-              error.requestOptions.extra['requestId'];
+          final requestId = error.requestOptions.extra['requestId'];
 
           if (kDebugMode) {
             AppLogger.error(
@@ -105,15 +100,31 @@ class NetworkClient {
 
           final statusCode = error.response?.statusCode;
 
-          if (statusCode == 401 &&
-              !_isHandlingSessionExpiry) {
-            _isHandlingSessionExpiry = true;
+          if (statusCode == 401 || statusCode == 403) {
+            if (!_isRefreshing) {
+              _isRefreshing = true;
 
-            try {
-              await AppPreferences.clearSession();
-              await sessionManager.notifySessionExpired();
-            } finally {
-              _isHandlingSessionExpiry = false;
+              final success = await refreshToken();
+
+              _isRefreshing = false;
+
+              if (success) {
+                final newToken = AppPreferences.getAccessToken();
+
+                error.requestOptions.headers["Authorization"] =
+                    "Bearer $newToken";
+
+                final response = await dio.fetch(error.requestOptions);
+
+                return handler.resolve(response);
+              } else {
+                // print("Entered into Else Block");
+                await AppPreferences.clearSession();
+                await sessionManager.notifySessionExpired();
+                navigatorKey.currentContext?.go(AppRoutes.login);
+              }
+
+              return handler.next(error);
             }
           }
 

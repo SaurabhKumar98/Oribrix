@@ -11,32 +11,16 @@ class DiscoverProductResponseModel extends Equatable {
     required this.data,
   });
 
-  factory DiscoverProductResponseModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DiscoverProductResponseModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductResponseModel(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      data: DiscoverProductDataModel.fromJson(
-        json['data'] ?? const <String, dynamic>{},
-      ),
+      data: DiscoverProductDataModel.fromJson(json['data'] ?? {}),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'success': success,
-      'message': message,
-      'data': data.toJson(),
-    };
-  }
-
   @override
-  List<Object?> get props => [
-        success,
-        message,
-        data,
-      ];
+  List<Object?> get props => [success, message, data];
 }
 
 class DiscoverProductDataModel extends Equatable {
@@ -48,165 +32,95 @@ class DiscoverProductDataModel extends Equatable {
     required this.pagination,
   });
 
-  factory DiscoverProductDataModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DiscoverProductDataModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductDataModel(
       products: (json['products'] as List<dynamic>? ?? [])
-          .map(
-            (e) => DiscoverProductModel.fromJson(
-              e as Map<String, dynamic>,
-            ),
-          )
+          .map((e) => DiscoverProductModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      pagination: PaginationModel.fromJson(
-        json['pagination'] ?? const <String, dynamic>{},
-      ),
+      pagination: PaginationModel.fromJson(json['pagination'] ?? {}),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'products': products.map((e) => e.toJson()).toList(),
-      'pagination': pagination.toJson(),
-    };
-  }
-
   @override
-  List<Object?> get props => [
-        products,
-        pagination,
-      ];
+  List<Object?> get props => [products, pagination];
 }
 
 class DiscoverProductModel extends Equatable {
   final String productId;
   final String name;
-  final String slug;
+  final String thumbnail;
   final String brandName;
   final String categoryName;
   final String subCategoryName;
-  final List<WarehouseModel> warehouses;
+  final String rating;
+  final String mrp;
+  final String sellingPrice;
+  final String priceType;
+  final List<BulkPricingModel> bulkPricing;
 
   const DiscoverProductModel({
     required this.productId,
     required this.name,
-    required this.slug,
+    required this.thumbnail,
     required this.brandName,
     required this.categoryName,
     required this.subCategoryName,
-    required this.warehouses,
+    required this.rating,
+    required this.mrp,
+    required this.sellingPrice,
+    required this.priceType,
+    required this.bulkPricing,
   });
 
-  factory DiscoverProductModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory DiscoverProductModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductModel(
       productId: json['productId'] ?? '',
       name: json['name'] ?? '',
-      slug: json['slug'] ?? '',
+      thumbnail: json['thumbnail'] ?? '',
       brandName: json['brandName'] ?? '',
       categoryName: json['categoryName'] ?? '',
       subCategoryName: json['subCategoryName'] ?? '',
-      warehouses: (json['warehouses'] as List<dynamic>? ?? [])
-          .map(
-            (e) => WarehouseModel.fromJson(
-              e as Map<String, dynamic>,
-            ),
-          )
+      rating: json['rating']?.toString() ?? '0',
+      mrp: json['mrp']?.toString() ?? '0',
+      sellingPrice: json['sellingPrice']?.toString() ?? '0',
+      priceType: json['priceType'] ?? '',
+      bulkPricing: (json['bulkPricing'] as List<dynamic>? ?? [])
+          .map((e) => BulkPricingModel.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'productId': productId,
-      'name': name,
-      'slug': slug,
-      'brandName': brandName,
-      'categoryName': categoryName,
-      'subCategoryName': subCategoryName,
-      'warehouses': warehouses.map((e) => e.toJson()).toList(),
-    };
-  }
-
   @override
   List<Object?> get props => [
-        productId,
-        name,
-        slug,
-        brandName,
-        categoryName,
-        subCategoryName,
-        warehouses,
-      ];
+    productId,
+    name,
+    thumbnail,
+    brandName,
+    categoryName,
+    subCategoryName,
+    rating,
+    mrp,
+    sellingPrice,
+    priceType,
+    bulkPricing,
+  ];
 }
 
-class WarehouseModel extends Equatable {
-  final String listingId;
-  final String vendorId;
-  final String vendorName;
-  final String warehouseName;
-  final String warehouseAddress;
-  final double mrp;
-  final double sellingPrice;
-  final int stockQuantity;
-  final int minOrderQuantity;
+class BulkPricingModel extends Equatable {
+  final int minQty;
+  final double price;
 
-  const WarehouseModel({
-    required this.listingId,
-    required this.vendorId,
-    required this.vendorName,
-    required this.warehouseName,
-    required this.warehouseAddress,
-    required this.mrp,
-    required this.sellingPrice,
-    required this.stockQuantity,
-    required this.minOrderQuantity,
-  });
+  const BulkPricingModel({required this.minQty, required this.price});
 
-  factory WarehouseModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
-    return WarehouseModel(
-      listingId: json['listingId'] ?? '',
-      vendorId: json['vendorId'] ?? '',
-      vendorName: json['vendorName'] ?? '',
-      warehouseName: json['warehouseName'] ?? '',
-      warehouseAddress: json['warehouseAddress'] ?? '',
-      mrp: (json['mrp'] ?? 0).toDouble(),
-      sellingPrice: (json['sellingPrice'] ?? 0).toDouble(),
-      stockQuantity: json['stockQuantity'] ?? 0,
-      minOrderQuantity: json['minOrderQuantity'] ?? 0,
+  factory BulkPricingModel.fromJson(Map<String, dynamic> json) {
+    return BulkPricingModel(
+      minQty: json['minQty'] ?? 0,
+      price: (json['price'] ?? 0).toDouble(),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'listingId': listingId,
-      'vendorId': vendorId,
-      'vendorName': vendorName,
-      'warehouseName': warehouseName,
-      'warehouseAddress': warehouseAddress,
-      'mrp': mrp,
-      'sellingPrice': sellingPrice,
-      'stockQuantity': stockQuantity,
-      'minOrderQuantity': minOrderQuantity,
-    };
-  }
-
   @override
-  List<Object?> get props => [
-        listingId,
-        vendorId,
-        vendorName,
-        warehouseName,
-        warehouseAddress,
-        mrp,
-        sellingPrice,
-        stockQuantity,
-        minOrderQuantity,
-      ];
+  List<Object?> get props => [minQty, price];
 }
 
 class PaginationModel extends Equatable {
@@ -222,9 +136,7 @@ class PaginationModel extends Equatable {
     required this.totalPages,
   });
 
-  factory PaginationModel.fromJson(
-    Map<String, dynamic> json,
-  ) {
+  factory PaginationModel.fromJson(Map<String, dynamic> json) {
     return PaginationModel(
       page: json['page'] ?? 1,
       limit: json['limit'] ?? 10,
@@ -233,20 +145,6 @@ class PaginationModel extends Equatable {
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'page': page,
-      'limit': limit,
-      'total': total,
-      'totalPages': totalPages,
-    };
-  }
-
   @override
-  List<Object?> get props => [
-        page,
-        limit,
-        total,
-        totalPages,
-      ];
+  List<Object?> get props => [page, limit, total, totalPages];
 }

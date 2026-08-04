@@ -9,11 +9,15 @@ import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart'
 import 'package:housizy/features/auth/presentation/screens/login_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/otp_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/signup_screen.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:housizy/features/cart/presentation/screeens/cart_offers_screen.dart';
+import 'package:housizy/features/cart/presentation/screeens/cart_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
 import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/orders/order_details_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
@@ -216,6 +220,34 @@ class AppRouter {
         name: AppRoutes.notificationsName,
         builder: (context, state) {
           return const NotificationsScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.cart,
+        name: AppRoutes.cartName,
+        builder: (context, state) {
+          final extra = state.extra as bool;
+          return CartScreen(isBackButton: extra);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.cartOffers,
+        builder: (context, state) {
+          final bloc = state.extra as CartBloc;
+
+          return BlocProvider.value(
+            value: bloc,
+            child: const CartOffersScreen(),
+          );
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.orderDetails,
+        name: AppRoutes.orderDetailsName,
+        builder: (context, state) {
+          final extra = state.extra as String;
+          return OrderDetailsScreen(orderId: extra);
         },
       ),
     ],

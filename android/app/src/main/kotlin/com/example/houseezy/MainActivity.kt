@@ -1,4 +1,4 @@
-package com.housizy.app
+package com.oribrix.app
 
 import io.flutter.embedding.android.FlutterActivity
 

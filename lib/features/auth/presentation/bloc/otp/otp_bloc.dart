@@ -32,9 +32,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     OtpSubmitted event,
     Emitter<OtpState> emit,
   ) async {
-    if (state.isLoading) {
-      return;
-    }
+    if (state.isLoading) return;
 
     if (state.otp.length != 6) {
       emit(
@@ -44,7 +42,6 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
           isVerified: false,
         ),
       );
-
       return;
     }
 
@@ -57,35 +54,47 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       ),
     );
 
-    final result = await authRepository.verifyOtp(
-      identifier: event.identifier,
-      otp: state.otp,
-    );
+    try {
+      final fcmToken = AppPreferences.getFCMToken();
 
-    if (result.isSuccess && result.data != null) {
-      final response = result.data ?? null;
-
-      await AppPreferences.saveSession(
-        accessToken: response?.accessToken ?? '',
-        refreshToken: response?.refreshToken ?? '',
-        userId: response?.userId ?? '',
+      final result = await authRepository.verifyOtp(
+        identifier: event.identifier,
+        otp: state.otp,
+        fcmToken: fcmToken ?? '',
       );
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isVerified: true,
-          successMessage: response?.message,
-          clearError: true,
-        ),
-      );
-    } else {
+      if (result.success) {
+        await AppPreferences.saveSession(
+          accessToken: result.accessToken ?? '',
+          refreshToken: result.refreshToken ?? '',
+          userId: result.userId ?? '',
+        );
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isVerified: true,
+            successMessage: result.message,
+            clearError: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isVerified: false,
+            clearSuccess: true,
+            errorMessage: result.message,
+          ),
+        );
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
           isVerified: false,
           clearSuccess: true,
-          errorMessage: result.error ?? 'OTP verification failed',
+          errorMessage: e.toString().replaceFirst('Exception: ', ''),
         ),
       );
     }

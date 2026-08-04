@@ -13,12 +13,12 @@ class AddressInitialLoaded extends AddressEvent {
 }
 
 class SetDefaultAddress extends AddressEvent {
-  final int index;
+  final String id;
 
-  const SetDefaultAddress(this.index);
+  const SetDefaultAddress({required this.id});
 
   @override
-  List<Object?> get props => [index];
+  List<Object?> get props => [id];
 }
 
 class FullNameChanged extends AddressEvent {

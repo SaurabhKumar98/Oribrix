@@ -5,50 +5,36 @@ import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository homeRepository;
+
   HomeBloc(this.homeRepository) : super(const HomeState()) {
     on<HomeInitialLoaded>(_onInitialLoaded);
+    on<HomeRefreshed>(_onRefreshed);
+    on<HomeMessagesCleared>(_onMessagesCleared);
   }
 
-  void _onInitialLoaded(HomeInitialLoaded event, Emitter<HomeState> emit) {
-    emit(
-      state.copyWith(
-        categories: [
-          const HomeCategoryModel(
-            title: 'Cement',
-            brands: 5,
-            image: 'assets/images/cement.png',
-            selectedImage: 'assets/images/cement_selected.png',
-          ),
+  Future<void> _onInitialLoaded(
+    HomeInitialLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-          const HomeCategoryModel(
-            title: 'Steel & TMT',
-            brands: 4,
-            image: 'assets/images/steel.png',
-            selectedImage: 'assets/images/steel_selected.png',
-          ),
+    final result = await homeRepository.getHomeData();
 
-          const HomeCategoryModel(
-            title: 'Aggregates',
-            brands: 4,
-            image: 'assets/images/aggregrates.png',
-            selectedImage: 'assets/images/aggregrates_selected.png',
-          ),
+    if (result.success) {
+      emit(state.copyWith(isLoading: false, homeResponse: result));
+    } else {
+      emit(state.copyWith(isLoading: false, errorMessage: result.message));
+    }
+  }
 
-          const HomeCategoryModel(
-            title: 'Paint',
-            brands: 4,
-            image: 'assets/images/paint.png',
-            selectedImage: 'assets/images/paint_selected.png',
-          ),
+  Future<void> _onRefreshed(
+    HomeRefreshed event,
+    Emitter<HomeState> emit,
+  ) async {
+    add(const HomeInitialLoaded());
+  }
 
-          const HomeCategoryModel(
-            title: 'Tiles',
-            brands: 4,
-            image: 'assets/images/tiles.png',
-            selectedImage: 'assets/images/tiles_selected.png',
-          ),
-        ],
-      ),
-    );
+  void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
+    emit(state.copyWith(clearError: true, clearSuccess: true));
   }
 }

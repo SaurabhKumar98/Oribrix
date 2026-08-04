@@ -1,63 +1,46 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/features/cart/domain/models/delivery_slot_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
-
-import 'cart_event.dart';
-import 'cart_state.dart';
 
 class CartBloc extends Bloc<CartEvent, CartState> {
   final CartRepository repository;
 
-  CartBloc(this.repository) : super(const CartState()) {
+  CartBloc(this.repository) : super(CartState()) {
     on<CartInitialLoaded>(_onInitialLoaded);
     on<CartQuantityIncreased>(_onQuantityIncreased);
     on<CartQuantityDecreased>(_onQuantityDecreased);
-    on<DeliverySlotChanged>(_onDeliverySlotChanged);
+    on<CartItemRemoved>(_onItemRemoved);
+    on<UpdateCartInstructions>(_onUpdateCartInstructions);
+    on<SelectExpressDelivery>((event, emit) {
+      emit(state.copyWith(isExpressDelivery: true, selectedDeliveryDate: null));
+    });
+
+    on<SelectScheduledDelivery>((event, emit) {
+      emit(
+        state.copyWith(
+          isExpressDelivery: false,
+          selectedDeliveryDate: event.date,
+        ),
+      );
+    });
+    on<ApplyCoupon>(_onApplyCoupon);
+    on<PlaceOrder>(_onPlaceOrder);
   }
 
   Future<void> _onInitialLoaded(
     CartInitialLoaded event,
     Emitter<CartState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        loading: true,
-        errorMessage: null,
-      ),
-    );
+    emit(state.copyWith(loading: true, errorMessage: null));
 
     try {
       final response = await repository.getCart();
 
-      emit(
-        state.copyWith(
-          loading: false,
-          cart: response.data,
-          deliverySlots: const [
-            DeliverySlotModel(
-              title: 'Express 60\nmin',
-              subtitle: '+₹350',
-              selected: true,
-            ),
-            DeliverySlotModel(
-              title: 'Today 4–6 PM',
-              subtitle: '',
-            ),
-            DeliverySlotModel(
-              title: 'Tomorrow',
-              subtitle: '',
-            ),
-          ],
-        ),
-      );
+      emit(state.copyWith(loading: false, cart: response.data));
     } catch (e) {
-      emit(
-        state.copyWith(
-          loading: false,
-          errorMessage: e.toString(),
-        ),
-      );
+      emit(state.copyWith(loading: false, errorMessage: e.toString()));
     }
   }
 
@@ -66,36 +49,23 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final item = state.cart!.items.firstWhere(
-      (e) => e.cartItemId == event.cartItemId,
+      (e) => e.productId == event.productId,
     );
 
-    emit(
-      state.copyWith(
-        updatingCartItemId: event.cartItemId,
-      ),
-    );
+    emit(state.copyWith(updatingCartItemId: event.productId));
 
     try {
-      await repository.updateCart(
+      final response = await repository.updateCart(
         request: UpdateCartRequestModel(
-          vendorProductId: item.cartItemId,
+          productId: item.productId,
           quantity: item.quantity + 1,
         ),
       );
 
-      emit(
-        state.copyWith(
-          clearUpdatingCartItem: true,
-        ),
-      );
-
-      add(const CartInitialLoaded());
+      emit(state.copyWith(cart: response.data, clearUpdatingCartItem: true));
     } catch (e) {
       emit(
-        state.copyWith(
-          clearUpdatingCartItem: true,
-          errorMessage: e.toString(),
-        ),
+        state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
       );
     }
   }
@@ -105,57 +75,144 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     final item = state.cart!.items.firstWhere(
-      (e) => e.cartItemId == event.cartItemId,
+      (e) => e.productId == event.productId,
     );
 
     if (item.quantity <= 1) return;
 
-    emit(
-      state.copyWith(
-        updatingCartItemId: event.cartItemId,
-      ),
-    );
+    emit(state.copyWith(updatingCartItemId: event.productId));
 
     try {
-      await repository.updateCart(
+      final response = await repository.updateCart(
         request: UpdateCartRequestModel(
-          vendorProductId: item.cartItemId,
+          productId: item.productId,
           quantity: item.quantity - 1,
         ),
       );
 
+      emit(state.copyWith(cart: response.data, clearUpdatingCartItem: true));
+    } catch (e) {
+      emit(
+        state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onItemRemoved(
+    CartItemRemoved event,
+    Emitter<CartState> emit,
+  ) async {
+    emit(state.copyWith(updatingCartItemId: event.cartItemId));
+
+    try {
+      await repository.removeCartItem(event.cartItemId);
+
+      final cartResponse = await repository.getCart();
+
+      emit(
+        state.copyWith(cart: cartResponse.data, clearUpdatingCartItem: true),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onUpdateCartInstructions(
+    UpdateCartInstructions event,
+    Emitter<CartState> emit,
+  ) async {
+    emit(state.copyWith(updatingAddress: true, clearError: true));
+
+    try {
+      final body = <String, dynamic>{};
+
+      if (event.addressId != null) {
+        body["addressId"] = event.addressId;
+      }
+
+      if (event.isExpressOpted != null) {
+        body["isExpressOpted"] = event.isExpressOpted;
+      }
+
+      if (event.isReferralApplied != null) {
+        body["isReferralApplied"] = event.isReferralApplied;
+      }
+
+      final result = await repository.updateCartInstructions(body);
+
       emit(
         state.copyWith(
-          clearUpdatingCartItem: true,
+          cart: result.data,
+          updatingAddress: false,
+          clearError: true,
         ),
       );
-
-      add(const CartInitialLoaded());
     } catch (e) {
       emit(
         state.copyWith(
-          clearUpdatingCartItem: true,
-          errorMessage: e.toString(),
+          updatingAddress: false,
+          errorMessage: "Something went wrong. Please try again.",
         ),
       );
     }
   }
 
-  void _onDeliverySlotChanged(
-    DeliverySlotChanged event,
+  Future<void> _onApplyCoupon(
+    ApplyCoupon event,
     Emitter<CartState> emit,
-  ) {
-    final updatedSlots = List.generate(
-      state.deliverySlots.length,
-      (index) => state.deliverySlots[index].copyWith(
-        selected: index == event.index,
-      ),
-    );
+  ) async {
+    try {
+      emit(state.copyWith(applyingCoupon: true, clearError: true));
 
-    emit(
-      state.copyWith(
-        deliverySlots: updatedSlots,
-      ),
-    );
+      final body = {"appliedCouponId": event.appliedCouponId};
+
+      final result = await repository.updateCartInstructions(body);
+
+      emit(
+        state.copyWith(
+          applyingCoupon: false,
+          cart: result.data,
+          clearError: false,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(applyingCoupon: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onPlaceOrder(PlaceOrder event, Emitter<CartState> emit) async {
+    try {
+      emit(state.copyWith(placingOrder: true, placeOrderSuccess: false));
+
+      final body = {"paymentMethod": event.paymentMethod};
+
+      if (event.deliveryDate != null) {
+        body["deliveryDate"] = event.deliveryDate!.toUtc().toIso8601String();
+      }
+
+      if (event.notes != null && event.notes!.trim().isNotEmpty) {
+        body["notes"] = event.notes!.trim();
+      }
+
+      final message = await repository.placeOrder(body: body);
+
+      emit(
+        state.copyWith(
+          placingOrder: false,
+          placeOrderSuccess: true,
+          placeOrderMessage: message,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          placingOrder: false,
+          placeOrderSuccess: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
   }
 }

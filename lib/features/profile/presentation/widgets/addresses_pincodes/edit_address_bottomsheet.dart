@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 Future<void> showEditAddressBottomSheet(
   BuildContext context, {
@@ -11,13 +12,17 @@ Future<void> showEditAddressBottomSheet(
   required String state,
   required String pinCode,
   required String addressType,
-  required Function({
+  String? siteId,
+  String? siteName,
+  List<SiteNameModel>? sites,
+  required Future<void> Function({
     required String address,
     required String landmark,
     required String city,
     required String stateName,
     required String pinCode,
     required String addressType,
+    String? siteId,
   })
   onUpdate,
 }) async {
@@ -28,6 +33,15 @@ Future<void> showEditAddressBottomSheet(
   final pinController = TextEditingController(text: pinCode);
 
   String selectedType = addressType;
+
+  String? selectedSiteId = siteId;
+
+  final siteItems = sites ?? [];
+
+  final bool isValidSelection =
+      selectedSiteId != null && siteItems.any((e) => e.id == selectedSiteId);
+
+  final String? dropdownValue = isValidSelection ? selectedSiteId : null;
 
   showModalBottomSheet(
     context: context,
@@ -99,6 +113,70 @@ Future<void> showEditAddressBottomSheet(
                         controller: landmarkController,
                         title: "Landmark",
                       ),
+
+                      SizedBox(height: context.hp(2)),
+
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "SITE",
+                          style: TextStyle(
+                            fontWeight: FontWeight.w700,
+                            fontSize: context.sp(14),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(height: context.hp(.8)),
+
+                      siteId != null && siteId.isNotEmpty
+                          ? Container(
+                              width: double.infinity,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
+                                vertical: context.hp(1.8),
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.grey.shade100,
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(16),
+                                ),
+                              ),
+                              child: Text(
+                                siteName ?? "",
+                                style: TextStyle(
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            )
+                          : DropdownButtonFormField<String>(
+                              initialValue: dropdownValue,
+                              hint: const Text("Select Site"),
+                              decoration: InputDecoration(
+                                filled: true,
+                                fillColor: Colors.grey.shade100,
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    context.radius(16),
+                                  ),
+                                  borderSide: BorderSide.none,
+                                ),
+                              ),
+                              items: siteItems
+                                  .map(
+                                    (site) => DropdownMenuItem<String>(
+                                      value: site.id,
+                                      child: Text(site.siteName),
+                                    ),
+                                  )
+                                  .toList(),
+                              onChanged: (value) {
+                                setState(() {
+                                  selectedSiteId = value;
+                                });
+                              },
+                            ),
 
                       SizedBox(height: context.hp(1)),
 
@@ -185,6 +263,7 @@ Future<void> showEditAddressBottomSheet(
                               stateName: stateController.text.trim(),
                               pinCode: pinController.text.trim(),
                               addressType: selectedType,
+                              siteId: selectedSiteId,
                             );
 
                             context.pop();

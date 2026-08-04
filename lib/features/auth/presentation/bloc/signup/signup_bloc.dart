@@ -115,9 +115,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     SignupSubmitted event,
     Emitter<SignupState> emit,
   ) async {
-    if (state.isLoading) {
-      return;
-    }
+    if (state.isLoading) return;
 
     if (state.profileImage == null) {
       emit(state.copyWith(errorMessage: 'Please upload image.'));
@@ -162,31 +160,30 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await authRepository.signup(
-      profileImage: state.profileImage!,
-      fullName: state.fullName,
-      phone: state.phone,
-      email: state.email,
-      password: state.password,
-      pincode: state.pincode,
-      referralCode: state.referralCode,
-    );
-
-    if (result.isSuccess && result.data != null) {
-      final response = result.data!;
+    try {
+      final result = await authRepository.signup(
+        profileImage: state.profileImage!,
+        fullName: state.fullName,
+        phone: state.phone,
+        email: state.email,
+        password: state.password,
+        pincode: state.pincode,
+        referralCode: state.referralCode,
+      );
 
       emit(
         state.copyWith(
           isLoading: false,
           isSuccess: true,
-          successMessage: response.message,
+          successMessage: result.message,
         ),
       );
-    } else {
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: result.error ?? 'Signup failed.',
+          isSuccess: false,
+          errorMessage: e.toString().replaceFirst('Exception: ', ''),
         ),
       );
     }

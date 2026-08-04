@@ -139,7 +139,7 @@ class _DiscoverView extends StatelessWidget {
                               extra: {
                                 'categoryId': category.id,
                                 'title': category.name,
-                                'image': '',
+                                'image': category.image,
                               },
                             );
                           },
@@ -285,7 +285,7 @@ class _DiscoverView extends StatelessWidget {
                               extra: {
                                 'categoryId': category.id,
                                 'title': category.name,
-                                'image': '',
+                                'image': category.image,
                               },
                             );
                           },

@@ -24,13 +24,13 @@ Widget ordersHeader(BuildContext context) {
               ),
             ),
 
-            Text(
-              'Track active · view delivered',
-              style: TextStyle(
-                fontSize: context.sp(13),
-                color: context.appTheme.textSecondary,
-              ),
-            ),
+            // Text(
+            //   'Track active · view delivered',
+            //   style: TextStyle(
+            //     fontSize: context.sp(13),
+            //     color: context.appTheme.textSecondary,
+            //   ),
+            // ),
           ],
         ),
       ),

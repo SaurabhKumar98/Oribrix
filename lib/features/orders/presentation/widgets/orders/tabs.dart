@@ -7,7 +7,7 @@ import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.da
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_state.dart';
 
 Widget tabs(BuildContext context, OrdersState state) {
-  final tabs = ['All', 'Active', 'Delivered'];
+  final tabs = ['All', 'Active', 'Delivered','Cancelled'];
 
   return Row(
     children: List.generate(tabs.length, (index) {
@@ -25,7 +25,7 @@ Widget tabs(BuildContext context, OrdersState state) {
             height: context.hp(5),
 
             margin: EdgeInsets.only(
-              right: index != tabs.length - 1 ? context.wp(2) : 0,
+              right: index != tabs.length - 1 ? context.wp(1) : 0,
             ),
 
             decoration: BoxDecoration(
@@ -33,7 +33,7 @@ Widget tabs(BuildContext context, OrdersState state) {
                   ? context.appTheme.primary
                   : context.appTheme.border,
 
-              borderRadius: BorderRadius.circular(context.radius(40)),
+              borderRadius: BorderRadius.circular(context.radius(10)),
             ),
 
             child: Center(
@@ -42,7 +42,7 @@ Widget tabs(BuildContext context, OrdersState state) {
 
                 style: TextStyle(
                   fontSize: context.sp(14),
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w600,
 
                   color: isSelected
                       ? context.appTheme.white

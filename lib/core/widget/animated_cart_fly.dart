@@ -4,16 +4,17 @@ import 'package:housizy/core/widget/app_cart_button.dart';
 
 class AnimatedCartFly extends StatefulWidget {
   final Widget child;
-
   final Widget flyingWidget;
-
   final GlobalKey<AppCartButtonState> cartKey;
+
+  final Future<void> Function()? onCompleted;
 
   const AnimatedCartFly({
     super.key,
     required this.child,
     required this.flyingWidget,
     required this.cartKey,
+    this.onCompleted,
   });
 
   @override
@@ -25,6 +26,8 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
   late AnimationController _controller;
 
   OverlayEntry? overlayEntry;
+
+  bool _isAnimating = false;
 
   @override
   void initState() {
@@ -39,91 +42,111 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
   @override
   void dispose() {
     _controller.dispose();
-
     super.dispose();
   }
 
   Future<void> startAnimation() async {
-    final overlay = Overlay.of(context);
+    if (_isAnimating) return;
 
-    final renderBox = context.findRenderObject() as RenderBox;
+    _isAnimating = true;
 
-    final start = renderBox.localToGlobal(Offset.zero);
+    try {
+      final overlay = Overlay.maybeOf(context, rootOverlay: true);
 
-    final cartBox =
-        widget.cartKey.currentContext!.findRenderObject() as RenderBox;
+      if (overlay == null) {
+        debugPrint("AnimatedCartFly: No Overlay found");
+        return;
+      }
 
-    final end = cartBox.localToGlobal(Offset.zero);
+      final renderObject = context.findRenderObject();
+      final cartContext = widget.cartKey.currentContext;
 
-    final animation = CurvedAnimation(
-      parent: _controller,
-      curve: Curves.easeInOutCubic,
-    );
+      if (renderObject is! RenderBox || cartContext == null) {
+        debugPrint("AnimatedCartFly: RenderBox not found");
+        return;
+      }
 
-    overlayEntry = OverlayEntry(
-      builder: (context) {
-        return AnimatedBuilder(
-          animation: animation,
+      final cartRenderObject = cartContext.findRenderObject();
 
-          builder: (context, child) {
-            final screenWidth = MediaQuery.of(context).size.width;
+      if (cartRenderObject is! RenderBox) {
+        debugPrint("AnimatedCartFly: Cart RenderBox not found");
+        return;
+      }
 
-            double dx = start.dx + (end.dx - start.dx) * animation.value;
+      final start = renderObject.localToGlobal(Offset.zero);
+      final end = cartRenderObject.localToGlobal(Offset.zero);
 
-            // move little left while reaching cart
-            dx = dx - (28 * animation.value);
+      final animation = CurvedAnimation(
+        parent: _controller,
+        curve: Curves.easeInOutCubic,
+      );
 
-            // prevent image overflow
-            dx = dx.clamp(0, screenWidth - 80);
+      overlayEntry = OverlayEntry(
+        builder: (_) {
+          return AnimatedBuilder(
+            animation: animation,
+            builder: (_, __) {
+              final screenWidth = MediaQuery.of(context).size.width;
 
-            final dy =
-                start.dy +
-                (end.dy - start.dy) * animation.value -
-                (85 * animation.value * (1 - animation.value));
+              double dx = start.dx + (end.dx - start.dx) * animation.value;
 
-            return Positioned(
-              left: dx,
-              top: dy,
+              dx -= 28 * animation.value;
 
-              child: Opacity(
-                opacity: 1 - (animation.value * 0.2),
+              dx = dx.clamp(0.0, screenWidth - 80);
 
-                child: Transform.scale(
-                  scale: 1 - (animation.value * 0.65),
+              final dy =
+                  start.dy +
+                  (end.dy - start.dy) * animation.value -
+                  (85 * animation.value * (1 - animation.value));
 
-                  child: widget.flyingWidget,
+              return Positioned(
+                left: dx,
+                top: dy,
+                child: IgnorePointer(
+                  child: Opacity(
+                    opacity: 1 - animation.value * .2,
+                    child: Transform.scale(
+                      scale: 1 - animation.value * .65,
+                      child: widget.flyingWidget,
+                    ),
+                  ),
                 ),
-              ),
-            );
-          },
-        );
-      },
-    );
+              );
+            },
+          );
+        },
+      );
 
-    overlay.insert(overlayEntry!);
+      overlay.insert(overlayEntry!);
 
-    await _controller.forward(from: 0);
+      await _controller.forward(from: 0);
 
-    overlayEntry?.remove();
+      overlayEntry?.remove();
+      overlayEntry = null;
 
-    // animate cart icon
-    widget.cartKey.currentState?.animateCart();
+      widget.cartKey.currentState?.animateCart();
 
-    // increase cart count
-    if (mounted) {
-      context.read<CartCubit>().addToCart();
+      if (mounted) {
+        context.read<CartCubit>().addToCart();
+      }
+
+      _controller.reset();
+
+      if (widget.onCompleted != null) {
+        await widget.onCompleted!();
+      }
+    } finally {
+      overlayEntry?.remove();
+      overlayEntry = null;
+      _isAnimating = false;
     }
-
-    _controller.reset();
   }
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      behavior: HitTestBehavior.translucent,
-
+      behavior: HitTestBehavior.opaque,
       onTap: startAnimation,
-
       child: widget.child,
     );
   }

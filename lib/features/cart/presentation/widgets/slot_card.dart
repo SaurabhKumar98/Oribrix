@@ -12,7 +12,9 @@ Widget slotCard(
     height: context.hp(10),
     padding: EdgeInsets.all(context.radius(2)),
     decoration: BoxDecoration(
-      color: selected ? context.appTheme.primary : context.appTheme.border,
+      color: selected
+          ? context.appTheme.primary
+          : context.appTheme.border.withValues(alpha: 0.5),
       borderRadius: BorderRadius.circular(context.radius(24)),
     ),
     child: Column(

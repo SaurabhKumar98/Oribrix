@@ -1,12 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/widget/app_backbutton.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 
-Widget header(BuildContext context) {
+Widget header(BuildContext context, bool isTrue) {
   return Row(
     children: [
-      AppLogo(),
+      isTrue ? AppBackButton() : AppLogo(),
 
       SizedBox(width: context.wp(3)),
 
@@ -20,15 +21,6 @@ Widget header(BuildContext context) {
                 fontSize: context.sp(24),
                 fontWeight: FontWeight.w700,
                 color: context.appTheme.black,
-              ),
-            ),
-
-            Text(
-              '3 items · 2 sites',
-              style: TextStyle(
-                fontSize: context.sp(13),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.textSecondary,
               ),
             ),
           ],

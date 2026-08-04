@@ -1,6 +1,4 @@
 import 'dart:io';
-import 'package:housizy/core/errors/app_exception.dart';
-import 'package:housizy/core/errors/result.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
@@ -19,54 +17,28 @@ class AuthRepositoryImpl implements AuthRepository {
   AuthRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<Result<LoginResponseModel>> loginWithPassword({
+  Future<LoginResponseModel> loginWithPassword({
     required LoginWithPasswordRequestModel request,
   }) async {
-    try {
-      final response = await remoteDatasource.loginWithPassword(
-        request: request,
-      );
-
-      return Result.success(response);
-    } on AppException catch (e) {
-      return Result.failure(e.message);
-    } catch (e) {
-      return Result.failure(e.toString());
-    }
+    return await remoteDatasource.loginWithPassword(request: request);
   }
 
   @override
-  Future<Result<SendLoginOtpResponseModel>> sendLoginOtp({
+  Future<SendLoginOtpResponseModel> sendLoginOtp({
     required SendLoginOtpRequestModel request,
   }) async {
-    try {
-      final response = await remoteDatasource.sendLoginOtp(request: request);
-
-      return Result.success(response);
-    } on AppException catch (e) {
-      return Result.failure(e.message);
-    } catch (e) {
-      return Result.failure(e.toString());
-    }
+    return await remoteDatasource.sendLoginOtp(request: request);
   }
 
   @override
-  Future<Result<LoginResponseModel>> loginWithOtp({
+  Future<LoginResponseModel> loginWithOtp({
     required LoginWithOtpRequestModel request,
   }) async {
-    try {
-      final response = await remoteDatasource.loginWithOtp(request: request);
-
-      return Result.success(response);
-    } on AppException catch (e) {
-      return Result.failure(e.message);
-    } catch (e) {
-      return Result.failure(e.toString());
-    }
+    return await remoteDatasource.loginWithOtp(request: request);
   }
 
   @override
-  Future<Result<SignupResponseModel>> signup({
+  Future<SignupResponseModel> signup({
     required File profileImage,
     required String fullName,
     required String phone,
@@ -75,42 +47,31 @@ class AuthRepositoryImpl implements AuthRepository {
     required String pincode,
     String? referralCode,
   }) async {
-    try {
-      final response = await remoteDatasource.signup(
-        request: SignupRequestModel(
-          profileImage: profileImage,
-          fullName: fullName,
-          phone: phone,
-          email: email,
-          password: password,
-          pincode: pincode,
-          referralCode: referralCode,
-        ),
-      );
-
-      return Result.success(response);
-    } on AppException catch (e) {
-      return Result.failure(e.message);
-    } catch (e) {
-      return Result.failure(e.toString());
-    }
+    return await remoteDatasource.signup(
+      request: SignupRequestModel(
+        profileImage: profileImage,
+        fullName: fullName,
+        phone: phone,
+        email: email,
+        password: password,
+        pincode: pincode,
+        referralCode: referralCode,
+      ),
+    );
   }
 
   @override
-  Future<Result<VerifyOtpResponseModel>> verifyOtp({
+  Future<VerifyOtpResponseModel> verifyOtp({
     required String identifier,
     required String otp,
+    required String fcmToken,
   }) async {
-    try {
-      final response = await remoteDatasource.verifyOtp(
-        request: VerifyOtpRequestModel(identifier: identifier, otp: otp),
-      );
-
-      return Result.success(response);
-    } on AppException catch (e) {
-      return Result.failure(e.message);
-    } catch (e) {
-      return Result.failure(e.toString());
-    }
+    return remoteDatasource.verifyOtp(
+      request: VerifyOtpRequestModel(
+        identifier: identifier,
+        otp: otp,
+        fcmToken: fcmToken,
+      ),
+    );
   }
 }

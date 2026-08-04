@@ -1,31 +1,49 @@
 import 'package:equatable/equatable.dart';
+import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
 class HomeState extends Equatable {
-  final List<HomeCategoryModel> categories;
+  final bool isLoading;
 
-  const HomeState({this.categories = const []});
+  final HomeResponseModel? homeResponse;
 
-  HomeState copyWith({List<HomeCategoryModel>? categories}) {
-    return HomeState(categories: categories ?? this.categories);
+  final String? errorMessage;
+
+  final String? successMessage;
+
+  const HomeState({
+    this.isLoading = false,
+    this.homeResponse,
+    this.errorMessage,
+    this.successMessage,
+  });
+
+  HomeData? get data => homeResponse?.data;
+
+  List<HomeCategory> get categories => data?.categories ?? [];
+
+  HomeState copyWith({
+    bool? isLoading,
+    HomeResponseModel? homeResponse,
+    String? errorMessage,
+    String? successMessage,
+    bool clearError = false,
+    bool clearSuccess = false,
+  }) {
+    return HomeState(
+      isLoading: isLoading ?? this.isLoading,
+      homeResponse: homeResponse ?? this.homeResponse,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      successMessage: clearSuccess
+          ? null
+          : successMessage ?? this.successMessage,
+    );
   }
 
   @override
-  List<Object?> get props => [categories];
-}
-
-class HomeCategoryModel extends Equatable {
-  final String title;
-  final int brands;
-  final String image;
-  final String selectedImage;
-
-  const HomeCategoryModel({
-    required this.title,
-    required this.brands,
-    required this.image,
-    required this.selectedImage,
-  });
-
-  @override
-  List<Object?> get props => [title, brands, image, selectedImage];
+  List<Object?> get props => [
+    isLoading,
+    homeResponse,
+    errorMessage,
+    successMessage,
+  ];
 }

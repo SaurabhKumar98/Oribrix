@@ -3,12 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
+import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_state.dart';
-import 'package:housizy/features/orders/presentation/widgets/orders/onetap_order.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/order_card.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/orders_header.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/tabs.dart';
@@ -94,38 +93,38 @@ class _OrdersView extends StatelessWidget {
                     ),
                   ),
 
-                SliverPadding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(4),
-                    vertical: context.hp(1),
-                  ),
+                // SliverPadding(
+                //   padding: EdgeInsets.symmetric(
+                //     horizontal: context.wp(4),
+                //     vertical: context.hp(1),
+                //   ),
 
-                  sliver: SliverToBoxAdapter(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'One-Tap Orders',
-                          style: TextStyle(
-                            fontSize: context.sp(24),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
+                //   sliver: SliverToBoxAdapter(
+                //     child: Column(
+                //       crossAxisAlignment: CrossAxisAlignment.start,
+                //       children: [
+                //         Text(
+                //           'One-Tap Orders',
+                //           style: TextStyle(
+                //             fontSize: context.sp(24),
+                //             fontWeight: FontWeight.w700,
+                //           ),
+                //         ),
 
-                        SizedBox(height: context.hp(2)),
+                //         SizedBox(height: context.hp(2)),
 
-                        ...state.oneTapOrders.map(
-                          (item) => Padding(
-                            padding: EdgeInsets.only(bottom: context.hp(1.5)),
-                            child: oneTapCard(context, item),
-                          ),
-                        ),
+                //         ...state.oneTapOrders.map(
+                //           (item) => Padding(
+                //             padding: EdgeInsets.only(bottom: context.hp(1.5)),
+                //             child: oneTapCard(context, item),
+                //           ),
+                //         ),
 
-                        SizedBox(height: context.hp(10)),
-                      ],
-                    ),
-                  ),
-                ),
+                //         SizedBox(height: context.hp(10)),
+                //       ],
+                //     ),
+                //   ),
+                // ),
               ],
             );
           },
@@ -135,14 +134,24 @@ class _OrdersView extends StatelessWidget {
   }
 
   List<OrderModel> _filteredOrders(OrdersState state) {
-    if (state.selectedTab == 1) {
-      return state.orders.where((e) => !e.isDelivered).toList();
-    }
+    switch (state.selectedTab) {
+      case 1:
+        return state.orders
+            .where((e) => e.displayStatus.toUpperCase() == "ACTIVE")
+            .toList();
 
-    if (state.selectedTab == 2) {
-      return state.orders.where((e) => e.isDelivered).toList();
-    }
+      case 2:
+        return state.orders
+            .where((e) => e.displayStatus.toUpperCase() == "DELIVERED")
+            .toList();
 
-    return state.orders;
+      case 3:
+        return state.orders
+            .where((e) => e.displayStatus.toUpperCase() == "CANCELLED")
+            .toList();
+
+      default:
+        return state.orders;
+    }
   }
 }

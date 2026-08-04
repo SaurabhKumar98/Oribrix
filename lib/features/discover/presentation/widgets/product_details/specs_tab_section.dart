@@ -12,75 +12,124 @@ class SpecsTabSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final product = state.product!.product;
+        final product = state.product?.product;
 
-        final specs = <MapEntry<String, String>>[
-          MapEntry('Brand', product.brand),
-          MapEntry('Category', product.category),
-          MapEntry('Sub Category', product.subCategory),
-          ...product.attributes.map(
-            (e) => MapEntry(e.name, e.value),
-          ),
-        ];
+        if (product == null) {
+          return const SizedBox.shrink();
+        }
 
-        return Container(
-          decoration: BoxDecoration(
-            color: context.appTheme.white,
-            borderRadius: BorderRadius.circular(context.radius(24)),
-            boxShadow: [
-              BoxShadow(
-                color: context.appTheme.primary.withValues(alpha: 0.25),
-                offset: Offset(0, 4),
-                blurRadius: 10,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              "Product Details",
+              style: TextStyle(
+                fontSize: context.sp(18),
+                fontWeight: FontWeight.w700,
               ),
-            ],
-          ),
-          child: Column(
-            children: List.generate(specs.length, (index) {
-              final spec = specs[index];
+            ),
 
-              return Column(
-                children: [
-                  Padding(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(4),
-                      vertical: context.hp(2),
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            spec.key,
-                            style: TextStyle(
-                              color: Colors.grey.shade700,
-                              fontSize: context.sp(14),
-                            ),
-                          ),
-                        ),
-                        Flexible(
-                          child: Text(
-                            spec.value,
-                            textAlign: TextAlign.end,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: context.sp(14),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+            SizedBox(height: context.hp(1)),
+
+            Container(
+              decoration: BoxDecoration(
+                color: context.appTheme.white,
+                borderRadius: BorderRadius.circular(context.radius(24)),
+                boxShadow: [
+                  BoxShadow(
+                    color: context.appTheme.primary.withValues(alpha: .15),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
                   ),
-                  if (index != specs.length - 1)
-                    Divider(
-                      height: 1,
-                      color: Colors.grey.shade200,
-                    ),
                 ],
-              );
-            }),
-          ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _buildRow(context, "Brand", product.brand),
+                  _divider(),
+                  _buildRow(context, "Category", product.category),
+                  _divider(),
+                  _buildRow(context, "Sub Category", product.subCategory),
+
+                  if (product.attributes.isNotEmpty) ...[
+                    _divider(),
+
+                    Padding(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(4),
+                        vertical: context.hp(1.5),
+                      ),
+                      child: Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Attributes",
+                          style: TextStyle(
+                            fontSize: context.sp(15),
+                            fontWeight: FontWeight.bold,
+                            color: context.appTheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+
+                    ...List.generate(product.attributes.length, (index) {
+                      final attribute = product.attributes[index];
+
+                      return Column(
+                        children: [
+                          _buildRow(context, attribute.name, attribute.value),
+                          if (index != product.attributes.length - 1)
+                            _divider(),
+                        ],
+                      );
+                    }),
+                  ],
+                ],
+              ),
+            ),
+          ],
         );
       },
     );
+  }
+
+  Widget _buildRow(BuildContext context, String title, String value) {
+    return Padding(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(4),
+        vertical: context.hp(1.8),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            flex: 2,
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                color: Colors.grey.shade700,
+              ),
+            ),
+          ),
+          Expanded(
+            flex: 3,
+            child: Text(
+              value,
+              textAlign: TextAlign.end,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _divider() {
+    return Divider(height: 1, thickness: .8, color: Colors.grey.shade200);
   }
 }

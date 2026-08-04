@@ -1,14 +1,14 @@
 class UpdateCartRequestModel {
-  final String vendorProductId;
+  final String productId;
   final int quantity;
 
   const UpdateCartRequestModel({
-    required this.vendorProductId,
+    required this.productId,
     required this.quantity,
   });
 
   Map<String, dynamic> toJson() => {
-        "vendorProductId": vendorProductId,
-        "quantity": quantity,
-      };
+    "productId": productId,
+    "quantity": quantity,
+  };
 }

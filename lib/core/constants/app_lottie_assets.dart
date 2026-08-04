@@ -2,6 +2,7 @@ class AppLottieAssets {
   AppLottieAssets._();
 
   static const notFound = 'assets/lottie/notfound.json';
+  static const emptyCart = "assets/lottie/cartempty.json";
   // static const empty = 'assets/lottie/empty.json';
   // static const noAddress = 'assets/lottie/no_address.json';
   // static const noData = 'assets/lottie/no_data.json';

@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
+import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
 
 Widget orderCard(BuildContext context, OrderModel order) {
   return Container(
@@ -30,18 +30,18 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     order.orderId,
 
                     style: TextStyle(
-                      fontSize: context.sp(22),
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.sp(18),
+                      fontWeight: FontWeight.bold,
                     ),
                   ),
 
                   SizedBox(height: context.hp(0.3)),
 
                   Text(
-                    '${order.site} · ${order.amount}',
+                    '${order.deliveryAddress?.address} · ₹${order.payableAmount.toStringAsFixed(2)}',
 
                     style: TextStyle(
-                      fontSize: context.sp(14),
+                      fontSize: context.sp(15),
                       fontWeight: FontWeight.w500,
                       color: context.appTheme.textSecondary,
                     ),
@@ -52,28 +52,23 @@ Widget orderCard(BuildContext context, OrderModel order) {
 
             Container(
               padding: EdgeInsets.symmetric(
-                horizontal: context.wp(3),
-                vertical: context.hp(0.7),
+                horizontal: context.wp(3.5),
+                vertical: context.hp(0.5),
               ),
 
               decoration: BoxDecoration(
-                color: order.isDelivered
-                    ? Colors.green.withValues(alpha: 0.15)
-                    : context.appTheme.primary.withValues(alpha: 0.15),
-
-                borderRadius: BorderRadius.circular(context.radius(30)),
+                color: _statusBgColor(context, order.displayStatus),
+                borderRadius: BorderRadius.circular(context.radius(10)),
               ),
 
               child: Text(
-                order.status,
+                order.displayStatus,
 
                 style: TextStyle(
-                  fontSize: context.sp(12),
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.sp(10),
+                  fontWeight: FontWeight.bold,
 
-                  color: order.isDelivered
-                      ? Colors.green
-                      : context.appTheme.primary,
+                  color: _statusColor(context, order.displayStatus),
                 ),
               ),
             ),
@@ -85,21 +80,33 @@ Widget orderCard(BuildContext context, OrderModel order) {
         Row(
           children: [
             Expanded(
-              child: Container(
-                height: context.hp(4.8),
+              child: InkWell(
+                onTap: () {
+                  order.displayStatus.toLowerCase() != "delivered"
+                      ? context.push(AppRoutes.orderDetails, extra: order.id)
+                      : context.push(
+                          AppRoutes.deliveredOrder,
+                          extra: order.orderId,
+                        );
+                },
+                child: Container(
+                  height: context.hp(4.8),
 
-                decoration: BoxDecoration(
-                  color: context.appTheme.primary.withValues(alpha: 0.15),
+                  decoration: BoxDecoration(
+                    color: context.appTheme.primary.withValues(alpha: 0.15),
 
-                  borderRadius: BorderRadius.circular(context.radius(40)),
-                ),
+                    borderRadius: BorderRadius.circular(context.radius(40)),
+                  ),
 
-                child: Center(
-                  child: Text(
-                    'Invoice',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.w700,
+                  child: Center(
+                    child: Text(
+                      order.displayStatus.toLowerCase() != "delivered"
+                          ? 'Details'
+                          : 'Invoice',
+                      style: TextStyle(
+                        fontSize: context.sp(14),
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
                 ),
@@ -108,49 +115,85 @@ Widget orderCard(BuildContext context, OrderModel order) {
 
             SizedBox(width: context.wp(3)),
 
-            Expanded(
-              flex: 1,
-              child: GestureDetector(
-                onTap: () {
-                  order.isDelivered
-                      ? context.push(
-                          AppRoutes.deliveredOrder,
-                          extra: order.orderId,
-                        )
-                      : context.push(
-                          AppRoutes.orderTracking,
-                          extra: order.orderId,
-                        );
-                },
+            if (order.displayStatus.toLowerCase() != "cancelled" &&
+                order.displayStatus.toLowerCase() != "canceled") ...[
+              SizedBox(width: context.wp(3)),
 
-                child: Container(
-                  height: context.hp(4.8),
-
-                  decoration: BoxDecoration(
-                    color: order.isDelivered
-                        ? context.appTheme.black
-                        : context.appTheme.primary,
-
-                    borderRadius: BorderRadius.circular(context.radius(40)),
-                  ),
-
-                  child: Center(
-                    child: Text(
-                      order.isDelivered ? 'View Delivered' : 'Track',
-
-                      style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.white,
+              Expanded(
+                child: GestureDetector(
+                  onTap: () {
+                    if (order.displayStatus.toLowerCase() == "delivered") {
+                      context.push(
+                        AppRoutes.deliveredOrder,
+                        extra: order.orderId,
+                      );
+                    } else {
+                      context.push(
+                        AppRoutes.orderTracking,
+                        extra: order.orderId,
+                      );
+                    }
+                  },
+                  child: Container(
+                    height: context.hp(4.8),
+                    decoration: BoxDecoration(
+                      color: order.displayStatus.toLowerCase() == "delivered"
+                          ? context.appTheme.black
+                          : context.appTheme.primary,
+                      borderRadius: BorderRadius.circular(context.radius(40)),
+                    ),
+                    child: Center(
+                      child: Text(
+                        order.displayStatus.toLowerCase() == "delivered"
+                            ? "View Delivered"
+                            : "Track",
+                        style: TextStyle(
+                          fontSize: context.sp(14),
+                          fontWeight: FontWeight.w700,
+                          color: context.appTheme.white,
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
+            ],
           ],
         ),
       ],
     ),
   );
+}
+
+Color _statusColor(BuildContext context, String status) {
+  switch (status.toLowerCase()) {
+    case "delivered":
+      return Colors.green;
+
+    case "cancelled":
+    case "canceled":
+      return Colors.red;
+
+    case "pending":
+      return Colors.orange;
+
+    case "confirmed":
+      return Colors.blue;
+
+    case "processing":
+      return Colors.deepPurple;
+
+    case "shipped":
+      return Colors.indigo;
+
+    case "out for delivery":
+      return Colors.teal;
+
+    default:
+      return context.appTheme.primary;
+  }
+}
+
+Color _statusBgColor(BuildContext context, String status) {
+  return _statusColor(context, status).withValues(alpha: 0.12);
 }

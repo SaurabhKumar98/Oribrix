@@ -26,11 +26,10 @@ class DiscoverProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    
     return BlocProvider(
       create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
         ..add(DiscoverSubCategoriesLoaded(categoryId))
-        ..add( DiscoverProductsLoaded(categoryId: categoryId)),
+        ..add(DiscoverProductsLoaded(categoryId: categoryId)),
       child: _DiscoverProductsView(category: category, image: image),
     );
   }
@@ -44,6 +43,7 @@ class _DiscoverProductsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    print("Image:$image");
     return BlocConsumer<DiscoverProductsBloc, DiscoverProductsState>(
       listener: (context, state) {
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {

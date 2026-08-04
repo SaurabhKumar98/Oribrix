@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1019733392952",
+    "project_id": "oribrix-b572f",
+    "storage_bucket": "oribrix-b572f.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1019733392952:android:76bd4f303bcb6e7a35f0cd",
+        "android_client_info": {
+          "package_name": "com.oribrix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAGzPaz-R22KWkJJt5xa4zH-pTF6UXJLEI"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,7 +1,10 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'https://verceloribrixbackend.onrender.com';
+  static const String baseUrl = 'http://13.206.181.182';
+
+  //Refresh Token
+  static const String refreshToken = "/api/auth/refresh-token";
   //Signup
   static const String signup = '/api/auth/register';
   static const String verifyOtp = "/api/auth/verify-otp";
@@ -26,12 +29,16 @@ class ApiConstants {
   static const String allVouchers = "/api/coupon/v1/approved";
   //Refer & Earn
   static const String referAndEarn = "/api/customer/v1/referral";
-
-  static const String home = '/home';
+  //Home
+  static const String home = '/api/v1/mobile/home';
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';
   static const String getProducts = '/api/v1/vendor-product/search';
   static const String getProductDetails = '/api/v1/vendor-product/details';
+  //Cart
   static const String updateCart = '/api/v1/cart/item';
   static const String getCart = '/api/v1/cart';
+  static const String removeItemFromCart = "/api/v1/cart/remove";
+  static const String updateCartCheckOut = "/api/v1/cart/checkout-options";
+  static const String orders = "/api/v1/order";
 }

@@ -3,6 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/network/network_client.dart';
 import 'package:housizy/core/session/session_manager.dart';
 import 'package:housizy/core/shared/cubits/session/session_service.dart';
+import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource_impl.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
@@ -216,7 +217,7 @@ Future<void> _registerCart() async {
 
 Future<void> _registerOrders() async {
   sl.registerLazySingleton<OrdersRemoteDatasource>(
-    () => OrdersRemoteDatasourceImpl(),
+    () => OrdersRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<OrdersRepository>(
@@ -382,7 +383,10 @@ Future<void> registerProductDetails() async {
   sl.registerLazySingleton<ProductDetailsRepository>(
     () => ProductDetailsRepositoryImpl(sl<ProductDetailsRemoteDatasource>()),
   );
-  sl.registerFactory(() => ProductDetailsBloc(sl<ProductDetailsRepository>()));
+  sl.registerLazySingleton<CartCubit>(() => CartCubit());
+  sl.registerFactory(
+    () => ProductDetailsBloc(sl<ProductDetailsRepository>(), sl<CartCubit>()),
+  );
 }
 
 Future<void> registerReorderHistory() async {

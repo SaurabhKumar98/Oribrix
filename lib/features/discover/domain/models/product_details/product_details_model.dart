@@ -11,87 +11,87 @@ class ProductDetailsResponseModel {
 
   factory ProductDetailsResponseModel.fromJson(Map<String, dynamic> json) {
     return ProductDetailsResponseModel(
-      success: json['success'] ?? false,
-      message: json['message']?.toString() ?? '',
-      data: json['data'] != null
-          ? ProductDetailsModel.fromJson(json['data'])
-          : null,
-    );
-  }
-
-  ProductDetailsResponseModel copyWith({
-    bool? success,
-    String? message,
-    ProductDetailsModel? data,
-  }) {
-    return ProductDetailsResponseModel(
-      success: success ?? this.success,
-      message: message ?? this.message,
-      data: data ?? this.data,
+      success: json["success"] ?? false,
+      message: json["message"] ?? "",
+      data: json["data"] == null
+          ? null
+          : ProductDetailsModel.fromJson(json["data"]),
     );
   }
 }
 
 class ProductDetailsModel {
   final int cartCount;
-  final String listingId;
+  final int itemCount;
+
+  final double mrp;
+  final double sellingPrice;
+
+  final String priceType;
+  final int gstPercentage;
+  final String rating;
+
   final ProductModel product;
-  final PricingModel pricing;
-  final InventoryModel inventory;
-  final SellerModel seller;
-  final WarehouseModel warehouse;
+
+  final List<BulkPricingModel> bulkPricing;
+  final List<ProductReviewModel> reviews;
 
   const ProductDetailsModel({
     required this.cartCount,
-    required this.listingId,
+    required this.itemCount,
+    required this.mrp,
+    required this.sellingPrice,
+    required this.priceType,
+    required this.gstPercentage,
+    required this.rating,
     required this.product,
-    required this.pricing,
-    required this.inventory,
-    required this.seller,
-    required this.warehouse,
+    this.bulkPricing = const [],
+    this.reviews = const [],
   });
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
     return ProductDetailsModel(
-      cartCount: json['cartCount'] ?? 0,
-      listingId: json['listingId']?.toString() ?? '',
-      product: ProductModel.fromJson(json['product'] ?? {}),
-      pricing: PricingModel.fromJson(json['pricing'] ?? {}),
-      inventory: InventoryModel.fromJson(json['inventory'] ?? {}),
-      seller: SellerModel.fromJson(json['seller'] ?? {}),
-      warehouse: WarehouseModel.fromJson(json['warehouse'] ?? {}),
-    );
-  }
+      cartCount: (json["cartCount"] as num?)?.toInt() ?? 0,
+      itemCount: (json["itemCount"] as num?)?.toInt() ?? 0,
+      mrp: (json["mrp"] as num?)?.toDouble() ?? 0,
+      sellingPrice: (json["sellingPrice"] as num?)?.toDouble() ?? 0,
+      priceType: json["priceType"] ?? "",
+      gstPercentage: (json["gstPercentage"] as num?)?.toInt() ?? 0,
+      rating: json["rating"]?.toString() ?? "",
+      product: ProductModel.fromJson(json["product"] ?? {}),
+      bulkPricing: (json["bulkPricing"] as List<dynamic>? ?? [])
+          .map((e) => BulkPricingModel.fromJson(e))
+          .toList(),
 
-  Map<String, dynamic> toJson() {
-    return {
-      'cartCount': cartCount,
-      'listingId': listingId,
-      'product': product.toJson(),
-      'pricing': pricing.toJson(),
-      'inventory': inventory.toJson(),
-      'seller': seller.toJson(),
-      'warehouse': warehouse.toJson(),
-    };
+      reviews: (json["reviews"] as List<dynamic>? ?? [])
+          .map((e) => ProductReviewModel.fromJson(e))
+          .toList(),
+    );
   }
 
   ProductDetailsModel copyWith({
     int? cartCount,
-    String? listingId,
+    int? itemCount,
+    double? mrp,
+    double? sellingPrice,
+    String? priceType,
+    int? gstPercentage,
+    String? rating,
     ProductModel? product,
-    PricingModel? pricing,
-    InventoryModel? inventory,
-    SellerModel? seller,
-    WarehouseModel? warehouse,
+    List<BulkPricingModel>? bulkPricing,
+    List<ProductReviewModel>? reviews,
   }) {
     return ProductDetailsModel(
       cartCount: cartCount ?? this.cartCount,
-      listingId: listingId ?? this.listingId,
+      itemCount: itemCount ?? this.itemCount,
+      mrp: mrp ?? this.mrp,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      priceType: priceType ?? this.priceType,
+      gstPercentage: gstPercentage ?? this.gstPercentage,
+      rating: rating ?? this.rating,
       product: product ?? this.product,
-      pricing: pricing ?? this.pricing,
-      inventory: inventory ?? this.inventory,
-      seller: seller ?? this.seller,
-      warehouse: warehouse ?? this.warehouse,
+      bulkPricing: bulkPricing ?? this.bulkPricing,
+      reviews: reviews ?? this.reviews,
     );
   }
 }
@@ -119,53 +119,40 @@ class ProductModel {
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
-      name: json['name']?.toString() ?? '',
-      description: json['description']?.toString() ?? '',
-      thumbnail: json['thumbnail']?.toString() ?? '',
-      images: (json['images'] as List? ?? []).map((e) => e.toString()).toList(),
-      brand: json['brand']?.toString() ?? '',
-      category: json['category']?.toString() ?? '',
-      subCategory: json['subCategory']?.toString() ?? '',
-      attributes: (json['attributes'] as List? ?? [])
+      name: json["name"] ?? "",
+      description: json["description"] ?? "",
+      thumbnail: json["thumbnail"] ?? "",
+      images: List<String>.from(json["images"] ?? const []),
+      brand: json["brand"] ?? "",
+      category: json["category"] ?? "",
+      subCategory: json["subCategory"] ?? "",
+      attributes: (json["attributes"] as List<dynamic>? ?? [])
           .map((e) => ProductAttributeModel.fromJson(e))
           .toList(),
     );
   }
 
-  Map<String, dynamic> toJson() {
-    return {
-      'name': name,
-      'description': description,
-      'thumbnail': thumbnail,
-      'images': images,
-      'brand': brand,
-      'category': category,
-      'subCategory': subCategory,
-      'attributes': attributes.map((e) => e.toJson()).toList(),
-    };
-  }
-
   ProductModel copyWith({
-  String? name,
-  String? description,
-  String? thumbnail,
-  List<String>? images,
-  String? brand,
-  String? category,
-  String? subCategory,
-  List<ProductAttributeModel>? attributes,
-}) {
-  return ProductModel(
-    name: name ?? this.name,
-    description: description ?? this.description,
-    thumbnail: thumbnail ?? this.thumbnail,
-    images: images ?? this.images,
-    brand: brand ?? this.brand,
-    category: category ?? this.category,
-    subCategory: subCategory ?? this.subCategory,
-    attributes: attributes ?? this.attributes,
-  );
-}
+    String? name,
+    String? description,
+    String? thumbnail,
+    List<String>? images,
+    String? brand,
+    String? category,
+    String? subCategory,
+    List<ProductAttributeModel>? attributes,
+  }) {
+    return ProductModel(
+      name: name ?? this.name,
+      description: description ?? this.description,
+      thumbnail: thumbnail ?? this.thumbnail,
+      images: images ?? this.images,
+      brand: brand ?? this.brand,
+      category: category ?? this.category,
+      subCategory: subCategory ?? this.subCategory,
+      attributes: attributes ?? this.attributes,
+    );
+  }
 }
 
 class ProductAttributeModel {
@@ -176,187 +163,45 @@ class ProductAttributeModel {
 
   factory ProductAttributeModel.fromJson(Map<String, dynamic> json) {
     return ProductAttributeModel(
-      name: json['name']?.toString() ?? '',
-      value: json['value']?.toString() ?? '',
+      name: json["name"] ?? "",
+      value: json["value"] ?? "",
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {'name': name, 'value': value};
-  }
-
-  ProductAttributeModel copyWith({
-  String? name,
-  String? value,
-}) {
-  return ProductAttributeModel(
-    name: name ?? this.name,
-    value: value ?? this.value,
-  );
-}
 }
 
-class PricingModel {
-  final double mrp;
-  final double sellingPrice;
-  final double discountPercentage;
+class BulkPricingModel {
+  final int minQty;
+  final double price;
 
-  const PricingModel({
-    required this.mrp,
-    required this.sellingPrice,
-    required this.discountPercentage,
-  });
+  const BulkPricingModel({required this.minQty, required this.price});
 
-  factory PricingModel.fromJson(Map<String, dynamic> json) {
-    return PricingModel(
-      mrp: (json['mrp'] ?? 0).toDouble(),
-      sellingPrice: (json['sellingPrice'] ?? 0).toDouble(),
-      discountPercentage: (json['discountPercentage'] ?? 0).toDouble(),
+  factory BulkPricingModel.fromJson(Map<String, dynamic> json) {
+    return BulkPricingModel(
+      minQty: (json["minQty"] as num?)?.toInt() ?? 0,
+      price: (json["price"] as num?)?.toDouble() ?? 0,
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'mrp': mrp,
-      'sellingPrice': sellingPrice,
-      'discountPercentage': discountPercentage,
-    };
-  }
-
-  PricingModel copyWith({
-  double? mrp,
-  double? sellingPrice,
-  double? discountPercentage,
-}) {
-  return PricingModel(
-    mrp: mrp ?? this.mrp,
-    sellingPrice: sellingPrice ?? this.sellingPrice,
-    discountPercentage:
-        discountPercentage ?? this.discountPercentage,
-  );
-}
 }
 
-class InventoryModel {
-  final int stockQuantity;
-  final int minOrderQuantity;
-  final String status;
-
-  const InventoryModel({
-    required this.stockQuantity,
-    required this.minOrderQuantity,
-    required this.status,
-  });
-
-  factory InventoryModel.fromJson(Map<String, dynamic> json) {
-    return InventoryModel(
-      stockQuantity: json['stockQuantity'] ?? 0,
-      minOrderQuantity: json['minOrderQuantity'] ?? 0,
-      status: json['status']?.toString() ?? '',
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'stockQuantity': stockQuantity,
-      'minOrderQuantity': minOrderQuantity,
-      'status': status,
-    };
-  }
-
-  InventoryModel copyWith({
-  int? stockQuantity,
-  int? minOrderQuantity,
-  String? status,
-}) {
-  return InventoryModel(
-    stockQuantity: stockQuantity ?? this.stockQuantity,
-    minOrderQuantity:
-        minOrderQuantity ?? this.minOrderQuantity,
-    status: status ?? this.status,
-  );
-}
-}
-
-class SellerModel {
-  final String vendorId;
+class ProductReviewModel {
   final String name;
-  final bool isKycVerified;
+  final String rating;
+  final String comment;
+  final String profileImg;
 
-  const SellerModel({
-    required this.vendorId,
+  const ProductReviewModel({
     required this.name,
-    required this.isKycVerified,
+    required this.rating,
+    required this.comment,
+    required this.profileImg,
   });
 
-  factory SellerModel.fromJson(Map<String, dynamic> json) {
-    return SellerModel(
-      vendorId: json['vendorId']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      isKycVerified: json['isKycVerified'] ?? false,
+  factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
+    return ProductReviewModel(
+      name: json["name"] ?? "",
+      rating: json["rating"]?.toString() ?? "",
+      comment: json["comment"] ?? "",
+      profileImg: json["profileImg"] ?? "",
     );
   }
-
-  Map<String, dynamic> toJson() {
-    return {'vendorId': vendorId, 'name': name, 'isKycVerified': isKycVerified};
-  }
-
-  SellerModel copyWith({
-  String? vendorId,
-  String? name,
-  bool? isKycVerified,
-}) {
-  return SellerModel(
-    vendorId: vendorId ?? this.vendorId,
-    name: name ?? this.name,
-    isKycVerified:
-        isKycVerified ?? this.isKycVerified,
-  );
-}
-}
-
-class WarehouseModel {
-  final String warehouseId;
-  final String name;
-  final String address;
-  final String operatingHours;
-  const WarehouseModel({
-    required this.warehouseId,
-    required this.name,
-    required this.address,
-    required this.operatingHours,
-  });
-
-  factory WarehouseModel.fromJson(Map<String, dynamic> json) {
-    return WarehouseModel(
-      warehouseId: json['warehouseId']?.toString() ?? '',
-      name: json['name']?.toString() ?? '',
-      address: json['address']?.toString() ?? '',
-      operatingHours: json['operatingHours']?.toString() ?? '',
-    );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'warehouseId': warehouseId,
-      'name': name,
-      'address': address,
-      'operatingHours': operatingHours,
-    };
-  }
-
-  WarehouseModel copyWith({
-  String? warehouseId,
-  String? name,
-  String? address,
-  String? operatingHours,
-}) {
-  return WarehouseModel(
-    warehouseId: warehouseId ?? this.warehouseId,
-    name: name ?? this.name,
-    address: address ?? this.address,
-    operatingHours:
-        operatingHours ?? this.operatingHours,
-  );
-}
 }

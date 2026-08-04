@@ -27,4 +27,31 @@ class CartRemoteDatasourceImpl implements CartRemoteDatasource {
       parser: CartResponseModel.fromJson,
     );
   }
+
+  @override
+  Future<void> removeCartItem(String cartItemId) {
+    return apiClient.deleteVoid(
+      url: '${ApiConstants.removeItemFromCart}/$cartItemId',
+    );
+  }
+
+  @override
+  Future<CartResponseModel> updateCartInstructions({
+    required Map<String, dynamic> body,
+  }) async {
+    return apiClient.patch(
+      url: ApiConstants.updateCartCheckOut,
+      data: body,
+      parser: CartResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<String> placeOrder({required Map<String, dynamic> body}) {
+    return apiClient.post(
+      url: ApiConstants.orders,
+      data: body,
+      parser: (json) => json['message'] as String,
+    );
+  }
 }

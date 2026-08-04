@@ -12,7 +12,7 @@ class SellerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final seller = state.product!.seller;
+        // final seller = state.product!.seller;
 
         return Container(
           padding: EdgeInsets.all(context.wp(4)),
@@ -56,42 +56,42 @@ class SellerCard extends StatelessWidget {
 
                     SizedBox(height: context.hp(.3)),
 
-                    Text(
-                      seller.name,
-                      style: TextStyle(
-                        fontSize: context.sp(20),
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
+                    // Text(
+                    //   seller.name,
+                    //   style: TextStyle(
+                    //     fontSize: context.sp(20),
+                    //     fontWeight: FontWeight.w800,
+                    //   ),
+                    // ),
 
                     SizedBox(height: context.hp(.5)),
 
                     Row(
                       children: [
-                        Icon(
-                          seller.isKycVerified
-                              ? Icons.verified
-                              : Icons.error_outline,
-                          color: seller.isKycVerified
-                              ? Colors.green
-                              : Colors.orange,
-                          size: context.sp(16),
-                        ),
+                        // Icon(
+                        //   seller.isKycVerified
+                        //       ? Icons.verified
+                        //       : Icons.error_outline,
+                        //   color: seller.isKycVerified
+                        //       ? Colors.green
+                        //       : Colors.orange,
+                        //   size: context.sp(16),
+                        // ),
 
                         SizedBox(width: context.wp(1.5)),
 
-                        Text(
-                          seller.isKycVerified
-                              ? 'KYC Verified'
-                              : 'KYC Pending',
-                          style: TextStyle(
-                            fontSize: context.sp(13),
-                            fontWeight: FontWeight.w600,
-                            color: seller.isKycVerified
-                                ? Colors.green
-                                : Colors.orange,
-                          ),
-                        ),
+                        // Text(
+                        //   seller.isKycVerified
+                        //       ? 'KYC Verified'
+                        //       : 'KYC Pending',
+                        //   style: TextStyle(
+                        //     fontSize: context.sp(13),
+                        //     fontWeight: FontWeight.w600,
+                        //     color: seller.isKycVerified
+                        //         ? Colors.green
+                        //         : Colors.orange,
+                        //   ),
+                        // ),
                       ],
                     ),
                   ],

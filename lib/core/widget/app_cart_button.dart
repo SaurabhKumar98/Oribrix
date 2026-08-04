@@ -5,8 +5,23 @@ import 'package:housizy/core/theme/theme_extension.dart';
 
 class CartCubit extends Cubit<int> {
   CartCubit() : super(0);
+
+  void setCartCount(int count) {
+    emit(count);
+  }
+
   void addToCart() {
     emit(state + 1);
+  }
+
+  void removeFromCart() {
+    if (state > 0) {
+      emit(state - 1);
+    }
+  }
+
+  void clearCart() {
+    emit(0);
   }
 }
 

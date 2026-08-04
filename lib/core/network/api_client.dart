@@ -9,12 +9,30 @@ class ApiClient {
 
   Never _handleError(Object error) {
     if (error is DioException) {
-      final networkException =
-          NetworkErrorHandler.handle(error);
+      String message = 'Something went wrong.';
+
+      final response = error.response;
+
+      if (response?.data != null) {
+        final data = response!.data;
+
+        if (data is Map<String, dynamic>) {
+          message =
+              data['message']?.toString() ??
+              data['error']?.toString() ??
+              data['msg']?.toString() ??
+              data['detail']?.toString() ??
+              message;
+        } else if (data is String && data.trim().isNotEmpty) {
+          message = data;
+        }
+      }
+
+      final networkException = NetworkErrorHandler.handle(error);
 
       throw AppException(
-        message: networkException.message,
-        statusCode: networkException.statusCode,
+        message: message.isNotEmpty ? message : networkException.message,
+        statusCode: response?.statusCode ?? networkException.statusCode,
       );
     }
 
@@ -27,13 +45,9 @@ class ApiClient {
     );
   }
 
-  Map<String, dynamic> _validateResponse(
-    dynamic responseData,
-  ) {
+  Map<String, dynamic> _validateResponse(dynamic responseData) {
     if (responseData is! Map<String, dynamic>) {
-      throw const AppException(
-        message: 'Invalid response format from server.',
-      );
+      throw const AppException(message: 'Invalid response format from server.');
     }
 
     return responseData;
@@ -51,9 +65,7 @@ class ApiClient {
         queryParameters: queryParameters,
         options: options,
       );
-      return parser(
-        _validateResponse(response.data),
-      );
+      return parser(_validateResponse(response.data));
     } catch (e) {
       _handleError(e);
     }
@@ -66,15 +78,9 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      final response = await dio.post(
-        url,
-        data: data,
-        options: options,
-      );
+      final response = await dio.post(url, data: data, options: options);
 
-      return parser(
-        _validateResponse(response.data),
-      );
+      return parser(_validateResponse(response.data));
     } catch (e) {
       _handleError(e);
     }
@@ -87,15 +93,9 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      final response = await dio.put(
-        url,
-        data: data,
-        options: options,
-      );
+      final response = await dio.put(url, data: data, options: options);
 
-      return parser(
-        _validateResponse(response.data),
-      );
+      return parser(_validateResponse(response.data));
     } catch (e) {
       _handleError(e);
     }
@@ -108,15 +108,9 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      final response = await dio.patch(
-        url,
-        data: data,
-        options: options,
-      );
+      final response = await dio.patch(url, data: data, options: options);
 
-      return parser(
-        _validateResponse(response.data),
-      );
+      return parser(_validateResponse(response.data));
     } catch (e) {
       _handleError(e);
     }
@@ -129,15 +123,9 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      final response = await dio.delete(
-        url,
-        data: data,
-        options: options,
-      );
+      final response = await dio.delete(url, data: data, options: options);
 
-      return parser(
-        _validateResponse(response.data),
-      );
+      return parser(_validateResponse(response.data));
     } catch (e) {
       _handleError(e);
     }
@@ -167,11 +155,7 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      final response = await dio.post(
-        url,
-        data: data,
-        options: options,
-      );
+      final response = await dio.post(url, data: data, options: options);
 
       return _validateResponse(response.data);
     } catch (e) {
@@ -185,11 +169,7 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      await dio.post(
-        url,
-        data: data,
-        options: options,
-      );
+      await dio.post(url, data: data, options: options);
     } catch (e) {
       _handleError(e);
     }
@@ -201,11 +181,7 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      await dio.put(
-        url,
-        data: data,
-        options: options,
-      );
+      await dio.put(url, data: data, options: options);
     } catch (e) {
       _handleError(e);
     }
@@ -217,11 +193,7 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      await dio.patch(
-        url,
-        data: data,
-        options: options,
-      );
+      await dio.patch(url, data: data, options: options);
     } catch (e) {
       _handleError(e);
     }
@@ -233,11 +205,7 @@ class ApiClient {
     Options? options,
   }) async {
     try {
-      await dio.delete(
-        url,
-        data: data,
-        options: options,
-      );
+      await dio.delete(url, data: data, options: options);
     } catch (e) {
       _handleError(e);
     }

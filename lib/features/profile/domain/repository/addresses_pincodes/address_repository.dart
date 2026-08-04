@@ -14,5 +14,7 @@ abstract class AddressRepository {
     required AddAddressModel model,
   });
 
+  Future<void> setDefaultAddress({required String addressId});
+
   Future<void> deleteAddress({required String addressId});
 }
