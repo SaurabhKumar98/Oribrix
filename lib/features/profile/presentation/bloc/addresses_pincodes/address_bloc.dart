@@ -1,8 +1,10 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/geo_helper.dart';
 
 class AddressBloc extends Bloc<AddressEvent, AddressState> {
   final AddressRepository repository;
@@ -127,6 +129,17 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     emit(state.copyWith(loading: true, success: false, clearError: true));
 
     try {
+      final latLng = await GeoCodingHelper.getLatLng(
+        address: state.address,
+        landmark: state.landmark,
+        city: state.city,
+        state: state.stateName,
+        pinCode: state.pincode.toString(),
+      );
+
+      debugPrint("Latitude : ${latLng?.latitude}");
+      debugPrint("Longitude: ${latLng?.longitude}");
+
       final model = AddAddressModel(
         siteId: state.selectedSite?.id,
         mobileNo: state.mobile,
@@ -135,6 +148,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
         city: state.city,
         state: state.stateName,
         pinCode: state.pincode,
+        lattitude: latLng?.latitude ?? 0.0,
+        longtitude: latLng?.longitude ?? 0.0,
         addressType: state.type,
       );
 
@@ -167,6 +182,13 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     emit(state.copyWith(loading: true, success: false, clearError: true));
 
     try {
+      final latLng = await GeoCodingHelper.getLatLng(
+        address: event.address,
+        landmark: event.landmark,
+        city: event.city,
+        state: event.state,
+        pinCode: event.pinCode.toString(),
+      );
       final model = AddAddressModel(
         siteId: event.siteId,
         mobileNo: event.mobileNo,
@@ -175,6 +197,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
         city: event.city,
         state: event.state,
         pinCode: event.pinCode,
+        lattitude: latLng?.latitude ?? 0.0,
+        longtitude: latLng?.longitude ?? 0.0,
         addressType: event.addressType,
       );
 

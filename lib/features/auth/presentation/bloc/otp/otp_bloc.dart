@@ -70,6 +70,10 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
           userId: result.userId ?? '',
         );
 
+        if (!event.identifier.contains("@")) {
+          await AppPreferences.saveUserMobile(event.identifier);
+        }
+
         emit(
           state.copyWith(
             isLoading: false,

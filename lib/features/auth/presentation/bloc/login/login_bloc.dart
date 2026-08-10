@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
@@ -108,6 +109,10 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           refreshToken: response.refreshToken ?? '',
           userId: response.user?.id ?? '',
         );
+        if (!state.identifier.contains("@")) {
+          debugPrint("User Mobile:${state.identifier}");
+          await AppPreferences.saveUserMobile(state.identifier);
+        }
 
         emit(
           state.copyWith(
@@ -202,6 +207,11 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
           refreshToken: response.refreshToken ?? '',
           userId: response.user?.id ?? '',
         );
+
+        if (!state.identifier.contains("@")) {
+          debugPrint("User Mobile:${state.identifier}");
+          await AppPreferences.saveUserMobile(state.identifier);
+        }
 
         emit(
           state.copyWith(

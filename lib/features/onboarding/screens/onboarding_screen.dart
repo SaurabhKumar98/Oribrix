@@ -9,6 +9,7 @@ import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_state.dart';
 import 'package:housizy/features/onboarding/widgets/future_item.dart';
+import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -270,9 +271,16 @@ class _OnboardingView extends StatelessWidget {
                                 print("Access Token :$token");
 
                                 if (token != null && token.isNotEmpty) {
-                                  context.goNamed(
-                                    AppRoutes.dashboardName,
-                                    extra: 0,
+                                  // context.goNamed(
+                                  //   AppRoutes.dashboardName,
+                                  //   extra: 0,
+                                  // );
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const SplashAnimationScreen(),
+                                    ),
                                   );
                                 } else {
                                   context.goNamed(AppRoutes.loginName);

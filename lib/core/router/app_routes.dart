@@ -4,6 +4,9 @@ class AppRoutes {
   static const String splash = '/splash';
   static const String splashName = 'splash';
 
+  static const String splashVideo = "/splashVideo";
+  static const String splashVideoName = "splashVideo";
+
   static const String onboarding = '/';
   static const String onboardingName = 'onboarding';
 
@@ -75,4 +78,7 @@ class AppRoutes {
 
   static const orderDetails = "/order-details";
   static const orderDetailsName = "order-details";
+
+  static const orderPlaced = "/order-placed";
+  static const orderPlacedName = "order-placed";
 }

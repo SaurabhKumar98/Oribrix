@@ -8,6 +8,8 @@ class AddAddressModel extends Equatable {
   final String city;
   final String state;
   final String pinCode;
+  final double lattitude;
+  final double longtitude;
   final String addressType;
 
   const AddAddressModel({
@@ -18,6 +20,8 @@ class AddAddressModel extends Equatable {
     required this.city,
     required this.state,
     required this.pinCode,
+    required this.lattitude,
+    required this.longtitude,
     required this.addressType,
   });
 
@@ -30,6 +34,12 @@ class AddAddressModel extends Equatable {
       city: json['city']?.toString() ?? '',
       state: json['state']?.toString() ?? '',
       pinCode: json['pinCode']?.toString() ?? '',
+      lattitude: json['latitude'] != null
+          ? double.parse(json['latitude'].toString())
+          : 0.0,
+      longtitude: json['longitude'] != null
+          ? double.parse(json['longitude'].toString())
+          : 0.0,
       addressType: json['addressType']?.toString() ?? '',
     );
   }
@@ -43,6 +53,8 @@ class AddAddressModel extends Equatable {
       "city": city,
       "state": state,
       "pinCode": int.tryParse(pinCode) ?? 0,
+      "latitude": lattitude,
+      "longitude": longtitude,
       "addressType": addressType,
     };
   }
@@ -56,6 +68,8 @@ class AddAddressModel extends Equatable {
     city,
     state,
     pinCode,
+    lattitude,
+    longtitude,
     addressType,
   ];
 }

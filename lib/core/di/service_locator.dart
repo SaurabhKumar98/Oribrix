@@ -61,6 +61,11 @@ import 'package:housizy/features/orders/domain/repository/track/tracking_reposit
 import 'package:housizy/features/orders/presentation/bloc/delivered/delivered_order_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_bloc.dart';
+import 'package:housizy/features/payment/domain/datasource/razorpay_remote_datasource.dart';
+import 'package:housizy/features/payment/domain/datasource/razorpay_remote_datasource_impl.dart';
+import 'package:housizy/features/payment/domain/repository/razorpay_repository.dart';
+import 'package:housizy/features/payment/domain/repository/razorpay_repository_impl.dart';
+import 'package:housizy/features/payment/presentation/bloc/razorpay_bloc.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_voucher_datasource.dart';
@@ -112,11 +117,17 @@ import 'package:housizy/features/setup_account/domain/datasource/setup_account_r
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository.dart';
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository_impl.dart';
 import 'package:housizy/features/setup_account/presentation/bloc/setup_account_bloc.dart';
+import 'package:housizy/features/splash/domain/datasource/splash_video_datasource.dart';
+import 'package:housizy/features/splash/domain/datasource/splash_video_datasource_impl.dart';
+import 'package:housizy/features/splash/domain/repository/splash_video_repo_impl.dart';
+import 'package:housizy/features/splash/domain/repository/splash_video_repository.dart';
+import 'package:housizy/features/splash/presentation/bloc/splash_video_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
 Future<void> setupServiceLocator() async {
   await _registerCore();
+  await _registerSplash();
   await _registerAuth();
   await _registerSetupAccount();
   await _registerHome();
@@ -142,6 +153,7 @@ Future<void> setupServiceLocator() async {
   await registerProductDetails();
   await registerReorderHistory();
   await registerNotifications();
+  await registerRazorpay();
 }
 
 Future<void> _registerCore() async {
@@ -177,6 +189,18 @@ Future<void> _registerSetupAccount() async {
   );
 
   sl.registerFactory(() => SetupAccountBloc(sl<SetupAccountRepository>()));
+}
+
+Future<void> _registerSplash() async {
+  sl.registerLazySingleton<SplashVideoDatasource>(
+    () => SplashVideoDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<SplashVideoRepository>(
+    () => SplashVideoRepositoryImpl(sl<SplashVideoDatasource>()),
+  );
+
+  sl.registerFactory(() => SplashVideoBloc(sl<SplashVideoRepository>()));
 }
 
 Future<void> _registerHome() async {
@@ -263,7 +287,7 @@ Future<void> registerTeamAndApprovals() async {
 
 Future<void> registerRfq() async {
   sl.registerLazySingleton<RfqRemoteDatasource>(
-    () => RfqRemoteDatasourceImpl(),
+    () => RfqRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<RfqRepository>(
@@ -409,4 +433,18 @@ Future<void> registerNotifications() async {
   );
 
   sl.registerFactory(() => NotificationsBloc(sl<NotificationsRepository>()));
+}
+
+Future<void> registerRazorpay() async {
+  sl.registerLazySingleton<RazorpayRemoteDatasource>(
+    () => RazorpayRemoteDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<RazorpayRepository>(
+    () => RazorpayRepositoryImpl(sl<RazorpayRemoteDatasource>()),
+  );
+
+  sl.registerFactory<RazorpayBloc>(
+    () => RazorpayBloc(sl<RazorpayRepository>()),
+  );
 }

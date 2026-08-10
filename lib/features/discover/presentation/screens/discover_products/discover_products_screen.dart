@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/discover/domain/repository/discover_products/discover_products_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover_products/discover_products_bloc.dart';
@@ -30,16 +32,25 @@ class DiscoverProductsScreen extends StatelessWidget {
       create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
         ..add(DiscoverSubCategoriesLoaded(categoryId))
         ..add(DiscoverProductsLoaded(categoryId: categoryId)),
-      child: _DiscoverProductsView(category: category, image: image),
+      child: _DiscoverProductsView(
+        category: category,
+        image: image,
+        categoryId: categoryId,
+      ),
     );
   }
 }
 
 class _DiscoverProductsView extends StatelessWidget {
+  final String categoryId;
   final String category;
   final String image;
 
-  const _DiscoverProductsView({required this.category, required this.image});
+  const _DiscoverProductsView({
+    required this.category,
+    required this.image,
+    required this.categoryId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -81,8 +92,9 @@ class _DiscoverProductsView extends StatelessWidget {
                               return InkWell(
                                 onTap: () {
                                   context.read<DiscoverProductsBloc>().add(
-                                    const DiscoverSubCategorySelected(
+                                    DiscoverSubCategorySelected(
                                       selectedIndex: -1,
+                                      categoryId: categoryId,
                                     ),
                                   );
                                 },
@@ -125,9 +137,26 @@ class _DiscoverProductsView extends StatelessWidget {
                           child: Center(child: CircularProgressIndicator()),
                         )
                       else if (state.products.isEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: context.hp(10)),
-                          child: const Center(child: Text('No Products Found')),
+                        Center(
+                          child: Padding(
+                            padding: EdgeInsets.only(top: context.hp(5)),
+                            child: Column(
+                              children: [
+                                AppLottie(
+                                  asset: AppLottieAssets.notFound,
+                                  height: context.hp(20),
+                                ),
+                                Text(
+                                  'No Products Found',
+                                  style: TextStyle(
+                                    color: context.appTheme.textPrimary,
+                                    fontSize: context.sp(18),
+                                    fontWeight: FontWeight.w500,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
                         )
                       else
                         ListView.separated(

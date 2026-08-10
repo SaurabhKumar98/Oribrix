@@ -27,6 +27,10 @@ dependencies:
   firebase_messaging: ^16.4.3
   flutter_local_notifications: ^22.1.0
   intl: ^0.20.3
+  geocoding: ^4.0.0
+  video_player: ^2.11.1
+  razorpay_flutter: ^1.4.5
+  file_picker: ^11.0.3
 
 dev_dependencies:
   flutter_test:
@@ -44,3 +48,4 @@ flutter:
   assets:
     - assets/images/
     - assets/lottie/
+    - assets/video/

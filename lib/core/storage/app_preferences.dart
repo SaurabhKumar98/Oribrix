@@ -8,6 +8,7 @@ class AppPreferences {
   static const String _refreshTokenKey = 'refresh_token';
   static const String _userIdKey = 'user_id';
   static const String _fcmToken = 'fcm_token';
+  static const String _userMobile = 'user_mobile';
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }
@@ -48,6 +49,14 @@ class AppPreferences {
     final String? accessToken = await getAccessToken();
 
     return accessToken != null && accessToken.isNotEmpty;
+  }
+
+  static Future<void> saveUserMobile(String userMobile) async {
+    await _prefs.setString(_userMobile, userMobile);
+  }
+
+  static String? getUserMobile() {
+    return _prefs.getString(_userMobile);
   }
 
   static Future<void> saveSession({

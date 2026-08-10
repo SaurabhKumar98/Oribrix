@@ -22,6 +22,7 @@ import 'package:housizy/features/orders/presentation/screens/reorder_history/reo
 import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/track/order_tracking_screen.dart';
+import 'package:housizy/features/payment/presentation/screens/order_placed_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/add_address_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/address_pincodes_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
@@ -32,6 +33,7 @@ import 'package:housizy/features/profile/presentation/screens/return_claim/retur
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
 import 'package:housizy/features/setup_account/presentation/screens/setup_account_screen.dart';
+import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
 import 'package:housizy/features/splash/presentation/splash_screen.dart';
 
 class AppRouter {
@@ -39,9 +41,16 @@ class AppRouter {
 
   static final GoRouter router = GoRouter(
     navigatorKey: navigatorKey,
-    initialLocation: AppRoutes.onboarding,
+    initialLocation: AppRoutes.splashVideo,
 
     routes: [
+      GoRoute(
+        path: AppRoutes.splashVideo,
+        name: AppRoutes.splashVideoName,
+        builder: (context, state) {
+          return const SplashAnimationScreen();
+        },
+      ),
       GoRoute(
         path: AppRoutes.splash,
         name: AppRoutes.splashName,
@@ -124,7 +133,7 @@ class AppRouter {
         path: AppRoutes.rfq,
         name: AppRoutes.rfqName,
         builder: (context, state) {
-          return const RequestQuoteScreen();
+          return const RfqScreen();
         },
       ),
 
@@ -248,6 +257,13 @@ class AppRouter {
         builder: (context, state) {
           final extra = state.extra as String;
           return OrderDetailsScreen(orderId: extra);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.orderPlaced,
+        name: AppRoutes.orderPlacedName,
+        builder: (context, state) {
+          return OrderPlacedScreen();
         },
       ),
     ],

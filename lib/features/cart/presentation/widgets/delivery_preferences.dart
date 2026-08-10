@@ -33,17 +33,19 @@ Widget deliveryPreference(BuildContext context) {
             InkWell(
               borderRadius: BorderRadius.circular(18),
               onTap: () {
-                context.read<CartBloc>().add(SelectExpressDelivery());
+                context.read<CartBloc>().add(
+                  UpdateCartInstructions(isExpressOpted: true),
+                );
               },
               child: Container(
                 padding: EdgeInsets.all(context.wp(4)),
                 decoration: BoxDecoration(
-                  color: state.isExpressDelivery
+                  color: state.cart?.isExpressOpted ?? false
                       ? context.appTheme.primary.withValues(alpha: .08)
                       : context.appTheme.white,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: state.isExpressDelivery
+                    color: state.cart?.isExpressOpted ?? false
                         ? context.appTheme.primary
                         : context.appTheme.border,
                   ),
@@ -78,7 +80,7 @@ Widget deliveryPreference(BuildContext context) {
 
                     Radio<bool>(
                       value: true,
-                      groupValue: state.isExpressDelivery,
+                      groupValue: state.cart?.isExpressOpted ?? false,
                       onChanged: (_) {
                         context.read<CartBloc>().add(SelectExpressDelivery());
                       },
@@ -91,7 +93,7 @@ Widget deliveryPreference(BuildContext context) {
             SizedBox(height: context.hp(1.5)),
 
             InkWell(
-              borderRadius: BorderRadius.circular(18),
+              borderRadius: BorderRadius.circular(context.radius(18)),
               onTap: () async {
                 final now = DateTime.now();
 
@@ -104,17 +106,20 @@ Widget deliveryPreference(BuildContext context) {
 
                 if (picked != null) {
                   context.read<CartBloc>().add(SelectScheduledDelivery(picked));
+                  context.read<CartBloc>().add(
+                    UpdateCartInstructions(isExpressOpted: false),
+                  );
                 }
               },
               child: Container(
                 padding: EdgeInsets.all(context.wp(4)),
                 decoration: BoxDecoration(
-                  color: !state.isExpressDelivery
+                  color: !(state.cart?.isExpressOpted ?? false)
                       ? context.appTheme.primary.withValues(alpha: .08)
                       : context.appTheme.white,
                   borderRadius: BorderRadius.circular(18),
                   border: Border.all(
-                    color: !state.isExpressDelivery
+                    color: !(state.cart?.isExpressOpted ?? false)
                         ? context.appTheme.primary
                         : context.appTheme.border,
                   ),
@@ -156,8 +161,8 @@ Widget deliveryPreference(BuildContext context) {
                     ),
 
                     Radio<bool>(
-                      value: false,
-                      groupValue: state.isExpressDelivery,
+                      value: true,
+                      groupValue: !(state.cart?.isExpressOpted ?? false),
                       onChanged: (_) async {
                         final now = DateTime.now();
 

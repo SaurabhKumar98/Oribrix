@@ -1,3 +1,12 @@
+import 'package:housizy/features/profile/domain/models/rfq/rfq_category_response_model.dart';
+import 'package:housizy/features/profile/domain/models/rfq/rfq_sub_category_response_model.dart';
+
 abstract class RfqRepository {
-  Future<void> sendRfq();
+  Future<RFQCategoryResponseModel> getCategories();
+
+  Future<RfqSubCategoryResponseModel> getSubCategories({
+    required String categoryId,
+  });
+
+  Future<void> submitRFQ({required SubmitRfqRequestModel});
 }

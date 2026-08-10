@@ -61,11 +61,14 @@ class _CartView extends StatelessWidget {
         final items = state.cart?.items ?? [];
         final isCartEmpty = items.isEmpty;
 
-        final selectedAddress = state.cart?.addresses.firstWhere(
-          (e) => e.isSelect,
-          orElse: () => state.cart!.addresses.first,
-        );
+        final addresses = state.cart?.addresses ?? [];
 
+        final selectedAddress = addresses.isEmpty
+            ? null
+            : addresses.firstWhere(
+                (e) => e.isSelect,
+                orElse: () => addresses.first,
+              );
         return Scaffold(
           backgroundColor: context.appTheme.background,
           body: SafeArea(
@@ -169,28 +172,80 @@ class _CartView extends StatelessWidget {
                       ),
                     ),
                     SizedBox(height: context.hp(2.2)),
-                    state.updatingAddress
-                        ? Center(
-                            child: CircularProgressIndicator(
-                              color: context.appTheme.primary,
-                            ),
-                          )
-                        : DeliveryTile(
-                            address: selectedAddress!,
-                            onChange: () {
-                              showAddressBottomSheet(
-                                context,
-                                addresses: state.cart!.addresses,
-                                onSelect: (address) {
-                                  context.read<CartBloc>().add(
-                                    UpdateCartInstructions(
-                                      addressId: address.addressId,
-                                    ),
-                                  );
-                                },
+                    if (state.updatingAddress)
+                      Center(
+                        child: CircularProgressIndicator(
+                          color: context.appTheme.primary,
+                        ),
+                      )
+                    else if (selectedAddress != null)
+                      DeliveryTile(
+                        address: selectedAddress,
+                        onChange: () {
+                          showAddressBottomSheet(
+                            context,
+                            addresses: addresses,
+                            onSelect: (address) {
+                              context.read<CartBloc>().add(
+                                UpdateCartInstructions(
+                                  addressId: address.addressId,
+                                ),
                               );
                             },
+                          );
+                        },
+                      )
+                    else
+                      Container(
+                        padding: EdgeInsets.all(context.wp(4)),
+                        decoration: BoxDecoration(
+                          color: context.appTheme.white,
+                          borderRadius: BorderRadius.circular(
+                            context.radius(16),
                           ),
+                          border: Border.all(color: context.appTheme.border),
+                        ),
+                        child: Row(
+                          children: [
+                            Icon(
+                              Icons.location_off_outlined,
+                              color: Colors.red,
+                            ),
+                            SizedBox(width: context.wp(3)),
+                            Expanded(
+                              child: Text(
+                                "No addresses or sites available.",
+                                style: TextStyle(
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                            SizedBox(width: context.wp(3)),
+                            ElevatedButton(
+                              onPressed: () {
+                                context.push(AppRoutes.dashboard, extra: 4);
+                              },
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: context.appTheme.primary,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(
+                                    context.radius(8),
+                                  ),
+                                ),
+                              ),
+                              child: Text(
+                                "Add",
+                                style: TextStyle(
+                                  color: context.appTheme.white,
+                                  fontSize: context.sp(14),
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     SizedBox(height: context.hp(2.2)),
 
                     summaryCard(context, state),
