@@ -415,7 +415,7 @@ Future<void> registerProductDetails() async {
 
 Future<void> registerReorderHistory() async {
   sl.registerLazySingleton<ReorderHistoryRemoteDatasource>(
-    () => ReorderHistoryRemoteDatasourceImpl(),
+    () => ReorderHistoryRemoteDatasourceImpl(sl<ApiClient>()),
   );
   sl.registerLazySingleton<ReorderHistoryRepository>(
     () => ReorderHistoryRepositoryImpl(sl<ReorderHistoryRemoteDatasource>()),

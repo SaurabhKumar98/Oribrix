@@ -75,15 +75,29 @@ class NeedByChanged extends RfqEvent {
   List<Object?> get props => [value];
 }
 
-class DeliverToChanged extends RfqEvent {
-  final String value;
+class AddressSelected extends RfqEvent {
+  final String addressId;
 
-  const DeliverToChanged(this.value);
+  const AddressSelected(this.addressId);
 
   @override
-  List<Object?> get props => [value];
+  List<Object?> get props => [addressId];
 }
 
 class SubmitRfqPressed extends RfqEvent {
   const SubmitRfqPressed();
+}
+
+class LoadRfqHistory extends RfqEvent {
+  final int page;
+  final int limit;
+
+  const LoadRfqHistory({this.page = 1, this.limit = 10});
+
+  @override
+  List<Object?> get props => [page, limit];
+}
+
+class ResetRfqSubmitSuccess extends RfqEvent {
+  const ResetRfqSubmitSuccess();
 }

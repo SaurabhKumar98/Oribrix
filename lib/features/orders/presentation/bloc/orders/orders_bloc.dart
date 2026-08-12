@@ -8,10 +8,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
 
   OrdersBloc(this.repository) : super(const OrdersState()) {
     on<OrdersInitialLoaded>(_onInitialLoaded);
-
-    on<OrdersTabChanged>((event, emit) {
-      emit(state.copyWith(selectedTab: event.index));
-    });
+    on<OrdersTabChanged>(_onTabChanged);
     on<OrderDetailsLoaded>(_onOrderDetailsLoaded);
   }
 
@@ -19,29 +16,92 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     OrdersInitialLoaded event,
     Emitter<OrdersState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true));
+    await _loadOrders(emit, tabIndex: 0);
+  }
 
+  Future<void> _onTabChanged(
+    OrdersTabChanged event,
+    Emitter<OrdersState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        selectedTab: event.index,
+        isLoading: true,
+        errorMessage: '',
+      ),
+    );
+
+    await _loadOrders(emit, tabIndex: event.index);
+  }
+
+  Future<void> _loadOrders(
+    Emitter<OrdersState> emit, {
+    required int tabIndex,
+  }) async {
     try {
-      final orders = await repository.getOrders();
+      emit(state.copyWith(isLoading: true, errorMessage: ''));
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          orders: orders.data.orders,
-          oneTapOrders: [],
-        ),
-      );
+      final String? status = _getStatus(tabIndex);
+
+      final response = await repository.getOrders(status: status ?? '');
+
+      emit(state.copyWith(orders: response.data.orders, isLoading: false));
     } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
+          orders: [],
           errorMessage: e.toString(),
-          orders: const [],
-          oneTapOrders: const [],
         ),
       );
     }
   }
+
+  String? _getStatus(int index) {
+    switch (index) {
+      case 0:
+        return '';
+      case 1:
+        return 'Active';
+
+      case 2:
+        return 'Delivered';
+
+      case 3:
+        return 'Cancelled';
+
+      default:
+        return null;
+    }
+  }
+
+  // Future<void> _onInitialLoaded(
+  //   OrdersInitialLoaded event,
+  //   Emitter<OrdersState> emit,
+  // ) async {
+  //   emit(state.copyWith(isLoading: true));
+
+  //   try {
+  //     final orders = await repository.getOrders();
+
+  //     emit(
+  //       state.copyWith(
+  //         isLoading: false,
+  //         orders: orders.data.orders,
+  //         oneTapOrders: [],
+  //       ),
+  //     );
+  //   } catch (e) {
+  //     emit(
+  //       state.copyWith(
+  //         isLoading: false,
+  //         errorMessage: e.toString(),
+  //         orders: const [],
+  //         oneTapOrders: const [],
+  //       ),
+  //     );
+  //   }
+  // }
 
   Future<void> _onOrderDetailsLoaded(
     OrderDetailsLoaded event,

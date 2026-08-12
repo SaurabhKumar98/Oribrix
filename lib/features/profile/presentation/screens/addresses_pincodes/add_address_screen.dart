@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
@@ -35,7 +36,7 @@ class _AddAddressView extends StatelessWidget {
       listener: (context, state) {
         if (state.success) {
           AppToast.success(context, "Address added successfully");
-          Navigator.pop(context, true);
+          context.pop(true);
         }
 
         if (state.errorMessage != null) {

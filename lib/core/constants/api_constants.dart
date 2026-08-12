@@ -40,11 +40,12 @@ class ApiConstants {
   static const String getCart = '/api/v1/cart';
   static const String removeItemFromCart = "/api/v1/cart/remove";
   static const String updateCartCheckOut = "/api/v1/cart/checkout-options";
+  //orders
   static const String orders = "/api/v1/order";
   static const String verifyPayment = "/api/v1/order/verify-payment";
   //Splash
   static const String splashVideo = "/api/admin/v1/video";
   //RFQ
-  static const String RFQ = "/api/rfq/v1/get-products";
-  static const String submitRFQ = "/api/rfq/v1";
+  static const String RFQProducts = "/api/rfq/v1/get-products";
+  static const String RFQ = "/api/rfq/v1";
 }

@@ -42,12 +42,12 @@ class _CartView extends StatelessWidget {
     return BlocConsumer<CartBloc, CartState>(
       listener: (context, state) {
         if (state.placeOrderSuccess) {
-          AppToast.success(
-            context,
-            state.placeOrderMessage ?? "Order placed successfully",
-          );
+          // AppToast.success(
+          //   context,
+          //   state.placeOrderMessage ?? "Order placed successfully",
+          // );
 
-          context.push(AppRoutes.dashboard, extra: 3);
+          context.go(AppRoutes.orderPlaced);
         }
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
           AppToast.error(context, state.errorMessage!);
@@ -72,190 +72,210 @@ class _CartView extends StatelessWidget {
         return Scaffold(
           backgroundColor: context.appTheme.background,
           body: SafeArea(
-            child: SingleChildScrollView(
+            child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: context.wp(4),
-                vertical: context.hp(1.5),
+                vertical: context.hp(1),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   header(context, isBackButton),
+                  SizedBox(height: context.hp(1)),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: context.hp(2.2)),
 
-                  SizedBox(height: context.hp(2.2)),
-
-                  if (isCartEmpty) ...[
-                    Center(
-                      child: AppLottie(
-                        asset: AppLottieAssets.emptyCart,
-                        height: 300,
-                      ),
-                    ),
-                    Center(
-                      child: Text(
-                        "Cart is Empty",
-                        style: TextStyle(
-                          fontSize: context.sp(20),
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ] else ...[
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: items.length,
-                      separatorBuilder: (_, __) =>
-                          SizedBox(height: context.hp(1.5)),
-                      itemBuilder: (context, index) {
-                        return cartItemCard(
-                          context,
-                          item: items[index],
-                          bloc: context.read<CartBloc>(),
-                        );
-                      },
-                    ),
-
-                    SizedBox(height: context.hp(2.2)),
-
-                    deliveryPreference(context),
-
-                    SizedBox(height: context.hp(2.2)),
-
-                    InkWell(
-                      onTap: () {
-                        context.push(
-                          AppRoutes.cartOffers,
-                          extra: context.read<CartBloc>(),
-                        );
-                      },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(4),
-                          vertical: context.hp(2),
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.white,
-                          borderRadius: BorderRadius.circular(
-                            context.radius(18),
-                          ),
-                          border: Border.all(color: context.appTheme.border),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Icon(
-                                  Icons.local_offer_outlined,
-                                  color: context.appTheme.success,
-                                  size: context.sp(20),
+                          if (isCartEmpty) ...[
+                            Center(
+                              child: AppLottie(
+                                asset: AppLottieAssets.emptyCart,
+                                height: 300,
+                              ),
+                            ),
+                            Center(
+                              child: Text(
+                                "Cart is Empty",
+                                style: TextStyle(
+                                  fontSize: context.sp(20),
+                                  fontWeight: FontWeight.w500,
                                 ),
-                                SizedBox(width: context.wp(2)),
-                                Text(
-                                  "Apply Offers",
-                                  style: TextStyle(
-                                    fontSize: context.sp(15),
-                                    fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ] else ...[
+                            ListView.separated(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              itemCount: items.length,
+                              separatorBuilder: (_, __) =>
+                                  SizedBox(height: context.hp(1.5)),
+                              itemBuilder: (context, index) {
+                                return cartItemCard(
+                                  context,
+                                  item: items[index],
+                                  bloc: context.read<CartBloc>(),
+                                );
+                              },
+                            ),
+
+                            SizedBox(height: context.hp(2.2)),
+
+                            deliveryPreference(context),
+
+                            SizedBox(height: context.hp(2.2)),
+
+                            InkWell(
+                              onTap: () {
+                                context.push(
+                                  AppRoutes.cartOffers,
+                                  extra: context.read<CartBloc>(),
+                                );
+                              },
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: context.wp(4),
+                                  vertical: context.hp(2),
+                                ),
+                                decoration: BoxDecoration(
+                                  color: context.appTheme.white,
+                                  borderRadius: BorderRadius.circular(
+                                    context.radius(18),
+                                  ),
+                                  border: Border.all(
+                                    color: context.appTheme.border,
                                   ),
                                 ),
-                                const Spacer(),
-                                Icon(
-                                  Icons.arrow_forward_ios,
-                                  size: context.sp(15),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(
+                                          Icons.local_offer_outlined,
+                                          color: context.appTheme.success,
+                                          size: context.sp(20),
+                                        ),
+                                        SizedBox(width: context.wp(2)),
+                                        Text(
+                                          "Apply Offers",
+                                          style: TextStyle(
+                                            fontSize: context.sp(15),
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        const Spacer(),
+                                        Icon(
+                                          Icons.arrow_forward_ios,
+                                          size: context.sp(15),
+                                          color: context.appTheme.primary,
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            SizedBox(height: context.hp(2.2)),
+                            if (state.updatingAddress)
+                              Center(
+                                child: CircularProgressIndicator(
                                   color: context.appTheme.primary,
                                 ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    SizedBox(height: context.hp(2.2)),
-                    if (state.updatingAddress)
-                      Center(
-                        child: CircularProgressIndicator(
-                          color: context.appTheme.primary,
-                        ),
-                      )
-                    else if (selectedAddress != null)
-                      DeliveryTile(
-                        address: selectedAddress,
-                        onChange: () {
-                          showAddressBottomSheet(
-                            context,
-                            addresses: addresses,
-                            onSelect: (address) {
-                              context.read<CartBloc>().add(
-                                UpdateCartInstructions(
-                                  addressId: address.addressId,
-                                ),
-                              );
-                            },
-                          );
-                        },
-                      )
-                    else
-                      Container(
-                        padding: EdgeInsets.all(context.wp(4)),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.white,
-                          borderRadius: BorderRadius.circular(
-                            context.radius(16),
-                          ),
-                          border: Border.all(color: context.appTheme.border),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.location_off_outlined,
-                              color: Colors.red,
-                            ),
-                            SizedBox(width: context.wp(3)),
-                            Expanded(
-                              child: Text(
-                                "No addresses or sites available.",
-                                style: TextStyle(
-                                  fontSize: context.sp(15),
-                                  fontWeight: FontWeight.w500,
-                                ),
-                              ),
-                            ),
-                            SizedBox(width: context.wp(3)),
-                            ElevatedButton(
-                              onPressed: () {
-                                context.push(AppRoutes.dashboard, extra: 4);
-                              },
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: context.appTheme.primary,
-                                shape: RoundedRectangleBorder(
+                              )
+                            else if (selectedAddress != null)
+                              DeliveryTile(
+                                address: selectedAddress,
+                                onChange: () {
+                                  showAddressBottomSheet(
+                                    context,
+                                    addresses: addresses,
+                                    onSelect: (address) {
+                                      context.read<CartBloc>().add(
+                                        UpdateCartInstructions(
+                                          addressId: address.addressId,
+                                        ),
+                                      );
+                                    },
+                                  );
+                                },
+                              )
+                            else
+                              Container(
+                                padding: EdgeInsets.all(context.wp(4)),
+                                decoration: BoxDecoration(
+                                  color: context.appTheme.white,
                                   borderRadius: BorderRadius.circular(
-                                    context.radius(8),
+                                    context.radius(16),
+                                  ),
+                                  border: Border.all(
+                                    color: context.appTheme.border,
                                   ),
                                 ),
-                              ),
-                              child: Text(
-                                "Add",
-                                style: TextStyle(
-                                  color: context.appTheme.white,
-                                  fontSize: context.sp(14),
-                                  fontWeight: FontWeight.w500,
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.location_off_outlined,
+                                      color: Colors.red,
+                                    ),
+                                    SizedBox(width: context.wp(3)),
+                                    Expanded(
+                                      child: Text(
+                                        "No addresses or sites available.",
+                                        style: TextStyle(
+                                          fontSize: context.sp(15),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                    SizedBox(width: context.wp(3)),
+                                    ElevatedButton(
+                                      onPressed: () async {
+                                        final result = await context.push(
+                                          AppRoutes.addAddress,
+                                        );
+                                        if (result == true && context.mounted) {
+                                          context.read<CartBloc>().add(
+                                            const CartInitialLoaded(),
+                                          );
+                                        }
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            context.appTheme.primary,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            context.radius(8),
+                                          ),
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "Add",
+                                        style: TextStyle(
+                                          color: context.appTheme.white,
+                                          fontSize: context.sp(14),
+                                          fontWeight: FontWeight.w500,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                            ),
+                            SizedBox(height: context.hp(2.2)),
+
+                            summaryCard(context, state),
+
+                            SizedBox(height: context.hp(3)),
+
+                            checkoutButton(context, state),
                           ],
-                        ),
+
+                          SizedBox(height: context.hp(12)),
+                        ],
                       ),
-                    SizedBox(height: context.hp(2.2)),
-
-                    summaryCard(context, state),
-
-                    SizedBox(height: context.hp(3)),
-
-                    checkoutButton(context, state),
-                  ],
-
-                  SizedBox(height: context.hp(12)),
+                    ),
+                  ),
                 ],
               ),
             ),

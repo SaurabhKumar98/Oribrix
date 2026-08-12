@@ -11,9 +11,12 @@ class OrdersRemoteDatasourceImpl implements OrdersRemoteDatasource {
   OrdersRemoteDatasourceImpl(this._apiClient);
 
   @override
-  Future<OrdersResponseModel> getOrders() async {
+  Future<OrdersResponseModel> getOrders({required String status}) async {
     return _apiClient.get(
       url: ApiConstants.orders,
+      queryParameters: status.isNotEmpty
+          ? {'status': status, 'page': 1, 'limit': 10}
+          : {'page': 1, 'limit': 10},
       parser: OrdersResponseModel.fromJson,
     );
   }

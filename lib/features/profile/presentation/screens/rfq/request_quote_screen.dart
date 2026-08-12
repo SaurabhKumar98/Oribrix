@@ -1,28 +1,46 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/utils/logger.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_added_items_card.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/build_address_card.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/build_document_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_section_card.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_container.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_item.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/empty_suggestion.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/input_decoration.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_submit_button.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/section_title.dart';
 
 class RfqScreen extends StatelessWidget {
   const RfqScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) {
-        return sl<RfqBloc>()..add(const LoadRfqCategories());
-      },
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<RfqBloc>(
+          create: (_) {
+            return sl<RfqBloc>()..add(const LoadRfqCategories());
+          },
+        ),
+
+        BlocProvider<AddressBloc>(
+          create: (_) {
+            return sl<AddressBloc>()..add(const AddressInitialLoaded());
+          },
+        ),
+      ],
       child: const _RfqView(),
     );
   }
@@ -88,12 +106,6 @@ class _RfqViewState extends State<_RfqView> {
   }
 
   void _selectCategory(String categoryId, String categoryName) {
-    AppLogger.info(
-      'UI: Category selected | '
-      'id=$categoryId | '
-      'name=$categoryName',
-    );
-
     _categoryController.text = categoryName;
 
     _categoryFocusNode.unfocus();
@@ -113,12 +125,6 @@ class _RfqViewState extends State<_RfqView> {
   }
 
   void _selectProduct(String productId, String productName) {
-    AppLogger.info(
-      'UI: Product selected | '
-      'id=$productId | '
-      'name=$productName',
-    );
-
     final bloc = context.read<RfqBloc>();
 
     final product = bloc.state.subCategories.firstWhere(
@@ -159,13 +165,6 @@ class _RfqViewState extends State<_RfqView> {
       return;
     }
 
-    AppLogger.info(
-      'UI: Adding RFQ item | '
-      'productId=$productId | '
-      'product=$productName | '
-      'quantity=$quantity',
-    );
-
     context.read<RfqBloc>().add(AddRfqItem(quantity));
 
     setState(() {
@@ -186,13 +185,15 @@ class _RfqViewState extends State<_RfqView> {
       backgroundColor: context.appTheme.background,
 
       appBar: AppBar(
-        backgroundColor: context.appTheme.background,
+        backgroundColor: context.appTheme.white,
+        surfaceTintColor: context.appTheme.white,
         elevation: 0,
 
         leading: Padding(
           padding: EdgeInsets.all(context.radius(10)),
           child: const AppBackButton(),
         ),
+        centerTitle: true,
 
         title: Text(
           'Request for Quotation',
@@ -202,130 +203,97 @@ class _RfqViewState extends State<_RfqView> {
             color: context.appTheme.textPrimary,
           ),
         ),
+        actions: [
+          Builder(
+            builder: (context) {
+              return IconButton(
+                padding: EdgeInsets.only(right: context.wp(5)),
+                icon: const Icon(Icons.history),
+                onPressed: () {
+                  context.push(AppRoutes.rfqHistory);
+                },
+              );
+            },
+          ),
+        ],
       ),
+      bottomNavigationBar: const RfqSubmitButton(),
+      body: BlocListener<RfqBloc, RfqState>(
+        listenWhen: (previous, current) =>
+            previous.submitSuccess != current.submitSuccess ||
+            previous.errorMessage != current.errorMessage,
+        listener: (context, state) {
+          if (state.submitSuccess) {
+            AppToast.success(context, state.successMessage);
 
-      body: BlocBuilder<RfqBloc, RfqState>(
-        builder: (context, state) {
-          return SafeArea(
-            bottom: false,
-            child: SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
+            context.push(AppRoutes.rfqHistory);
+          }
 
-              padding: EdgeInsets.fromLTRB(
-                context.wp(5),
-                context.hp(1),
-                context.wp(5),
-                context.hp(12),
-              ),
+          if (state.errorMessage.isNotEmpty) {
+            AppToast.error(context, state.errorMessage);
+          }
+        },
+        child: BlocBuilder<RfqBloc, RfqState>(
+          builder: (context, state) {
+            return SafeArea(
+              bottom: false,
+              child: SingleChildScrollView(
+                physics: const BouncingScrollPhysics(),
 
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(5),
+                  context.hp(1),
+                  context.wp(5),
+                  context.hp(12),
+                ),
 
-                children: [
-                  buildSectionCard(
-                    context,
-                    icon: Icons.request_quote_outlined,
-                    title: 'RFQ Details',
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
 
-                    child: Column(
-                      children: [
-                        _buildCategoryField(context, state),
+                  children: [
+                    buildSectionCard(
+                      context,
+                      icon: Icons.request_quote_outlined,
+                      title: 'RFQ Details',
 
-                        SizedBox(height: context.hp(2)),
+                      child: Column(
+                        children: [
+                          _buildCategoryField(context, state),
 
-                        _buildProductField(context, state),
+                          SizedBox(height: context.hp(2)),
 
-                        SizedBox(height: context.hp(2)),
+                          _buildProductField(context, state),
 
-                        _buildQuantityField(context),
+                          SizedBox(height: context.hp(2)),
 
-                        SizedBox(height: context.hp(2)),
+                          _buildQuantityField(context),
 
-                        _buildAddButton(context),
-                      ],
+                          SizedBox(height: context.hp(2)),
+
+                          _buildAddButton(context),
+                        ],
+                      ),
                     ),
-                  ),
 
-                  if (state.addedItems.isNotEmpty) ...[
+                    if (state.addedItems.isNotEmpty) ...[
+                      SizedBox(height: context.hp(2)),
+
+                      buildAddedItemsCard(context, state),
+                    ],
+
                     SizedBox(height: context.hp(2)),
 
-                    buildAddedItemsCard(context, state),
+                    buildAddressCard(context),
+
+                    SizedBox(height: context.hp(2)),
+
+                    buildDocumentCard(context),
                   ],
-
-                  SizedBox(height: context.hp(2)),
-
-                  _buildAddressCard(context),
-
-                  SizedBox(height: context.hp(2)),
-
-                  _buildDocumentCard(context),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-
-      bottomNavigationBar: BlocBuilder<RfqBloc, RfqState>(
-        builder: (context, state) {
-          return SafeArea(
-            child: Container(
-              padding: EdgeInsets.fromLTRB(
-                context.wp(5),
-                context.hp(1.2),
-                context.wp(5),
-                context.hp(1.2),
-              ),
-
-              decoration: BoxDecoration(
-                color: context.appTheme.background,
-
-                border: Border(top: BorderSide(color: context.appTheme.border)),
-              ),
-
-              child: SizedBox(
-                height: context.hp(6.5),
-                width: double.infinity,
-
-                child: ElevatedButton(
-                  onPressed: state.addedItems.isEmpty || state.loading
-                      ? null
-                      : () {
-                          context.read<RfqBloc>().add(const SubmitRfqPressed());
-                        },
-
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: context.appTheme.primary,
-
-                    foregroundColor: context.appTheme.white,
-
-                    disabledBackgroundColor: context.appTheme.border,
-
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.radius(40)),
-                    ),
-                  ),
-
-                  child: state.loading
-                      ? SizedBox(
-                          height: context.wp(5),
-                          width: context.wp(5),
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 2,
-                          ),
-                        )
-                      : Text(
-                          'Submit RFQ',
-                          style: TextStyle(
-                            fontSize: context.sp(16),
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                 ),
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
     );
   }
@@ -355,7 +323,7 @@ class _RfqViewState extends State<_RfqView> {
             });
           },
 
-          decoration: _inputDecoration(
+          decoration: inputDecoration(
             context,
             hintText: 'Search category',
             icon: Icons.category_outlined,
@@ -366,7 +334,7 @@ class _RfqViewState extends State<_RfqView> {
         if (_showCategorySuggestions) ...[
           SizedBox(height: context.hp(0.7)),
 
-          _buildSuggestionContainer(
+          buildSuggestionContainer(
             context,
 
             child: state.categoriesLoading
@@ -377,7 +345,7 @@ class _RfqViewState extends State<_RfqView> {
                     ),
                   )
                 : categories.isEmpty
-                ? _emptySuggestion(context, 'No categories found')
+                ? emptySuggestion(context, 'No categories found')
                 : ListView.separated(
                     padding: EdgeInsets.zero,
 
@@ -448,7 +416,7 @@ class _RfqViewState extends State<_RfqView> {
             });
           },
 
-          decoration: _inputDecoration(
+          decoration: inputDecoration(
             context,
             hintText: enabled ? 'Search product' : 'Select category first',
             icon: Icons.inventory_2_outlined,
@@ -459,7 +427,7 @@ class _RfqViewState extends State<_RfqView> {
         if (_showProductSuggestions && enabled) ...[
           SizedBox(height: context.hp(0.7)),
 
-          _buildSuggestionContainer(
+          buildSuggestionContainer(
             context,
 
             child: state.subCategoriesLoading
@@ -470,7 +438,7 @@ class _RfqViewState extends State<_RfqView> {
                     ),
                   )
                 : products.isEmpty
-                ? _emptySuggestion(context, 'No products found')
+                ? emptySuggestion(context, 'No products found')
                 : ListView.separated(
                     padding: EdgeInsets.zero,
                     primary: false,
@@ -521,7 +489,7 @@ class _RfqViewState extends State<_RfqView> {
             context.read<RfqBloc>().add(QuantityChanged(value));
           },
 
-          decoration: _inputDecoration(
+          decoration: inputDecoration(
             context,
             hintText: 'Enter quantity',
             icon: Icons.numbers_outlined,
@@ -558,247 +526,6 @@ class _RfqViewState extends State<_RfqView> {
 
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(context.radius(14)),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildAddressCard(BuildContext context) {
-    return buildSectionCard(
-      context,
-
-      icon: Icons.location_on_outlined,
-
-      title: 'Delivery Address',
-
-      child: Container(
-        width: double.infinity,
-
-        padding: EdgeInsets.all(context.wp(4)),
-
-        decoration: BoxDecoration(
-          color: context.appTheme.background,
-
-          borderRadius: BorderRadius.circular(context.radius(16)),
-
-          border: Border.all(color: context.appTheme.border),
-        ),
-
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-
-          children: [
-            Icon(Icons.location_on, color: context.appTheme.primary),
-
-            SizedBox(width: context.wp(3)),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-
-                children: [
-                  Text(
-                    'Site B-12',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(0.5)),
-
-                  Text(
-                    'Whitefield · 560066',
-                    style: TextStyle(
-                      fontSize: context.sp(13),
-                      color: context.appTheme.textSecondary,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: context.sp(15),
-              color: context.appTheme.textSecondary,
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _buildDocumentCard(BuildContext context) {
-    return buildSectionCard(
-      context,
-
-      icon: Icons.description_outlined,
-
-      title: 'Document',
-
-      child: InkWell(
-        onTap: () {},
-
-        borderRadius: BorderRadius.circular(context.radius(16)),
-
-        child: Container(
-          width: double.infinity,
-
-          padding: EdgeInsets.symmetric(
-            horizontal: context.wp(4),
-            vertical: context.hp(1.8),
-          ),
-
-          decoration: BoxDecoration(
-            color: context.appTheme.background,
-
-            borderRadius: BorderRadius.circular(context.radius(16)),
-
-            border: Border.all(color: context.appTheme.border),
-          ),
-
-          child: Row(
-            children: [
-              Container(
-                height: context.wp(11),
-                width: context.wp(11),
-
-                decoration: BoxDecoration(
-                  color: context.appTheme.primary.withValues(alpha: 0.08),
-
-                  borderRadius: BorderRadius.circular(context.radius(10)),
-                ),
-
-                child: Icon(
-                  Icons.upload_file_outlined,
-                  color: context.appTheme.primary,
-                ),
-              ),
-
-              SizedBox(width: context.wp(3)),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text(
-                      'Attach Document',
-
-                      style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-
-                    SizedBox(height: context.hp(0.4)),
-
-                    Text(
-                      'Optional • PDF, JPG or PNG',
-
-                      style: TextStyle(
-                        fontSize: context.sp(11),
-                        color: context.appTheme.textSecondary,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-
-              Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: context.sp(15),
-                color: context.appTheme.textSecondary,
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildSuggestionContainer(
-    BuildContext context, {
-    required Widget child,
-  }) {
-    return Container(
-      height: context.hp(30),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(14)),
-        border: Border.all(color: context.appTheme.border),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: child,
-    );
-  }
-
-  InputDecoration _inputDecoration(
-    BuildContext context, {
-    required String hintText,
-    required IconData icon,
-    bool selected = false,
-  }) {
-    return InputDecoration(
-      hintText: hintText,
-
-      // Normal icon, NOT IMAGE
-      prefixIcon: Icon(icon, color: context.appTheme.textSecondary),
-
-      suffixIcon: selected
-          ? Icon(Icons.check_circle, color: context.appTheme.primary)
-          : null,
-
-      filled: true,
-
-      fillColor: context.appTheme.background,
-
-      contentPadding: EdgeInsets.symmetric(
-        horizontal: context.wp(4),
-        vertical: context.hp(1.8),
-      ),
-
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(14)),
-
-        borderSide: BorderSide(color: context.appTheme.border),
-      ),
-
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(14)),
-
-        borderSide: BorderSide(color: context.appTheme.border),
-      ),
-
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(14)),
-
-        borderSide: BorderSide(color: context.appTheme.primary, width: 1.5),
-      ),
-    );
-  }
-
-  Widget _emptySuggestion(BuildContext context, String text) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(context.wp(5)),
-
-        child: Text(
-          text,
-
-          style: TextStyle(
-            color: context.appTheme.textSecondary,
-
-            fontSize: context.sp(13),
           ),
         ),
       ),

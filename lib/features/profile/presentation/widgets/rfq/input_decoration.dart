@@ -10,8 +10,6 @@ InputDecoration inputDecoration(
 }) {
   return InputDecoration(
     hintText: hintText,
-
-    // Normal icon, NOT IMAGE
     prefixIcon: Icon(icon, color: context.appTheme.textSecondary),
 
     suffixIcon: selected

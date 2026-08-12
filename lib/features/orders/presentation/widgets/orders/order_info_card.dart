@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/widget/date_formatter.dart';
+import 'package:housizy/core/utils/date_formatter.dart';
 import 'package:housizy/features/orders/domain/models/orders/order_details_response_model.dart';
 import 'package:housizy/features/orders/presentation/widgets/orders/status_chip.dart';
 

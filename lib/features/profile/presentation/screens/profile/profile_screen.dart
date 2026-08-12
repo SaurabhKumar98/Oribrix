@@ -57,13 +57,12 @@ class _ProfileView extends StatelessWidget {
           backgroundColor: context.appTheme.background,
 
           body: SafeArea(
-            child: SingleChildScrollView(
+            child: Padding(
               padding: EdgeInsets.symmetric(
                 horizontal: context.wp(4),
                 vertical: context.wp(4),
               ),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
@@ -80,360 +79,376 @@ class _ProfileView extends StatelessWidget {
                       ),
                     ],
                   ),
-
-                  SizedBox(height: context.hp(2)),
-                  Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(3),
-                      vertical: context.hp(2),
-                    ),
-
-                    decoration: BoxDecoration(
-                      color: context.appTheme.white,
-
-                      borderRadius: BorderRadius.circular(context.radius(32)),
-
-                      border: Border.all(
-                        color: context.appTheme.border,
-                        width: 1.5,
-                      ),
-                    ),
-
-                    child: Column(
-                      children: [
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: GestureDetector(
-                            onTap: () {
-                              showEditProfileDialog(
-                                context,
-                                name: profile.name,
-                                email: profile.email,
-                              );
-                            },
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(2),
-                                vertical: context.hp(0.5),
-                              ),
-                              decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(
-                                  context.radius(10),
-                                ),
-                                color: context.appTheme.primary,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    Icons.edit,
-                                    color: context.appTheme.white,
-                                    size: context.radius(15),
-                                  ),
-                                  SizedBox(width: context.wp(1)),
-                                  Text(
-                                    "Edit",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.w600,
-                                      color: context.appTheme.white,
-                                    ),
-                                  ),
-                                ],
-                              ),
+                  SizedBox(height: context.hp(1)),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          SizedBox(height: context.hp(2)),
+                          Container(
+                            width: double.infinity,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(3),
+                              vertical: context.hp(2),
                             ),
-                          ),
-                        ),
-                        Stack(
-                          children: [
-                            Container(
-                              padding: EdgeInsets.all(context.wp(1)),
 
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
+                            decoration: BoxDecoration(
+                              color: context.appTheme.white,
 
-                                border: Border.all(
-                                  color: context.appTheme.border,
-                                  width: 2,
-                                ),
+                              borderRadius: BorderRadius.circular(
+                                context.radius(32),
                               ),
 
-                              child: CircleAvatar(
-                                radius: context.wp(14),
-                                backgroundColor: Colors.grey.shade200,
-                                backgroundImage: profile.photo.isNotEmpty
-                                    ? NetworkImage(profile.photo)
-                                    : null,
-                                child: profile.photo.isEmpty
-                                    ? Icon(
-                                        Icons.person,
-                                        size: context.sp(40),
-                                        color: Colors.grey,
-                                      )
-                                    : null,
+                              border: Border.all(
+                                color: context.appTheme.border,
+                                width: 1.5,
                               ),
                             ),
 
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-
-                              child: GestureDetector(
-                                onTap: () {
-                                  showProfileImageDialog(
-                                    context,
-                                    profile.photo,
-                                  );
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.all(context.wp(2.2)),
-
-                                  decoration: BoxDecoration(
-                                    color: context.appTheme.primary,
-                                    shape: BoxShape.circle,
-
-                                    border: Border.all(
-                                      color: context.appTheme.white,
-                                      width: 3,
-                                    ),
-
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: context.appTheme.black
-                                            .withValues(alpha: 0.08),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 4),
+                            child: Column(
+                              children: [
+                                Align(
+                                  alignment: Alignment.topRight,
+                                  child: GestureDetector(
+                                    onTap: () {
+                                      showEditProfileDialog(
+                                        context,
+                                        name: profile.name,
+                                        email: profile.email,
+                                      );
+                                    },
+                                    child: Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: context.wp(2),
+                                        vertical: context.hp(0.5),
                                       ),
-                                    ],
-                                  ),
-
-                                  child: Icon(
-                                    Icons.camera_alt_rounded,
-                                    color: context.appTheme.white,
-                                    size: context.sp(16),
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-
-                        SizedBox(height: context.hp(2)),
-
-                        Text(
-                          profile.name,
-                          style: TextStyle(
-                            fontSize: context.sp(24),
-                            fontWeight: FontWeight.w800,
-                            color: context.appTheme.textPrimary,
-                            letterSpacing: -0.4,
-                          ),
-                        ),
-
-                        SizedBox(height: context.hp(1)),
-
-                        Wrap(
-                          alignment: WrapAlignment.center,
-                          spacing: context.wp(3),
-                          runSpacing: context.hp(1),
-
-                          children: [
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4),
-                                vertical: context.hp(0.9),
-                              ),
-
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFEFFFF2),
-
-                                borderRadius: BorderRadius.circular(
-                                  context.radius(40),
-                                ),
-
-                                border: Border.all(
-                                  color: context.appTheme.border,
-                                ),
-                              ),
-
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-
-                                children: [
-                                  Icon(
-                                    Icons.verified_rounded,
-                                    color: const Color(0xFF1BA34A),
-                                    size: context.sp(17),
-                                  ),
-
-                                  SizedBox(width: context.wp(1.5)),
-
-                                  Text(
-                                    'Verified',
-                                    style: TextStyle(
-                                      color: const Color(0xFF1BA34A),
-                                      fontWeight: FontWeight.w700,
-                                      fontSize: context.sp(13.5),
+                                      decoration: BoxDecoration(
+                                        borderRadius: BorderRadius.circular(
+                                          context.radius(10),
+                                        ),
+                                        color: context.appTheme.primary,
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Icon(
+                                            Icons.edit,
+                                            color: context.appTheme.white,
+                                            size: context.radius(15),
+                                          ),
+                                          SizedBox(width: context.wp(1)),
+                                          Text(
+                                            "Edit",
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w600,
+                                              color: context.appTheme.white,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                ],
+                                ),
+                                Stack(
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.all(context.wp(1)),
+
+                                      decoration: BoxDecoration(
+                                        shape: BoxShape.circle,
+
+                                        border: Border.all(
+                                          color: context.appTheme.border,
+                                          width: 2,
+                                        ),
+                                      ),
+
+                                      child: CircleAvatar(
+                                        radius: context.wp(14),
+                                        backgroundColor: Colors.grey.shade200,
+                                        backgroundImage:
+                                            profile.photo.isNotEmpty
+                                            ? NetworkImage(profile.photo)
+                                            : null,
+                                        child: profile.photo.isEmpty
+                                            ? Icon(
+                                                Icons.person,
+                                                size: context.sp(40),
+                                                color: Colors.grey,
+                                              )
+                                            : null,
+                                      ),
+                                    ),
+
+                                    Positioned(
+                                      bottom: 0,
+                                      right: 0,
+
+                                      child: GestureDetector(
+                                        onTap: () {
+                                          showProfileImageDialog(
+                                            context,
+                                            profile.photo,
+                                          );
+                                        },
+                                        child: Container(
+                                          padding: EdgeInsets.all(
+                                            context.wp(2.2),
+                                          ),
+
+                                          decoration: BoxDecoration(
+                                            color: context.appTheme.primary,
+                                            shape: BoxShape.circle,
+
+                                            border: Border.all(
+                                              color: context.appTheme.white,
+                                              width: 3,
+                                            ),
+
+                                            boxShadow: [
+                                              BoxShadow(
+                                                color: context.appTheme.black
+                                                    .withValues(alpha: 0.08),
+                                                blurRadius: 10,
+                                                offset: const Offset(0, 4),
+                                              ),
+                                            ],
+                                          ),
+
+                                          child: Icon(
+                                            Icons.camera_alt_rounded,
+                                            color: context.appTheme.white,
+                                            size: context.sp(16),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+
+                                SizedBox(height: context.hp(2)),
+
+                                Text(
+                                  profile.name,
+                                  style: TextStyle(
+                                    fontSize: context.sp(24),
+                                    fontWeight: FontWeight.w800,
+                                    color: context.appTheme.textPrimary,
+                                    letterSpacing: -0.4,
+                                  ),
+                                ),
+
+                                SizedBox(height: context.hp(1)),
+
+                                Wrap(
+                                  alignment: WrapAlignment.center,
+                                  spacing: context.wp(3),
+                                  runSpacing: context.hp(1),
+
+                                  children: [
+                                    Container(
+                                      padding: EdgeInsets.symmetric(
+                                        horizontal: context.wp(4),
+                                        vertical: context.hp(0.9),
+                                      ),
+
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFEFFFF2),
+
+                                        borderRadius: BorderRadius.circular(
+                                          context.radius(40),
+                                        ),
+
+                                        border: Border.all(
+                                          color: context.appTheme.border,
+                                        ),
+                                      ),
+
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+
+                                        children: [
+                                          Icon(
+                                            Icons.verified_rounded,
+                                            color: const Color(0xFF1BA34A),
+                                            size: context.sp(17),
+                                          ),
+
+                                          SizedBox(width: context.wp(1.5)),
+
+                                          Text(
+                                            'Verified',
+                                            style: TextStyle(
+                                              color: const Color(0xFF1BA34A),
+                                              fontWeight: FontWeight.w700,
+                                              fontSize: context.sp(13.5),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(3)),
+
+                          Text(
+                            'INFORMATION',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.black,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1.5)),
+
+                          Column(
+                            children: [
+                              infoTile(
+                                context,
+                                icon: Icons.email_outlined,
+                                value: profile.email,
+                                valueColor: context.appTheme.primary,
+                              ),
+
+                              SizedBox(height: context.hp(1.2)),
+
+                              infoTile(
+                                context,
+                                icon: Icons.phone_outlined,
+                                value: profile.mobile,
+                              ),
+                            ],
+                          ),
+
+                          SizedBox(height: context.hp(1.2)),
+
+                          Text(
+                            'WORKSPACE',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.black,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1.5)),
+
+                          menuContainer(
+                            context,
+                            menus: state.businessMenus,
+
+                            onTap: (menu) {
+                              if (menu.title == 'Projects & sites') {
+                                context.push(AppRoutes.projectsAndSites);
+                              }
+
+                              if (menu.title == 'Team & approvals') {
+                                context.push(AppRoutes.teamAndApprovals);
+                              }
+
+                              if (menu.title == 'Request a Quote (RFQ)') {
+                                context.push(AppRoutes.rfq);
+                              }
+                            },
+                          ),
+
+                          SizedBox(height: context.hp(3)),
+
+                          Text(
+                            'ACCOUNT',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.black,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1.5)),
+
+                          menuContainer(
+                            context,
+                            menus: state.accountMenus,
+                            onTap: (menu) {
+                              if (menu.title == 'Saved Addresses & Pincodes') {
+                                context.push(AppRoutes.addressPincodes);
+                              }
+
+                              if (menu.title ==
+                                  'GST, billing & payment methods') {
+                                context.push(AppRoutes.gstBilling);
+                              }
+
+                              if (menu.title == 'Refer & Earn') {
+                                context.push(AppRoutes.referEarn);
+                              }
+                              if (menu.title == 'Claim Vouchers') {
+                                context.push(AppRoutes.claimVoucher);
+                              }
+                            },
+                          ),
+
+                          SizedBox(height: context.hp(3)),
+
+                          Text(
+                            'SUPPORT',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.black,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1.5)),
+
+                          menuContainer(
+                            context,
+                            menus: state.supportMenus,
+                            onTap: (menu) {
+                              if (menu.title ==
+                                  'Return / issue / damage claim') {
+                                context.push(AppRoutes.returnClaim);
+                              }
+
+                              if (menu.title == 'Help & support · WhatsApp') {}
+                            },
+                          ),
+
+                          SizedBox(height: context.hp(3)),
+
+                          menuContainer(
+                            context,
+                            menus: state.logoutMenu,
+                            onTap: (menu) {
+                              if (menu.title == 'Logout') {
+                                showLogoutBottomsheet(context);
+                              }
+                            },
+                          ),
+
+                          SizedBox(height: context.hp(3)),
+
+                          Center(
+                            child: Text(
+                              'ORIBRIX v1.0.0',
+                              style: TextStyle(
+                                fontSize: context.sp(14),
+                                fontWeight: FontWeight.bold,
+                                color: Colors.grey,
                               ),
                             ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
+                          ),
 
-                  SizedBox(height: context.hp(3)),
-
-                  Text(
-                    'INFORMATION',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.black,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  Column(
-                    children: [
-                      infoTile(
-                        context,
-                        icon: Icons.email_outlined,
-                        value: profile.email,
-                        valueColor: context.appTheme.primary,
-                      ),
-
-                      SizedBox(height: context.hp(1.2)),
-
-                      infoTile(
-                        context,
-                        icon: Icons.phone_outlined,
-                        value: profile.mobile,
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: context.hp(1.2)),
-
-                  Text(
-                    'WORKSPACE',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.black,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  menuContainer(
-                    context,
-                    menus: state.businessMenus,
-
-                    onTap: (menu) {
-                      if (menu.title == 'Projects & sites') {
-                        context.push(AppRoutes.projectsAndSites);
-                      }
-
-                      if (menu.title == 'Team & approvals') {
-                        context.push(AppRoutes.teamAndApprovals);
-                      }
-
-                      if (menu.title == 'Request a Quote (RFQ)') {
-                        context.push(AppRoutes.rfq);
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(3)),
-
-                  Text(
-                    'ACCOUNT',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.black,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  menuContainer(
-                    context,
-                    menus: state.accountMenus,
-                    onTap: (menu) {
-                      if (menu.title == 'Saved Addresses & Pincodes') {
-                        context.push(AppRoutes.addressPincodes);
-                      }
-
-                      if (menu.title == 'GST, billing & payment methods') {
-                        context.push(AppRoutes.gstBilling);
-                      }
-
-                      if (menu.title == 'Refer & Earn') {
-                        context.push(AppRoutes.referEarn);
-                      }
-                      if (menu.title == 'Claim Vouchers') {
-                        context.push(AppRoutes.claimVoucher);
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(3)),
-
-                  Text(
-                    'SUPPORT',
-                    style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.black,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  menuContainer(
-                    context,
-                    menus: state.supportMenus,
-                    onTap: (menu) {
-                      if (menu.title == 'Return / issue / damage claim') {
-                        context.push(AppRoutes.returnClaim);
-                      }
-
-                      if (menu.title == 'Help & support · WhatsApp') {}
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(3)),
-
-                  menuContainer(
-                    context,
-                    menus: state.logoutMenu,
-                    onTap: (menu) {
-                      if (menu.title == 'Logout') {
-                        showLogoutBottomsheet(context);
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(3)),
-
-                  Center(
-                    child: Text(
-                      'ORIBRIX v1.0.0',
-                      style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: FontWeight.bold,
-                        color: Colors.grey,
+                          SizedBox(height: context.hp(4)),
+                        ],
                       ),
                     ),
                   ),
-
-                  SizedBox(height: context.hp(4)),
                 ],
               ),
             ),

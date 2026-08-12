@@ -11,7 +11,7 @@ Widget addressCard(
   VoidCallback? onDelete,
 }) {
   return Container(
-    margin: EdgeInsets.only(bottom: context.hp(2)),
+    margin: EdgeInsets.all( context.radius(5)),
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
       color: context.appTheme.white,
@@ -19,8 +19,8 @@ Widget addressCard(
       boxShadow: [
         BoxShadow(
           color: context.appTheme.shadow,
-          blurRadius: 10,
-          offset: const Offset(0, 2),
+          blurRadius: 5,
+          offset: const Offset(0, 4),
         ),
       ],
     ),

@@ -34,6 +34,9 @@ class AppRoutes {
   static const rfq = '/request-quote';
   static const rfqName = 'request-quote';
 
+  static const rfqHistory = "/rfq-history";
+  static const rfqHistoryName = "rfq-history";
+
   static const addressPincodes = '/address-pincodes';
   static const addressPincodesName = "address-pincodes";
 

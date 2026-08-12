@@ -3,7 +3,9 @@ import 'package:housizy/features/orders/domain/models/orders/order_details_respo
 import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
 
 abstract class OrdersRepository {
-  Future<OrdersResponseModel> getOrders();
+  Future<OrdersResponseModel> getOrders({
+    required String status
+  });
 
   Future<OrderDetailsResponseModel> getOrderDetails(String orderId);
 

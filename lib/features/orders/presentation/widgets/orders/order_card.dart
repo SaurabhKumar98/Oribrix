@@ -14,7 +14,13 @@ Widget orderCard(BuildContext context, OrderModel order) {
 
       borderRadius: BorderRadius.circular(context.radius(26)),
 
-      border: Border.all(color: context.appTheme.border),
+      boxShadow: [
+        BoxShadow(
+          offset: const Offset(0, 4),
+          blurRadius: 10,
+          color: context.appTheme.primary.withValues(alpha: 0.15),
+        ),
+      ],
     ),
 
     child: Column(

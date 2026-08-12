@@ -31,6 +31,7 @@ import 'package:housizy/features/profile/presentation/screens/project_sites/proj
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
 import 'package:housizy/features/setup_account/presentation/screens/setup_account_screen.dart';
 import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
@@ -134,6 +135,14 @@ class AppRouter {
         name: AppRoutes.rfqName,
         builder: (context, state) {
           return const RfqScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.rfqHistory,
+        name: AppRoutes.rfqHistoryName,
+        builder: (context, state) {
+          return const RfqHistoryScreen();
         },
       ),
 

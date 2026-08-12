@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_added_item_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_category_response_model.dart';
+import 'package:housizy/features/profile/domain/models/rfq/rfq_history_response_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_sub_category_response_model.dart';
 
 class RfqState extends Equatable {
@@ -21,6 +22,19 @@ class RfqState extends Equatable {
   final bool categoriesLoading;
   final bool subCategoriesLoading;
 
+  final bool submitSuccess;
+  final String errorMessage;
+  final String successMessage;
+
+  final List<RfqHistory> rfqHistory;
+  final bool rfqHistoryLoading;
+  final String rfqHistoryError;
+
+  final int rfqHistoryPage;
+  final int rfqHistoryLimit;
+  final int rfqHistoryTotal;
+  final int rfqHistoryTotalPages;
+
   const RfqState({
     this.categories = const [],
     this.selectedCategoryId = '',
@@ -28,12 +42,24 @@ class RfqState extends Equatable {
     this.selectedProduct,
     this.quantity = '',
     this.needBy = '',
-    this.addressId = '6a71e1b8c5698abc6e430b43',
-    this.deliverTo = 'Site B-12 · Whitefield · 560066',
+    this.addressId = '',
+    this.deliverTo = '',
     this.addedItems = const [],
     this.loading = false,
     this.categoriesLoading = false,
     this.subCategoriesLoading = false,
+
+    this.submitSuccess = false,
+    this.successMessage = "",
+    this.errorMessage = "",
+
+    this.rfqHistory = const [],
+    this.rfqHistoryLoading = false,
+    this.rfqHistoryError = '',
+    this.rfqHistoryPage = 1,
+    this.rfqHistoryLimit = 10,
+    this.rfqHistoryTotal = 0,
+    this.rfqHistoryTotalPages = 0,
   });
 
   RfqState copyWith({
@@ -50,6 +76,18 @@ class RfqState extends Equatable {
     bool? categoriesLoading,
     bool? subCategoriesLoading,
     bool clearSelectedProduct = false,
+
+    bool? submitSuccess,
+    String? errorMessage,
+    String? successMessage,
+
+    List<RfqHistory>? rfqHistory,
+    bool? rfqHistoryLoading,
+    String? rfqHistoryError,
+    int? rfqHistoryPage,
+    int? rfqHistoryLimit,
+    int? rfqHistoryTotal,
+    int? rfqHistoryTotalPages,
   }) {
     return RfqState(
       categories: categories ?? this.categories,
@@ -66,6 +104,24 @@ class RfqState extends Equatable {
       loading: loading ?? this.loading,
       categoriesLoading: categoriesLoading ?? this.categoriesLoading,
       subCategoriesLoading: subCategoriesLoading ?? this.subCategoriesLoading,
+
+      submitSuccess: submitSuccess ?? this.submitSuccess,
+      successMessage: successMessage ?? this.successMessage,
+      errorMessage: errorMessage ?? this.errorMessage,
+
+      rfqHistory: rfqHistory ?? this.rfqHistory,
+
+      rfqHistoryLoading: rfqHistoryLoading ?? this.rfqHistoryLoading,
+
+      rfqHistoryError: rfqHistoryError ?? this.rfqHistoryError,
+
+      rfqHistoryPage: rfqHistoryPage ?? this.rfqHistoryPage,
+
+      rfqHistoryLimit: rfqHistoryLimit ?? this.rfqHistoryLimit,
+
+      rfqHistoryTotal: rfqHistoryTotal ?? this.rfqHistoryTotal,
+
+      rfqHistoryTotalPages: rfqHistoryTotalPages ?? this.rfqHistoryTotalPages,
     );
   }
 
@@ -83,5 +139,17 @@ class RfqState extends Equatable {
     loading,
     categoriesLoading,
     subCategoriesLoading,
+
+    submitSuccess,
+    successMessage,
+    errorMessage,
+
+    rfqHistory,
+    rfqHistoryLoading,
+    rfqHistoryError,
+    rfqHistoryPage,
+    rfqHistoryLimit,
+    rfqHistoryTotal,
+    rfqHistoryTotalPages,
   ];
 }

@@ -1,9 +1,12 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 
 class OrderPlacedScreen extends StatefulWidget {
   const OrderPlacedScreen({super.key});
@@ -15,15 +18,38 @@ class OrderPlacedScreen extends StatefulWidget {
 class _OrderPlacedScreenState extends State<OrderPlacedScreen> {
   Timer? _timer;
 
+  bool _hasNavigated = false;
+
+  int _secondsRemaining = 5;
+
   @override
   void initState() {
     super.initState();
 
-    _timer = Timer(const Duration(seconds: 3), _goToDashboard);
+    _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (!mounted || _hasNavigated) {
+        timer.cancel();
+        return;
+      }
+
+      if (_secondsRemaining <= 1) {
+        timer.cancel();
+        _goToDashboard();
+        return;
+      }
+
+      setState(() {
+        _secondsRemaining--;
+      });
+    });
   }
 
   void _goToDashboard() {
-    if (!mounted) return;
+    if (!mounted || _hasNavigated) return;
+
+    _hasNavigated = true;
+
+    _timer?.cancel();
 
     context.go(AppRoutes.dashboard, extra: 3);
   }
@@ -36,74 +62,93 @@ class _OrderPlacedScreenState extends State<OrderPlacedScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.appTheme.background,
-      body: SafeArea(
-        child: Center(
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: context.wp(28),
-                  height: context.wp(28),
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: context.appTheme.success.withValues(alpha: .12),
-                  ),
-                  child: Icon(
-                    Icons.check_circle_rounded,
-                    size: context.wp(22),
-                    color: context.appTheme.success,
-                  ),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+
+        _goToDashboard();
+      },
+      child: Scaffold(
+        backgroundColor: context.appTheme.background,
+        body: SingleChildScrollView(
+          child: SafeArea(
+            child: Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    AppLottie(asset: AppLottieAssets.success),
+
+                    Text(
+                      'Order Placed',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: context.sp(26),
+                        fontWeight: FontWeight.w800,
+                        color: context.appTheme.success,
+                      ),
+                    ),
+
+                    SizedBox(height: context.hp(1)),
+
+                    Text(
+                      'Your payment was successful and your order has been confirmed.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w600,
+                        height: 1.5,
+                        color: context.appTheme.black,
+                      ),
+                    ),
+
+                    SizedBox(height: context.hp(3)),
+
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(5),
+                        vertical: context.hp(1.5),
+                      ),
+
+                      child: Column(
+                        children: [
+                          Text(
+                            'Please wait...',
+                            style: TextStyle(
+                              fontSize: context.sp(13),
+                              fontWeight: FontWeight.w600,
+                              color: context.appTheme.textSecondary,
+                            ),
+                          ),
+                          SizedBox(height: context.hp(1)),
+
+                          Text(
+                            '$_secondsRemaining',
+                            style: TextStyle(
+                              fontSize: context.sp(30),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.primary,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(0.5)),
+
+                          Text(
+                            'Taking you to Orders',
+                            style: TextStyle(
+                              fontSize: context.sp(13),
+                              fontWeight: FontWeight.w600,
+                              color: context.appTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-
-                SizedBox(height: context.hp(3)),
-
-                Text(
-                  'Order Placed!',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: context.sp(26),
-                    fontWeight: FontWeight.w800,
-                    color: context.appTheme.textPrimary,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(1)),
-
-                Text(
-                  'Your payment was successful and your order has been confirmed.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: context.sp(14),
-                    height: 1.5,
-                    color: context.appTheme.textSecondary,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(4)),
-
-                SizedBox(
-                  width: context.sp(24),
-                  height: context.sp(24),
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.5,
-                    color: context.appTheme.primary,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(1.5)),
-
-                Text(
-                  'Taking you to your orders...',
-                  style: TextStyle(
-                    fontSize: context.sp(12),
-                    color: context.appTheme.textSecondary,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),

@@ -46,7 +46,7 @@ class _DiscoverSearchBarState extends State<DiscoverSearchBar> {
             child: TextField(
               cursorColor: context.appTheme.primary,
               decoration: InputDecoration(
-                hintText: 'Try "sariya 12mm"...',
+                hintText: 'Try "Cement"...',
                 hintStyle: TextStyle(
                   fontSize: context.sp(15),
                   fontWeight: FontWeight.w500,
