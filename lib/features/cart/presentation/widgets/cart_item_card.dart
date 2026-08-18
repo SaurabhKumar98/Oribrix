@@ -11,6 +11,7 @@ import 'package:housizy/features/cart/presentation/widgets/price_breakdown.dart'
 
 Widget cartItemCard(
   BuildContext context, {
+  required bool isExpressDelivery,
   required CartItemModel item,
   required CartBloc bloc,
 }) {
@@ -27,17 +28,69 @@ Widget cartItemCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: context.wp(19),
-              height: context.wp(19),
-              decoration: BoxDecoration(
-                border: Border.all(color: context.appTheme.border, width: 0.5),
-                borderRadius: BorderRadius.circular(context.radius(20)),
-              ),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(context.radius(20)),
-                child: AppCachedImage(imageUrl: item.image),
-              ),
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: context.wp(19),
+                  height: context.wp(19),
+                  decoration: BoxDecoration(
+                    border: Border.all(
+                      color: context.appTheme.border,
+                      width: 0.5,
+                    ),
+                    borderRadius: BorderRadius.circular(context.radius(20)),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(context.radius(20)),
+                    child: AppCachedImage(imageUrl: item.image),
+                  ),
+                ),
+
+                SizedBox(height: context.hp(0.6)),
+
+                isExpressDelivery && item.isExpressEligible
+                    ? Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.wp(2),
+                          vertical: context.hp(0.4),
+                        ),
+                        decoration: BoxDecoration(
+                          color: context.appTheme.warning.withValues(
+                            alpha: 0.12,
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            context.radius(20),
+                          ),
+                          border: Border.all(
+                            color: context.appTheme.border.withValues(
+                              alpha: 0.35,
+                            ),
+                            width: 0.7,
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.flash_on_rounded,
+                              size: context.sp(13),
+                              color: context.appTheme.warning,
+                            ),
+                            SizedBox(width: context.wp(0.6)),
+                            Text(
+                              'Express',
+                              style: TextStyle(
+                                fontSize: context.sp(10),
+                                fontWeight: FontWeight.w800,
+                                color: context.appTheme.warning,
+                              ),
+                            ),
+                          ],
+                        ),
+                      )
+                    : SizedBox(),
+              ],
             ),
 
             SizedBox(width: context.wp(3)),

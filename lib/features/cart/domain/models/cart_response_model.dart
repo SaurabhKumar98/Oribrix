@@ -169,6 +169,7 @@ class CartItemModel {
 
   final String vendorId;
   final int stockQuantity;
+  final bool isExpressEligible;
 
   const CartItemModel({
     required this.cartItemId,
@@ -184,6 +185,7 @@ class CartItemModel {
     required this.totalAmount,
     required this.vendorId,
     required this.stockQuantity,
+    required this.isExpressEligible,
   });
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
@@ -201,6 +203,7 @@ class CartItemModel {
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
       vendorId: json['vendorId']?.toString() ?? '',
       stockQuantity: json['stockQuantity'] ?? 0,
+      isExpressEligible: json['isExpressEligible'] ?? false,
     );
   }
 
@@ -218,6 +221,7 @@ class CartItemModel {
     'totalAmount': totalAmount,
     'vendorId': vendorId,
     'stockQuantity': stockQuantity,
+    'isExpressEligible': isExpressEligible,
   };
 
   CartItemModel copyWith({
@@ -234,6 +238,7 @@ class CartItemModel {
     double? totalAmount,
     String? vendorId,
     int? stockQuantity,
+    bool? isExpressEligible,
   }) {
     return CartItemModel(
       cartItemId: cartItemId ?? this.cartItemId,
@@ -249,6 +254,7 @@ class CartItemModel {
       totalAmount: totalAmount ?? this.totalAmount,
       vendorId: vendorId ?? this.vendorId,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      isExpressEligible: isExpressEligible ?? this.isExpressEligible,
     );
   }
 }

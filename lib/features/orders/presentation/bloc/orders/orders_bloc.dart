@@ -9,6 +9,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
   OrdersBloc(this.repository) : super(const OrdersState()) {
     on<OrdersInitialLoaded>(_onInitialLoaded);
     on<OrdersTabChanged>(_onTabChanged);
+    on<OrdersLoadMore>(_onLoadMore);
     on<OrderDetailsLoaded>(_onOrderDetailsLoaded);
   }
 
@@ -16,7 +17,7 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     OrdersInitialLoaded event,
     Emitter<OrdersState> emit,
   ) async {
-    await _loadOrders(emit, tabIndex: 0);
+    await _loadOrders(emit, tabIndex: 0, page: 1, isInitialLoad: true);
   }
 
   Future<void> _onTabChanged(
@@ -26,41 +27,105 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     emit(
       state.copyWith(
         selectedTab: event.index,
+        orders: const [],
+        page: 1,
+        hasMore: true,
         isLoading: true,
-        errorMessage: '',
+        isPaginationLoading: false,
+        clearError: true,
       ),
     );
 
-    await _loadOrders(emit, tabIndex: event.index);
+    await _loadOrders(
+      emit,
+      tabIndex: event.index,
+      page: 1,
+      isInitialLoad: true,
+    );
   }
 
   Future<void> _loadOrders(
     Emitter<OrdersState> emit, {
     required int tabIndex,
+    required int page,
+    required bool isInitialLoad,
   }) async {
     try {
-      emit(state.copyWith(isLoading: true, errorMessage: ''));
+      if (isInitialLoad) {
+        emit(state.copyWith(isLoading: true, clearError: true));
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, clearError: true));
+      }
 
-      final String? status = _getStatus(tabIndex);
+      final String status = _getStatus(tabIndex);
 
-      final response = await repository.getOrders(status: status ?? '');
+      final response = await repository.getOrders(status: status, page: page);
 
-      emit(state.copyWith(orders: response.data.orders, isLoading: false));
+      final newOrders = response.data.orders;
+
+      final pagination = response.data.pagination;
+
+      final bool hasMore = pagination.page < pagination.totalPages;
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            orders: newOrders,
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearError: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+
+            orders: [...state.orders, ...newOrders],
+
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearError: true,
+          ),
+        );
+      }
     } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          orders: [],
+          isPaginationLoading: false,
           errorMessage: e.toString(),
         ),
       );
     }
   }
 
-  String? _getStatus(int index) {
+  Future<void> _onLoadMore(
+    OrdersLoadMore event,
+    Emitter<OrdersState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    await _loadOrders(
+      emit,
+      tabIndex: state.selectedTab,
+      page: nextPage,
+      isInitialLoad: false,
+    );
+  }
+
+  String _getStatus(int index) {
     switch (index) {
       case 0:
         return '';
+
       case 1:
         return 'Active';
 
@@ -71,37 +136,9 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
         return 'Cancelled';
 
       default:
-        return null;
+        return '';
     }
   }
-
-  // Future<void> _onInitialLoaded(
-  //   OrdersInitialLoaded event,
-  //   Emitter<OrdersState> emit,
-  // ) async {
-  //   emit(state.copyWith(isLoading: true));
-
-  //   try {
-  //     final orders = await repository.getOrders();
-
-  //     emit(
-  //       state.copyWith(
-  //         isLoading: false,
-  //         orders: orders.data.orders,
-  //         oneTapOrders: [],
-  //       ),
-  //     );
-  //   } catch (e) {
-  //     emit(
-  //       state.copyWith(
-  //         isLoading: false,
-  //         errorMessage: e.toString(),
-  //         orders: const [],
-  //         oneTapOrders: const [],
-  //       ),
-  //     );
-  //   }
-  // }
 
   Future<void> _onOrderDetailsLoaded(
     OrderDetailsLoaded event,
@@ -112,7 +149,13 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     try {
       final details = await repository.getOrderDetails(event.orderId);
 
-      emit(state.copyWith(isLoading: false, orderDetails: details));
+      emit(
+        state.copyWith(
+          isLoading: false,
+          orderDetails: details,
+          clearError: true,
+        ),
+      );
     } catch (e) {
       emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
     }

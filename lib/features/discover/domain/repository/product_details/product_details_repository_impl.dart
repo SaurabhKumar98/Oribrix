@@ -2,6 +2,7 @@ import 'package:housizy/features/discover/domain/datasource/product_details/prod
 import 'package:housizy/features/discover/domain/models/cart/cart_change_response_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_details_model.dart';
+import 'package:housizy/features/discover/domain/models/product_details/product_ratings_response_model.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
 
 class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
@@ -12,12 +13,18 @@ class ProductDetailsRepositoryImpl implements ProductDetailsRepository {
     return datasource.getProductDetails(productName);
   }
 
-    @override
+  @override
   Future<CartResponseModel> updateCart({
     required UpdateCartRequestModel request,
   }) {
-    return datasource.updateCart(
-      request: request,
-    );
+    return datasource.updateCart(request: request);
+  }
+
+  @override
+  Future<ProductRatingsResponseModel> getProductReviews({
+    required String productId,
+    required int page,
+  }) {
+    return datasource.getProductReviews(productId: productId, page: page);
   }
 }

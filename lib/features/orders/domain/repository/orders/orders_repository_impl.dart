@@ -10,8 +10,11 @@ class OrdersRepositoryImpl implements OrdersRepository {
   OrdersRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<OrdersResponseModel> getOrders({required String status}) async {
-    return remoteDatasource.getOrders(status: status);
+  Future<OrdersResponseModel> getOrders({
+    required String status,
+    int page = 1,
+  }) async {
+    return remoteDatasource.getOrders(status: status, page: page);
   }
 
   @override

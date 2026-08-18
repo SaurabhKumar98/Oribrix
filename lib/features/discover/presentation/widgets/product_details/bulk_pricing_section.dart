@@ -16,63 +16,66 @@ class BulkPricingSection extends StatelessWidget {
         final itemCount = state.product?.itemCount ?? 0;
 
         if (bulkPricing.isEmpty) {
-          return Container(
-            padding: EdgeInsets.all(context.wp(4)),
-            decoration: BoxDecoration(
-              color: context.appTheme.white,
-              borderRadius: BorderRadius.circular(context.radius(22)),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: .06),
-                  blurRadius: 10,
-                  offset: const Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: context.appTheme.primary.withValues(alpha: .1),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    Icons.inventory_2_outlined,
-                    color: context.appTheme.primary,
-                  ),
-                ),
+          return SizedBox();
+          // return Container(
 
-                SizedBox(width: context.wp(3)),
+          //   padding: EdgeInsets.all(context.wp(4)),
+          //   decoration: BoxDecoration(
+          //     color: context.appTheme.white,
+          //     borderRadius: BorderRadius.circular(context.radius(22)),
+          //     boxShadow: [
+          //       BoxShadow(
+          //         color: context.appTheme.black.withValues(alpha: .06),
+          //         blurRadius: 10,
+          //         offset: const Offset(0, 4),
+          //       ),
+          //     ],
+          //   ),
+          //   child: Row(
+          //     children: [
+          //       Container(
+          //         padding: const EdgeInsets.all(10),
+          //         decoration: BoxDecoration(
+          //           color: context.appTheme.primary.withValues(alpha: .1),
+          //           shape: BoxShape.circle,
+          //         ),
+          //         child: Icon(
+          //           Icons.inventory_2_outlined,
+          //           color: context.appTheme.primary,
+          //         ),
+          //       ),
 
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        "Standard Quantity",
-                        style: TextStyle(
-                          fontSize: context.sp(16),
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+          //       SizedBox(width: context.wp(3)),
 
-                      SizedBox(height: context.hp(.5)),
+          //       // Expanded(
+          //       //   child: Column(
+          //       //     crossAxisAlignment: CrossAxisAlignment.start,
+          //       //     children: [
+          //       //       Text(
+          //       //         "Standard Quantity",
+          //       //         style: TextStyle(
+          //       //           fontSize: context.sp(16),
+          //       //           fontWeight: FontWeight.bold,
+          //       //         ),
+          //       //       ),
 
-                      Text(
-                        "This product doesn't have bulk pricing.",
-                        style: TextStyle(
-                          fontSize: context.sp(12),
-                          fontWeight: FontWeight.w500,
-                          color: context.appTheme.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          );
+          //       //       SizedBox(height: context.hp(.5)),
+
+          //       //       Text(
+          //       //         "This product doesn't have bulk pricing.",
+          //       //         style: TextStyle(
+          //       //           fontSize: context.sp(12),
+          //       //           fontWeight: FontWeight.w500,
+          //       //           color: context.appTheme.textSecondary,
+          //       //         ),
+          //       //       ),
+          //       //     ],
+          //       //   ),
+          //       // ),
+          //     ],
+          //   ),
+          // );
+          //
         }
 
         return Column(
@@ -108,9 +111,7 @@ class BulkPricingSection extends StatelessWidget {
                       color: context.appTheme.white,
                       borderRadius: BorderRadius.circular(context.radius(22)),
                       border: Border.all(
-                        color: unlocked
-                            ? Colors.green.withValues(alpha: .35)
-                            : Colors.orange.withValues(alpha: .35),
+                        color: context.appTheme.border,
                         width: 1.5,
                       ),
                       boxShadow: [
@@ -145,9 +146,11 @@ class BulkPricingSection extends StatelessWidget {
                                 size: context.sp(12),
                                 color: Colors.white,
                               ),
-                              SizedBox(width: context.wp(1)),
+                              unlocked
+                                  ? SizedBox(width: context.wp(1))
+                                  : SizedBox(),
                               Text(
-                                unlocked ? "BULK UNLOCKED" : "LOCKED",
+                                unlocked ? "BULK UNLOCKED" : "",
                                 style: TextStyle(
                                   color: Colors.white,
                                   fontSize: context.sp(10),
@@ -210,7 +213,7 @@ class BulkPricingSection extends StatelessWidget {
                                   children: [
                                     Icon(
                                       Icons.shopping_cart_outlined,
-                                      color: Colors.orange,
+                                      color: context.appTheme.primary,
                                       size: context.sp(18),
                                     ),
                                     SizedBox(width: context.wp(1.5)),
@@ -222,7 +225,7 @@ class BulkPricingSection extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(11),
                                           fontWeight: FontWeight.w600,
-                                          color: Colors.orange,
+                                          color: context.appTheme.primary,
                                         ),
                                       ),
                                     ),

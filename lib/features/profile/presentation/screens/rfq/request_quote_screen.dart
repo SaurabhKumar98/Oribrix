@@ -299,15 +299,10 @@ class _RfqViewState extends State<_RfqView> {
   }
 
   Widget _buildCategoryField(BuildContext context, RfqState state) {
-    final search = _categoryController.text.trim().toLowerCase();
-
-    final categories = state.categories.where((category) {
-      return category.name.toString().toLowerCase().contains(search);
-    }).toList();
+    final categories = state.categories;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         sectionTitle(context, 'Category', required: true),
 
@@ -317,10 +312,12 @@ class _RfqViewState extends State<_RfqView> {
           controller: _categoryController,
           focusNode: _categoryFocusNode,
 
-          onChanged: (_) {
+          onChanged: (value) {
             setState(() {
               _showCategorySuggestions = true;
             });
+
+            context.read<RfqBloc>().add(SearchRfqCategories(value));
           },
 
           decoration: inputDecoration(
@@ -336,7 +333,6 @@ class _RfqViewState extends State<_RfqView> {
 
           buildSuggestionContainer(
             context,
-
             child: state.categoriesLoading
                 ? const Center(
                     child: Padding(
@@ -346,38 +342,32 @@ class _RfqViewState extends State<_RfqView> {
                   )
                 : categories.isEmpty
                 ? emptySuggestion(context, 'No categories found')
-                : ListView.separated(
-                    padding: EdgeInsets.zero,
+                : SizedBox(
+                    height: context.hp(30),
+                    child: ListView.separated(
+                      padding: EdgeInsets.zero,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: categories.length,
+                      separatorBuilder: (_, __) =>
+                          Divider(height: 1, color: context.appTheme.border),
+                      itemBuilder: (context, index) {
+                        final category = categories[index];
 
-                    shrinkWrap: false,
-
-                    physics: const BouncingScrollPhysics(),
-
-                    itemCount: categories.length,
-
-                    separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: context.appTheme.border),
-
-                    itemBuilder: (context, index) {
-                      final category = categories[index];
-
-                      return InkWell(
-                        onTap: () {
-                          _selectCategory(
-                            category.id.toString(),
-                            category.name.toString(),
-                          );
-                        },
-
-                        child: buildSuggestionItem(
-                          context,
-
-                          imageUrl: category.image,
-
-                          name: category.name.toString(),
-                        ),
-                      );
-                    },
+                        return InkWell(
+                          onTap: () {
+                            _selectCategory(
+                              category.id.toString(),
+                              category.name.toString(),
+                            );
+                          },
+                          child: buildSuggestionItem(
+                            context,
+                            imageUrl: category.image,
+                            name: category.name.toString(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],
@@ -388,15 +378,10 @@ class _RfqViewState extends State<_RfqView> {
   Widget _buildProductField(BuildContext context, RfqState state) {
     final enabled = _selectedCategoryId != null;
 
-    final search = _productController.text.trim().toLowerCase();
-
-    final products = state.subCategories.where((product) {
-      return product.name.toString().toLowerCase().contains(search);
-    }).toList();
+    final products = state.subCategories;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         sectionTitle(context, 'Product', required: true),
 
@@ -405,15 +390,16 @@ class _RfqViewState extends State<_RfqView> {
         TextField(
           controller: _productController,
           focusNode: _productFocusNode,
-
           enabled: enabled,
 
-          onChanged: (_) {
+          onChanged: (value) {
             if (!enabled) return;
 
             setState(() {
               _showProductSuggestions = true;
             });
+
+            context.read<RfqBloc>().add(SearchRfqProducts(value));
           },
 
           decoration: inputDecoration(
@@ -429,7 +415,6 @@ class _RfqViewState extends State<_RfqView> {
 
           buildSuggestionContainer(
             context,
-
             child: state.subCategoriesLoading
                 ? const Center(
                     child: Padding(
@@ -439,31 +424,32 @@ class _RfqViewState extends State<_RfqView> {
                   )
                 : products.isEmpty
                 ? emptySuggestion(context, 'No products found')
-                : ListView.separated(
-                    padding: EdgeInsets.zero,
-                    primary: false,
-                    shrinkWrap: false,
-                    physics: const AlwaysScrollableScrollPhysics(),
-                    itemCount: products.length,
-                    separatorBuilder: (_, __) =>
-                        Divider(height: 1, color: context.appTheme.border),
-                    itemBuilder: (context, index) {
-                      final product = products[index];
+                : SizedBox(
+                    height: context.hp(30),
+                    child: ListView.separated(
+                      padding: EdgeInsets.zero,
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      itemCount: products.length,
+                      separatorBuilder: (_, __) =>
+                          Divider(height: 1, color: context.appTheme.border),
+                      itemBuilder: (context, index) {
+                        final product = products[index];
 
-                      return InkWell(
-                        onTap: () {
-                          _selectProduct(
-                            product.id.toString(),
-                            product.name.toString(),
-                          );
-                        },
-                        child: buildSuggestionItem(
-                          context,
-                          imageUrl: product.thumbnail,
-                          name: product.name.toString(),
-                        ),
-                      );
-                    },
+                        return InkWell(
+                          onTap: () {
+                            _selectProduct(
+                              product.id.toString(),
+                              product.name.toString(),
+                            );
+                          },
+                          child: buildSuggestionItem(
+                            context,
+                            imageUrl: product.thumbnail,
+                            name: product.name.toString(),
+                          ),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_added_item_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_category_response_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_history_response_model.dart';
@@ -17,6 +18,8 @@ class RfqState extends Equatable {
   final String deliverTo;
 
   final List<RfqAddedItem> addedItems;
+
+  final PlatformFile? selectedDocument;
 
   final bool loading;
   final bool categoriesLoading;
@@ -45,6 +48,7 @@ class RfqState extends Equatable {
     this.addressId = '',
     this.deliverTo = '',
     this.addedItems = const [],
+    this.selectedDocument,
     this.loading = false,
     this.categoriesLoading = false,
     this.subCategoriesLoading = false,
@@ -72,6 +76,8 @@ class RfqState extends Equatable {
     String? addressId,
     String? deliverTo,
     List<RfqAddedItem>? addedItems,
+    PlatformFile? selectedDocument,
+    bool clearSelectedDocument = false,
     bool? loading,
     bool? categoriesLoading,
     bool? subCategoriesLoading,
@@ -101,6 +107,9 @@ class RfqState extends Equatable {
       addressId: addressId ?? this.addressId,
       deliverTo: deliverTo ?? this.deliverTo,
       addedItems: addedItems ?? this.addedItems,
+      selectedDocument: clearSelectedDocument
+          ? null
+          : selectedDocument ?? this.selectedDocument,
       loading: loading ?? this.loading,
       categoriesLoading: categoriesLoading ?? this.categoriesLoading,
       subCategoriesLoading: subCategoriesLoading ?? this.subCategoriesLoading,
@@ -136,6 +145,7 @@ class RfqState extends Equatable {
     addressId,
     deliverTo,
     addedItems,
+    selectedDocument,
     loading,
     categoriesLoading,
     subCategoriesLoading,

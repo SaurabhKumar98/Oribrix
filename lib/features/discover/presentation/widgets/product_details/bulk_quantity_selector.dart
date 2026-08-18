@@ -25,19 +25,13 @@ class BulkQuantitySelector extends StatelessWidget {
 
         return Container(
           padding: EdgeInsets.symmetric(
-            horizontal: context.wp(4),
+            horizontal: context.wp(3),
             vertical: context.hp(.9),
           ),
           decoration: BoxDecoration(
             color: context.appTheme.white,
+            border: Border.all(color: context.appTheme.border),
             borderRadius: BorderRadius.circular(context.radius(30)),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: .06),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
           ),
           child: state.cartLoading
               ? SizedBox(
@@ -73,7 +67,6 @@ class BulkQuantitySelector extends StatelessWidget {
                     SizedBox(width: context.wp(3)),
 
                     SizedBox(
-                      width: context.wp(12),
                       child: Center(
                         child: Text(
                           "$itemCount",

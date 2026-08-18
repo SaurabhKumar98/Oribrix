@@ -29,8 +29,9 @@ class PricingSection extends StatelessWidget {
         return Container(
           padding: EdgeInsets.all(context.wp(5)),
           decoration: BoxDecoration(
-            color: context.appTheme.primary.withValues(alpha: .08),
+            color: context.appTheme.white.withValues(alpha: .08),
             borderRadius: BorderRadius.circular(context.radius(24)),
+            border: Border.all(color: context.appTheme.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,7 +45,7 @@ class PricingSection extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(height: context.hp(1)),
+              SizedBox(height: context.hp(0.5)),
 
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -53,13 +54,19 @@ class PricingSection extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          "₹${product.sellingPrice.toStringAsFixed(0)}",
-                          style: TextStyle(
-                            fontSize: context.sp(30),
-                            fontWeight: FontWeight.bold,
-                            color: context.appTheme.primary,
-                          ),
+                        Row(
+                          children: [
+                            Text(
+                              "₹${product.sellingPrice.toStringAsFixed(0)}",
+                              style: TextStyle(
+                                fontSize: context.sp(30),
+                                fontWeight: FontWeight.bold,
+                                color: context.appTheme.primary,
+                              ),
+                            ),
+                            Spacer(),
+                            const BulkQuantitySelector(),
+                          ],
                         ),
 
                         SizedBox(height: context.hp(.5)),
@@ -103,27 +110,16 @@ class PricingSection extends StatelessWidget {
 
                         SizedBox(height: context.hp(1)),
                         Text(
-                          "GST : ${product.gstPercentage}%",
+                          "GST : ${product.gstPercentage}% (${product.priceType})",
                           style: TextStyle(
                             fontSize: context.sp(12),
+                            fontWeight: FontWeight.w500,
                             color: context.appTheme.textSecondary,
-                          ),
-                        ),
-
-                        SizedBox(height: context.hp(.5)),
-                        Text(
-                          product.priceType,
-                          style: TextStyle(
-                            fontSize: context.sp(12),
-                            color: context.appTheme.textSecondary,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
                     ),
                   ),
-
-                  const BulkQuantitySelector(),
                 ],
               ),
             ],

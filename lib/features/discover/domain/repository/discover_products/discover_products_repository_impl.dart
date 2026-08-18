@@ -12,12 +12,10 @@ class DiscoverProductsRepositoryImpl implements DiscoverProductsRepository {
   Future<DiscoverSubCategoryResponseModel> getSubCategories({
     required String categoryId,
     int page = 1,
-    int limit = 10,
   }) {
     return remoteDatasource.getSubCategories(
       categoryId: categoryId,
       page: page,
-      limit: limit,
     );
   }
 
@@ -26,13 +24,11 @@ class DiscoverProductsRepositoryImpl implements DiscoverProductsRepository {
     String? subCategoryId,
     String? categoryId,
     int page = 1,
-    int limit = 10,
   }) {
     return remoteDatasource.getProducts(
       subCategoryId: subCategoryId,
       categoryId: categoryId,
       page: page,
-      limit: limit,
     );
   }
 }

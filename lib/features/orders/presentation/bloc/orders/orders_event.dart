@@ -28,3 +28,7 @@ class OrderDetailsLoaded extends OrdersEvent {
   @override
   List<Object?> get props => [orderId];
 }
+
+class OrdersLoadMore extends OrdersEvent {
+  const OrdersLoadMore();
+}

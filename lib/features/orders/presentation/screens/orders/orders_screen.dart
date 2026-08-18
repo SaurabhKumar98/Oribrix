@@ -24,14 +24,53 @@ class OrdersScreen extends StatelessWidget {
   }
 }
 
-class _OrdersView extends StatelessWidget {
+class _OrdersView extends StatefulWidget {
   const _OrdersView();
+
+  @override
+  State<_OrdersView> createState() => _OrdersViewState();
+}
+
+class _OrdersViewState extends State<_OrdersView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    // Start pagination 300px before reaching bottom
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<OrdersBloc>();
+      final state = bloc.state;
+
+      if (!state.isLoading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const OrdersLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.appTheme.background,
-
       body: SafeArea(
         child: BlocBuilder<OrdersBloc, OrdersState>(
           builder: (context, state) {
@@ -66,6 +105,7 @@ class _OrdersView extends StatelessWidget {
   }
 
   Widget _buildOrdersContent(BuildContext context, OrdersState state) {
+    // Initial loading / tab loading
     if (state.isLoading) {
       return Center(
         child: SizedBox(
@@ -93,13 +133,31 @@ class _OrdersView extends StatelessWidget {
     }
 
     return ListView.builder(
+      controller: _scrollController,
       physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(
         horizontal: context.wp(4),
         vertical: context.hp(0.5),
       ),
-      itemCount: state.orders.length,
+      itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
       itemBuilder: (context, index) {
+        // Bottom pagination loader
+        if (index == state.orders.length) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: context.hp(2)),
+            child: Center(
+              child: SizedBox(
+                height: context.wp(6),
+                width: context.wp(6),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: context.appTheme.primary,
+                ),
+              ),
+            ),
+          );
+        }
+
         final order = state.orders[index];
 
         return Padding(

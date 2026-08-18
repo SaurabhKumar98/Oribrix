@@ -32,12 +32,6 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         subtitle: '',
       ),
 
-      // ProfileMenuModel(
-      //   icon: Icons.groups_2_outlined,
-      //   title: 'Team & approvals',
-      //   subtitle: '',
-      // ),
-
       ProfileMenuModel(
         icon: Icons.request_quote_outlined,
         title: 'Request a Quote (RFQ)',
@@ -57,7 +51,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
 
       ProfileMenuModel(
         icon: Icons.receipt_long_outlined,
-        title: 'GST, billing & payment methods',
+        title: 'GST & Billing',
         subtitle: '',
       ),
 
@@ -80,7 +74,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
     return const [
       ProfileMenuModel(
         icon: Icons.assignment_return_outlined,
-        title: 'Return / issue / damage claim',
+        title: 'Return History',
         subtitle: '',
       ),
 

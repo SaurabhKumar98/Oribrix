@@ -35,13 +35,7 @@ class SpecsTabSection extends StatelessWidget {
               decoration: BoxDecoration(
                 color: context.appTheme.white,
                 borderRadius: BorderRadius.circular(context.radius(24)),
-                boxShadow: [
-                  BoxShadow(
-                    color: context.appTheme.primary.withValues(alpha: .15),
-                    blurRadius: 10,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
+                border: Border.all(color: context.appTheme.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,

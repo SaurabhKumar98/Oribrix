@@ -16,6 +16,7 @@ import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/product_reviews_screen.dart';
 import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/orders/order_details_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
@@ -26,9 +27,11 @@ import 'package:housizy/features/payment/presentation/screens/order_placed_scree
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/add_address_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/address_pincodes_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/gst/add_gst_details_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/gst_billing_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
@@ -166,6 +169,13 @@ class AppRouter {
         },
       ),
       GoRoute(
+        path: AppRoutes.addGSTDetails,
+        name: AppRoutes.addGSTDetailsName,
+        builder: (context, state) {
+          return const AddGstDetailsScreen();
+        },
+      ),
+      GoRoute(
         path: AppRoutes.referEarn,
         name: AppRoutes.referEarnName,
         builder: (context, state) {
@@ -180,9 +190,18 @@ class AppRouter {
       ),
       GoRoute(
         path: AppRoutes.returnClaim,
-        name: AppRoutes.returnClaimName,
+        name: 'returnClaim',
         builder: (context, state) {
-          return const ReturnClaimScreen();
+          final extra = state.extra as Map<String, dynamic>;
+
+          return ReturnClaimScreen(
+            orderId: extra['orderId'] as String,
+            itemId: extra['itemId'] as String,
+            vendorProductId: extra['vendorProductId'] as String,
+            productName: extra['productName'] as String,
+            productImage: extra['productImage'] as String,
+            quantity: extra['quantity'] as int,
+          );
         },
       ),
 
@@ -273,6 +292,23 @@ class AppRouter {
         name: AppRoutes.orderPlacedName,
         builder: (context, state) {
           return OrderPlacedScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.returnHistory,
+        name: AppRoutes.returnHistoryName,
+        builder: (context, state) {
+          return const ReturnHistoryScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.productReviews,
+        name: AppRoutes.productReviewsName,
+        builder: (context, state) {
+          final productId = state.extra as String;
+
+          return ProductReviewsScreen(productId: productId);
         },
       ),
     ],

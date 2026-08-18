@@ -46,6 +46,9 @@ class AppRoutes {
   static const gstBilling = '/gst-billing';
   static const gstBillingName = 'gst-billing';
 
+  static const addGSTDetails = "/gst-details";
+  static const addGSTDetailsName = "gst-details";
+
   static const referEarn = "/refer-earn";
   static const referEarnName = 'refer-earn';
 
@@ -84,4 +87,10 @@ class AppRoutes {
 
   static const orderPlaced = "/order-placed";
   static const orderPlacedName = "order-placed";
+
+  static const returnHistory = "/return-history";
+  static const returnHistoryName = "return-history";
+
+  static const productReviews = '/product-reviews';
+  static const productReviewsName = 'product-reviews';
 }

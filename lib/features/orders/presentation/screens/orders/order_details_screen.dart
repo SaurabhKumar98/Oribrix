@@ -23,13 +23,14 @@ class OrderDetailsScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) =>
           OrdersBloc(sl<OrdersRepository>())..add(OrderDetailsLoaded(orderId)),
-      child: const _OrderDetailsView(),
+      child: _OrderDetailsView(orderId),
     );
   }
 }
 
 class _OrderDetailsView extends StatelessWidget {
-  const _OrderDetailsView();
+  final String orderId;
+  const _OrderDetailsView(this.orderId);
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +83,7 @@ class _OrderDetailsView extends StatelessWidget {
                     DeliveryAddressCard(address: order.deliveryAddress!),
                   SizedBox(height: context.hp(2)),
 
-                  ProductsSection(items: order.items),
+                  ProductsSection(items: order.items, orderId: orderId),
 
                   SizedBox(height: context.hp(2)),
 
@@ -90,7 +91,6 @@ class _OrderDetailsView extends StatelessWidget {
                   //   DeliveryBreakdownCard(deliveries: order.deliveryBreakdown),
 
                   // SizedBox(height: context.hp(2)),
-
                   PricingSummaryCard(pricing: order),
 
                   // SizedBox(height: context.hp(2)),

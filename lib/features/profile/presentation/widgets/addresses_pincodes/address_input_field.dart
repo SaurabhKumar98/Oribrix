@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 
@@ -8,6 +9,7 @@ Widget addressInputField(
   required String hint,
   int maxLines = 1,
   TextInputType? keyboardType,
+  List<TextInputFormatter>? inputFormatters,
   required Function(String value) onChanged,
 }) {
   return Column(
@@ -27,6 +29,7 @@ Widget addressInputField(
 
       TextField(
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         maxLines: maxLines,
         onChanged: onChanged,
 

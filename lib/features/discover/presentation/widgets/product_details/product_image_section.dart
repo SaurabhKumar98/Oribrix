@@ -1,338 +1,439 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
-import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
-import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
-import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
-class ProductImageSection extends StatelessWidget {
-  const ProductImageSection({super.key});
+class ProductImageSection extends StatefulWidget {
+  final String thumbnail;
+  final List<String> images;
+
+  const ProductImageSection({
+    super.key,
+    required this.thumbnail,
+    required this.images,
+  });
+
+  @override
+  State<ProductImageSection> createState() => _ProductImageSectionState();
+}
+
+class _ProductImageSectionState extends State<ProductImageSection> {
+  late final PageController _pageController;
+
+  int _currentIndex = 0;
+
+  List<String> get _galleryImages {
+    final thumbnail = widget.thumbnail.trim();
+
+    final otherImages = widget.images
+        .where((image) => image.trim().isNotEmpty && image.trim() != thumbnail)
+        .toList();
+
+    if (thumbnail.isEmpty) {
+      return otherImages;
+    }
+
+    return [thumbnail, ...otherImages];
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    _pageController = PageController();
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _openImageGallery() {
+    if (_galleryImages.isEmpty) return;
+
+    showDialog(
+      context: context,
+      barrierColor: context.appTheme.black.withValues(alpha: 0.94),
+      barrierDismissible: true,
+      builder: (_) {
+        return _ImageGalleryDialog(
+          images: _galleryImages,
+          initialIndex: _currentIndex,
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-      builder: (context, state) {
-        final product = state.product?.product;
+    final galleryImages = _galleryImages;
 
-        final List<String> images = [
-          if ((product?.thumbnail ?? "").isNotEmpty) product!.thumbnail,
-          ...?product?.images.where((e) => e != product.thumbnail),
-        ];
+    if (galleryImages.isEmpty) {
+      return _ImageNotAvailable(context);
+    }
 
-        if (images.isEmpty) {
-          return const SizedBox.shrink();
-        }
-
-        final selectedIndex = state.selectedImage >= images.length
-            ? 0
-            : state.selectedImage;
-
-        return Container(
-          padding: EdgeInsets.all(context.wp(4)),
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [
-                context.appTheme.primary.withValues(alpha: .06),
-                context.appTheme.white,
-              ],
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
+    return SizedBox(
+      width: double.infinity,
+      height: context.hp(40),
+      child: ClipRRect(
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(context.radius(40)),
+          bottomRight: Radius.circular(context.radius(40)),
+        ),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: galleryImages.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _openImageGallery,
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: double.infinity,
+                    child: AppCachedImage(
+                      imageUrl: galleryImages[index],
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                );
+              },
             ),
-            borderRadius: BorderRadius.circular(context.radius(24)),
+
+            Positioned.fill(
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        context.appTheme.black.withValues(alpha: 0.52),
+                        context.appTheme.black.withValues(alpha: 0.20),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.32, 0.72],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            if (galleryImages.length > 1)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: context.hp(1.8),
+                child: _DotIndicator(
+                  count: galleryImages.length,
+                  selectedIndex: _currentIndex,
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _ImageNotAvailable(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      height: context.hp(40),
+      decoration: BoxDecoration(
+        color: context.appTheme.white,
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(context.radius(28)),
+          bottomRight: Radius.circular(context.radius(28)),
+        ),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: context.wp(22),
+            height: context.wp(22),
+            decoration: BoxDecoration(
+              color: context.appTheme.primary.withValues(alpha: 0.06),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.image_not_supported_outlined,
+              size: context.sp(44),
+              color: context.appTheme.primary.withValues(alpha: 0.55),
+            ),
           ),
-          child: Column(
-            children: [
-              Stack(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        barrierColor: Colors.black54,
-                        builder: (_) {
-                          final pageController = PageController(
-                            initialPage: selectedIndex,
-                          );
-                          final currentIndex = ValueNotifier<int>(
-                            selectedIndex,
-                          );
+          SizedBox(height: context.hp(1.5)),
+          Text(
+            'Image not available',
+            style: TextStyle(
+              fontSize: context.sp(15),
+              fontWeight: FontWeight.w700,
+              color: context.appTheme.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
 
-                          return Dialog.fullscreen(
-                            backgroundColor: Colors.white,
-                            child: SafeArea(
-                              child: Stack(
-                                children: [
-                                  Column(
-                                    children: [
-                                      Padding(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 16,
-                                          vertical: 12,
-                                        ),
-                                        child: Row(
-                                          mainAxisAlignment:
-                                              MainAxisAlignment.end,
-                                          children: [
-                                            IconButton(
-                                              onPressed: () =>
-                                                  Navigator.pop(context),
-                                              icon: Container(
-                                                decoration: BoxDecoration(
-                                                  color: context.appTheme.error,
-                                                  shape: BoxShape.circle,
-                                                  border: Border.all(
-                                                    color:
-                                                        context.appTheme.border,
-                                                  ),
-                                                ),
-                                                child: Icon(
-                                                  Icons.close,
-                                                  color: context.appTheme.white,
-                                                ),
-                                              ),
-                                            ),
-                                            // const Spacer(),
-                                            // ValueListenableBuilder<int>(
-                                            //   valueListenable: currentIndex,
-                                            //   builder: (_, value, __) {
-                                            //     return Text(
-                                            //       "${value + 1}/${images.length}",
-                                            //       style: const TextStyle(
-                                            //         fontSize: 16,
-                                            //         fontWeight: FontWeight.w600,
-                                            //       ),
-                                            //     );
-                                            //   },
-                                            // ),
-                                          ],
-                                        ),
-                                      ),
+class _DotIndicator extends StatelessWidget {
+  final int count;
+  final int selectedIndex;
 
-                                      Expanded(
-                                        child: PageView.builder(
-                                          controller: pageController,
-                                          itemCount: images.length,
-                                          onPageChanged: (index) {
-                                            currentIndex.value = index;
-                                          },
-                                          itemBuilder: (_, index) {
-                                            return InteractiveViewer(
-                                              child: Center(
-                                                child: Hero(
-                                                  tag: images[index],
-                                                  child: AppCachedImage(
-                                                    imageUrl: images[index],
-                                                    fit: BoxFit.contain,
-                                                  ),
-                                                ),
-                                              ),
-                                            );
-                                          },
-                                        ),
-                                      ),
+  const _DotIndicator({required this.count, required this.selectedIndex});
 
-                                      ValueListenableBuilder<int>(
-                                        valueListenable: currentIndex,
-                                        builder: (_, value, __) {
-                                          return Padding(
-                                            padding: const EdgeInsets.only(
-                                              bottom: 24,
-                                              top: 12,
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment.center,
-                                              children: List.generate(
-                                                images.length,
-                                                (index) {
-                                                  final selected =
-                                                      value == index;
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: List.generate(count, (index) {
+        final isSelected = index == selectedIndex;
 
-                                                  return AnimatedContainer(
-                                                    duration: const Duration(
-                                                      milliseconds: 250,
-                                                    ),
-                                                    margin:
-                                                        const EdgeInsets.symmetric(
-                                                          horizontal: 4,
-                                                        ),
-                                                    width: selected ? 24 : 8,
-                                                    height: 8,
-                                                    decoration: BoxDecoration(
-                                                      color: selected
-                                                          ? context
-                                                                .appTheme
-                                                                .primary
-                                                          : context
-                                                                .appTheme
-                                                                .textSecondary,
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                            20,
-                                                          ),
-                                                    ),
-                                                  );
-                                                },
-                                              ),
-                                            ),
-                                          );
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      );
-                    },
-                    child: Hero(
-                      tag: images[selectedIndex],
-                      child: Container(
-                        height: context.hp(32),
-                        width: double.infinity,
+        return AnimatedContainer(
+          duration: const Duration(milliseconds: 250),
+          curve: Curves.easeOut,
+          margin: EdgeInsets.symmetric(horizontal: context.wp(0.7)),
+          width: isSelected ? context.wp(5.5) : context.wp(1.8),
+          height: context.wp(1.8),
+          decoration: BoxDecoration(
+            color: isSelected
+                ? context.appTheme.white
+                : context.appTheme.white.withValues(alpha: 0.45),
+            borderRadius: BorderRadius.circular(context.radius(30)),
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: context.appTheme.black.withValues(alpha: 0.25),
+                      blurRadius: 5,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
+          ),
+        );
+      }),
+    );
+  }
+}
+
+class _ImageGalleryDialog extends StatefulWidget {
+  final List<String> images;
+  final int initialIndex;
+
+  const _ImageGalleryDialog({required this.images, required this.initialIndex});
+
+  @override
+  State<_ImageGalleryDialog> createState() => _ImageGalleryDialogState();
+}
+
+class _ImageGalleryDialogState extends State<_ImageGalleryDialog> {
+  late final PageController _pageController;
+
+  late int _currentIndex;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _currentIndex = widget.initialIndex;
+
+    _pageController = PageController(initialPage: widget.initialIndex);
+  }
+
+  @override
+  void dispose() {
+    _pageController.dispose();
+    super.dispose();
+  }
+
+  void _selectImage(int index) {
+    _pageController.animateToPage(
+      index,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
+
+    return Dialog(
+      backgroundColor: Colors.transparent,
+      insetPadding: EdgeInsets.zero,
+      child: SizedBox(
+        width: double.infinity,
+        height: MediaQuery.sizeOf(context).height,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            PageView.builder(
+              controller: _pageController,
+              itemCount: widget.images.length,
+              onPageChanged: (index) {
+                setState(() {
+                  _currentIndex = index;
+                });
+              },
+              itemBuilder: (context, index) {
+                return GestureDetector(
+                  onTap: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: double.infinity,
+                    child: AppCachedImage(
+                      imageUrl: widget.images[index],
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+                );
+              },
+            ),
+
+            Positioned(
+              top: MediaQuery.paddingOf(context).top + context.hp(1.2),
+              right: context.wp(4),
+              child: GestureDetector(
+                onTap: () {
+                  Navigator.of(context).pop();
+                },
+                child: Container(
+                  width: context.wp(11),
+                  height: context.wp(11),
+                  decoration: BoxDecoration(
+                    color: context.appTheme.black.withValues(alpha: 0.45),
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: context.appTheme.white.withValues(alpha: 0.25),
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: context.appTheme.black.withValues(alpha: 0.25),
+                        blurRadius: 10,
+                      ),
+                    ],
+                  ),
+                  child: Icon(
+                    Icons.close_rounded,
+                    color: context.appTheme.white,
+                    size: context.sp(22),
+                  ),
+                ),
+              ),
+            ),
+
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: context.hp(28),
+              child: IgnorePointer(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.bottomCenter,
+                      end: Alignment.topCenter,
+                      colors: [
+                        context.appTheme.black.withValues(alpha: 0.85),
+                        context.appTheme.black.withValues(alpha: 0.45),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.45, 1.0],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+
+            if (widget.images.length > 1)
+              Positioned(
+                left: 0,
+                right: 0,
+                bottom: bottomPadding + context.hp(20),
+                child: _DotIndicator(
+                  count: widget.images.length,
+                  selectedIndex: _currentIndex,
+                ),
+              ),
+
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: bottomPadding + context.hp(3),
+              child: SizedBox(
+                height: context.wp(18),
+                child: ListView.separated(
+                  padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
+                  scrollDirection: Axis.horizontal,
+                  itemCount: widget.images.length,
+                  separatorBuilder: (_, __) {
+                    return SizedBox(width: context.wp(2.5));
+                  },
+                  itemBuilder: (context, index) {
+                    final isSelected = index == _currentIndex;
+
+                    return GestureDetector(
+                      onTap: () {
+                        _selectImage(index);
+                      },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 220),
+                        curve: Curves.easeOut,
+                        width: context.wp(17),
+                        height: context.wp(17),
+                        padding: EdgeInsets.all(context.wp(0.7)),
                         decoration: BoxDecoration(
-                          color: context.appTheme.white,
+                          color: context.appTheme.black.withValues(alpha: 0.25),
                           borderRadius: BorderRadius.circular(
-                            context.radius(22),
+                            context.radius(13),
                           ),
+                          border: Border.all(
+                            color: isSelected
+                                ? context.appTheme.white
+                                : context.appTheme.white.withValues(
+                                    alpha: 0.35,
+                                  ),
+                            width: isSelected ? 2 : 1,
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: context.appTheme.black.withValues(
+                                alpha: 0.35,
+                              ),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
                         child: ClipRRect(
                           borderRadius: BorderRadius.circular(
-                            context.radius(22),
+                            context.radius(10),
                           ),
-                          child: InteractiveViewer(
-                            minScale: 1,
-                            maxScale: 4,
-                            boundaryMargin: const EdgeInsets.all(20),
-                            child: AnimatedSwitcher(
-                              duration: const Duration(milliseconds: 350),
-                              transitionBuilder: (child, animation) {
-                                return FadeTransition(
-                                  opacity: animation,
-                                  child: ScaleTransition(
-                                    scale: Tween(
-                                      begin: .95,
-                                      end: 1.0,
-                                    ).animate(animation),
-                                    child: child,
-                                  ),
-                                );
-                              },
-                              child: AppCachedImage(
-                                key: ValueKey(images[selectedIndex]),
-                                imageUrl: images[selectedIndex],
-                                fit: BoxFit.contain,
-                              ),
-                            ),
+                          child: AppCachedImage(
+                            imageUrl: widget.images[index],
+                            fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                    ),
-                  ),
-
-                  // Positioned(
-                  //   top: 12,
-                  //   right: 12,
-                  //   child: Container(
-                  //     padding: EdgeInsets.symmetric(
-                  //       horizontal: context.wp(3),
-                  //       vertical: context.hp(.5),
-                  //     ),
-                  //     decoration: BoxDecoration(
-                  //       color: Colors.black54,
-                  //       borderRadius: BorderRadius.circular(20),
-                  //     ),
-                  //     child: Text(
-                  //       "${selectedIndex + 1}/${images.length}",
-                  //       style: TextStyle(
-                  //         color: Colors.white,
-                  //         fontSize: context.sp(11),
-                  //         fontWeight: FontWeight.w600,
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
-                ],
-              ),
-
-              if (images.length > 1) ...[
-                SizedBox(height: context.hp(2)),
-
-                SizedBox(
-                  height: context.wp(20),
-                  child: ListView.separated(
-                    scrollDirection: Axis.horizontal,
-                    itemCount: images.length,
-                    separatorBuilder: (_, __) =>
-                        SizedBox(width: context.wp(2.5)),
-                    itemBuilder: (_, index) {
-                      final selected = index == selectedIndex;
-
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(context.radius(16)),
-                        onTap: () {
-                          context.read<ProductDetailsBloc>().add(
-                            ProductImageChanged(index: index),
-                          );
-                        },
-                        child: AnimatedScale(
-                          scale: selected ? 1.08 : 1,
-                          duration: const Duration(milliseconds: 200),
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            padding: EdgeInsets.all(
-                              selected ? context.wp(.8) : context.wp(.5),
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(
-                                context.radius(16),
-                              ),
-                              border: Border.all(
-                                color: selected
-                                    ? context.appTheme.primary
-                                    : Colors.grey.shade300,
-                                width: selected ? 2 : 1,
-                              ),
-                              boxShadow: selected
-                                  ? [
-                                      BoxShadow(
-                                        color: context.appTheme.primary
-                                            .withValues(alpha: .25),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 4),
-                                      ),
-                                    ]
-                                  : [],
-                            ),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(
-                                context.radius(12),
-                              ),
-                              child: SizedBox(
-                                width: context.wp(17),
-                                height: context.wp(17),
-                                child: AppCachedImage(
-                                  imageUrl: images[index],
-                                  fit: BoxFit.contain,
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                    );
+                  },
                 ),
-              ],
-            ],
-          ),
-        );
-      },
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

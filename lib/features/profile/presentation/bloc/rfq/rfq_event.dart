@@ -21,6 +21,15 @@ class CategorySelected extends RfqEvent {
   List<Object?> get props => [categoryId];
 }
 
+class SearchRfqCategories extends RfqEvent {
+  final String search;
+
+  const SearchRfqCategories(this.search);
+
+  @override
+  List<Object?> get props => [search];
+}
+
 class SearchRfqProducts extends RfqEvent {
   final String search;
 
@@ -100,4 +109,12 @@ class LoadRfqHistory extends RfqEvent {
 
 class ResetRfqSubmitSuccess extends RfqEvent {
   const ResetRfqSubmitSuccess();
+}
+
+class PickRfqDocument extends RfqEvent {
+  const PickRfqDocument();
+}
+
+class RemoveRfqDocument extends RfqEvent {
+  const RemoveRfqDocument();
 }

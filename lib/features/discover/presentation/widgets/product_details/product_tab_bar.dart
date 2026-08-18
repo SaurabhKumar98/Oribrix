@@ -26,11 +26,11 @@ class ProductTabBar extends StatelessWidget {
           //   icon: Icons.local_shipping_outlined,
           //   count: product?.inventory.length ?? 0,
           // ),
-          (
-            title: "Reviews",
-            icon: Icons.star_outline_rounded,
-            count: product?.reviews.length ?? 0,
-          ),
+          // (
+          //   title: "Reviews",
+          //   icon: Icons.star_outline_rounded,
+          //   count: product?.reviews.length ?? 0,
+          // ),
         ];
 
         return Container(

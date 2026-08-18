@@ -141,7 +141,7 @@ class PaginationModel extends Equatable {
       page: json['page'] ?? 1,
       limit: json['limit'] ?? 10,
       total: json['total'] ?? 0,
-      totalPages: json['totalPages'] ?? 0,
+      totalPages: json['totalPages'] ?? 1,
     );
   }
 

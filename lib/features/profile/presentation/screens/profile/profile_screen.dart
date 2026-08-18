@@ -380,7 +380,7 @@ class _ProfileView extends StatelessWidget {
                               }
 
                               if (menu.title ==
-                                  'GST, billing & payment methods') {
+                                  'GST & Billing') {
                                 context.push(AppRoutes.gstBilling);
                               }
 
@@ -411,8 +411,8 @@ class _ProfileView extends StatelessWidget {
                             menus: state.supportMenus,
                             onTap: (menu) {
                               if (menu.title ==
-                                  'Return / issue / damage claim') {
-                                context.push(AppRoutes.returnClaim);
+                                  'Return History') {
+                                context.push(AppRoutes.returnHistory);
                               }
 
                               if (menu.title == 'Help & support · WhatsApp') {}

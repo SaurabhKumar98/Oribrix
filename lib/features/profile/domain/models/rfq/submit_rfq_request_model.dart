@@ -1,12 +1,16 @@
+import 'package:file_picker/file_picker.dart';
+
 class SubmitRfqRequestModel {
   final String addressId;
   final List<RfqProductRequest> productIds;
   final String notes;
+  final PlatformFile? document;
 
   const SubmitRfqRequestModel({
     required this.addressId,
     required this.productIds,
     required this.notes,
+    this.document,
   });
 
   Map<String, dynamic> toJson() {
@@ -14,6 +18,9 @@ class SubmitRfqRequestModel {
       'addressId': addressId,
       'productIds': productIds.map((product) => product.toJson()).toList(),
       'notes': notes,
+
+      // For logging/debugging only.
+      'document': document?.name,
     };
   }
 }

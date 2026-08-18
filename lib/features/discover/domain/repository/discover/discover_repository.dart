@@ -4,6 +4,5 @@ abstract class DiscoverRepository {
   Future<DiscoverResponseModel> getDiscoverData({
     String? name,
     int page = 1,
-    int limit = 10,
   });
 }

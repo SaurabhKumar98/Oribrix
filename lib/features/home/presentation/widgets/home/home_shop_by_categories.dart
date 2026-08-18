@@ -8,51 +8,87 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
   return Container(
     decoration: BoxDecoration(
       color: context.appTheme.white,
-
-      borderRadius: BorderRadius.circular(context.radius(24)),
-
-      border: Border.all(color: context.appTheme.border),
-    ),
-
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: ClipRRect(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(context.radius(24)),
-            ),
-
-            child: AppCachedImage(imageUrl: category.image),
-          ),
+      borderRadius: BorderRadius.circular(context.radius(22)),
+      boxShadow: [
+        // Soft outer shadow
+        BoxShadow(
+          color: Colors.black.withValues(alpha: 0.10),
+          blurRadius: 20,
+          spreadRadius: 1,
+          offset: const Offset(0, 6),
         ),
 
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.wp(2.5),
-            vertical: context.hp(0.5),
-          ),
-
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-
-            children: [
-              Text(
-                category.name,
-
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-
-                style: TextStyle(
-                  fontSize: context.sp(14),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.textPrimary,
-                ),
-              ),
-            ],
-          ),
+        BoxShadow(
+          color: context.appTheme.shadow,
+          blurRadius: 10,
+          spreadRadius: 0,
+          offset: const Offset(0, 0),
         ),
       ],
+    ),
+    child: ClipRRect(
+      borderRadius: BorderRadius.circular(context.radius(22)),
+      child: SizedBox(
+        width: double.infinity,
+        height: context.hp(19),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            // --------------------------------------------------
+            // CATEGORY IMAGE
+            // --------------------------------------------------
+            AppCachedImage(imageUrl: category.image),
+
+            // --------------------------------------------------
+            // DARK GRADIENT
+            // --------------------------------------------------
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      Colors.transparent,
+                      Colors.black.withValues(alpha: 0.05),
+                      Colors.black.withValues(alpha: 0.72),
+                    ],
+                    stops: const [0.35, 0.55, 1.0],
+                  ),
+                ),
+              ),
+            ),
+
+            // --------------------------------------------------
+            // CATEGORY NAME
+            // --------------------------------------------------
+            Positioned(
+              left: context.wp(3.5),
+              right: context.wp(3.5),
+              bottom: context.hp(1.5),
+              child: Text(
+                category.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontSize: context.sp(16),
+                  height: 1.15,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.2,
+                  color: Colors.white,
+                  shadows: const [
+                    Shadow(
+                      color: Colors.black54,
+                      blurRadius: 5,
+                      offset: Offset(0, 2),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     ),
   );
 }

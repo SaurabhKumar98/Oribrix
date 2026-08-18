@@ -16,6 +16,10 @@ class OrdersState extends Equatable {
 
   final OrderDetailsResponseModel? orderDetails;
 
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
+
   const OrdersState({
     this.isLoading = false,
     this.selectedTab = 0,
@@ -23,6 +27,10 @@ class OrdersState extends Equatable {
     this.oneTapOrders = const [],
     this.errorMessage,
     this.orderDetails,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   OrdersState copyWith({
@@ -33,6 +41,10 @@ class OrdersState extends Equatable {
     String? errorMessage,
     bool clearError = false,
     OrderDetailsResponseModel? orderDetails,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return OrdersState(
       isLoading: isLoading ?? this.isLoading,
@@ -41,6 +53,10 @@ class OrdersState extends Equatable {
       oneTapOrders: oneTapOrders ?? this.oneTapOrders,
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       orderDetails: orderDetails ?? this.orderDetails,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -52,5 +68,9 @@ class OrdersState extends Equatable {
     oneTapOrders,
     errorMessage,
     orderDetails,
+
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

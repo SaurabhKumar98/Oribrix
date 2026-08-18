@@ -88,7 +88,7 @@ class _CartOffersScreenState extends State<CartOffersScreen> {
 
                   if (referralOffer != null) ...[
                     Text(
-                      "Referral Wallet",
+                      "Referral Balance",
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: context.sp(18),

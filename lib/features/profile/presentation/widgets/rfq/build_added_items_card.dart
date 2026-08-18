@@ -42,16 +42,20 @@ Widget buildAddedItemsCard(BuildContext context, RfqState state) {
           child: Row(
             children: [
               Container(
-                height: context.wp(13),
-                width: context.wp(13),
+                height: context.wp(14),
+                width: context.wp(14),
 
                 decoration: BoxDecoration(
                   color: context.appTheme.primary.withValues(alpha: 0.08),
 
                   borderRadius: BorderRadius.circular(context.radius(12)),
+                  border: Border.all(color: context.appTheme.border),
                 ),
 
-                child: AppCachedImage(imageUrl: item.image),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(context.radius(12)),
+                  child: AppCachedImage(imageUrl: item.image),
+                ),
               ),
 
               SizedBox(width: context.wp(3)),

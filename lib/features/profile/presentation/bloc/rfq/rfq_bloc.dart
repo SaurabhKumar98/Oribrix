@@ -1,3 +1,4 @@
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/utils/logger.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_added_item_model.dart';
@@ -21,6 +22,12 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     on<SubmitRfqPressed>(_onSubmitRfq);
     on<ResetRfqSubmitSuccess>(_onResetSubmitSuccess);
     on<LoadRfqHistory>(_onLoadRfqHistory);
+
+    on<PickRfqDocument>(_onPickRfqDocument);
+    on<RemoveRfqDocument>(_onRemoveRfqDocument);
+
+    on<SearchRfqCategories>(_onSearchCategories);
+    on<SearchRfqProducts>(_onSearchProducts);
   }
 
   Future<void> _onLoadCategories(
@@ -123,7 +130,6 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     emit(state.copyWith(needBy: event.value));
   }
 
-
   void _onAddressSelected(AddressSelected event, Emitter<RfqState> emit) {
     emit(state.copyWith(addressId: event.addressId));
   }
@@ -141,27 +147,34 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     try {
       final request = SubmitRfqRequestModel(
         addressId: state.addressId,
+
         productIds: state.addedItems.map((item) {
           return RfqProductRequest(
             productId: item.productId,
             quantity: item.quantity,
           );
         }).toList(),
+
         notes: 'Bulk order quotation request',
+
+        document: state.selectedDocument,
       );
 
       AppLogger.info('RFQ Submit Request: ${request.toJson()}');
 
-      await repository.submitRFQ(SubmitRfqRequestModel: request);
+      await repository.submitRFQ(request: request);
 
       emit(
         state.copyWith(
           loading: false,
           submitSuccess: true,
-          successMessage: "Quotation send Successfully",
+          successMessage: 'Quotation send Successfully',
+          addedItems: [],
         ),
       );
     } catch (e) {
+      AppLogger.error('RFQ Submit Error: $e');
+
       emit(state.copyWith(loading: false, errorMessage: e.toString()));
     }
   }
@@ -214,6 +227,90 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
           rfqHistoryError: 'Unable to load RFQ history',
         ),
       );
+    }
+  }
+
+  Future<void> _onPickRfqDocument(
+    PickRfqDocument event,
+    Emitter<RfqState> emit,
+  ) async {
+    try {
+      final result = await FilePicker.pickFiles(
+        type: FileType.custom,
+        allowedExtensions: ['pdf', 'jpg', 'jpeg', 'png'],
+        withData: false,
+      );
+
+      if (result == null || result.files.isEmpty) {
+        return;
+      }
+
+      emit(state.copyWith(selectedDocument: result.files.first));
+    } catch (e) {
+      AppLogger.error('Document picker error: $e');
+
+      emit(state.copyWith(errorMessage: 'Unable to select document'));
+    }
+  }
+
+  void _onRemoveRfqDocument(RemoveRfqDocument event, Emitter<RfqState> emit) {
+    emit(state.copyWith(clearSelectedDocument: true));
+  }
+
+  Future<void> _onSearchCategories(
+    SearchRfqCategories event,
+    Emitter<RfqState> emit,
+  ) async {
+    final search = event.search.trim();
+
+    if (search.isEmpty) {
+      add(const LoadRfqCategories());
+      return;
+    }
+
+    emit(state.copyWith(categoriesLoading: true));
+
+    try {
+      final response = await repository.getCategories(search: search);
+
+      emit(state.copyWith(categories: response.data, categoriesLoading: false));
+    } catch (e) {
+      AppLogger.error('Category Search Error: $e');
+
+      emit(state.copyWith(categoriesLoading: false));
+    }
+  }
+
+  Future<void> _onSearchProducts(
+    SearchRfqProducts event,
+    Emitter<RfqState> emit,
+  ) async {
+    final categoryId = state.selectedCategoryId;
+
+    if (categoryId.isEmpty) {
+      return;
+    }
+
+    final search = event.search.trim();
+
+    emit(state.copyWith(subCategoriesLoading: true));
+
+    try {
+      final response = await repository.getSubCategories(
+        categoryId: categoryId,
+        search: search.isEmpty ? null : search,
+      );
+
+      emit(
+        state.copyWith(
+          subCategories: response.data,
+          subCategoriesLoading: false,
+        ),
+      );
+    } catch (e) {
+      AppLogger.error('Product Search Error: $e');
+
+      emit(state.copyWith(subCategoriesLoading: false));
     }
   }
 }

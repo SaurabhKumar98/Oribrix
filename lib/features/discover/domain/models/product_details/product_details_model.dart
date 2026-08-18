@@ -24,6 +24,8 @@ class ProductDetailsModel {
   final int cartCount;
   final int itemCount;
 
+  final double itemTotalCount;
+
   final double mrp;
   final double sellingPrice;
 
@@ -34,11 +36,12 @@ class ProductDetailsModel {
   final ProductModel product;
 
   final List<BulkPricingModel> bulkPricing;
-  final List<ProductReviewModel> reviews;
+  // final List<ProductReviewModel> reviews;
 
   const ProductDetailsModel({
     required this.cartCount,
     required this.itemCount,
+    required this.itemTotalCount,
     required this.mrp,
     required this.sellingPrice,
     required this.priceType,
@@ -46,13 +49,14 @@ class ProductDetailsModel {
     required this.rating,
     required this.product,
     this.bulkPricing = const [],
-    this.reviews = const [],
+    // this.reviews = const [],
   });
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
     return ProductDetailsModel(
       cartCount: (json["cartCount"] as num?)?.toInt() ?? 0,
       itemCount: (json["itemCount"] as num?)?.toInt() ?? 0,
+      itemTotalCount: (json["itemTotalAmount"] as num?)?.toDouble() ?? 0,
       mrp: (json["mrp"] as num?)?.toDouble() ?? 0,
       sellingPrice: (json["sellingPrice"] as num?)?.toDouble() ?? 0,
       priceType: json["priceType"] ?? "",
@@ -63,15 +67,16 @@ class ProductDetailsModel {
           .map((e) => BulkPricingModel.fromJson(e))
           .toList(),
 
-      reviews: (json["reviews"] as List<dynamic>? ?? [])
-          .map((e) => ProductReviewModel.fromJson(e))
-          .toList(),
+      // reviews: (json["reviews"] as List<dynamic>? ?? [])
+      //     .map((e) => ProductReviewModel.fromJson(e))
+      //     .toList(),
     );
   }
 
   ProductDetailsModel copyWith({
     int? cartCount,
     int? itemCount,
+    double? itemTotalCount,
     double? mrp,
     double? sellingPrice,
     String? priceType,
@@ -79,11 +84,12 @@ class ProductDetailsModel {
     String? rating,
     ProductModel? product,
     List<BulkPricingModel>? bulkPricing,
-    List<ProductReviewModel>? reviews,
+    // List<ProductReviewModel>? reviews,
   }) {
     return ProductDetailsModel(
       cartCount: cartCount ?? this.cartCount,
       itemCount: itemCount ?? this.itemCount,
+      itemTotalCount: itemTotalCount ?? this.itemTotalCount,
       mrp: mrp ?? this.mrp,
       sellingPrice: sellingPrice ?? this.sellingPrice,
       priceType: priceType ?? this.priceType,
@@ -91,7 +97,7 @@ class ProductDetailsModel {
       rating: rating ?? this.rating,
       product: product ?? this.product,
       bulkPricing: bulkPricing ?? this.bulkPricing,
-      reviews: reviews ?? this.reviews,
+      // reviews: reviews ?? this.reviews,
     );
   }
 }
@@ -183,25 +189,25 @@ class BulkPricingModel {
   }
 }
 
-class ProductReviewModel {
-  final String name;
-  final String rating;
-  final String comment;
-  final String profileImg;
+// class ProductReviewModel {
+//   final String name;
+//   final String rating;
+//   final String comment;
+//   final String profileImg;
 
-  const ProductReviewModel({
-    required this.name,
-    required this.rating,
-    required this.comment,
-    required this.profileImg,
-  });
+//   const ProductReviewModel({
+//     required this.name,
+//     required this.rating,
+//     required this.comment,
+//     required this.profileImg,
+//   });
 
-  factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
-    return ProductReviewModel(
-      name: json["name"] ?? "",
-      rating: json["rating"]?.toString() ?? "",
-      comment: json["comment"] ?? "",
-      profileImg: json["profileImg"] ?? "",
-    );
-  }
-}
+//   factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
+//     return ProductReviewModel(
+//       name: json["name"] ?? "",
+//       rating: json["rating"]?.toString() ?? "",
+//       comment: json["comment"] ?? "",
+//       profileImg: json["profileImg"] ?? "",
+//     );
+//   }
+// }

@@ -4,6 +4,5 @@ abstract class DiscoverRemoteDatasource {
   Future<DiscoverResponseModel> getDiscoverData({
   String? name,
   int page = 1,
-  int limit = 10,
 });
 }

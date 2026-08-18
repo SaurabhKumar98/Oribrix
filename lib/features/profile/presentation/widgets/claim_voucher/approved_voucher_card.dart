@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/core/utils/date_formatter.dart';
 import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
 
 class ApprovedVoucherCard extends StatelessWidget {
@@ -16,7 +18,7 @@ class ApprovedVoucherCard extends StatelessWidget {
         Container(
           decoration: BoxDecoration(
             color: context.appTheme.white,
-            borderRadius: BorderRadius.circular(20),
+            borderRadius: BorderRadius.circular(context.radius(20)),
             boxShadow: [
               BoxShadow(
                 color: context.appTheme.primary.withValues(alpha: .06),
@@ -36,12 +38,11 @@ class ApprovedVoucherCard extends StatelessWidget {
                       height: context.wp(15),
                       decoration: BoxDecoration(
                         color: context.appTheme.primary.withValues(alpha: .1),
-                        borderRadius: BorderRadius.circular(16),
+                        borderRadius: BorderRadius.circular(context.radius(16)),
                       ),
-                      child: Icon(
-                        Icons.local_offer_rounded,
-                        color: context.appTheme.primary,
-                        size: context.sp(28),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(context.radius(16)),
+                        child: AppCachedImage(imageUrl: voucher.img),
                       ),
                     ),
 
@@ -54,13 +55,14 @@ class ApprovedVoucherCard extends StatelessWidget {
                           Text(
                             "Voucher Code",
                             style: TextStyle(
-                              fontSize: context.sp(11),
-                              color: Colors.grey,
+                              fontSize: context.sp(12),
+                              color: context.appTheme.textSecondary,
+                              fontWeight: FontWeight.w500,
                             ),
                           ),
                           SizedBox(height: context.hp(.3)),
                           Text(
-                            voucher.slug,
+                            voucher.uniqueId,
                             style: TextStyle(
                               fontSize: context.sp(18),
                               fontWeight: FontWeight.bold,
@@ -124,7 +126,7 @@ class ApprovedVoucherCard extends StatelessWidget {
                           Text(
                             "Voucher Amount",
                             style: TextStyle(
-                              color: Colors.grey,
+                              color: context.appTheme.textSecondary,
                               fontSize: context.sp(12),
                               fontWeight: FontWeight.w500,
                             ),
@@ -155,7 +157,7 @@ class ApprovedVoucherCard extends StatelessWidget {
                         ),
                         SizedBox(height: context.hp(.1)),
                         Text(
-                          voucher.createdAt,
+                          DateFormatter.formatDate(voucher.createdAt),
                           style: TextStyle(
                             fontWeight: FontWeight.w600,
                             fontSize: context.sp(13),

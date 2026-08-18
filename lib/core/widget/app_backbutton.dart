@@ -49,7 +49,7 @@ class AppBackButton extends StatelessWidget {
           shape: BoxShape.circle,
           boxShadow: [
             BoxShadow(
-              color: context.appTheme.primary.withValues(alpha: 0.3),
+              color: context.appTheme.primary.withValues(alpha: 0.1),
               offset: Offset(0, 0),
               blurRadius: 10,
             ),

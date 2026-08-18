@@ -78,7 +78,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       (e) => e.productId == event.productId,
     );
 
-    if (item.quantity <= 1) return;
+    // if (item.quantity <= 1) return;
 
     emit(state.copyWith(updatingCartItemId: event.productId));
 

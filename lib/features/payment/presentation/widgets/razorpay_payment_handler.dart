@@ -80,6 +80,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
 
     final amountInPaise = (widget.amount * 100).round();
     final userMobile = AppPreferences.getUserMobile();
+    print("User mobile number:$userMobile");
 
     final options = {
       'key': orderData.razorpayKeyId,
@@ -88,7 +89,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
       'description': 'Order Payment',
       'order_id': orderData.razorpayOrderId,
       'currency': 'INR',
-      'prefill': {'contact': userMobile},
+      'prefill': {'contact': userMobile ?? '9876543210'},
       'theme': {'color': '#469CD7'},
     };
 

@@ -28,3 +28,7 @@ class DiscoverSearchChanged extends DiscoverEvent {
   @override
   List<Object?> get props => [query];
 }
+
+class DiscoverLoadMore extends DiscoverEvent {
+  const DiscoverLoadMore();
+}

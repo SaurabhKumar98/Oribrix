@@ -6,8 +6,13 @@ import 'product_item_card.dart';
 
 class ProductsSection extends StatelessWidget {
   final List<OrderItemModel> items;
+  final String orderId;
 
-  const ProductsSection({super.key, required this.items});
+  const ProductsSection({
+    super.key,
+    required this.items,
+    required this.orderId,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +36,9 @@ class ProductsSection extends StatelessWidget {
               ),
             ),
             SizedBox(height: context.hp(2)),
-            ...items.map((e) => ProductItemCard(item: e)).toList(),
+            ...items
+                .map((e) => ProductItemCard(item: e, orderId: orderId))
+                .toList(),
           ],
         ),
       ),

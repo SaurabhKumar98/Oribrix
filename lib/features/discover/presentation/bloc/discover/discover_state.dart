@@ -13,6 +13,10 @@ class DiscoverState extends Equatable {
   final int selectedIndex;
   final String searchQuery;
 
+  final bool hasMore;
+  final bool isPaginationLoading;
+  final int page;
+
   const DiscoverState({
     this.status = DiscoverStatus.initial,
     this.searchStatus = DiscoverSearchStatus.idle,
@@ -20,6 +24,9 @@ class DiscoverState extends Equatable {
     this.categories = const [],
     this.selectedIndex = 0,
     this.searchQuery = '',
+    this.hasMore = true,
+    this.isPaginationLoading = false,
+    this.page = 1,
   });
 
   DiscoverCategoryModel? get selectedCategory {
@@ -37,6 +44,9 @@ class DiscoverState extends Equatable {
     List<DiscoverCategoryModel>? categories,
     int? selectedIndex,
     String? searchQuery,
+    bool? hasMore,
+    bool? isPaginationLoading,
+    int? page,
   }) {
     return DiscoverState(
       status: status ?? this.status,
@@ -45,6 +55,9 @@ class DiscoverState extends Equatable {
       categories: categories ?? this.categories,
       selectedIndex: selectedIndex ?? this.selectedIndex,
       searchQuery: searchQuery ?? this.searchQuery,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
+      page: page ?? this.page,
     );
   }
 
@@ -55,5 +68,9 @@ class DiscoverState extends Equatable {
     searchQuery,
     status,
     errorMessage,
+
+    hasMore,
+    isPaginationLoading,
+    page,
   ];
 }

@@ -1,6 +1,7 @@
+import 'package:dio/dio.dart';
 import 'package:housizy/features/profile/domain/datasource/return_claim/return_claim_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/models/return_claim/return_history_response_model.dart';
 import 'package:housizy/features/profile/domain/models/return_claim/return_claim_order_model.dart';
-import 'package:housizy/features/profile/domain/models/return_claim/return_claim_request_model.dart';
 import 'package:housizy/features/profile/domain/repository/return_claim/return_claim_repository.dart';
 
 class ReturnClaimRepositoryImpl implements ReturnClaimRepository {
@@ -14,7 +15,12 @@ class ReturnClaimRepositoryImpl implements ReturnClaimRepository {
   }
 
   @override
-  Future<void> submitClaim(ReturnClaimRequestModel request) {
-    return datasource.submitClaim(request);
+  Future<void> submitClaim({required String orderId, required FormData data}) {
+    return datasource.submitClaim(orderId: orderId, data: data);
+  }
+
+  @override
+  Future<ReturnHistoryResponseModel> getReturnHistory() {
+    return datasource.getReturnHistory();
   }
 }

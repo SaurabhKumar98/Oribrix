@@ -7,10 +7,6 @@ abstract class ReturnClaimEvent extends Equatable {
   List<Object?> get props => [];
 }
 
-class ReturnClaimInitialLoaded extends ReturnClaimEvent {
-  const ReturnClaimInitialLoaded();
-}
-
 class ClaimTypeChanged extends ReturnClaimEvent {
   final String claimType;
 
@@ -29,6 +25,32 @@ class DescriptionChanged extends ReturnClaimEvent {
   List<Object?> get props => [description];
 }
 
+class ReturnQuantityChanged extends ReturnClaimEvent {
+  final int quantity;
+
+  const ReturnQuantityChanged(this.quantity);
+
+  @override
+  List<Object?> get props => [quantity];
+}
+
+class AddEvidenceImagePressed extends ReturnClaimEvent {
+  const AddEvidenceImagePressed();
+}
+
+class RemoveEvidenceImage extends ReturnClaimEvent {
+  final int index;
+
+  const RemoveEvidenceImage(this.index);
+
+  @override
+  List<Object?> get props => [index];
+}
+
 class SubmitClaimPressed extends ReturnClaimEvent {
   const SubmitClaimPressed();
+}
+
+class ReturnHistoryRequested extends ReturnClaimEvent {
+  const ReturnHistoryRequested();
 }

@@ -109,7 +109,6 @@ import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.da
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_bloc.dart';
-import 'package:housizy/features/profile/presentation/bloc/return_claim/return_claim_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/team_approvals/team_bloc.dart';
 import 'package:housizy/features/setup_account/domain/datasource/setup_account_remote_datasource.dart';
@@ -309,7 +308,7 @@ Future<void> registerAddressPincode() async {
 
 Future<void> registerGstBilling() async {
   sl.registerLazySingleton<GstRemoteDatasource>(
-    () => GstRemoteDatasourceImpl(),
+    () => GstRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<GstRepository>(
@@ -349,12 +348,12 @@ Future<void> registerClaimVoucher() async {
 
 Future<void> registerReturnClaim() async {
   sl.registerLazySingleton<ReturnClaimRemoteDatasource>(
-    () => ReturnClaimRemoteDatasourceImpl(),
+    () => ReturnClaimRemoteDatasourceImpl(sl<ApiClient>()),
   );
+
   sl.registerLazySingleton<ReturnClaimRepository>(
     () => ReturnClaimRepositoryImpl(sl<ReturnClaimRemoteDatasource>()),
   );
-  sl.registerFactory(() => ReturnClaimBloc(sl<ReturnClaimRepository>()));
 }
 
 Future<void> registerLogout() async {

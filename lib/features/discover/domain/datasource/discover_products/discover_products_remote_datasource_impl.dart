@@ -15,11 +15,10 @@ class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<DiscoverSubCategoryResponseModel> getSubCategories({
     required String categoryId,
     int page = 1,
-    int limit = 10,
   }) {
     return apiClient.get(
       url: ApiConstants.getSubCategories,
-      queryParameters: {'categoryId': categoryId, 'page': page, 'limit': limit},
+      queryParameters: {'categoryId': categoryId, 'page': page, 'limit': 10},
       parser: DiscoverSubCategoryResponseModel.fromJson,
     );
   }
@@ -29,7 +28,6 @@ class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource
     String? subCategoryId,
     String? categoryId,
     int page = 1,
-    int limit = 10,
   }) {
 
     return apiClient.get(
@@ -40,7 +38,7 @@ class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource
         if (categoryId != null && categoryId.isNotEmpty)
           'categoryId': categoryId,
         'page': page,
-        'limit': limit,
+        'limit': 10,
       },
       parser: DiscoverProductResponseModel.fromJson,
     );

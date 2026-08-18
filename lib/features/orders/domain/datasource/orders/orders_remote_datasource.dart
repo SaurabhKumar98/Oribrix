@@ -4,7 +4,8 @@ import 'package:housizy/features/orders/domain/models/orders/orders_response_mod
 
 abstract class OrdersRemoteDatasource {
   Future<OrdersResponseModel> getOrders({
-    required String status
+    required String status,
+    int page =1
   });
 
   Future<OrderDetailsResponseModel> getOrderDetails(String orderId);

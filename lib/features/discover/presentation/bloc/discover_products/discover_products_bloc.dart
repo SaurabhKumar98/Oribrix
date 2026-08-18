@@ -11,6 +11,7 @@ class DiscoverProductsBloc
     on<DiscoverSubCategoriesLoaded>(_onSubCategoriesLoaded);
     on<DiscoverProductsLoaded>(_onProductsLoaded);
     on<DiscoverSubCategorySelected>(_onSubCategorySelected);
+    on<DiscoverProductsLoadMore>(_onProductsLoadMore);
   }
 
   Future<void> _onSubCategoriesLoaded(
@@ -22,12 +23,14 @@ class DiscoverProductsBloc
     try {
       final response = await repository.getSubCategories(
         categoryId: event.categoryId,
+        page: 1,
       );
 
       emit(
         state.copyWith(
           loadingSubCategories: false,
           subCategories: response.data.subCategories,
+          errorMessage: null,
         ),
       );
     } catch (e) {
@@ -41,22 +44,45 @@ class DiscoverProductsBloc
     DiscoverProductsLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(state.copyWith(loadingProducts: true, errorMessage: null));
+    emit(
+      state.copyWith(
+        loadingProducts: true,
+        products: [],
+        page: 1,
+        hasMore: true,
+        isPaginationLoading: false,
+        errorMessage: null,
+      ),
+    );
 
     try {
-
       final response = await repository.getProducts(
         categoryId: event.categoryId,
         subCategoryId: event.subCategoryId,
+        page: 1,
       );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
       emit(
         state.copyWith(
           loadingProducts: false,
-          products: response.data.products,
+          products: data.products,
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isPaginationLoading: false,
+          errorMessage: null,
         ),
       );
     } catch (e) {
-      emit(state.copyWith(loadingProducts: false, errorMessage: e.toString()));
+      emit(
+        state.copyWith(
+          loadingProducts: false,
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -72,5 +98,49 @@ class DiscoverProductsBloc
         categoryId: event.categoryId,
       ),
     );
+  }
+
+  Future<void> _onProductsLoadMore(
+    DiscoverProductsLoadMore event,
+    Emitter<DiscoverProductsState> emit,
+  ) async {
+    // Prevent duplicate API calls
+    if (state.isPaginationLoading) {
+      return;
+    }
+
+    // No more pages
+    if (!state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    emit(state.copyWith(isPaginationLoading: true));
+
+    try {
+      final response = await repository.getProducts(
+        categoryId: event.categoryId,
+        subCategoryId: event.subCategoryId,
+        page: nextPage,
+      );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
+      emit(
+        state.copyWith(
+          products: [...state.products, ...data.products],
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
+      );
+    }
   }
 }

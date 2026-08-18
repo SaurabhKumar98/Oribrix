@@ -17,7 +17,9 @@ Widget gstInfoTile(
     decoration: BoxDecoration(
       border: isLast
           ? null
-          : Border(bottom: BorderSide(color: context.appTheme.border)),
+          : Border(
+              bottom: BorderSide(color: context.appTheme.border, width: 0.5),
+            ),
     ),
 
     child: Row(

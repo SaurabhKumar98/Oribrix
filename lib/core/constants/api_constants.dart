@@ -31,10 +31,12 @@ class ApiConstants {
   static const String referAndEarn = "/api/customer/v1/referral";
   //Home
   static const String home = '/api/v1/mobile/home';
+  //Categories
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';
   static const String getProducts = '/api/v1/vendor-product/search';
   static const String getProductDetails = '/api/v1/vendor-product/details';
+  static const String getProductReviews = '/api/v1/vendor-product/reviews';
   //Cart
   static const String updateCart = '/api/v1/cart/item';
   static const String getCart = '/api/v1/cart';
@@ -48,4 +50,8 @@ class ApiConstants {
   //RFQ
   static const String RFQProducts = "/api/rfq/v1/get-products";
   static const String RFQ = "/api/rfq/v1";
+  //GST
+  static const String gst = "/api/customer/v1/billing-details";
+  //Return History
+  static const String returnHistory = "/api/v1/order/returns";
 }

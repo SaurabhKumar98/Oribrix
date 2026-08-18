@@ -56,3 +56,21 @@ class ProductTabChanged extends ProductDetailsEvent {
   @override
   List<Object?> get props => [index];
 }
+
+class ProductReviewsLoaded extends ProductDetailsEvent {
+  final String productId;
+
+  const ProductReviewsLoaded({required this.productId});
+
+  @override
+  List<Object?> get props => [productId];
+}
+
+class ProductReviewsLoadMore extends ProductDetailsEvent {
+  final String productId;
+
+  const ProductReviewsLoadMore({required this.productId});
+
+  @override
+  List<Object?> get props => [productId];
+}

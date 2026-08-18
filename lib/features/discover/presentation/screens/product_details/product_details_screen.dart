@@ -18,12 +18,13 @@ import 'package:housizy/features/discover/presentation/widgets/product_details/b
 import 'package:housizy/features/discover/presentation/widgets/product_details/pricing_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/product_image_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/product_info_section.dart';
-import 'package:housizy/features/discover/presentation/widgets/product_details/reviews_tab_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/specs_tab_section.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final String productId;
+
   const ProductDetailsScreen({super.key, required this.productId});
+
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
@@ -31,84 +32,240 @@ class ProductDetailsScreen extends StatelessWidget {
         sl<ProductDetailsRepository>(),
         context.read<CartCubit>(),
       )..add(ProductDetailsLoaded(productId)),
-      child: const _ProductDetailsView(),
+      child: _ProductDetailsView(productId: productId),
     );
   }
 }
 
-class _ProductDetailsView extends StatelessWidget {
-  const _ProductDetailsView();
+class _ProductDetailsView extends StatefulWidget {
+  final String productId;
+  const _ProductDetailsView({required this.productId});
+
+  @override
+  State<_ProductDetailsView> createState() => _ProductDetailsViewState();
+}
+
+class _ProductDetailsViewState extends State<_ProductDetailsView> {
+  final GlobalKey<AppCartButtonState> cartKey = GlobalKey<AppCartButtonState>();
+
+  final ScrollController _scrollController = ScrollController();
+
+  bool _showSolidAppBar = false;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    final shouldShow = _scrollController.offset > 280;
+
+    if (shouldShow != _showSolidAppBar) {
+      setState(() {
+        _showSolidAppBar = shouldShow;
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final GlobalKey<AppCartButtonState> cartKey =
-        GlobalKey<AppCartButtonState>();
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
         if (state.loading) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
+          return Scaffold(
+            backgroundColor: context.appTheme.background,
+            body: const Center(child: CircularProgressIndicator()),
+          );
+        }
+
+        if (state.product == null) {
+          return Scaffold(
+            backgroundColor: context.appTheme.background,
+            body: SafeArea(
+              child: Center(child: AppLottie(asset: AppLottieAssets.notFound)),
+            ),
           );
         }
 
         return SafeArea(
           top: false,
           child: Scaffold(
-            backgroundColor: context.appTheme.background,
-            bottomNavigationBar: state.product == null
-                ? null
-                : BottomActionBar(cartKey: cartKey),
-            body: Column(
-              children: [
-                SizedBox(height: context.hp(4)),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      AppBackButton(),
-                      InkWell(
-                        onTap: () {
-                          context.push(AppRoutes.cart,extra: true);
-                        },
-                        child: AppCartButton(key: cartKey),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: context.hp(1)),
-                if (state.product == null) ...[
-                  Center(child: AppLottie(asset: AppLottieAssets.notFound)),
-                ] else
-                  Expanded(
-                    child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(4),
-                        vertical: context.hp(1),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const ProductImageSection(),
-                          SizedBox(height: context.hp(2.5)),
-                          const ProductInfoSection(),
-                          SizedBox(height: context.hp(2.5)),
-                          const PricingSection(),
-                          SizedBox(height: context.hp(2)),
-                          const BulkPricingSection(),
-                          SizedBox(height: context.hp(2)),
-                          const SpecsTabSection(),
-                          SizedBox(height: context.hp(2)),
-                          const ReviewsTabSection(),
-                          SizedBox(height: context.hp(12)),
-                        ],
+            backgroundColor: context.appTheme.black,
+
+            bottomNavigationBar: SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.095,
+              child: BottomActionBar(cartKey: cartKey),
+            ),
+
+            body: ClipRRect(
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(context.radius(40)),
+                bottomRight: Radius.circular(context.radius(40)),
+              ),
+
+              child: Container(
+                color: context.appTheme.white,
+                child: Stack(
+                  children: [
+                    CustomScrollView(
+                      controller: _scrollController,
+                      physics: const BouncingScrollPhysics(),
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: ProductImageSection(
+                            thumbnail: state.product?.product.thumbnail ?? '',
+                            images: state.product?.product.images ?? [],
+                          ),
+                        ),
+
+                        SliverPadding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4),
+                          ),
+                          sliver: SliverList(
+                            delegate: SliverChildListDelegate([
+                              SizedBox(height: context.hp(2)),
+
+                              ProductInfoSection(productId: widget.productId),
+
+                              SizedBox(height: context.hp(2)),
+
+                              const PricingSection(),
+
+                              SizedBox(height: context.hp(2)),
+
+                              const BulkPricingSection(),
+
+                              SizedBox(height: context.hp(2)),
+
+                              const SpecsTabSection(),
+
+                              SizedBox(height: context.hp(2)),
+
+                              // const ReviewsTabSection(),
+                              SizedBox(height: context.hp(3)),
+                            ]),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+
+                          width: double.infinity,
+
+                          height:
+                              MediaQuery.paddingOf(context).top + context.hp(7),
+
+                          decoration: BoxDecoration(
+                            color: _showSolidAppBar
+                                ? context.appTheme.white
+                                : Colors.transparent,
+
+                            boxShadow: _showSolidAppBar
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              top: MediaQuery.paddingOf(context).top + 5,
+                              left: context.wp(4),
+                              right: context.wp(5),
+                            ),
+
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                // BACK BUTTON
+                                _FloatingActionButton(
+                                  child: AppBackButton(
+                                    backgroundColor: context.appTheme.white
+                                        .withValues(alpha: 0.38),
+                                  ),
+                                ),
+
+                                // CART BUTTON
+                                InkWell(
+                                  borderRadius: BorderRadius.circular(50),
+                                  onTap: () {
+                                    context.push(AppRoutes.cart, extra: true);
+                                  },
+                                  child: _FloatingActionButton(
+                                    child: AppCartButton(key: cartKey),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                  ],
+                ),
+              ),
             ),
           ),
         );
       },
+    );
+  }
+}
+
+class _FloatingActionButton extends StatelessWidget {
+  final Widget child;
+
+  const _FloatingActionButton({required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: context.wp(11),
+      height: context.wp(11),
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: context.appTheme.white.withValues(alpha: 0.96),
+        shape: BoxShape.circle,
+        border: Border.all(
+          color: context.appTheme.border.withValues(alpha: 0.55),
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.12),
+            blurRadius: 14,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: child,
     );
   }
 }

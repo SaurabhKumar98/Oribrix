@@ -114,6 +114,8 @@ class _CartView extends StatelessWidget {
                               itemBuilder: (context, index) {
                                 return cartItemCard(
                                   context,
+                                  isExpressDelivery:
+                                      state.cart?.isExpressOpted ?? false,
                                   item: items[index],
                                   bloc: context.read<CartBloc>(),
                                 );
