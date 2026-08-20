@@ -18,12 +18,16 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   ) async {
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await homeRepository.getHomeData();
+    try {
+      final result = await homeRepository.getHomeData();
 
-    if (result.success) {
-      emit(state.copyWith(isLoading: false, homeResponse: result));
-    } else {
-      emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      if (result.success) {
+        emit(state.copyWith(isLoading: false, homeResponse: result));
+      } else {
+        emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      }
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
     }
   }
 

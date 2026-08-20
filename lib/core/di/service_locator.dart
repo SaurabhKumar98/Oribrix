@@ -8,6 +8,7 @@ import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.d
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource_impl.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository_impl.dart';
+import 'package:housizy/features/auth/presentation/bloc/forgot_password/forgot_password_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
@@ -176,6 +177,10 @@ Future<void> _registerAuth() async {
   sl.registerFactory(() => SignupBloc(sl<AuthRepository>()));
 
   sl.registerFactory<OtpBloc>(() => OtpBloc(sl<AuthRepository>()));
+
+  sl.registerFactory<ForgotPasswordBloc>(
+    () => ForgotPasswordBloc(sl<AuthRepository>()),
+  );
 }
 
 Future<void> _registerSetupAccount() async {
@@ -374,7 +379,7 @@ Future<void> registerTracking() async {
 
 Future<void> registerDeliveredOrder() async {
   sl.registerLazySingleton<DeliveredOrderRemoteDatasource>(
-    () => DeliveredOrderRemoteDatasourceImpl(),
+    () => DeliveredOrderRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<DeliveredOrderRepository>(

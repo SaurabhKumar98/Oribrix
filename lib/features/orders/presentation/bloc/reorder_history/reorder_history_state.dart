@@ -9,12 +9,20 @@ class ReorderHistoryState extends Equatable {
   final bool isReordering;
   final bool isReorderSuccess;
 
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
+
   const ReorderHistoryState({
     this.orders = const [],
     this.isLoading = false,
     this.errorMessage = '',
     this.isReordering = false,
     this.isReorderSuccess = false,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   ReorderHistoryState copyWith({
@@ -23,6 +31,10 @@ class ReorderHistoryState extends Equatable {
     String? errorMessage,
     bool? isReordering,
     bool? isReorderSuccess,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return ReorderHistoryState(
       orders: orders ?? this.orders,
@@ -30,6 +42,10 @@ class ReorderHistoryState extends Equatable {
       errorMessage: errorMessage ?? this.errorMessage,
       isReordering: isReordering ?? this.isReordering,
       isReorderSuccess: isReorderSuccess ?? this.isReorderSuccess,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -40,5 +56,9 @@ class ReorderHistoryState extends Equatable {
     errorMessage,
     isReordering,
     isReorderSuccess,
+
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

@@ -13,10 +13,12 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
   AddressRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<AddressResponseModel> getAddresses() async {
+  Future<AddressResponseModel> getAddresses({required int page}) async {
     try {
       return apiClient.get<AddressResponseModel>(
         url: ApiConstants.allAddresses,
+        queryParameters: {"page": page, "limit": 10},
+
         parser: (json) => AddressResponseModel.fromJson(json),
       );
     } catch (e) {

@@ -3,7 +3,8 @@ import 'package:housizy/features/orders/domain/models/orders/orders_response_mod
 
 abstract class ReorderHistoryRemoteDatasource {
   Future<OrdersResponseModel> getReorderHistory({
-    required String status
+    required String status,
+    required int page
   });
 
   Future<GeneralModel> reOrder({

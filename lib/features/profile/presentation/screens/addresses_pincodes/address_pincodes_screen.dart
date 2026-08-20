@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
@@ -27,8 +29,46 @@ class AddressPincodesScreen extends StatelessWidget {
   }
 }
 
-class _AddressPincodesView extends StatelessWidget {
+class _AddressPincodesView extends StatefulWidget {
   const _AddressPincodesView();
+
+  @override
+  State<_AddressPincodesView> createState() => _AddressPincodesViewState();
+}
+
+class _AddressPincodesViewState extends State<_AddressPincodesView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<AddressBloc>();
+      final state = bloc.state;
+
+      if (!state.loading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const AddressesLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -114,13 +154,13 @@ class _AddressPincodesView extends StatelessWidget {
                           child: state.addresses.isEmpty
                               ? Center(
                                   child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    mainAxisAlignment: MainAxisAlignment.start,
                                     children: [
-                                      // AppLottie(
-                                      //   asset: AppLottieAssets.notFound,
-                                      //   width: context.wp(55),
-                                      //   height: context.wp(55),
-                                      // ),
+                                      AppLottie(
+                                        asset: AppLottieAssets.notFound,
+                                        width: context.wp(55),
+                                        height: context.wp(55),
+                                      ),
                                       SizedBox(height: context.hp(2)),
 
                                       Text(
@@ -146,6 +186,7 @@ class _AddressPincodesView extends StatelessWidget {
                                   ),
                                 )
                               : ListView.builder(
+                                  controller: _scrollController,
                                   itemCount: state.addresses.length,
                                   itemBuilder: (context, index) {
                                     final address = state.addresses[index];
@@ -213,45 +254,6 @@ class _AddressPincodesView extends StatelessWidget {
                                   },
                                 ),
                         ),
-
-                        // Padding(
-                        //   padding: EdgeInsets.all(context.wp(4)),
-                        //   child: SizedBox(
-                        //     width: double.infinity,
-                        //     height: context.hp(7),
-                        //     child: ElevatedButton(
-                        //       style: ElevatedButton.styleFrom(
-                        //         backgroundColor: context.appTheme.primary,
-                        //         elevation: 0,
-                        //         shape: RoundedRectangleBorder(
-                        //           borderRadius: BorderRadius.circular(
-                        //             context.radius(40),
-                        //           ),
-                        //         ),
-                        //       ),
-
-                        //       child: Row(
-                        //         mainAxisAlignment: MainAxisAlignment.center,
-                        //         children: [
-                        //           Icon(
-                        //             Icons.add,
-                        //             color: context.appTheme.white,
-                        //             size: context.sp(22),
-                        //           ),
-                        //           SizedBox(width: context.wp(2)),
-                        //           Text(
-                        //             'Add new address',
-                        //             style: TextStyle(
-                        //               fontSize: context.sp(18),
-                        //               fontWeight: FontWeight.w700,
-                        //               color: context.appTheme.white,
-                        //             ),
-                        //           ),
-                        //         ],
-                        //       ),
-                        //     ),
-                        //   ),
-                        // ),
                       ],
                     ),
                   ),

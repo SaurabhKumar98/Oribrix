@@ -3,7 +3,7 @@ import 'package:housizy/features/profile/domain/models/addresses_pincodes/addres
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 abstract class AddressRepository {
-  Future<AddressResponseModel> getAddresses();
+  Future<AddressResponseModel> getAddresses({required int page});
 
   Future<List<SiteNameModel>> getSiteNames();
 

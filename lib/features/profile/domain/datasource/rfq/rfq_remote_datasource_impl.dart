@@ -61,9 +61,10 @@ class RfqRemoteDatasourceImpl implements RfqRemoteDatasource {
   }
 
   @override
-  Future<RfqHistoryResponseModel> getRFQHistory() {
+  Future<RfqHistoryResponseModel> getRFQHistory({required int page}) {
     return apiClient.get(
       url: ApiConstants.RFQ,
+      queryParameters: {"page": page, "limit": 5},
       parser: RfqHistoryResponseModel.fromJson,
     );
   }

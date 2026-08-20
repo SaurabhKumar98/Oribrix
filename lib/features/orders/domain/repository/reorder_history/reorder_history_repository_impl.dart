@@ -9,8 +9,9 @@ class ReorderHistoryRepositoryImpl implements ReorderHistoryRepository {
   @override
   Future<OrdersResponseModel> getReorderHistory({
     required String status,
+    required int page,
   }) async {
-    return await remoteDatasource.getReorderHistory(status: status);
+    return await remoteDatasource.getReorderHistory(status: status, page: page);
   }
 
   @override

@@ -21,13 +21,15 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     on<AddressSelected>(_onAddressSelected);
     on<SubmitRfqPressed>(_onSubmitRfq);
     on<ResetRfqSubmitSuccess>(_onResetSubmitSuccess);
-    on<LoadRfqHistory>(_onLoadRfqHistory);
 
     on<PickRfqDocument>(_onPickRfqDocument);
     on<RemoveRfqDocument>(_onRemoveRfqDocument);
 
     on<SearchRfqCategories>(_onSearchCategories);
     on<SearchRfqProducts>(_onSearchProducts);
+
+    on<LoadRfqHistory>(_onLoadRfqHistory);
+    on<RfqHistoryLoadMore>(_onLoadMore);
   }
 
   Future<void> _onLoadCategories(
@@ -190,44 +192,76 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     LoadRfqHistory event,
     Emitter<RfqState> emit,
   ) async {
-    emit(state.copyWith(rfqHistoryLoading: true, rfqHistoryError: ''));
+    await _loadHistory(emit, page: 1, isInitialLoad: true);
+  }
 
+  Future<void> _loadHistory(
+    Emitter<RfqState> emit, {
+    required int page,
+    required bool isInitialLoad,
+  }) async {
     try {
-      AppLogger.info(
-        'Loading RFQ History | '
-        'page=${event.page} | '
-        'limit=${event.limit}',
-      );
+      if (isInitialLoad) {
+        emit(state.copyWith(rfqHistoryLoading: true, rfqHistoryError: ''));
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, rfqHistoryError: ''));
+      }
 
-      final response = await repository.getRFQHistory();
+      final response = await repository.getRFQHistory(page: page);
 
-      AppLogger.info(
-        'RFQ History Loaded | '
-        'count=${response.rfqs.length} | '
-        'total=${response.pagination.total}',
-      );
+      final newData = response.rfqs;
 
-      emit(
-        state.copyWith(
-          rfqHistory: response.rfqs,
-          rfqHistoryLoading: false,
-          rfqHistoryError: '',
-          rfqHistoryPage: response.pagination.page,
-          rfqHistoryLimit: response.pagination.limit,
-          rfqHistoryTotal: response.pagination.total,
-          rfqHistoryTotalPages: response.pagination.totalPages,
-        ),
-      );
+      final pagination = response.pagination;
+
+      final bool hasMore = pagination.page < pagination.totalPages;
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            rfqHistoryLoading: false,
+            rfqHistory: newData,
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            rfqHistoryError: '',
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            rfqHistoryLoading: false,
+
+            rfqHistory: [...state.rfqHistory, ...newData],
+
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            errorMessage: '',
+          ),
+        );
+      }
     } catch (e) {
-      AppLogger.error('RFQ History Error: $e');
-
       emit(
         state.copyWith(
           rfqHistoryLoading: false,
-          rfqHistoryError: 'Unable to load RFQ history',
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
         ),
       );
     }
+  }
+
+  Future<void> _onLoadMore(
+    RfqHistoryLoadMore event,
+    Emitter<RfqState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    await _loadHistory(emit, page: nextPage, isInitialLoad: false);
   }
 
   Future<void> _onPickRfqDocument(

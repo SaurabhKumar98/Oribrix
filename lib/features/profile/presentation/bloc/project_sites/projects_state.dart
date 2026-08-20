@@ -7,26 +7,27 @@ class ProjectsState extends Equatable {
 
   final List<ProjectSiteModel> projects;
 
-  final ProjectsPaginationModel pagination;
-
   final ProjectSiteModel? selectedProject;
 
   final String? successMessage;
   final String? errorMessage;
 
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
+
   const ProjectsState({
     this.isLoading = false,
     this.isSubmitting = false,
     this.projects = const [],
-    this.pagination = const ProjectsPaginationModel(
-      page: 1,
-      limit: 10,
-      total: 0,
-      totalPages: 0,
-    ),
+
     this.selectedProject,
     this.successMessage,
     this.errorMessage,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   ProjectsState copyWith({
@@ -39,12 +40,16 @@ class ProjectsState extends Equatable {
     String? errorMessage,
     bool clearSelectedProject = false,
     bool clearMessage = false,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return ProjectsState(
       isLoading: isLoading ?? this.isLoading,
       isSubmitting: isSubmitting ?? this.isSubmitting,
       projects: projects ?? this.projects,
-      pagination: pagination ?? this.pagination,
+
       selectedProject: clearSelectedProject
           ? null
           : selectedProject ?? this.selectedProject,
@@ -52,6 +57,10 @@ class ProjectsState extends Equatable {
           ? null
           : successMessage ?? this.successMessage,
       errorMessage: clearMessage ? null : errorMessage ?? this.errorMessage,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -60,9 +69,12 @@ class ProjectsState extends Equatable {
     isLoading,
     isSubmitting,
     projects,
-    pagination,
     selectedProject,
     successMessage,
     errorMessage,
+
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

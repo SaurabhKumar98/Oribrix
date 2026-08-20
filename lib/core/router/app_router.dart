@@ -3,9 +3,11 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/navigator_key.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/features/auth/presentation/bloc/forgot_password/forgot_password_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
+import 'package:housizy/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/login_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/otp_screen.dart';
 import 'package:housizy/features/auth/presentation/screens/signup_screen.dart';
@@ -76,6 +78,17 @@ class AppRouter {
           return BlocProvider(
             create: (_) => sl<LoginBloc>(),
             child: const LoginScreen(),
+          );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.forgotPassword,
+        name: AppRoutes.forgotPasswordName,
+        builder: (context, state) {
+          return BlocProvider(
+            create: (_) => sl<ForgotPasswordBloc>(),
+            child: const ForgotPasswordScreen(),
           );
         },
       ),

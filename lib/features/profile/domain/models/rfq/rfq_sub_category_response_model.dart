@@ -50,6 +50,9 @@ class RFQSubCategory extends Equatable {
   final String thumbnail;
   final double mrp;
   final double sellingPrice;
+  final String subCategory;
+  final String brand;
+  final String description;
 
   const RFQSubCategory({
     required this.id,
@@ -58,6 +61,9 @@ class RFQSubCategory extends Equatable {
     required this.thumbnail,
     required this.mrp,
     required this.sellingPrice,
+    required this.subCategory,
+    required this.brand,
+    required this.description,
   });
 
   factory RFQSubCategory.fromJson(Map<String, dynamic> json) {
@@ -68,6 +74,9 @@ class RFQSubCategory extends Equatable {
       thumbnail: json['thumbnail'] ?? '',
       mrp: (json['mrp'] as num?)?.toDouble() ?? 0.0,
       sellingPrice: (json['sellingPrice'] as num?)?.toDouble() ?? 0.0,
+      subCategory: json['subCategory'] ?? '',
+      brand: json['brand'] ?? '',
+      description: json['description'] ?? '',
     );
   }
 
@@ -79,11 +88,24 @@ class RFQSubCategory extends Equatable {
       'thumbnail': thumbnail,
       'mrp': mrp,
       'sellingPrice': sellingPrice,
+      'subCategory': subCategory,
+      'brand': brand,
+      'description': description,
     };
   }
 
   @override
-  List<Object?> get props => [id, name, unit, thumbnail, mrp, sellingPrice];
+  List<Object?> get props => [
+    id,
+    name,
+    unit,
+    thumbnail,
+    mrp,
+    sellingPrice,
+    subCategory,
+    brand,
+    description,
+  ];
 }
 
 class RFQPaginationModel extends Equatable {

@@ -8,29 +8,9 @@ class ReorderHistoryBloc
   final ReorderHistoryRepository repository;
 
   ReorderHistoryBloc(this.repository) : super(const ReorderHistoryState()) {
-    on<LoadReorderHistory>(_onLoadHistory);
+    on<LoadReorderHistory>(_onInitialLoaded);
     on<ReOrder>(_onReOrder);
-  }
-
-  Future<void> _onLoadHistory(
-    LoadReorderHistory event,
-    Emitter<ReorderHistoryState> emit,
-  ) async {
-    emit(state.copyWith(isLoading: true, errorMessage: ''));
-
-    try {
-      final response = await repository.getReorderHistory(status: 'Delivered');
-
-      emit(
-        state.copyWith(
-          orders: response.data.orders,
-          isLoading: false,
-          errorMessage: '',
-        ),
-      );
-    } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
-    }
+    on<ReOrdersLoadMore>(_onLoadMore);
   }
 
   Future<void> _onReOrder(
@@ -52,5 +32,84 @@ class ReorderHistoryBloc
     } catch (e) {
       emit(state.copyWith(isReordering: false, errorMessage: e.toString()));
     }
+  }
+
+  Future<void> _onInitialLoaded(
+    LoadReorderHistory event,
+    Emitter<ReorderHistoryState> emit,
+  ) async {
+    await _loadReOrders(emit, page: 1, isInitialLoad: true);
+  }
+
+  Future<void> _loadReOrders(
+    Emitter<ReorderHistoryState> emit, {
+    required int page,
+    required bool isInitialLoad,
+  }) async {
+    try {
+      if (isInitialLoad) {
+        emit(state.copyWith(isLoading: true, errorMessage: ''));
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, errorMessage: ''));
+      }
+
+      final response = await repository.getReorderHistory(
+        status: 'Delivered',
+        page: page,
+      );
+
+      final newOrders = response.data.orders;
+
+      final pagination = response.data.pagination;
+
+      final bool hasMore = pagination.page < pagination.totalPages;
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            orders: newOrders,
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            errorMessage: '',
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+
+            orders: [...state.orders, ...newOrders],
+
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            errorMessage: '',
+          ),
+        );
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isLoading: false,
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onLoadMore(
+    ReOrdersLoadMore event,
+    Emitter<ReorderHistoryState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    await _loadReOrders(emit, page: nextPage, isInitialLoad: false);
   }
 }

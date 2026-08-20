@@ -147,7 +147,7 @@ class _LoginViewState extends State<_LoginView> {
                                 fontSize: context.sp(13),
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
-                                color: context.appTheme.hintText,
+                                color: context.appTheme.textPrimary,
                               ),
                             ),
                           ),
@@ -207,7 +207,7 @@ class _LoginViewState extends State<_LoginView> {
                                   fontSize: context.sp(13),
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,
-                                  color: context.appTheme.hintText,
+                                  color: context.appTheme.textPrimary,
                                 ),
                               ),
                             ),
@@ -262,7 +262,9 @@ class _LoginViewState extends State<_LoginView> {
                         alignment: Alignment.centerRight,
 
                         child: GestureDetector(
-                          onTap: () {},
+                          onTap: () {
+                            context.push(AppRoutes.forgotPassword);
+                          },
 
                           child: Text(
                             'Forgot Password?',
@@ -338,7 +340,9 @@ class _LoginViewState extends State<_LoginView> {
                             boxShadow: [
                               BoxShadow(
                                 offset: const Offset(0, 4),
-                                color: context.appTheme.primary.withValues(alpha: 0.2),
+                                color: context.appTheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                                 blurRadius: 10,
                               ),
                             ],
@@ -428,24 +432,15 @@ class _LoginViewState extends State<_LoginView> {
               Expanded(
                 child: TextField(
                   obscureText: uiState.obscurePassword,
-
                   cursorColor: context.appTheme.primary,
-
                   style: TextStyle(
                     fontSize: context.sp(16),
                     fontWeight: FontWeight.w500,
                     color: context.appTheme.textPrimary,
                   ),
-
                   decoration: InputDecoration(
                     hintText: 'Enter your password',
-
-                    hintStyle: TextStyle(
-                      fontSize: context.sp(15),
-                      fontWeight: FontWeight.w500,
-                      color: context.appTheme.hintText,
-                    ),
-
+                    hintStyle: TextStyle(color: context.appTheme.hintText),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,

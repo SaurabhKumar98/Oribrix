@@ -25,8 +25,46 @@ class ProjectsAndSitesScreen extends StatelessWidget {
   }
 }
 
-class _ProjectsAndSitesView extends StatelessWidget {
+class _ProjectsAndSitesView extends StatefulWidget {
   const _ProjectsAndSitesView();
+
+  @override
+  State<_ProjectsAndSitesView> createState() => _ProjectsAndSitesViewState();
+}
+
+class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<ProjectsBloc>();
+      final state = bloc.state;
+
+      if (!state.isLoading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const ProjectsAndSitesLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,15 +102,35 @@ class _ProjectsAndSitesView extends StatelessWidget {
                           );
                         },
                         child: ListView.separated(
+                          controller: _scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: EdgeInsets.symmetric(
                             horizontal: context.wp(4),
                             vertical: context.hp(2),
                           ),
-                          itemCount: state.projects.length,
+                          itemCount:
+                              state.projects.length +
+                              (state.isPaginationLoading ? 1 : 0),
                           separatorBuilder: (_, __) =>
                               SizedBox(height: context.hp(1.5)),
                           itemBuilder: (_, index) {
+                            if (index == state.projects.length) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: context.hp(2),
+                                ),
+                                child: Center(
+                                  child: SizedBox(
+                                    height: context.wp(6),
+                                    width: context.wp(6),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: context.appTheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
                             final project = state.projects[index];
 
                             return projectCard(context, project: project);

@@ -8,35 +8,92 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
   final ProjectsRepository repository;
 
   ProjectsBloc(this.repository) : super(const ProjectsState()) {
-    on<ProjectsLoaded>(_loadProjects);
-    on<RefreshProjects>(_loadProjects);
+    on<ProjectsLoaded>(_onInitialLoaded);
+    on<RefreshProjects>(_onInitialLoaded);
 
     on<AddProjectSite>(_addProjectSite);
     on<UpdateProjectSite>(_updateProjectSite);
     on<DeleteProjectSite>(_deleteProjectSite);
 
     on<ClearProjectMessage>(_clearMessage);
+
+    on<ProjectsAndSitesLoadMore>(_onLoadMore);
   }
 
-  Future<void> _loadProjects(
+  Future<void> _onInitialLoaded(
     ProjectsEvent event,
     Emitter<ProjectsState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true, clearMessage: true));
+    await _loadProjects(emit, page: 1, isInitialLoad: true);
+  }
 
+  Future<void> _loadProjects(
+    Emitter<ProjectsState> emit, {
+    required int page,
+    required bool isInitialLoad,
+  }) async {
     try {
-      final response = await repository.getProjects();
+      if (isInitialLoad) {
+        emit(state.copyWith(isLoading: true, clearMessage: true));
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, clearMessage: true));
+      }
 
+      final response = await repository.getProjects(page: page);
+
+      final newData = response.data.sites;
+
+      final pagination = response.data.pagination;
+
+      final bool hasMore = pagination.page < pagination.totalPages;
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            projects: newData,
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearMessage: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+
+            projects: [...state.projects, ...newData],
+
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearMessage: true,
+          ),
+        );
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          projects: response.data.sites,
-          pagination: response.data.pagination,
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
         ),
       );
-    } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
     }
+  }
+
+  Future<void> _onLoadMore(
+    ProjectsAndSitesLoadMore event,
+    Emitter<ProjectsState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    await _loadProjects(emit, page: nextPage, isInitialLoad: false);
   }
 
   Future<void> _addProjectSite(
@@ -53,16 +110,9 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
         members: event.members,
       );
 
-      final response = await repository.getProjects();
+      await _loadProjects(emit, page: 1, isInitialLoad: true);
 
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          projects: response.data.sites,
-          pagination: response.data.pagination,
-          successMessage: message,
-        ),
-      );
+      emit(state.copyWith(isSubmitting: false, successMessage: message));
     } catch (e) {
       emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
@@ -83,16 +133,9 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
         members: event.members,
       );
 
-      final response = await repository.getProjects();
+      await _loadProjects(emit, page: 1, isInitialLoad: true);
 
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          projects: response.data.sites,
-          pagination: response.data.pagination,
-          successMessage: message,
-        ),
-      );
+      emit(state.copyWith(isSubmitting: false, successMessage: message));
     } catch (e) {
       emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }
@@ -107,16 +150,9 @@ class ProjectsBloc extends Bloc<ProjectsEvent, ProjectsState> {
     try {
       final message = await repository.deleteProjectSite(event.siteId);
 
-      final response = await repository.getProjects();
+      await _loadProjects(emit, page: 1, isInitialLoad: true);
 
-      emit(
-        state.copyWith(
-          isSubmitting: false,
-          projects: response.data.sites,
-          pagination: response.data.pagination,
-          successMessage: message,
-        ),
-      );
+      emit(state.copyWith(isSubmitting: false, successMessage: message));
     } catch (e) {
       emit(state.copyWith(isSubmitting: false, errorMessage: e.toString()));
     }

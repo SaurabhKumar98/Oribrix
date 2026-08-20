@@ -5,9 +5,8 @@ import 'package:housizy/features/auth/domain/models/login/login_with_otp_request
 import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/send_login_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-
-import 'login_event.dart';
-import 'login_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final AuthRepository authRepository;

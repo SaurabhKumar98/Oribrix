@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/orders/presentation/widgets/delivered/download_invoice_button.dart';
 
 Widget invoiceCard(
   BuildContext context, {
   required String title,
   required String subtitle,
+  required String link,
 }) {
   return Container(
     padding: EdgeInsets.all(context.wp(4)),
@@ -58,19 +60,7 @@ Widget invoiceCard(
           ),
         ),
 
-        Container(
-          width: context.wp(12),
-          height: context.wp(12),
-          decoration: BoxDecoration(
-            color: context.appTheme.primary,
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.download_rounded,
-            color: context.appTheme.white,
-            size: context.sp(22),
-          ),
-        ),
+        DownloadInvoiceButton(link: link, orderId: subtitle),
       ],
     ),
   );

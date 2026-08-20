@@ -161,3 +161,7 @@ class DeleteAddress extends AddressEvent {
   @override
   List<Object?> get props => [addressId];
 }
+
+class AddressesLoadMore extends AddressEvent {
+  const AddressesLoadMore();
+}

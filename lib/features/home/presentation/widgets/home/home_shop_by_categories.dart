@@ -10,9 +10,8 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
       color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(22)),
       boxShadow: [
-        // Soft outer shadow
         BoxShadow(
-          color: Colors.black.withValues(alpha: 0.10),
+          color: context.appTheme.black.withValues(alpha: 0.10),
           blurRadius: 20,
           spreadRadius: 1,
           offset: const Offset(0, 6),
@@ -34,14 +33,8 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
         child: Stack(
           fit: StackFit.expand,
           children: [
-            // --------------------------------------------------
-            // CATEGORY IMAGE
-            // --------------------------------------------------
             AppCachedImage(imageUrl: category.image),
 
-            // --------------------------------------------------
-            // DARK GRADIENT
-            // --------------------------------------------------
             Positioned.fill(
               child: DecoratedBox(
                 decoration: BoxDecoration(

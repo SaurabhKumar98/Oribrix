@@ -8,8 +8,8 @@ class ProjectsRepositoryImpl implements ProjectsRepository {
   ProjectsRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<ProjectSiteResponseModel> getProjects({int page = 1, int limit = 10}) {
-    return remoteDatasource.getProjects(page: page, limit: limit);
+  Future<ProjectSiteResponseModel> getProjects({required int page}) {
+    return remoteDatasource.getProjects(page: page);
   }
 
   @override

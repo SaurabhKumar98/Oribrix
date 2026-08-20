@@ -33,10 +33,9 @@ class RfqState extends Equatable {
   final bool rfqHistoryLoading;
   final String rfqHistoryError;
 
-  final int rfqHistoryPage;
-  final int rfqHistoryLimit;
-  final int rfqHistoryTotal;
-  final int rfqHistoryTotalPages;
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
 
   const RfqState({
     this.categories = const [],
@@ -60,10 +59,10 @@ class RfqState extends Equatable {
     this.rfqHistory = const [],
     this.rfqHistoryLoading = false,
     this.rfqHistoryError = '',
-    this.rfqHistoryPage = 1,
-    this.rfqHistoryLimit = 10,
-    this.rfqHistoryTotal = 0,
-    this.rfqHistoryTotalPages = 0,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   RfqState copyWith({
@@ -90,10 +89,10 @@ class RfqState extends Equatable {
     List<RfqHistory>? rfqHistory,
     bool? rfqHistoryLoading,
     String? rfqHistoryError,
-    int? rfqHistoryPage,
-    int? rfqHistoryLimit,
-    int? rfqHistoryTotal,
-    int? rfqHistoryTotalPages,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return RfqState(
       categories: categories ?? this.categories,
@@ -124,13 +123,9 @@ class RfqState extends Equatable {
 
       rfqHistoryError: rfqHistoryError ?? this.rfqHistoryError,
 
-      rfqHistoryPage: rfqHistoryPage ?? this.rfqHistoryPage,
-
-      rfqHistoryLimit: rfqHistoryLimit ?? this.rfqHistoryLimit,
-
-      rfqHistoryTotal: rfqHistoryTotal ?? this.rfqHistoryTotal,
-
-      rfqHistoryTotalPages: rfqHistoryTotalPages ?? this.rfqHistoryTotalPages,
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -157,9 +152,9 @@ class RfqState extends Equatable {
     rfqHistory,
     rfqHistoryLoading,
     rfqHistoryError,
-    rfqHistoryPage,
-    rfqHistoryLimit,
-    rfqHistoryTotal,
-    rfqHistoryTotalPages,
+
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

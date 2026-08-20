@@ -1,5 +1,7 @@
 import 'dart:io';
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
+import 'package:housizy/features/auth/domain/models/forgot_password/forgot_password_otp_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
@@ -73,5 +75,26 @@ class AuthRepositoryImpl implements AuthRepository {
         fcmToken: fcmToken,
       ),
     );
+  }
+
+  @override
+  Future<GeneralModel> sendForgotPasswordOtp({required String identifier}) {
+    return remoteDatasource.sendForgotPasswordOtp(identifier: identifier);
+  }
+
+  @override
+  Future<ForgotPasswordOTPResponseModel> verifyForgotPasswordOtp({
+    required String identifier,
+    required String otp,
+  }) {
+    return remoteDatasource.verifyForgotPasswordOtp(
+      identifier: identifier,
+      otp: otp,
+    );
+  }
+
+  @override
+  Future<GeneralModel> updateNewPassword({required dynamic body}) {
+    return remoteDatasource.updateNewPassword(body: body);
   }
 }

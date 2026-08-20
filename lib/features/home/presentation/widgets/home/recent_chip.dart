@@ -12,7 +12,7 @@ Widget recentChip(BuildContext context, String title) {
     decoration: BoxDecoration(
       color: context.appTheme.white,
 
-      borderRadius: BorderRadius.circular(context.radius(40)),
+      borderRadius: BorderRadius.circular(context.radius(20)),
 
       border: Border.all(color: context.appTheme.border),
     ),

@@ -11,14 +11,11 @@ class ProjectsRemoteDatasourceImpl extends BaseRemoteDatasource
   ProjectsRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<ProjectSiteResponseModel> getProjects({
-    int page = 1,
-    int limit = 10,
-  }) async {
+  Future<ProjectSiteResponseModel> getProjects({required int page}) async {
     try {
       return apiClient.get(
         url: ApiConstants.projectsAndSites,
-        queryParameters: {"page": page, "limit": limit},
+        queryParameters: {"page": page, "limit": 10},
         parser: (json) => ProjectSiteResponseModel.fromJson(json),
       );
     } catch (e) {

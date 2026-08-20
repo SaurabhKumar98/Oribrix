@@ -8,10 +8,7 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
   return InkWell(
     onTap: () {
-      context.push(
-        AppRoutes.orderTracking,
-        extra: order?.orderId ?? "HZ-88421",
-      );
+      context.push(AppRoutes.orderDetails, extra: order?.id ?? "HZ-88421");
     },
     child: Container(
       width: double.infinity,
@@ -63,7 +60,7 @@ Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
             ),
           ),
 
-          SizedBox(width: context.wp(3.8)),
+          SizedBox(width: context.wp(3)),
 
           Expanded(
             child: Column(
@@ -116,38 +113,40 @@ Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
                   ),
                 ),
 
-                // SizedBox(height: context.hp(0.8)),
-                // Row(
-                //   children: [
-                //     Container(
-                //       width: 6,
-                //       height: 6,
+                if ((order?.driverName ?? '').trim().isNotEmpty) ...[
+                  SizedBox(height: context.hp(0.8)),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
 
-                //       decoration: BoxDecoration(
-                //         color: context.appTheme.success,
-                //         shape: BoxShape.circle,
-                //       ),
-                //     ),
+                        decoration: BoxDecoration(
+                          color: context.appTheme.success,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
 
-                //     SizedBox(width: context.wp(1.5)),
+                      SizedBox(width: context.wp(2)),
 
-                //     Expanded(
-                //       child: Text(
-                //         order?.driverName ?? "Ravi K. driving",
+                      Expanded(
+                        child: Text(
+                          order?.driverName ?? "Not Found",
 
-                //         maxLines: 1,
+                          maxLines: 1,
 
-                //         overflow: TextOverflow.ellipsis,
+                          overflow: TextOverflow.ellipsis,
 
-                //         style: TextStyle(
-                //           fontSize: context.sp(13.2),
-                //           fontWeight: FontWeight.w500,
-                //           color: context.appTheme.textSecondary,
-                //         ),
-                //       ),
-                //     ),
-                //   ],
-                // ),
+                          style: TextStyle(
+                            fontSize: context.sp(12),
+                            fontWeight: FontWeight.bold,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),

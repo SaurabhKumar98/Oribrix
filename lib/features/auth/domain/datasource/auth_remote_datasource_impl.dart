@@ -1,8 +1,10 @@
 import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
+import 'package:housizy/features/auth/domain/models/forgot_password/forgot_password_otp_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
@@ -85,6 +87,36 @@ class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
       url: ApiConstants.verifyOtp,
       data: request.toJson(),
       parser: VerifyOtpResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<GeneralModel> sendForgotPasswordOtp({required String identifier}) {
+    return apiClient.post(
+      url: ApiConstants.forgotPasswordSendOtp,
+      data: {"identifier": identifier},
+      parser: GeneralModel.fromJson,
+    );
+  }
+
+  @override
+  Future<ForgotPasswordOTPResponseModel> verifyForgotPasswordOtp({
+    required String identifier,
+    required String otp,
+  }) {
+    return apiClient.post(
+      url: ApiConstants.forgotPasswordVerifyOtp,
+      data: {"identifier": identifier, "otp": otp},
+      parser: ForgotPasswordOTPResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<GeneralModel> updateNewPassword({required dynamic body}) {
+    return apiClient.patch(
+      url: ApiConstants.updatePassword,
+      data: body,
+      parser: GeneralModel.fromJson,
     );
   }
 }

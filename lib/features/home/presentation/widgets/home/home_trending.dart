@@ -30,7 +30,7 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
           borderRadius: BorderRadius.circular(context.radius(24)),
 
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
+            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
 
             child: Container(
               decoration: BoxDecoration(
@@ -83,25 +83,25 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
                   children: [
                     Text(
                       trending?.name ?? " -------",
-                      maxLines: 2,
+                      maxLines: 3,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: context.sp(20),
+                        fontSize: context.sp(15),
                         fontWeight: FontWeight.bold,
                         color: context.appTheme.white,
                       ),
                     ),
 
-                    SizedBox(height: context.hp(0.4)),
+                    // SizedBox(height: context.hp(0.4)),
 
-                    Text(
-                      trending?.sellingPrice.toString() ?? '',
-                      style: TextStyle(
-                        fontSize: context.sp(16),
-                        fontWeight: FontWeight.w600,
-                        color: context.appTheme.white.withValues(alpha: 0.9),
-                      ),
-                    ),
+                    // Text(
+                    //   "₹ ${trending?.sellingPrice.toString() ?? ''}",
+                    //   style: TextStyle(
+                    //     fontSize: context.sp(16),
+                    //     fontWeight: FontWeight.w600,
+                    //     color: context.appTheme.white.withValues(alpha: 0.9),
+                    //   ),
+                    // ),
                   ],
                 ),
               ),
@@ -113,7 +113,7 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
                 height: context.wp(11),
 
                 decoration: BoxDecoration(
-                  color: context.appTheme.primary.withValues(alpha: 0.4),
+                  color: context.appTheme.primary,
                   borderRadius: BorderRadius.circular(context.radius(15)),
                 ),
 

@@ -88,13 +88,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
             Expanded(
               child: InkWell(
                 onTap: () {
-                  // order.displayStatus.toLowerCase() != "delivered"
-                  //     ?
                   context.push(AppRoutes.orderDetails, extra: order.id);
-                  // : context.push(
-                  //     AppRoutes.deliveredOrder,
-                  //     extra: order.orderId,
-                  //   );
                 },
                 child: Container(
                   height: context.hp(4.8),
@@ -108,9 +102,6 @@ Widget orderCard(BuildContext context, OrderModel order) {
                   child: Center(
                     child: Text(
                       'Details',
-                      // order.displayStatus.toLowerCase() != "delivered"
-                      //     ? 'Details'
-                      //     : 'Invoice',
                       style: TextStyle(
                         fontSize: context.sp(14),
                         fontWeight: FontWeight.w700,
@@ -131,10 +122,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                 child: GestureDetector(
                   onTap: () {
                     if (order.displayStatus.toLowerCase() == "delivered") {
-                      context.push(
-                        AppRoutes.deliveredOrder,
-                        extra: order.orderId,
-                      );
+                      context.push(AppRoutes.deliveredOrder, extra: order.id);
                     } else {
                       context.push(
                         AppRoutes.orderTracking,

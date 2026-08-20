@@ -1,7 +1,7 @@
 import 'package:housizy/features/profile/domain/models/projects_sites/projects_sites_response_model.dart';
 
 abstract class ProjectsRepository {
-  Future<ProjectSiteResponseModel> getProjects({int page = 1, int limit = 10});
+  Future<ProjectSiteResponseModel> getProjects({required int page});
 
   Future<String> addProjectSite({
     required String siteName,

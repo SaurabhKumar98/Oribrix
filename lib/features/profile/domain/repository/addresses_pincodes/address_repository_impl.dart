@@ -10,8 +10,8 @@ class AddressRepositoryImpl implements AddressRepository {
   AddressRepositoryImpl(this.datasource);
 
   @override
-  Future<AddressResponseModel> getAddresses() {
-    return datasource.getAddresses();
+  Future<AddressResponseModel> getAddresses({required int page}) {
+    return datasource.getAddresses(page: page);
   }
 
   @override

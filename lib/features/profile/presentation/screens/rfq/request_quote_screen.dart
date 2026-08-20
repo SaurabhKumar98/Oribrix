@@ -70,6 +70,9 @@ class _RfqViewState extends State<_RfqView> {
   String? _selectedCategoryId;
   String? _selectedProductId;
 
+  String? _selectedProductDescription;
+  String? _selectedProductUnit;
+
   @override
   void initState() {
     super.initState();
@@ -113,6 +116,8 @@ class _RfqViewState extends State<_RfqView> {
     setState(() {
       _selectedCategoryId = categoryId;
       _selectedProductId = null;
+      _selectedProductDescription = null;
+      _selectedProductUnit = null;
 
       _productController.clear();
       _quantityController.clear();
@@ -137,6 +142,9 @@ class _RfqViewState extends State<_RfqView> {
 
     setState(() {
       _selectedProductId = productId;
+
+      _selectedProductDescription = product.description;
+      _selectedProductUnit = product.unit;
       _showProductSuggestions = false;
     });
 
@@ -171,6 +179,10 @@ class _RfqViewState extends State<_RfqView> {
       _selectedProductId = null;
       _productController.clear();
       _quantityController.clear();
+      _selectedProductDescription = null;
+      _selectedProductUnit = null;
+      _selectedCategoryId = null;
+      _categoryController.clear();
       _showProductSuggestions = false;
     });
   }
@@ -453,6 +465,33 @@ class _RfqViewState extends State<_RfqView> {
                   ),
           ),
         ],
+
+        if (_selectedProductId != null &&
+            _selectedProductDescription != null &&
+            _selectedProductDescription!.isNotEmpty) ...[
+          SizedBox(height: context.hp(2)),
+
+          sectionTitle(context, 'Description', required: false),
+          SizedBox(height: context.hp(0.8)),
+
+          Container(
+            width: double.infinity,
+            padding: EdgeInsets.all(context.wp(3)),
+            decoration: BoxDecoration(
+              color: context.appTheme.white,
+              borderRadius: BorderRadius.circular(context.radius(12)),
+              border: Border.all(color: context.appTheme.border),
+            ),
+            child: Text(
+              _selectedProductDescription!,
+              style: TextStyle(
+                fontSize: context.sp(13),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.black,
+              ),
+            ),
+          ),
+        ],
       ],
     );
   }
@@ -460,7 +499,6 @@ class _RfqViewState extends State<_RfqView> {
   Widget _buildQuantityField(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-
       children: [
         sectionTitle(context, 'Quantity', required: true),
 
@@ -475,11 +513,19 @@ class _RfqViewState extends State<_RfqView> {
             context.read<RfqBloc>().add(QuantityChanged(value));
           },
 
-          decoration: inputDecoration(
-            context,
-            hintText: 'Enter quantity',
-            icon: Icons.numbers_outlined,
-          ),
+          decoration:
+              inputDecoration(
+                context,
+                hintText: 'Enter quantity',
+                icon: Icons.numbers_outlined,
+              ).copyWith(
+                suffixText: _selectedProductUnit,
+                suffixStyle: TextStyle(
+                  fontSize: context.sp(14),
+                  fontWeight: FontWeight.w700,
+                  color: context.appTheme.primary,
+                ),
+              ),
         ),
       ],
     );

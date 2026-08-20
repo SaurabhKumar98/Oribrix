@@ -11,6 +11,12 @@ class ApiConstants {
   //Login
   static const String login = '/api/auth/customer-login';
   static const String sendOTP = '/api/auth/send-otp';
+  //Forgot password
+  static const String forgotPasswordSendOtp =
+      "/api/auth/forgot-password/send-otp";
+  static const String forgotPasswordVerifyOtp =
+      "/api/auth/forgot-password/verify-otp";
+  static const String updatePassword = "/api/auth/forgot-password/reset";
   //Profile
   static const String profile = '/api/customer/v1/profile';
   //Projects & Sites

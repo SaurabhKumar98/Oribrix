@@ -55,8 +55,49 @@ class _RfqHistoryView extends StatelessWidget {
   }
 }
 
-class RfqHistoryBody extends StatelessWidget {
+class RfqHistoryBody extends StatefulWidget {
   const RfqHistoryBody({super.key});
+
+  @override
+  State<RfqHistoryBody> createState() => _RfqHistoryBodyState();
+}
+
+class _RfqHistoryBodyState extends State<RfqHistoryBody> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<RfqBloc>();
+      final state = bloc.state;
+
+      if (!state.rfqHistoryLoading &&
+          !state.isPaginationLoading &&
+          state.hasMore) {
+        bloc.add(const RfqHistoryLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -91,6 +132,7 @@ class RfqHistoryBody extends StatelessWidget {
           child: SafeArea(
             top: false,
             child: ListView.separated(
+              controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(
                 parent: BouncingScrollPhysics(),
               ),
@@ -100,11 +142,27 @@ class RfqHistoryBody extends StatelessWidget {
                 context.wp(5),
                 context.hp(4),
               ),
-              itemCount: state.rfqHistory.length,
+              itemCount:
+                  state.rfqHistory.length + (state.isPaginationLoading ? 1 : 0),
               separatorBuilder: (_, __) {
                 return SizedBox(height: context.hp(1.5));
               },
               itemBuilder: (context, index) {
+                if (index == state.rfqHistory.length) {
+                  return Padding(
+                    padding: EdgeInsets.symmetric(vertical: context.hp(2)),
+                    child: Center(
+                      child: SizedBox(
+                        height: context.wp(6),
+                        width: context.wp(6),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                    ),
+                  );
+                }
                 final rfq = state.rfqHistory[index];
 
                 return RfqHistoryCard(rfq: rfq);

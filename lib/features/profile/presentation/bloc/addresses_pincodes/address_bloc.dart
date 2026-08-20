@@ -10,7 +10,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
   final AddressRepository repository;
 
   AddressBloc(this.repository) : super(const AddressState()) {
-    on<AddressInitialLoaded>(_onLoaded);
+    on<AddressInitialLoaded>(_onInitialLoaded);
     on<LoadSiteNames>(_onLoadSiteNames);
 
     on<SiteChanged>((event, emit) {
@@ -55,21 +55,82 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
     on<UpdateAddressEvent>(_onUpdateAddress);
     on<DeleteAddress>(_onDeleteAddress);
+
+    on<AddressesLoadMore>(_onLoadMore);
   }
 
-  Future<void> _onLoaded(
+  Future<void> _onInitialLoaded(
     AddressInitialLoaded event,
     Emitter<AddressState> emit,
   ) async {
-    emit(state.copyWith(loading: true, clearError: true));
+    await _loadAddresses(emit, page: 1, isInitialLoad: true);
+  }
 
+  Future<void> _loadAddresses(
+    Emitter<AddressState> emit, {
+    required int page,
+    required bool isInitialLoad,
+  }) async {
     try {
-      final response = await repository.getAddresses();
+      if (isInitialLoad) {
+        emit(state.copyWith(loading: true, clearError: true));
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, clearError: true));
+      }
 
-      emit(state.copyWith(loading: false, addresses: response.data.addresses));
+      final response = await repository.getAddresses(page: page);
+
+      final newData = response.data.addresses;
+
+      final pagination = response.data.pagination;
+
+      final bool hasMore = pagination.page < pagination.totalPages;
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            loading: false,
+            addresses: newData,
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearError: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            loading: false,
+            addresses: [...state.addresses, ...newData],
+            page: page,
+            hasMore: hasMore,
+            isPaginationLoading: false,
+            clearError: true,
+          ),
+        );
+      }
     } catch (e) {
-      emit(state.copyWith(loading: false, errorMessage: e.toString()));
+      emit(
+        state.copyWith(
+          loading: false,
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
+  }
+
+  Future<void> _onLoadMore(
+    AddressesLoadMore event,
+    Emitter<AddressState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    await _loadAddresses(emit, page: nextPage, isInitialLoad: false);
   }
 
   Future<void> _onLoadSiteNames(
@@ -102,15 +163,9 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     try {
       await repository.setDefaultAddress(addressId: event.id);
 
-      final response = await repository.getAddresses();
+      await _loadAddresses(emit, page: 1, isInitialLoad: true);
 
-      emit(
-        state.copyWith(
-          loading: false,
-          success: true,
-          addresses: response.data.addresses,
-        ),
-      );
+      emit(state.copyWith(loading: false, success: true));
     } catch (e) {
       emit(
         state.copyWith(
@@ -155,15 +210,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
       await repository.saveAddress(model);
 
-      final response = await repository.getAddresses();
-
-      emit(
-        state.copyWith(
-          loading: false,
-          success: true,
-          addresses: response.data.addresses,
-        ),
-      );
+      await _loadAddresses(emit, page: 1, isInitialLoad: true);
+      emit(state.copyWith(loading: false, success: true));
     } catch (e) {
       emit(
         state.copyWith(
@@ -204,15 +252,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
       await repository.updateAddress(addressId: event.addressId, model: model);
 
-      final response = await repository.getAddresses();
-
-      emit(
-        state.copyWith(
-          loading: false,
-          success: true,
-          addresses: response.data.addresses,
-        ),
-      );
+      await _loadAddresses(emit, page: 1, isInitialLoad: true);
+      emit(state.copyWith(loading: false, success: true));
     } catch (e) {
       emit(
         state.copyWith(
@@ -233,15 +274,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     try {
       await repository.deleteAddress(addressId: event.addressId);
 
-      final response = await repository.getAddresses();
-
-      emit(
-        state.copyWith(
-          loading: false,
-          success: true,
-          addresses: response.data.addresses,
-        ),
-      );
+      await _loadAddresses(emit, page: 1, isInitialLoad: true);
+      emit(state.copyWith(loading: false, success: true));
     } catch (e) {
       emit(
         state.copyWith(

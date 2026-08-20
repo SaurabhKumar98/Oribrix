@@ -11,10 +11,11 @@ class ReorderHistoryRemoteDatasourceImpl
   @override
   Future<OrdersResponseModel> getReorderHistory({
     required String status,
+    required int page,
   }) async {
     return apiClient.get(
       url: ApiConstants.orders,
-      queryParameters: {'status': status, 'page': 1, 'limit': 10},
+      queryParameters: {'status': status, 'page': page, 'limit': 10},
       parser: OrdersResponseModel.fromJson,
     );
   }

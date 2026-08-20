@@ -15,3 +15,7 @@ class ReOrder extends ReorderHistoryEvent {
   final String orderId;
   ReOrder(this.orderId);
 }
+
+class ReOrdersLoadMore extends ReorderHistoryEvent {
+  const ReOrdersLoadMore();
+}

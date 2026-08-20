@@ -29,7 +29,7 @@ class RfqRepositoryImpl implements RfqRepository {
   }
 
   @override
-  Future<RfqHistoryResponseModel> getRFQHistory() {
-    return datasource.getRFQHistory();
+  Future<RfqHistoryResponseModel> getRFQHistory({required int page}) {
+    return datasource.getRFQHistory(page: page);
   }
 }

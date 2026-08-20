@@ -97,16 +97,6 @@ class SubmitRfqPressed extends RfqEvent {
   const SubmitRfqPressed();
 }
 
-class LoadRfqHistory extends RfqEvent {
-  final int page;
-  final int limit;
-
-  const LoadRfqHistory({this.page = 1, this.limit = 10});
-
-  @override
-  List<Object?> get props => [page, limit];
-}
-
 class ResetRfqSubmitSuccess extends RfqEvent {
   const ResetRfqSubmitSuccess();
 }
@@ -117,4 +107,12 @@ class PickRfqDocument extends RfqEvent {
 
 class RemoveRfqDocument extends RfqEvent {
   const RemoveRfqDocument();
+}
+
+class LoadRfqHistory extends RfqEvent {
+  const LoadRfqHistory();
+}
+
+class RfqHistoryLoadMore extends RfqEvent {
+  const RfqHistoryLoadMore();
 }

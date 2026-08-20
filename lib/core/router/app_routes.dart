@@ -13,6 +13,9 @@ class AppRoutes {
   static const String login = '/login';
   static const String loginName = 'login';
 
+  static const String forgotPassword = "/forgot-password";
+  static const String forgotPasswordName = "forgot-password";
+
   static const String signup = '/signup';
   static const String signupName = 'signup';
 

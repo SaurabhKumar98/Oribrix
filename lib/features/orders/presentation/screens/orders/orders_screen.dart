@@ -47,7 +47,6 @@ class _OrdersViewState extends State<_OrdersView> {
 
     final position = _scrollController.position;
 
-    // Start pagination 300px before reaching bottom
     if (position.pixels >= position.maxScrollExtent - 300) {
       final bloc = context.read<OrdersBloc>();
       final state = bloc.state;
@@ -105,7 +104,6 @@ class _OrdersViewState extends State<_OrdersView> {
   }
 
   Widget _buildOrdersContent(BuildContext context, OrdersState state) {
-    // Initial loading / tab loading
     if (state.isLoading) {
       return Center(
         child: SizedBox(
@@ -141,7 +139,6 @@ class _OrdersViewState extends State<_OrdersView> {
       ),
       itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
       itemBuilder: (context, index) {
-        // Bottom pagination loader
         if (index == state.orders.length) {
           return Padding(
             padding: EdgeInsets.symmetric(vertical: context.hp(2)),

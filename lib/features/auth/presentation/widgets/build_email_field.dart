@@ -33,9 +33,14 @@ Widget buildEmailField(
             child: TextField(
               keyboardType: TextInputType.emailAddress,
               cursorColor: AppColors.primary,
-              style: TextStyle(fontSize: context.sp(15)),
+              style: TextStyle(
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.textPrimary,
+              ),
               decoration: InputDecoration(
                 hintText: "Enter email address",
+                hintStyle: TextStyle(color: context.appTheme.hintText),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,

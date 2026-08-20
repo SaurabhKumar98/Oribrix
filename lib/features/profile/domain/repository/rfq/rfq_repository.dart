@@ -8,10 +8,10 @@ abstract class RfqRepository {
 
   Future<RfqSubCategoryResponseModel> getSubCategories({
     required String categoryId,
-    String? search
+    String? search,
   });
 
   Future<void> submitRFQ({required SubmitRfqRequestModel request});
 
-  Future<RfqHistoryResponseModel> getRFQHistory();
+  Future<RfqHistoryResponseModel> getRFQHistory({required int page});
 }

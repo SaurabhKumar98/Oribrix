@@ -34,9 +34,17 @@ Widget buildPhoneField(
               maxLength: 10,
               keyboardType: TextInputType.phone,
               cursorColor: AppColors.primary,
-              decoration: const InputDecoration(
+
+              style: TextStyle(
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.textPrimary,
+              ),
+
+              decoration: InputDecoration(
                 counterText: "",
                 hintText: "Enter mobile number",
+                hintStyle: TextStyle(color: context.appTheme.hintText),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,

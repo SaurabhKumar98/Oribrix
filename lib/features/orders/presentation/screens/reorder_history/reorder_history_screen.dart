@@ -27,8 +27,48 @@ class ReorderHistoryScreen extends StatelessWidget {
   }
 }
 
-class _ReorderHistoryView extends StatelessWidget {
+class _ReorderHistoryView extends StatefulWidget {
   const _ReorderHistoryView();
+
+  @override
+  State<_ReorderHistoryView> createState() => _ReorderHistoryViewState();
+}
+
+class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<ReorderHistoryBloc>();
+      final state = bloc.state;
+
+      if (!state.isLoading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const ReOrdersLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocListener<ReorderHistoryBloc, ReorderHistoryState>(
@@ -56,6 +96,7 @@ class _ReorderHistoryView extends StatelessWidget {
             body: SafeArea(
               top: false,
               child: SingleChildScrollView(
+                controller: _scrollController,
                 padding: EdgeInsets.symmetric(
                   horizontal: context.wp(4),
                   vertical: context.hp(1),
@@ -66,14 +107,34 @@ class _ReorderHistoryView extends StatelessWidget {
                     SizedBox(height: context.hp(2.2)),
                     ListView.separated(
                       shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: state.orders.length,
+                      physics: const BouncingScrollPhysics(),
+                      itemCount:
+                          state.orders.length +
+                          (state.isPaginationLoading ? 1 : 0),
                       separatorBuilder: (_, _) =>
                           SizedBox(height: context.hp(2)),
                       itemBuilder: (context, index) {
+                        if (index == state.orders.length) {
+                          return Padding(
+                            padding: EdgeInsets.symmetric(
+                              vertical: context.hp(2),
+                            ),
+                            child: Center(
+                              child: SizedBox(
+                                height: context.wp(6),
+                                width: context.wp(6),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2.5,
+                                  color: context.appTheme.primary,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                        final order = state.orders[index];
                         return reorderOrderCard(
                           context,
-                          state.orders[index],
+                          order,
                           state.isReordering,
                         );
                       },

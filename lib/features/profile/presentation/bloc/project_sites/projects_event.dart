@@ -63,3 +63,7 @@ class DeleteProjectSite extends ProjectsEvent {
 class ClearProjectMessage extends ProjectsEvent {
   const ClearProjectMessage();
 }
+
+class ProjectsAndSitesLoadMore extends ProjectsEvent {
+  const ProjectsAndSitesLoadMore();
+}

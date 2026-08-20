@@ -17,13 +17,9 @@ Widget homeHeader(
     decoration: BoxDecoration(
       color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.wp(5)),
-      border: Border.all(
-        color: context.appTheme.border.withValues(alpha: 0.55),
-        width: 1,
-      ),
       boxShadow: [
         BoxShadow(
-          color: context.appTheme.primary.withValues(alpha: 0.1),
+          color: context.appTheme.primary.withValues(alpha: 0.05),
           blurRadius: 10,
           offset: const Offset(0, 4),
         ),

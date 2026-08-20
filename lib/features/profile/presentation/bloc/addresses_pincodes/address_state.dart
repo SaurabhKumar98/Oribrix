@@ -25,6 +25,10 @@ class AddressState extends Equatable {
 
   final String? errorMessage;
 
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
+
   const AddressState({
     this.loading = false,
     this.siteLoading = false,
@@ -42,6 +46,10 @@ class AddressState extends Equatable {
     this.pincode = '',
     this.type = 'Home',
     this.errorMessage,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   AddressState copyWith({
@@ -63,6 +71,10 @@ class AddressState extends Equatable {
     String? type,
     String? errorMessage,
     bool clearError = false,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return AddressState(
       loading: loading ?? this.loading,
@@ -83,6 +95,10 @@ class AddressState extends Equatable {
       pincode: pincode ?? this.pincode,
       type: type ?? this.type,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -104,5 +120,9 @@ class AddressState extends Equatable {
     pincode,
     type,
     errorMessage,
+
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

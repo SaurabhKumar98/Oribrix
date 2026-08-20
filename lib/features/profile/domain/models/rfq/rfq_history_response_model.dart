@@ -133,7 +133,7 @@ class RfqPagination extends Equatable {
     this.page = 1,
     this.limit = 10,
     this.total = 0,
-    this.totalPages = 0,
+    this.totalPages = 1,
   });
 
   factory RfqPagination.fromJson(Map<String, dynamic> json) {

@@ -93,26 +93,101 @@ class SiteAddress extends Equatable {
 }
 
 class LatestOrder extends Equatable {
+  final String id;
   final String orderId;
   final String status;
   final String driverName;
+  final String createdAt;
+  final int itemCount;
+  final DeliveryAddress deliveryAddress;
 
   const LatestOrder({
+    required this.id,
     required this.orderId,
     required this.status,
     required this.driverName,
+    required this.createdAt,
+    required this.itemCount,
+    required this.deliveryAddress,
   });
 
   factory LatestOrder.fromJson(Map<String, dynamic> json) {
     return LatestOrder(
+      id: json['_id'] ?? '',
       orderId: json['orderId'] ?? '',
       status: json['status'] ?? '',
       driverName: json['driverName'] ?? '',
+      createdAt: json['createdAt'] ?? '',
+      itemCount: json['itemCount'] ?? 0,
+      deliveryAddress: DeliveryAddress.fromJson(json['deliveryAddress'] ?? {}),
     );
   }
 
   @override
-  List<Object?> get props => [orderId, status, driverName];
+  List<Object?> get props => [
+    id,
+    orderId,
+    status,
+    driverName,
+    createdAt,
+    itemCount,
+    deliveryAddress,
+  ];
+}
+
+class DeliveryAddress extends Equatable {
+  final String fullName;
+  final String mobileNo;
+  final String address;
+  final String landmark;
+  final String city;
+  final String state;
+  final int pinCode;
+  final double latitude;
+  final double longitude;
+  final String addressType;
+
+  const DeliveryAddress({
+    required this.fullName,
+    required this.mobileNo,
+    required this.address,
+    required this.landmark,
+    required this.city,
+    required this.state,
+    required this.pinCode,
+    required this.latitude,
+    required this.longitude,
+    required this.addressType,
+  });
+
+  factory DeliveryAddress.fromJson(Map<String, dynamic> json) {
+    return DeliveryAddress(
+      fullName: json['fullName'] ?? '',
+      mobileNo: json['mobileNo'] ?? '',
+      address: json['address'] ?? '',
+      landmark: json['landmark'] ?? '',
+      city: json['city'] ?? '',
+      state: json['state'] ?? '',
+      pinCode: json['pinCode'] ?? 0,
+      latitude: (json['latitude'] ?? 0).toDouble(),
+      longitude: (json['longitude'] ?? 0).toDouble(),
+      addressType: json['addressType'] ?? '',
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    fullName,
+    mobileNo,
+    address,
+    landmark,
+    city,
+    state,
+    pinCode,
+    latitude,
+    longitude,
+    addressType,
+  ];
 }
 
 class HomeBanner extends Equatable {
@@ -192,17 +267,39 @@ class TrendingProduct extends Equatable {
 
 class RecentlyBoughtProduct extends Equatable {
   final String productId;
+  final String vendorProductId;
   final String name;
+  final String image;
+  final double sellingPrice;
+  final String purchasedAt;
 
-  const RecentlyBoughtProduct({required this.productId, required this.name});
+  const RecentlyBoughtProduct({
+    required this.productId,
+    required this.vendorProductId,
+    required this.name,
+    required this.image,
+    required this.sellingPrice,
+    required this.purchasedAt,
+  });
 
   factory RecentlyBoughtProduct.fromJson(Map<String, dynamic> json) {
     return RecentlyBoughtProduct(
       productId: json['productId'] ?? '',
+      vendorProductId: json['vendorProductId'] ?? '',
       name: json['name'] ?? '',
+      image: json['image'] ?? '',
+      sellingPrice: (json['sellingPrice'] ?? 0).toDouble(),
+      purchasedAt: json['purchasedAt'] ?? '',
     );
   }
 
   @override
-  List<Object?> get props => [productId, name];
+  List<Object?> get props => [
+    productId,
+    vendorProductId,
+    name,
+    image,
+    sellingPrice,
+    purchasedAt,
+  ];
 }
