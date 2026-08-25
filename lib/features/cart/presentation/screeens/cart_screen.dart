@@ -42,11 +42,6 @@ class _CartView extends StatelessWidget {
     return BlocConsumer<CartBloc, CartState>(
       listener: (context, state) {
         if (state.placeOrderSuccess) {
-          // AppToast.success(
-          //   context,
-          //   state.placeOrderMessage ?? "Order placed successfully",
-          // );
-
           context.go(AppRoutes.orderPlaced);
         }
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
@@ -91,7 +86,7 @@ class _CartView extends StatelessWidget {
                           if (isCartEmpty) ...[
                             Center(
                               child: AppLottie(
-                                asset: AppLottieAssets.emptyCart,
+                                asset: AppLottieAssets.cartEmpty,
                                 height: 300,
                               ),
                             ),
@@ -100,7 +95,7 @@ class _CartView extends StatelessWidget {
                                 "Cart is Empty",
                                 style: TextStyle(
                                   fontSize: context.sp(20),
-                                  fontWeight: FontWeight.w500,
+                                  fontWeight: FontWeight.bold,
                                 ),
                               ),
                             ),

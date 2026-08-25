@@ -1,71 +1,33 @@
+import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/network/api_client.dart';
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/features/orders/domain/datasource/track/tracking_remote_datasource.dart';
-import 'package:housizy/features/orders/domain/models/track/tracking_model.dart';
-import 'package:housizy/features/orders/domain/models/track/tracking_step_model.dart';
+import 'package:housizy/features/orders/domain/models/track/order_tracking_response_model.dart';
 
 class TrackingRemoteDatasourceImpl implements TrackingRemoteDatasource {
+  final ApiClient apiClient;
+
+  TrackingRemoteDatasourceImpl(this.apiClient);
   @override
-  Future<TrackingModel> getTrackingDetails() async {
-    await Future.delayed(const Duration(milliseconds: 400));
+  Future<OrderTrackingResponseModel> getOrderTrackingDetails({
+    required String orderId,
+  }) {
+    final url = "${ApiConstants.orders}/$orderId/tracking";
 
-    return TrackingModel(
-      mapImage: "assets/images/map.png",
+    return apiClient.get(url: url, parser: OrderTrackingResponseModel.fromJson);
+  }
 
-      warningTitle: "+6 min delay · Heavy rain on ORR",
+  @override
+  Future<GeneralModel> cancelOrder({
+    required String orderId,
+    required String reason,
+  }) {
+    final url = "${ApiConstants.orders}/$orderId/cancel";
 
-      warningSubtitle:
-          "Waterlogging near Marathahalli bridge · Driver rerouting via Varthur Road.",
-
-      tags: const ["Severe rain", "Road waterlogged", "Auto reroute"],
-
-      steps: const [
-        TrackingStepModel(
-          step: 1,
-          title: "Accepted",
-          subtitle: "Completed",
-          completed: true,
-          active: false,
-        ),
-
-        TrackingStepModel(
-          step: 2,
-          title: "Picking",
-          subtitle: "Completed",
-          completed: true,
-          active: false,
-        ),
-
-        TrackingStepModel(
-          step: 3,
-          title: "Packed",
-          subtitle: "Completed",
-          completed: true,
-          active: false,
-        ),
-
-        TrackingStepModel(
-          step: 4,
-          title: "Dispatched",
-          subtitle: "Completed",
-          completed: true,
-          active: false,
-        ),
-
-        TrackingStepModel(
-          step: 5,
-          title: "Arriving",
-          subtitle: "In progress · 4 min ago",
-          completed: false,
-          active: true,
-        ),
-
-        TrackingStepModel(
-          step: 6,
-          title: "Delivered",
-          subtitle: "Pending",
-          completed: false,
-          active: false,
-        ),
-      ],
+    return apiClient.post(
+      url: url,
+      data: {"reason": reason},
+      parser: GeneralModel.fromJson,
     );
   }
 }

@@ -78,6 +78,11 @@ class AuthRepositoryImpl implements AuthRepository {
   }
 
   @override
+  Future<GeneralModel> resendOTP({required String identifier}) {
+    return remoteDatasource.resendOTP(identifier: identifier);
+  }
+
+  @override
   Future<GeneralModel> sendForgotPasswordOtp({required String identifier}) {
     return remoteDatasource.sendForgotPasswordOtp(identifier: identifier);
   }

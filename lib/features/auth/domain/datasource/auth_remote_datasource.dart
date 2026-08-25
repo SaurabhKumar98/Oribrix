@@ -29,6 +29,8 @@ abstract class AuthRemoteDatasource {
     required VerifyOtpRequestModel request,
   });
 
+  Future<GeneralModel> resendOTP({required String identifier});
+
   Future<GeneralModel> sendForgotPasswordOtp({required String identifier});
 
   Future<ForgotPasswordOTPResponseModel> verifyForgotPasswordOtp({

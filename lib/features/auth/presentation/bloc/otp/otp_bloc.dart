@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-import 'otp_event.dart';
-import 'otp_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_state.dart';
 
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
   final AuthRepository authRepository;
@@ -122,7 +122,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
   ) async {
     emit(
       state.copyWith(
-        secondsRemaining: 24,
+        secondsRemaining: 30,
         clearError: true,
         clearSuccess: true,
       ),
@@ -130,7 +130,33 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
 
     _startTimer();
 
-    emit(state.copyWith(successMessage: 'OTP sent again successfully.'));
+    try {
+      final response = await authRepository.resendOTP(
+        identifier: event.identifier,
+      );
+
+      if (response.success) {
+        emit(
+          state.copyWith(
+            clearError: true,
+            successMessage: response.message,
+            clearSuccess: false,
+          ),
+        );
+
+        Future.delayed(const Duration(seconds: 1), () {
+          if (!isClosed) {
+            add(const OtpMessagesCleared());
+          }
+        });
+      } else {
+        emit(
+          state.copyWith(clearSuccess: true, errorMessage: response.message),
+        );
+      }
+    } catch (e) {
+      emit(state.copyWith(clearSuccess: true, errorMessage: e.toString()));
+    }
   }
 
   void _onMessagesCleared(OtpMessagesCleared event, Emitter<OtpState> emit) {

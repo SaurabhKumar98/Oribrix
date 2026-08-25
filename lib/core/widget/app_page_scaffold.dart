@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../constants/app_colors.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 
 class AppPageScaffold extends StatelessWidget {
   final Widget child;
@@ -16,8 +16,7 @@ class AppPageScaffold extends StatelessWidget {
 
   final Widget? floatingActionButton;
 
-  final FloatingActionButtonLocation?
-  floatingActionButtonLocation;
+  final FloatingActionButtonLocation? floatingActionButtonLocation;
 
   const AppPageScaffold({
     super.key,
@@ -37,35 +36,24 @@ class AppPageScaffold extends StatelessWidget {
       behavior: HitTestBehavior.translucent,
 
       onTap: () {
-        FocusScope.of(
-          context,
-        ).unfocus();
+        FocusScope.of(context).unfocus();
       },
 
       child: Scaffold(
-        resizeToAvoidBottomInset:
-            resizeToAvoidBottomInset,
+        resizeToAvoidBottomInset: resizeToAvoidBottomInset,
 
-        backgroundColor:
-            backgroundColor ??
-            AppColors.background,
+        backgroundColor: backgroundColor ?? AppColors.background,
 
         appBar: appBar,
 
-        bottomNavigationBar:
-            bottomNavigationBar,
+        bottomNavigationBar: bottomNavigationBar,
 
-        floatingActionButton:
-            floatingActionButton,
+        floatingActionButton: floatingActionButton,
 
-        floatingActionButtonLocation:
-            floatingActionButtonLocation,
+        floatingActionButtonLocation: floatingActionButtonLocation,
 
         body: SafeArea(
-          child: Padding(
-            padding: padding,
-            child: child,
-          ),
+          child: Padding(padding: padding, child: child),
         ),
       ),
     );

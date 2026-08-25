@@ -14,12 +14,10 @@ abstract class ProfileRemoteDatasource {
 
   Future<List<ProfileMenuModel>> getLogoutMenu();
 
-  /// Update profile details
   Future<ProfileModel> updateProfileDetails({
     required String name,
     required String email,
   });
 
-  /// Update profile picture
   Future<ProfileModel> updateProfilePicture(File image);
 }

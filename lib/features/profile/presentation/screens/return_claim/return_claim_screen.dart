@@ -133,11 +133,14 @@ class _ReturnClaimView extends StatelessWidget {
                   spacing: context.wp(2),
                   runSpacing: context.hp(1),
                   children:
-                      const ['Shortage', 'Damaged', 'Wrong item', 'Return'].map(
-                        (type) {
-                          return _ClaimTypeItem(type: type);
-                        },
-                      ).toList(),
+                      const [
+                        'Wrong Quantity',
+                        'Damaged',
+                        'Wrong item',
+                        'Return',
+                      ].map((type) {
+                        return _ClaimTypeItem(type: type);
+                      }).toList(),
                 ),
 
                 SizedBox(height: context.hp(2.5)),

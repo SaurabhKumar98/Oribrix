@@ -101,7 +101,9 @@ class _HomeView extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          if (state.data?.latestOrder != null) ...[
+                          if (state.data?.latestOrder != null &&
+                              (state.data?.latestOrder.id ?? '')
+                                  .isNotEmpty) ...[
                             orderDeliveryCard(
                               context,
                               (state.data?.latestOrder),

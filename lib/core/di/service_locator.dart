@@ -367,7 +367,7 @@ Future<void> registerLogout() async {
 
 Future<void> registerTracking() async {
   sl.registerLazySingleton<TrackingRemoteDatasource>(
-    () => TrackingRemoteDatasourceImpl(),
+    () => TrackingRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<TrackingRepository>(

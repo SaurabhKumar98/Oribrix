@@ -8,5 +8,13 @@ abstract class TrackingEvent extends Equatable {
 }
 
 class TrackingLoaded extends TrackingEvent {
-  const TrackingLoaded();
+  final String orderId;
+  const TrackingLoaded(this.orderId);
+}
+
+class CancelOrder extends TrackingEvent {
+  final String orderId;
+  final String reason;
+
+  CancelOrder({required this.orderId, required this.reason});
 }

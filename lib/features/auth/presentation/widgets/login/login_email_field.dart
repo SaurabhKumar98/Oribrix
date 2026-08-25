@@ -7,7 +7,7 @@ import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 
-Widget buildPhoneField(
+Widget loginEmailField(
   BuildContext context, {
   Key? key,
   bool showSendOtp = false,
@@ -19,38 +19,37 @@ Widget buildPhoneField(
     decoration: BoxDecoration(
       color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(40)),
-      border: Border.all(color: const Color(0xFFE2E2E2)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Row(
       children: [
-        Text("+91", style: TextStyle(fontWeight: FontWeight.w600)),
+        Icon(Icons.email_outlined, color: context.appTheme.black),
 
-        SizedBox(width: context.wp(2)),
+        SizedBox(width: context.wp(2.5)),
 
         Expanded(
           child: Material(
             color: Colors.transparent,
             child: TextField(
-              maxLength: 10,
-              keyboardType: TextInputType.phone,
+              keyboardType: TextInputType.emailAddress,
               cursorColor: AppColors.primary,
-
               style: TextStyle(
                 fontSize: context.sp(16),
                 fontWeight: FontWeight.w500,
                 color: context.appTheme.textPrimary,
               ),
-
               decoration: InputDecoration(
-                counterText: "",
-                hintText: "Enter mobile number",
+                hintText: "Enter email address",
                 hintStyle: TextStyle(color: context.appTheme.hintText),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
                 disabledBorder: InputBorder.none,
-                filled: false,
+                errorBorder: InputBorder.none,
+                focusedErrorBorder: InputBorder.none,
                 isDense: true,
+                filled: false,
+                contentPadding: EdgeInsets.zero,
               ),
               onChanged: (value) {
                 context.read<LoginBloc>().add(LoginIdentifierChanged(value));
@@ -58,11 +57,9 @@ Widget buildPhoneField(
             ),
           ),
         ),
-
         if (showSendOtp)
           BlocBuilder<LoginBloc, LoginState>(
-            buildWhen: (previous, current) =>
-                previous.isLoading != current.isLoading,
+            buildWhen: (p, c) => p.isLoading != c.isLoading,
             builder: (context, state) {
               return GestureDetector(
                 onTap: state.isLoading

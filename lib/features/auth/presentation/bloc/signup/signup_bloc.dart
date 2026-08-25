@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
+import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'signup_event.dart';
 import 'signup_state.dart';
@@ -122,33 +123,38 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
       emit(state.copyWith(errorMessage: 'Please upload image.'));
       return;
     }
+    final fullNameError = AppValidator.fullName(state.fullName);
 
-    if (!state.isValidFullName) {
-      emit(state.copyWith(errorMessage: 'Please enter valid full name.'));
+    if (fullNameError != null) {
+      emit(state.copyWith(errorMessage: fullNameError));
       return;
     }
 
-    if (!state.isValidPhone) {
-      emit(state.copyWith(errorMessage: 'Please enter valid mobile number.'));
+    final phoneError = AppValidator.mobile(state.phone);
+
+    if (phoneError != null) {
+      emit(state.copyWith(errorMessage: phoneError));
       return;
     }
 
-    if (!state.isValidEmail) {
-      emit(state.copyWith(errorMessage: 'Please enter valid email address.'));
+    final emailError = AppValidator.email(state.email);
+
+    if (emailError != null) {
+      emit(state.copyWith(errorMessage: emailError));
       return;
     }
 
-    if (!state.isValidPassword) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Password must contain minimum 6 characters.',
-        ),
-      );
+    final passwordError = AppValidator.password(state.password);
+
+    if (passwordError != null) {
+      emit(state.copyWith(errorMessage: passwordError));
       return;
     }
 
-    if (!state.isValidPincode) {
-      emit(state.copyWith(errorMessage: 'Please enter valid pincode.'));
+    final pincodeError = AppValidator.pincode(state.pincode);
+
+    if (pincodeError != null) {
+      emit(state.copyWith(errorMessage: pincodeError));
       return;
     }
 

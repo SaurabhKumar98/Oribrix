@@ -300,6 +300,11 @@ class _AddAddressView extends StatelessWidget {
                   SizedBox(height: context.hp(2)),
 
                   addressInputField(
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+
                     context,
 
                     title: 'PINCODE',

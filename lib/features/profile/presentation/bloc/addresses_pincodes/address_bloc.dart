@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
@@ -195,6 +196,32 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       debugPrint("Latitude : ${latLng?.latitude}");
       debugPrint("Longitude: ${latLng?.longitude}");
 
+      final mobileError = AppValidator.mobile(state.mobile);
+
+      if (mobileError != null) {
+        emit(
+          state.copyWith(
+            errorMessage: mobileError,
+            success: false,
+            loading: false,
+          ),
+        );
+        return;
+      }
+
+      final pincodeError = AppValidator.pincode(state.pincode);
+
+      if (pincodeError != null) {
+        emit(
+          state.copyWith(
+            errorMessage: pincodeError,
+            success: false,
+            loading: false,
+          ),
+        );
+        return;
+      }
+
       final model = AddAddressModel(
         siteId: state.selectedSite?.id,
         mobileNo: state.mobile,
@@ -237,6 +264,18 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
         state: event.state,
         pinCode: event.pinCode.toString(),
       );
+
+      final pincodeError = AppValidator.pincode(event.pinCode);
+
+      if (pincodeError != null) {
+        emit(
+          state.copyWith(
+            loading: false,
+            success: false,
+            errorMessage: pincodeError,
+          ),
+        );
+      }
       final model = AddAddressModel(
         siteId: event.siteId,
         mobileNo: event.mobileNo,

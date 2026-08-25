@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/utils/date_formatter.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/models/return_claim/return_history_response_model.dart';
@@ -59,29 +61,22 @@ class _ReturnHistoryView extends StatelessWidget {
               if (state.isHistoryLoading && state.returnHistory.isEmpty) {
                 return const Center(child: CircularProgressIndicator());
               }
-        
+
               if (state.historyErrorMessage != null &&
                   state.returnHistory.isEmpty) {
-                return _ErrorView(
-                  message: state.historyErrorMessage!,
-                  onRetry: () {
-                    context.read<ReturnClaimBloc>().add(
-                      const ReturnHistoryRequested(),
-                    );
-                  },
-                );
+                return AppLottie(asset: AppLottieAssets.notFound);
               }
-        
+
               if (state.returnHistory.isEmpty) {
                 return _EmptyView();
               }
-        
+
               return RefreshIndicator(
                 onRefresh: () async {
                   context.read<ReturnClaimBloc>().add(
                     const ReturnHistoryRequested(),
                   );
-        
+
                   await context.read<ReturnClaimBloc>().stream.firstWhere(
                     (state) => !state.isHistoryLoading,
                   );
@@ -95,7 +90,7 @@ class _ReturnHistoryView extends StatelessWidget {
                   },
                   itemBuilder: (context, index) {
                     final item = state.returnHistory[index];
-        
+
                     return _ReturnHistoryCard(item: item);
                   },
                 ),
@@ -467,43 +462,6 @@ class _EmptyView extends StatelessWidget {
                 color: context.appTheme.textSecondary,
               ),
             ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _ErrorView extends StatelessWidget {
-  final String message;
-  final VoidCallback onRetry;
-
-  const _ErrorView({required this.message, required this.onRetry});
-
-  @override
-  Widget build(BuildContext context) {
-    return Center(
-      child: Padding(
-        padding: EdgeInsets.all(context.wp(8)),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(Icons.error_outline, size: context.sp(55), color: Colors.red),
-
-            SizedBox(height: context.hp(1.5)),
-
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: context.sp(13),
-                color: context.appTheme.textSecondary,
-              ),
-            ),
-
-            SizedBox(height: context.hp(2)),
-
-            ElevatedButton(onPressed: onRetry, child: const Text('Retry')),
           ],
         ),
       ),

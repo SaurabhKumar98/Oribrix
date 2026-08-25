@@ -8,6 +8,7 @@ class ApiConstants {
   //Signup
   static const String signup = '/api/auth/register';
   static const String verifyOtp = "/api/auth/verify-otp";
+  static const String resendOTP = "/api/auth/resend-otp";
   //Login
   static const String login = '/api/auth/customer-login';
   static const String sendOTP = '/api/auth/send-otp';

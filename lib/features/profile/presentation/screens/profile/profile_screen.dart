@@ -5,6 +5,7 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
@@ -153,31 +154,28 @@ class _ProfileView extends StatelessWidget {
                                 Stack(
                                   children: [
                                     Container(
+                                      width: context.wp(29),
+                                      height: context.wp(29),
                                       padding: EdgeInsets.all(context.wp(1)),
-
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-
+                                        color: Colors.grey.shade200,
                                         border: Border.all(
                                           color: context.appTheme.border,
                                           width: 2,
                                         ),
                                       ),
-
-                                      child: CircleAvatar(
-                                        radius: context.wp(14),
-                                        backgroundColor: Colors.grey.shade200,
-                                        backgroundImage:
-                                            profile.photo.isNotEmpty
-                                            ? NetworkImage(profile.photo)
-                                            : null,
-                                        child: profile.photo.isEmpty
-                                            ? Icon(
+                                      child: ClipOval(
+                                        child: profile.photo.isNotEmpty
+                                            ? AppCachedImage(
+                                                imageUrl: profile.photo,
+                                                fit: BoxFit.cover,
+                                              )
+                                            : Icon(
                                                 Icons.person,
                                                 size: context.sp(40),
                                                 color: Colors.grey,
-                                              )
-                                            : null,
+                                              ),
                                       ),
                                     ),
 
@@ -379,8 +377,7 @@ class _ProfileView extends StatelessWidget {
                                 context.push(AppRoutes.addressPincodes);
                               }
 
-                              if (menu.title ==
-                                  'GST & Billing') {
+                              if (menu.title == 'GST & Billing') {
                                 context.push(AppRoutes.gstBilling);
                               }
 
@@ -410,8 +407,7 @@ class _ProfileView extends StatelessWidget {
                             context,
                             menus: state.supportMenus,
                             onTap: (menu) {
-                              if (menu.title ==
-                                  'Return History') {
+                              if (menu.title == 'Return History') {
                                 context.push(AppRoutes.returnHistory);
                               }
 

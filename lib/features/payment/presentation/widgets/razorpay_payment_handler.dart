@@ -160,16 +160,9 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
   Widget build(BuildContext context) {
     return BlocConsumer<RazorpayBloc, RazorpayState>(
       listener: (context, state) {
-        debugPrint(
-          "Razorpay State => "
-          "loading: ${state.loading}, "
-          "verifying: ${state.verifying}, "
-          "orderData: ${state.orderData != null}, "
-          "success: ${state.paymentSuccess}",
-        );
-
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
           AppToast.error(context, state.errorMessage!);
+          context.pop();
         }
 
         if (state.orderData != null && !state.loading && !_razorpayOpened) {

@@ -34,25 +34,7 @@ class SignupState extends Equatable {
     this.successMessage,
   });
 
-  bool get isValidFullName => fullName.trim().length >= 3;
-
-  bool get isValidPhone => phone.length >= 10;
-
-  bool get isValidEmail =>
-      RegExp(r'^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email);
-
-  bool get isValidPassword => password.length >= 6;
-
-  bool get isValidPincode => pincode.length == 6;
-
-  bool get canSubmit =>
-      profileImage != null &&
-      isValidFullName &&
-      isValidPhone &&
-      isValidEmail &&
-      isValidPassword &&
-      isValidPincode &&
-      acceptTerms;
+  bool get canSubmit => profileImage != null && acceptTerms;
 
   SignupState copyWith({
     File? profileImage,

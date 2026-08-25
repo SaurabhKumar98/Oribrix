@@ -91,6 +91,15 @@ class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<GeneralModel> resendOTP({required String identifier}) {
+    return apiClient.post(
+      url: ApiConstants.resendOTP,
+      data: {'identifier': identifier},
+      parser: GeneralModel.fromJson,
+    );
+  }
+
+  @override
   Future<GeneralModel> sendForgotPasswordOtp({required String identifier}) {
     return apiClient.post(
       url: ApiConstants.forgotPasswordSendOtp,

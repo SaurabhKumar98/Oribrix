@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
+import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
+import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.dart';
 
 Widget orderCard(BuildContext context, OrderModel order) {
   return Container(
@@ -120,14 +123,20 @@ Widget orderCard(BuildContext context, OrderModel order) {
 
               Expanded(
                 child: GestureDetector(
-                  onTap: () {
+                  onTap: () async {
                     if (order.displayStatus.toLowerCase() == "delivered") {
                       context.push(AppRoutes.deliveredOrder, extra: order.id);
                     } else {
-                      context.push(
+                      final result = await context.push<bool>(
                         AppRoutes.orderTracking,
-                        extra: order.orderId,
+                        extra: order.id,
                       );
+
+                      if (result == true) {
+                        context.read<OrdersBloc>().add(
+                          const OrdersInitialLoaded(),
+                        );
+                      }
                     }
                   },
                   child: Container(

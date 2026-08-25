@@ -11,9 +11,9 @@ import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 import 'package:housizy/features/auth/presentation/cubit/login_ui_cubit.dart';
-import 'package:housizy/features/auth/presentation/widgets/auth_tab.dart';
-import 'package:housizy/features/auth/presentation/widgets/build_email_field.dart';
-import 'package:housizy/features/auth/presentation/widgets/build_phone_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/auth_tab.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/login_email_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/login_phone_field.dart';
 import 'package:pinput/pinput.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -173,12 +173,12 @@ class _LoginViewState extends State<_LoginView> {
                             },
 
                             child: uiState.isPhoneSelected
-                                ? buildPhoneField(
+                                ? loginPhoneField(
                                     context,
                                     key: ValueKey("phone_${uiState.isOtpMode}"),
                                     showSendOtp: uiState.isOtpMode,
                                   )
-                                : buildEmailField(
+                                : loginEmailField(
                                     context,
                                     key: ValueKey("email_${uiState.isOtpMode}"),
                                     showSendOtp: uiState.isOtpMode,

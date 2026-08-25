@@ -38,6 +38,8 @@ abstract class AuthRepository {
     required String fcmToken,
   });
 
+  Future<GeneralModel> resendOTP({required String identifier});
+
   Future<GeneralModel> sendForgotPasswordOtp({required String identifier});
 
   Future<ForgotPasswordOTPResponseModel> verifyForgotPasswordOtp({

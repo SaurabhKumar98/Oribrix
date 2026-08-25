@@ -14,12 +14,10 @@ abstract class ProfileRepository {
 
   Future<List<ProfileMenuModel>> getLogOutMenu();
 
-  /// Update Name & Email
   Future<ProfileModel> updateProfileDetails({
     required String name,
     required String email,
   });
 
-  /// Update Profile Picture
   Future<ProfileModel> updateProfilePicture(File image);
 }
