@@ -21,7 +21,7 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
       queryParameters: {
         if (name != null && name.isNotEmpty) 'name': name,
         'page': page,
-        'limit': 15,
+        'limit': 24,
       },
     );
   }

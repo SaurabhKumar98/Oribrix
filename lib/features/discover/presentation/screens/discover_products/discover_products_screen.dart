@@ -158,7 +158,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
           
                         // SizedBox(height: context.hp(2)),
                         SizedBox(
-                          height: context.hp(5),
+                          height: context.hp(4),
                           child: ListView.separated(
                             scrollDirection: Axis.horizontal,
                             physics: const BouncingScrollPhysics(),

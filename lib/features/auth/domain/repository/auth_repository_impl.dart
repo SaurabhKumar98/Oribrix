@@ -41,7 +41,7 @@ class AuthRepositoryImpl implements AuthRepository {
 
   @override
   Future<SignupResponseModel> signup({
-    required File profileImage,
+    File? profileImage,
     required String fullName,
     required String phone,
     required String email,

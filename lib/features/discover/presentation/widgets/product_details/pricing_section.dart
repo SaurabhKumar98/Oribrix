@@ -27,7 +27,7 @@ class PricingSection extends StatelessWidget {
             : 0.0;
 
         return Container(
-          padding: EdgeInsets.all(context.wp(5)),
+          padding: EdgeInsets.all(context.wp(4)),
           decoration: BoxDecoration(
             color: context.appTheme.white.withValues(alpha: .08),
             borderRadius: BorderRadius.circular(context.radius(24)),
@@ -59,7 +59,7 @@ class PricingSection extends StatelessWidget {
                             Text(
                               "₹${product.sellingPrice.toStringAsFixed(0)}",
                               style: TextStyle(
-                                fontSize: context.sp(30),
+                                fontSize: context.sp(22),
                                 fontWeight: FontWeight.bold,
                                 color: context.appTheme.primary,
                               ),

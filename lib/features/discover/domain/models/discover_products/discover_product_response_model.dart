@@ -50,6 +50,7 @@ class DiscoverProductModel extends Equatable {
   final String name;
   final String thumbnail;
   final String brandName;
+  final String brandId;
   final String categoryName;
   final String subCategoryName;
   final String rating;
@@ -57,12 +58,15 @@ class DiscoverProductModel extends Equatable {
   final String sellingPrice;
   final String priceType;
   final List<BulkPricingModel> bulkPricing;
+  final bool isExpressDelivery;
+  final bool isBestSeller;
 
   const DiscoverProductModel({
     required this.productId,
     required this.name,
     required this.thumbnail,
     required this.brandName,
+    required this.brandId,
     required this.categoryName,
     required this.subCategoryName,
     required this.rating,
@@ -70,6 +74,8 @@ class DiscoverProductModel extends Equatable {
     required this.sellingPrice,
     required this.priceType,
     required this.bulkPricing,
+    required this.isExpressDelivery,
+    required this.isBestSeller,
   });
 
   factory DiscoverProductModel.fromJson(Map<String, dynamic> json) {
@@ -78,6 +84,7 @@ class DiscoverProductModel extends Equatable {
       name: json['name'] ?? '',
       thumbnail: json['thumbnail'] ?? '',
       brandName: json['brandName'] ?? '',
+      brandId: json['brandId'] ?? '',
       categoryName: json['categoryName'] ?? '',
       subCategoryName: json['subCategoryName'] ?? '',
       rating: json['rating']?.toString() ?? '0',
@@ -87,6 +94,8 @@ class DiscoverProductModel extends Equatable {
       bulkPricing: (json['bulkPricing'] as List<dynamic>? ?? [])
           .map((e) => BulkPricingModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+      isExpressDelivery: json['expressDelivery'] ?? false,
+      isBestSeller: json['bestSeller'] ?? false,
     );
   }
 
@@ -96,6 +105,7 @@ class DiscoverProductModel extends Equatable {
     name,
     thumbnail,
     brandName,
+    brandId,
     categoryName,
     subCategoryName,
     rating,
@@ -103,6 +113,8 @@ class DiscoverProductModel extends Equatable {
     sellingPrice,
     priceType,
     bulkPricing,
+    isExpressDelivery,
+    isBestSeller,
   ];
 }
 

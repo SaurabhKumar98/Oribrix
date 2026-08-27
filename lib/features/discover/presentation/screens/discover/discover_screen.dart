@@ -115,12 +115,10 @@ class _DiscoverViewState extends State<_DiscoverView> {
           backgroundColor: context.appTheme.background,
           body: SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
               child: Column(
                 children: [
+                  SizedBox(height: context.hp(1)),
                   discoverheader(context),
                   SizedBox(height: context.hp(1)),
                   DiscoverSearchBar(),
@@ -300,15 +298,18 @@ class _DiscoverViewState extends State<_DiscoverView> {
                               ),
                           ] else ...[
                             GridView.builder(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.radius(5),
+                              ),
                               shrinkWrap: true,
                               physics: const NeverScrollableScrollPhysics(),
                               itemCount: state.categories.length,
                               gridDelegate:
                                   SliverGridDelegateWithFixedCrossAxisCount(
                                     crossAxisCount: 3,
-                                    mainAxisSpacing: context.hp(1.8),
-                                    crossAxisSpacing: context.wp(3),
-                                    childAspectRatio: 0.78,
+                                    mainAxisSpacing: context.hp(1),
+                                    crossAxisSpacing: context.wp(2),
+                                    childAspectRatio: 0.9,
                                   ),
 
                               itemBuilder: (context, index) {
@@ -353,43 +354,8 @@ class _DiscoverViewState extends State<_DiscoverView> {
                                   ),
                                 ),
                               ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-
-                              children: [
-                                Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                                  children: [
-                                    Text(
-                                      state.selectedCategory?.name ?? '',
-
-                                      style: TextStyle(
-                                        fontSize: context.sp(24),
-                                        fontWeight: FontWeight.w700,
-                                        color: context.appTheme.textPrimary,
-                                      ),
-                                    ),
-
-                                    SizedBox(height: context.hp(0.3)),
-
-                                    Text(
-                                      'Top brands · Best vendors',
-
-                                      style: TextStyle(
-                                        fontSize: context.sp(14),
-                                        fontWeight: FontWeight.w500,
-                                        color: context.appTheme.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ],
-                            ),
-                            SizedBox(height: context.hp(2)),
-                            bannerCard(context, state),
                           ],
-                          SizedBox(height: context.hp(4)),
+                          SizedBox(height: context.hp(5)),
                         ],
                       ),
                     ),

@@ -13,25 +13,13 @@ Widget categoryCard(
     decoration: BoxDecoration(
       color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(20)),
-      // border: Border.all(
-      //   color: isSelected
-      //       ? context.appTheme.primary
-      //       : context.appTheme.border.withValues(alpha: 0.5),
-      //   width: isSelected ? 2 : 1,
-      // ),
       boxShadow: [
         BoxShadow(
           color: context.appTheme.shadow,
-          blurRadius: 16,
-          spreadRadius: isSelected ? 1 : 0,
-          offset: const Offset(0, 5),
+          blurRadius: 5,
+          spreadRadius: 1,
+          offset: const Offset(0, 0),
         ),
-        if (isSelected)
-          BoxShadow(
-            color: context.appTheme.primary.withValues(alpha: 0.10),
-            blurRadius: 12,
-            offset: const Offset(0, 3),
-          ),
       ],
     ),
     child: ClipRRect(
@@ -39,14 +27,8 @@ Widget categoryCard(
       child: Stack(
         fit: StackFit.expand,
         children: [
-          // --------------------------------------------------
-          // IMAGE
-          // --------------------------------------------------
           AppCachedImage(imageUrl: image),
 
-          // --------------------------------------------------
-          // BOTTOM GRADIENT
-          // --------------------------------------------------
           Positioned.fill(
             child: DecoratedBox(
               decoration: BoxDecoration(
@@ -56,7 +38,7 @@ Widget categoryCard(
                   colors: [
                     Colors.transparent,
                     Colors.transparent,
-                    Colors.black.withValues(alpha: 0.75),
+                    context.appTheme.black.withValues(alpha: 0.75),
                   ],
                   stops: const [0.35, 0.55, 1.0],
                 ),
@@ -64,26 +46,24 @@ Widget categoryCard(
             ),
           ),
 
-          // --------------------------------------------------
-          // CATEGORY NAME
-          // --------------------------------------------------
           Positioned(
-            left: context.wp(3),
-            right: context.wp(2),
-            bottom: context.hp(1.2),
+            left: context.wp(1),
+            right: context.wp(1),
+            bottom: context.hp(1),
             child: Text(
               title,
               maxLines: 2,
+              textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: context.sp(15),
                 height: 1.1,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.bold,
                 letterSpacing: -0.15,
-                color: Colors.white,
-                shadows: const [
+                color: context.appTheme.white,
+                shadows: [
                   Shadow(
-                    color: Colors.black54,
+                    color: context.appTheme.black.withValues(alpha: 0.54),
                     blurRadius: 5,
                     offset: Offset(0, 2),
                   ),

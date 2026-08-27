@@ -10,8 +10,8 @@ Widget menuContainer(
   return Container(
     decoration: BoxDecoration(
       color: context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(28)),
-      border: Border.all(color: Colors.grey.shade200, width: 1.5),
+      borderRadius: BorderRadius.circular(context.radius(20)),
+      border: Border.all(color: context.appTheme.border, width: 1.5),
     ),
 
     child: ListView.separated(
@@ -21,8 +21,8 @@ Widget menuContainer(
 
       separatorBuilder: (_, _) {
         return Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-          child: Divider(height: 1, color: Colors.grey.shade200),
+          padding: EdgeInsets.symmetric(horizontal: context.wp(3)),
+          child: Divider(height: 0.25, color: context.appTheme.border),
         );
       },
 
@@ -38,8 +38,8 @@ Widget menuContainer(
 
           child: Padding(
             padding: EdgeInsets.symmetric(
-              horizontal: context.wp(5),
-              vertical: context.hp(2),
+              horizontal: context.wp(4),
+              vertical: context.hp(1.5),
             ),
 
             child: Row(
@@ -75,18 +75,18 @@ Widget menuContainer(
                         ),
                       ),
 
-                      if (menu.subtitle.isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(top: context.hp(0.4)),
-                          child: Text(
-                            menu.subtitle,
-                            style: TextStyle(
-                              fontSize: context.sp(12.5),
-                              fontWeight: FontWeight.w500,
-                              color: context.appTheme.textSecondary,
-                            ),
-                          ),
-                        ),
+                      // if (menu.subtitle.isNotEmpty)
+                      //   Padding(
+                      //     padding: EdgeInsets.only(top: context.hp(0.4)),
+                      //     child: Text(
+                      //       menu.subtitle,
+                      //       style: TextStyle(
+                      //         fontSize: context.sp(12.5),
+                      //         fontWeight: FontWeight.w500,
+                      //         color: context.appTheme.textSecondary,
+                      //       ),
+                      //     ),
+                      //   ),
                     ],
                   ),
                 ),

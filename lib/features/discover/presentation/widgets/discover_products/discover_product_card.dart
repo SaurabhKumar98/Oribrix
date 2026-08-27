@@ -1,17 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
-
-import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
-
-import 'bulk_pricing_bottomsheet.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
+import 'package:housizy/features/discover/presentation/widgets/discover_products/bulk_pricing_bottomsheet.dart';
 
 Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
   final hasBulkPricing = product.bulkPricing.isNotEmpty;
+  final isBestSeller = product.isBestSeller;
+  final isExpressDelivery = product.isExpressDelivery;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,7 +26,7 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
           aspectRatio: 0.82,
           child: Container(
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(context.radius(17)),
+              borderRadius: BorderRadius.circular(context.radius(20)),
               boxShadow: [
                 BoxShadow(
                   color: context.appTheme.shadow,
@@ -45,7 +44,7 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
               ],
             ),
             child: ClipRRect(
-              borderRadius: BorderRadius.circular(context.radius(17)),
+              borderRadius: BorderRadius.circular(context.radius(20)),
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -54,26 +53,143 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                     fit: BoxFit.cover,
                   ),
 
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.bottomCenter,
+                          end: Alignment.center,
+                          colors: [
+                            context.appTheme.black.withValues(alpha: 0.55),
+                            context.appTheme.black.withValues(alpha: 0.25),
+                            Colors.transparent,
+                          ],
+                          stops: const [0.0, 0.35, 0.75],
+                        ),
+                      ),
+                    ),
+                  ),
+
+                  if (isBestSeller)
+                    Positioned(
+                      top: context.hp(0.75),
+                      right: context.wp(2),
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.wp(2),
+                          vertical: context.hp(0.25),
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              context.appTheme.black.withValues(alpha: 0.75),
+                              context.appTheme.black.withValues(alpha: 0.55),
+                            ],
+                          ),
+                          borderRadius: BorderRadius.circular(
+                            context.radius(20),
+                          ),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.local_fire_department_rounded,
+                              size: context.sp(13),
+                              color: context.appTheme.warning,
+                            ),
+                            SizedBox(width: context.wp(0.5)),
+                            Text(
+                              'Best seller',
+                              style: TextStyle(
+                                fontSize: context.sp(11.5),
+                                fontWeight: FontWeight.w600,
+                                color: context.appTheme.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
+                  if (isExpressDelivery)
+                    Positioned(
+                      top: context.hp(0.75),
+                      left: context.wp(2),
+                      child: Container(
+                        padding: EdgeInsets.all(
+                         context.radius(3)
+                        ),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.centerLeft,
+                            end: Alignment.centerRight,
+                            colors: [
+                              context.appTheme.black.withValues(alpha: 0.75),
+                              context.appTheme.black.withValues(alpha: 0.55),
+                            ],
+                          ),
+                          shape: BoxShape.circle
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.flash_on_rounded,
+                              size: context.sp(13),
+                              color: Colors.orange,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+
                   if (hasBulkPricing)
                     Positioned(
-                      top: context.wp(2),
-                      right: context.wp(2),
+                      bottom: context.hp(0.75),
+                      left: context.wp(2),
                       child: GestureDetector(
                         onTap: () {
                           showBulkPricingBottomSheet(context, product);
                         },
                         child: Container(
-                          width: context.wp(8),
-                          height: context.wp(8),
-                          decoration: BoxDecoration(
-                            color: context.appTheme.black.withValues(alpha: 0.20),
-                            shape: BoxShape.circle,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(2),
+                            vertical: context.hp(0.25),
                           ),
-                          alignment: Alignment.center,
-                          child: Icon(
-                            Icons.inventory_2_outlined,
-                            size: context.sp(15),
-                            color: context.appTheme.white,
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.centerLeft,
+                              end: Alignment.centerRight,
+                              colors: [
+                                context.appTheme.black.withValues(alpha: 0.75),
+                                context.appTheme.black.withValues(alpha: 0.55),
+                              ],
+                            ),
+                            borderRadius: BorderRadius.circular(
+                              context.radius(20),
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.discount,
+                                size: context.sp(12),
+                                color: context.appTheme.primary,
+                              ),
+                              SizedBox(width: context.wp(0.5)),
+                              Text(
+                                'Unlock Bulk Price',
+                                style: TextStyle(
+                                  fontSize: context.sp(11.5),
+                                  fontWeight: FontWeight.w600,
+                                  color: context.appTheme.white,
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ),

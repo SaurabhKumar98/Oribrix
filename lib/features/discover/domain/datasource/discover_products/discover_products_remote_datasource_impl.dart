@@ -2,7 +2,7 @@ import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/discover/domain/datasource/discover_products/discover_products_remote_datasource.dart';
-import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_subcategory_model.dart';
 
 class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource

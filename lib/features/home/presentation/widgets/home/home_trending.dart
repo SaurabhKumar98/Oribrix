@@ -8,7 +8,7 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 Widget trending(BuildContext context, TrendingProduct? trending) {
   return Container(
     width: double.infinity,
-    height: context.hp(13),
+    height: context.hp(15),
 
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(context.radius(24)),
@@ -30,7 +30,7 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
           borderRadius: BorderRadius.circular(context.radius(24)),
 
           child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+            filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
 
             child: Container(
               decoration: BoxDecoration(
@@ -57,8 +57,8 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
           child: Row(
             children: [
               Container(
-                width: context.wp(18),
-                height: context.wp(18),
+                width: context.wp(22),
+                height: context.hp(11),
 
                 decoration: BoxDecoration(
                   color: context.appTheme.white.withValues(alpha: 0.15),
@@ -83,25 +83,25 @@ Widget trending(BuildContext context, TrendingProduct? trending) {
                   children: [
                     Text(
                       trending?.name ?? " -------",
-                      maxLines: 3,
+                      maxLines: 4,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: context.sp(15),
-                        fontWeight: FontWeight.bold,
+                        fontSize: context.sp(16),
+                        height: 1.15,
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: -0.2,
                         color: context.appTheme.white,
+                        shadows: [
+                          Shadow(
+                            color: context.appTheme.black.withValues(
+                              alpha: 0.54,
+                            ),
+                            blurRadius: 5,
+                            offset: Offset(0, 2),
+                          ),
+                        ],
                       ),
                     ),
-
-                    // SizedBox(height: context.hp(0.4)),
-
-                    // Text(
-                    //   "₹ ${trending?.sellingPrice.toString() ?? ''}",
-                    //   style: TextStyle(
-                    //     fontSize: context.sp(16),
-                    //     fontWeight: FontWeight.w600,
-                    //     color: context.appTheme.white.withValues(alpha: 0.9),
-                    //   ),
-                    // ),
                   ],
                 ),
               ),

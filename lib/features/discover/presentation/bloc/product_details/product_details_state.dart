@@ -1,5 +1,5 @@
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/discover/domain/models/product_details/product_details_model.dart';
+import 'package:housizy/features/discover/domain/models/product_details/product_details_response_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_ratings_response_model.dart';
 
 class ProductDetailsState extends Equatable {

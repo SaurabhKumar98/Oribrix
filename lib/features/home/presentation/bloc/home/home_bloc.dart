@@ -10,6 +10,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeInitialLoaded>(_onInitialLoaded);
     on<HomeRefreshed>(_onRefreshed);
     on<HomeMessagesCleared>(_onMessagesCleared);
+    on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
+    on<BestSellersLoadMore>(_onBestSellersLoadMore);
   }
 
   Future<void> _onInitialLoaded(
@@ -40,5 +42,79 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
   void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
     emit(state.copyWith(clearError: true, clearSuccess: true));
+  }
+
+  Future<void> _onBestSellersInitialLoaded(
+    BestSellersInitialLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isBestSellersLoading: true,
+        page: 1,
+        clearError: true,
+        clearSuccess: true,
+        hasMore: true,
+      ),
+    );
+
+    try {
+      final response = await homeRepository.getBestSellers(page: 1);
+
+      final pagination = response.meta;
+
+      emit(
+        state.copyWith(
+          bestSellers: response.data,
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isBestSellersLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isBestSellersLoading: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onBestSellersLoadMore(
+    BestSellersLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (state.isPaginationLoading) {
+      return;
+    }
+
+    if (!state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    emit(state.copyWith(isPaginationLoading: true));
+
+    try {
+      final response = await homeRepository.getBestSellers(page: nextPage);
+
+      final newData = response.data;
+
+      final pagination = response.meta;
+
+      emit(
+        state.copyWith(
+          bestSellers: [...state.bestSellers ?? [], ...newData],
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isPaginationLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
+      );
+    }
   }
 }

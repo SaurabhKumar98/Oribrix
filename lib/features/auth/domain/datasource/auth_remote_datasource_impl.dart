@@ -64,12 +64,15 @@ class AuthRemoteDatasourceImpl extends BaseRemoteDatasource
       'email': request.email,
       'password': request.password,
       'pincode': request.pincode,
+
       if (request.referralCode != null && request.referralCode!.isNotEmpty)
         'referralCode': request.referralCode,
-      'photo': await MultipartFile.fromFile(
-        request.profileImage.path,
-        filename: request.profileImage.path.split('/').last,
-      ),
+
+      if (request.profileImage != null)
+        'photo': await MultipartFile.fromFile(
+          request.profileImage!.path,
+          filename: request.profileImage!.path.split('/').last,
+        ),
     });
 
     return apiClient.post(

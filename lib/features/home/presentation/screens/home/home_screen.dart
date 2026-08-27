@@ -6,15 +6,16 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
-import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
+import 'package:housizy/features/home/presentation/widgets/home/best_sellers/best_sellers_section.dart';
+import 'package:housizy/features/home/presentation/widgets/home/category_grid_item.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_banner.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_error_view.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
-import 'package:housizy/features/home/presentation/widgets/home/home_shop_by_categories.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
 import 'package:housizy/features/home/presentation/widgets/home/recent_chip.dart';
@@ -25,8 +26,9 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          HomeBloc(sl<HomeRepository>())..add(const HomeInitialLoaded()),
+      create: (_) => HomeBloc(sl<HomeRepository>())
+        ..add(const HomeInitialLoaded())
+        ..add(const BestSellersInitialLoaded()),
       child: const _HomeView(),
     );
   }
@@ -39,11 +41,13 @@ class _HomeView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        if (state.isLoading) {
+        if (state.isLoading ||
+            state.isBestSellersLoading ||
+            state.data == null) {
           return Center(child: CircularProgressIndicator());
         }
 
-        if (state.data == null) {
+        if (state.data == null && !state.isLoading) {
           return HomeErrorView(
             onRefresh: () {
               context.read<HomeBloc>().add(const HomeRefreshed());
@@ -94,110 +98,127 @@ class _HomeView extends StatelessWidget {
                       context.read<HomeBloc>().add(const HomeRefreshed());
                     },
                     child: SingleChildScrollView(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(4.5),
-                        vertical: context.hp(1.5),
-                      ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           if (state.data?.latestOrder != null &&
                               (state.data?.latestOrder.id ?? '')
                                   .isNotEmpty) ...[
-                            orderDeliveryCard(
-                              context,
-                              (state.data?.latestOrder),
-                            ),
-                            SizedBox(height: context.hp(1.5)),
-                          ],
-
-                          if (state.data?.banner != null) ...[
-                            homeBanner(context, state.data?.banner),
-                            SizedBox(height: context.hp(2)),
-                          ],
-
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Text(
-                                'Categories',
-                                style: TextStyle(
-                                  fontSize: context.sp(20),
-                                  fontWeight: FontWeight.bold,
-                                  color: context.appTheme.textPrimary,
-                                ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4.5),
+                                vertical: context.hp(1),
                               ),
+                              child: orderDeliveryCard(
+                                context,
+                                (state.data?.latestOrder),
+                              ),
+                            ),
+                          ],
 
-                              InkWell(
-                                onTap: () {
-                                  context.read<DashboardCubit>().changeTab(1);
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: context.wp(3),
-                                    vertical: context.hp(0.4),
-                                  ),
-                                  child: Text(
-                                    "See All",
-                                    style: TextStyle(
-                                      fontSize: context.sp(13),
-                                      fontWeight: FontWeight.w700,
-                                      color: context.appTheme.primary,
+                          if (state.data?.banner != null &&
+                              (state.data?.banner.title ?? '').isNotEmpty) ...[
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4.5),
+                                vertical: context.hp(1),
+                              ),
+                              child: homeBanner(context, state.data?.banner),
+                            ),
+                          ],
+
+                          SizedBox(height: context.hp(1)),
+
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                homeSectionTitlewithSubtitle(
+                                  context,
+                                  "Categories",
+                                  'Explore products by category',
+                                ),
+                                InkWell(
+                                  onTap: () {
+                                    context.read<DashboardCubit>().changeTab(1);
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                      horizontal: context.wp(3),
+                                      vertical: context.hp(0.4),
+                                    ),
+                                    child: Text(
+                                      "See All",
+                                      style: TextStyle(
+                                        fontSize: context.sp(13),
+                                        fontWeight: FontWeight.w700,
+                                        color: context.appTheme.primary,
+                                      ),
                                     ),
                                   ),
                                 ),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: context.hp(1.5)),
-
-                          Container(
-                            width: double.infinity,
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              padding: EdgeInsets.zero,
-                              itemCount: state.categories.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 2,
-                                    crossAxisSpacing: context.wp(5),
-                                    mainAxisSpacing: context.hp(1.8),
-                                    childAspectRatio: 0.98,
-                                  ),
-                              itemBuilder: (context, index) {
-                                final category = state.categories[index];
-
-                                return _CategoryGridItem(
-                                  category: category,
-                                  onTap: () {
-                                    context.push(
-                                      AppRoutes.discoverProducts,
-                                      extra: {
-                                        'categoryId': category.categoryId,
-                                        'title': category.name,
-                                        'image': category.image,
-                                      },
-                                    );
-                                  },
-                                );
-                              },
+                              ],
                             ),
                           ),
 
-                          SizedBox(height: context.hp(2.5)),
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                              vertical: context.hp(1.25),
+                            ),
+                            child: Container(
+                              width: double.infinity,
+                              child: GridView.builder(
+                                shrinkWrap: true,
+                                physics: const NeverScrollableScrollPhysics(),
+                                padding: EdgeInsets.zero,
+                                itemCount: state.categories.length,
+                                gridDelegate:
+                                    SliverGridDelegateWithFixedCrossAxisCount(
+                                      crossAxisCount: 3,
+                                      mainAxisSpacing: context.hp(1.5),
+                                      crossAxisSpacing: context.wp(3),
+                                      childAspectRatio: 0.9,
+                                    ),
+                                itemBuilder: (context, index) {
+                                  final category = state.categories[index];
+
+                                  return CategoryGridItem(
+                                    category: category,
+                                    onTap: () {
+                                      context.push(
+                                        AppRoutes.discoverProducts,
+                                        extra: {
+                                          'categoryId': category.categoryId,
+                                          'title': category.name,
+                                          'image': category.image,
+                                        },
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1)),
 
                           if (state.data?.trending != null) ...[
-                            Text(
-                              'Trending',
-                              style: TextStyle(
-                                fontSize: context.sp(20),
-                                fontWeight: FontWeight.bold,
-                                color: context.appTheme.textPrimary,
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4.5),
+                              ),
+                              child: homeSectionTitlewithSubtitle(
+                                context,
+                                "Trending",
+                                "What’s popular right now",
                               ),
                             ),
 
-                            SizedBox(height: context.hp(1.2)),
+                            SizedBox(height: context.hp(1)),
 
                             InkWell(
                               onTap: () {
@@ -208,18 +229,31 @@ class _HomeView extends StatelessWidget {
                                   },
                                 );
                               },
-                              child: trending(context, state.data?.trending),
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: context.wp(4.5),
+                                ),
+                                child: trending(context, state.data?.trending),
+                              ),
                             ),
 
                             SizedBox(height: context.hp(2)),
                           ],
 
-                          Text(
-                            "Recently bought",
-                            style: TextStyle(
-                              fontSize: context.sp(20),
-                              fontWeight: FontWeight.bold,
-                              color: context.appTheme.textPrimary,
+                          if ((state.bestSellers ?? []).isNotEmpty) ...[
+                            BestSellersSection(),
+
+                            SizedBox(height: context.hp(2)),
+                          ],
+
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                            ),
+                            child: homeSectionTitlewithSubtitle(
+                              context,
+                              "Recently Bought",
+                              "Your recently purchased products",
                             ),
                           ),
 
@@ -254,20 +288,27 @@ class _HomeView extends StatelessWidget {
                                     ],
                                   ),
                                 )
-                              : Wrap(
-                                  spacing: context.wp(2.5),
-                                  runSpacing: context.hp(1),
-                                  children: recentItems.map((item) {
-                                    return InkWell(
-                                      onTap: () {
-                                        context.push(
-                                          AppRoutes.productDetails,
-                                          extra: {'productId': item.productId},
-                                        );
-                                      },
-                                      child: recentChip(context, item.name),
-                                    );
-                                  }).toList(),
+                              : Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: context.wp(4.5),
+                                  ),
+                                  child: Wrap(
+                                    spacing: context.wp(2.5),
+                                    runSpacing: context.hp(1),
+                                    children: recentItems.map((item) {
+                                      return InkWell(
+                                        onTap: () {
+                                          context.push(
+                                            AppRoutes.productDetails,
+                                            extra: {
+                                              'productId': item.productId,
+                                            },
+                                          );
+                                        },
+                                        child: recentChip(context, item.name),
+                                      );
+                                    }).toList(),
+                                  ),
                                 ),
 
                           SizedBox(height: context.hp(8)),
@@ -281,49 +322,6 @@ class _HomeView extends StatelessWidget {
           ),
         );
       },
-    );
-  }
-}
-
-class _CategoryGridItem extends StatefulWidget {
-  const _CategoryGridItem({required this.category, required this.onTap});
-
-  final HomeCategory category;
-  final VoidCallback onTap;
-
-  @override
-  State<_CategoryGridItem> createState() => _CategoryGridItemState();
-}
-
-class _CategoryGridItemState extends State<_CategoryGridItem> {
-  bool _isPressed = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return AnimatedScale(
-      scale: _isPressed ? 0.97 : 1.0,
-      duration: const Duration(milliseconds: 120),
-      curve: Curves.easeOut,
-      child: GestureDetector(
-        onTapDown: (_) {
-          setState(() {
-            _isPressed = true;
-          });
-        },
-        onTapUp: (_) {
-          setState(() {
-            _isPressed = false;
-          });
-
-          widget.onTap();
-        },
-        onTapCancel: () {
-          setState(() {
-            _isPressed = false;
-          });
-        },
-        child: shopByCategory(context, widget.category),
-      ),
     );
   }
 }

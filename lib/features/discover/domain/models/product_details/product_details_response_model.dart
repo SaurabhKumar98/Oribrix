@@ -23,7 +23,6 @@ class ProductDetailsResponseModel {
 class ProductDetailsModel {
   final int cartCount;
   final int itemCount;
-
   final double itemTotalCount;
 
   final double mrp;
@@ -36,7 +35,8 @@ class ProductDetailsModel {
   final ProductModel product;
 
   final List<BulkPricingModel> bulkPricing;
-  // final List<ProductReviewModel> reviews;
+
+  final List<SimilarProductModel> similarProducts;
 
   const ProductDetailsModel({
     required this.cartCount,
@@ -49,27 +49,37 @@ class ProductDetailsModel {
     required this.rating,
     required this.product,
     this.bulkPricing = const [],
-    // this.reviews = const [],
+    this.similarProducts = const [],
   });
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
     return ProductDetailsModel(
       cartCount: (json["cartCount"] as num?)?.toInt() ?? 0,
+
       itemCount: (json["itemCount"] as num?)?.toInt() ?? 0,
+
       itemTotalCount: (json["itemTotalAmount"] as num?)?.toDouble() ?? 0,
-      mrp: (json["mrp"] as num?)?.toDouble() ?? 0,
-      sellingPrice: (json["sellingPrice"] as num?)?.toDouble() ?? 0,
-      priceType: json["priceType"] ?? "",
+
+      mrp: double.tryParse(json["mrp"]?.toString() ?? "") ?? 0,
+
+      sellingPrice:
+          double.tryParse(json["sellingPrice"]?.toString() ?? "") ?? 0,
+
+      priceType: json["priceType"]?.toString() ?? "",
+
       gstPercentage: (json["gstPercentage"] as num?)?.toInt() ?? 0,
+
       rating: json["rating"]?.toString() ?? "",
+
       product: ProductModel.fromJson(json["product"] ?? {}),
+
       bulkPricing: (json["bulkPricing"] as List<dynamic>? ?? [])
           .map((e) => BulkPricingModel.fromJson(e))
           .toList(),
 
-      // reviews: (json["reviews"] as List<dynamic>? ?? [])
-      //     .map((e) => ProductReviewModel.fromJson(e))
-      //     .toList(),
+      similarProducts: (json["similerproduct"] as List<dynamic>? ?? [])
+          .map((e) => SimilarProductModel.fromJson(e))
+          .toList(),
     );
   }
 
@@ -84,7 +94,7 @@ class ProductDetailsModel {
     String? rating,
     ProductModel? product,
     List<BulkPricingModel>? bulkPricing,
-    // List<ProductReviewModel>? reviews,
+    List<SimilarProductModel>? similarProducts,
   }) {
     return ProductDetailsModel(
       cartCount: cartCount ?? this.cartCount,
@@ -97,7 +107,7 @@ class ProductDetailsModel {
       rating: rating ?? this.rating,
       product: product ?? this.product,
       bulkPricing: bulkPricing ?? this.bulkPricing,
-      // reviews: reviews ?? this.reviews,
+      similarProducts: similarProducts ?? this.similarProducts,
     );
   }
 }
@@ -184,30 +194,100 @@ class BulkPricingModel {
   factory BulkPricingModel.fromJson(Map<String, dynamic> json) {
     return BulkPricingModel(
       minQty: (json["minQty"] as num?)?.toInt() ?? 0,
-      price: (json["price"] as num?)?.toDouble() ?? 0,
+      price: double.tryParse(json["price"]?.toString() ?? "") ?? 0,
     );
   }
 }
 
-// class ProductReviewModel {
-//   final String name;
-//   final String rating;
-//   final String comment;
-//   final String profileImg;
+class SimilarProductModel {
+  final String productId;
+  final String name;
+  final String thumbnail;
+  final String brandName;
+  final String categoryName;
+  final String subCategoryName;
+  final String rating;
 
-//   const ProductReviewModel({
-//     required this.name,
-//     required this.rating,
-//     required this.comment,
-//     required this.profileImg,
-//   });
+  final List<BulkPricingModel> bulkPricing;
 
-//   factory ProductReviewModel.fromJson(Map<String, dynamic> json) {
-//     return ProductReviewModel(
-//       name: json["name"] ?? "",
-//       rating: json["rating"]?.toString() ?? "",
-//       comment: json["comment"] ?? "",
-//       profileImg: json["profileImg"] ?? "",
-//     );
-//   }
-// }
+  final double mrp;
+  final String priceType;
+  final double sellingPrice;
+  final int gstPercentage;
+
+  const SimilarProductModel({
+    required this.productId,
+    required this.name,
+    required this.thumbnail,
+    required this.brandName,
+    required this.categoryName,
+    required this.subCategoryName,
+    required this.rating,
+    required this.bulkPricing,
+    required this.mrp,
+    required this.priceType,
+    required this.sellingPrice,
+    required this.gstPercentage,
+  });
+
+  factory SimilarProductModel.fromJson(Map<String, dynamic> json) {
+    return SimilarProductModel(
+      productId: json["productId"]?.toString() ?? "",
+
+      name: json["name"]?.toString() ?? "",
+
+      thumbnail: json["thumbnail"]?.toString() ?? "",
+
+      brandName: json["brandName"]?.toString() ?? "",
+
+      categoryName: json["categoryName"]?.toString() ?? "",
+
+      subCategoryName: json["subCategoryName"]?.toString() ?? "",
+
+      rating: json["rating"]?.toString() ?? "",
+
+      bulkPricing: (json["bulkPricing"] as List<dynamic>? ?? [])
+          .map((e) => BulkPricingModel.fromJson(e))
+          .toList(),
+
+      mrp: double.tryParse(json["mrp"]?.toString() ?? "") ?? 0,
+
+      priceType: json["priceType"]?.toString() ?? "",
+
+      sellingPrice:
+          double.tryParse(json["sellingPrice"]?.toString() ?? "") ?? 0,
+
+      gstPercentage: (json["gstPercentage"] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  SimilarProductModel copyWith({
+    String? productId,
+    String? name,
+    String? thumbnail,
+    String? brandName,
+    String? categoryName,
+    String? subCategoryName,
+    String? rating,
+    List<BulkPricingModel>? bulkPricing,
+    double? mrp,
+    String? priceType,
+    double? sellingPrice,
+    int? gstPercentage,
+  }) {
+    return SimilarProductModel(
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      thumbnail: thumbnail ?? this.thumbnail,
+      brandName: brandName ?? this.brandName,
+      categoryName: categoryName ?? this.categoryName,
+      subCategoryName: subCategoryName ?? this.subCategoryName,
+      rating: rating ?? this.rating,
+      bulkPricing: bulkPricing ?? this.bulkPricing,
+      mrp: mrp ?? this.mrp,
+      priceType: priceType ?? this.priceType,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      gstPercentage: gstPercentage ?? this.gstPercentage,
+    );
+  }
+}

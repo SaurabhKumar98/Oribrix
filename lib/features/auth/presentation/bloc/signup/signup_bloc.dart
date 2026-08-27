@@ -2,8 +2,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-import 'signup_event.dart';
-import 'signup_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
 
 class SignupBloc extends Bloc<SignupEvent, SignupState> {
   final AuthRepository authRepository;
@@ -119,10 +119,10 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
   ) async {
     if (state.isLoading) return;
 
-    if (state.profileImage == null) {
-      emit(state.copyWith(errorMessage: 'Please upload image.'));
-      return;
-    }
+    // if (state.profileImage == null) {
+    //   emit(state.copyWith(errorMessage: 'Please upload image.'));
+    //   return;
+    // }
     final fullNameError = AppValidator.fullName(state.fullName);
 
     if (fullNameError != null) {
@@ -169,7 +169,7 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
 
     try {
       final result = await authRepository.signup(
-        profileImage: state.profileImage!,
+        profileImage: state.profileImage,
         fullName: state.fullName,
         phone: state.phone,
         email: state.email,

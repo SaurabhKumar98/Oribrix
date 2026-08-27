@@ -1,6 +1,6 @@
 import 'package:housizy/features/discover/domain/models/cart/cart_change_response_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
-import 'package:housizy/features/discover/domain/models/product_details/product_details_model.dart';
+import 'package:housizy/features/discover/domain/models/product_details/product_details_response_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_ratings_response_model.dart';
 
 abstract class ProductDetailsRemoteDatasource {

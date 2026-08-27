@@ -1,7 +1,7 @@
 import 'dart:io';
 
 class SignupRequestModel {
-  final File profileImage;
+  File? profileImage;
   final String fullName;
   final String phone;
   final String email;
@@ -9,8 +9,8 @@ class SignupRequestModel {
   final String pincode;
   final String? referralCode;
 
-  const SignupRequestModel({
-    required this.profileImage,
+  SignupRequestModel({
+    this.profileImage,
     required this.fullName,
     required this.phone,
     required this.email,

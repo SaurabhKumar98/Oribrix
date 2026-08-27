@@ -36,3 +36,11 @@ class TrendingProductSelected extends HomeEvent {
   @override
   List<Object?> get props => [vendorProductId];
 }
+
+class BestSellersInitialLoaded extends HomeEvent {
+  const BestSellersInitialLoaded();
+}
+
+class BestSellersLoadMore extends HomeEvent {
+  const BestSellersLoadMore();
+}

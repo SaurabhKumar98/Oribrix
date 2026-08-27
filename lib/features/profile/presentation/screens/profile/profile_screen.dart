@@ -13,7 +13,6 @@ import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/edit_profile_dialog.dart';
-import 'package:housizy/features/profile/presentation/widgets/profile/info_tile.dart';
 import 'package:housizy/features/profile/presentation/widgets/logout/logout_bottomsheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/menu_container.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/profile_image_picker_dialog.dart';
@@ -80,7 +79,7 @@ class _ProfileView extends StatelessWidget {
                       ),
                     ],
                   ),
-                  SizedBox(height: context.hp(1)),
+                  SizedBox(height: context.hp(0.5)),
                   Expanded(
                     child: SingleChildScrollView(
                       child: Column(
@@ -90,79 +89,35 @@ class _ProfileView extends StatelessWidget {
                           Container(
                             width: double.infinity,
                             padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(3),
+                              horizontal: context.wp(2.5),
                               vertical: context.hp(2),
                             ),
-
                             decoration: BoxDecoration(
                               color: context.appTheme.white,
-
                               borderRadius: BorderRadius.circular(
-                                context.radius(32),
+                                context.radius(20),
                               ),
-
                               border: Border.all(
                                 color: context.appTheme.border,
                                 width: 1.5,
                               ),
                             ),
-
-                            child: Column(
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Align(
-                                  alignment: Alignment.topRight,
-                                  child: GestureDetector(
-                                    onTap: () {
-                                      showEditProfileDialog(
-                                        context,
-                                        name: profile.name,
-                                        email: profile.email,
-                                      );
-                                    },
-                                    child: Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: context.wp(2),
-                                        vertical: context.hp(0.5),
-                                      ),
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                          context.radius(10),
-                                        ),
-                                        color: context.appTheme.primary,
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            Icons.edit,
-                                            color: context.appTheme.white,
-                                            size: context.radius(15),
-                                          ),
-                                          SizedBox(width: context.wp(1)),
-                                          Text(
-                                            "Edit",
-                                            style: TextStyle(
-                                              fontWeight: FontWeight.w600,
-                                              color: context.appTheme.white,
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                ),
                                 Stack(
+                                  clipBehavior: Clip.none,
                                   children: [
                                     Container(
-                                      width: context.wp(29),
-                                      height: context.wp(29),
+                                      width: context.wp(25),
+                                      height: context.wp(25),
                                       padding: EdgeInsets.all(context.wp(1)),
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
                                         color: Colors.grey.shade200,
                                         border: Border.all(
                                           color: context.appTheme.border,
-                                          width: 2,
+                                          width: 1,
                                         ),
                                       ),
                                       child: ClipOval(
@@ -172,17 +127,16 @@ class _ProfileView extends StatelessWidget {
                                                 fit: BoxFit.cover,
                                               )
                                             : Icon(
-                                                Icons.person,
-                                                size: context.sp(40),
-                                                color: Colors.grey,
+                                                Icons.person_rounded,
+                                                size: context.sp(38),
+                                                color: context.appTheme.primary,
                                               ),
                                       ),
                                     ),
 
                                     Positioned(
-                                      bottom: 0,
-                                      right: 0,
-
+                                      right: -2,
+                                      bottom: -2,
                                       child: GestureDetector(
                                         onTap: () {
                                           showProfileImageDialog(
@@ -192,32 +146,28 @@ class _ProfileView extends StatelessWidget {
                                         },
                                         child: Container(
                                           padding: EdgeInsets.all(
-                                            context.wp(2.2),
+                                            context.wp(1.8),
                                           ),
-
                                           decoration: BoxDecoration(
                                             color: context.appTheme.primary,
                                             shape: BoxShape.circle,
-
                                             border: Border.all(
                                               color: context.appTheme.white,
-                                              width: 3,
+                                              width: 2.5,
                                             ),
-
                                             boxShadow: [
                                               BoxShadow(
                                                 color: context.appTheme.black
                                                     .withValues(alpha: 0.08),
-                                                blurRadius: 10,
-                                                offset: const Offset(0, 4),
+                                                blurRadius: 8,
+                                                offset: const Offset(0, 3),
                                               ),
                                             ],
                                           ),
-
                                           child: Icon(
                                             Icons.camera_alt_rounded,
                                             color: context.appTheme.white,
-                                            size: context.sp(16),
+                                            size: context.sp(14),
                                           ),
                                         ),
                                       ),
@@ -225,106 +175,140 @@ class _ProfileView extends StatelessWidget {
                                   ],
                                 ),
 
-                                SizedBox(height: context.hp(2)),
+                                SizedBox(width: context.wp(4)),
 
-                                Text(
-                                  profile.name,
-                                  style: TextStyle(
-                                    fontSize: context.sp(24),
-                                    fontWeight: FontWeight.w800,
-                                    color: context.appTheme.textPrimary,
-                                    letterSpacing: -0.4,
-                                  ),
-                                ),
-
-                                SizedBox(height: context.hp(1)),
-
-                                Wrap(
-                                  alignment: WrapAlignment.center,
-                                  spacing: context.wp(3),
-                                  runSpacing: context.hp(1),
-
-                                  children: [
-                                    Container(
-                                      padding: EdgeInsets.symmetric(
-                                        horizontal: context.wp(4),
-                                        vertical: context.hp(0.9),
-                                      ),
-
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFFEFFFF2),
-
-                                        borderRadius: BorderRadius.circular(
-                                          context.radius(40),
-                                        ),
-
-                                        border: Border.all(
-                                          color: context.appTheme.border,
+                                Expanded(
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        profile.name,
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: TextStyle(
+                                          fontSize: context.sp(19),
+                                          fontWeight: FontWeight.w800,
+                                          color: context.appTheme.textPrimary,
+                                          height: 1.15,
+                                          letterSpacing: -0.3,
                                         ),
                                       ),
 
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
+                                      SizedBox(height: context.hp(0.8)),
 
+                                      Row(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
                                         children: [
                                           Icon(
-                                            Icons.verified_rounded,
-                                            color: const Color(0xFF1BA34A),
-                                            size: context.sp(17),
+                                            Icons.email_outlined,
+                                            size: context.sp(15),
+                                            color:
+                                                context.appTheme.textSecondary,
                                           ),
-
                                           SizedBox(width: context.wp(1.5)),
-
-                                          Text(
-                                            'Verified',
-                                            style: TextStyle(
-                                              color: const Color(0xFF1BA34A),
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: context.sp(13.5),
+                                          Expanded(
+                                            child: Text(
+                                              profile.email,
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: context.sp(12.5),
+                                                fontWeight: FontWeight.w500,
+                                                color: context
+                                                    .appTheme
+                                                    .textSecondary,
+                                                height: 1.3,
+                                              ),
                                             ),
                                           ),
                                         ],
                                       ),
-                                    ),
-                                  ],
+
+                                      SizedBox(height: context.hp(0.8)),
+
+                                      Row(
+                                        children: [
+                                          Icon(
+                                            Icons.phone_outlined,
+                                            size: context.sp(15),
+                                            color:
+                                                context.appTheme.textSecondary,
+                                          ),
+                                          SizedBox(width: context.wp(1.5)),
+                                          Expanded(
+                                            child: Text(
+                                              profile.mobile,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: TextStyle(
+                                                fontSize: context.sp(12.5),
+                                                fontWeight: FontWeight.w500,
+                                                color: context
+                                                    .appTheme
+                                                    .textSecondary,
+                                              ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: context.hp(0.5)),
+
+                                      Align(
+                                        alignment: Alignment.bottomRight,
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            showEditProfileDialog(
+                                              context,
+                                              name: profile.name,
+                                              email: profile.email,
+                                            );
+                                          },
+                                          child: Container(
+                                            padding: EdgeInsets.symmetric(
+                                              horizontal: context.wp(2.5),
+                                              vertical: context.hp(0.5),
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: context.appTheme.primary,
+                                              borderRadius:
+                                                  BorderRadius.circular(
+                                                    context.radius(10),
+                                                  ),
+                                            ),
+                                            child: Row(
+                                              mainAxisSize: MainAxisSize.min,
+                                              children: [
+                                                Icon(
+                                                  Icons.edit_rounded,
+                                                  color: context.appTheme.white,
+                                                  size: context.sp(14),
+                                                ),
+                                                SizedBox(width: context.wp(1)),
+                                                Text(
+                                                  'Edit',
+                                                  style: TextStyle(
+                                                    fontSize: context.sp(12.5),
+                                                    fontWeight: FontWeight.w600,
+                                                    color:
+                                                        context.appTheme.white,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
                               ],
                             ),
                           ),
 
-                          SizedBox(height: context.hp(3)),
-
-                          Text(
-                            'INFORMATION',
-                            style: TextStyle(
-                              fontSize: context.sp(14),
-                              fontWeight: FontWeight.bold,
-                              color: context.appTheme.black,
-                            ),
-                          ),
-
-                          SizedBox(height: context.hp(1.5)),
-
-                          Column(
-                            children: [
-                              infoTile(
-                                context,
-                                icon: Icons.email_outlined,
-                                value: profile.email,
-                                valueColor: context.appTheme.primary,
-                              ),
-
-                              SizedBox(height: context.hp(1.2)),
-
-                              infoTile(
-                                context,
-                                icon: Icons.phone_outlined,
-                                value: profile.mobile,
-                              ),
-                            ],
-                          ),
-
-                          SizedBox(height: context.hp(1.2)),
+                          SizedBox(height: context.hp(2)),
 
                           Text(
                             'WORKSPACE',
@@ -335,7 +319,7 @@ class _ProfileView extends StatelessWidget {
                             ),
                           ),
 
-                          SizedBox(height: context.hp(1.5)),
+                          SizedBox(height: context.hp(1)),
 
                           menuContainer(
                             context,
@@ -356,7 +340,7 @@ class _ProfileView extends StatelessWidget {
                             },
                           ),
 
-                          SizedBox(height: context.hp(3)),
+                          SizedBox(height: context.hp(2)),
 
                           Text(
                             'ACCOUNT',
@@ -367,7 +351,7 @@ class _ProfileView extends StatelessWidget {
                             ),
                           ),
 
-                          SizedBox(height: context.hp(1.5)),
+                          SizedBox(height: context.hp(1)),
 
                           menuContainer(
                             context,
@@ -390,7 +374,7 @@ class _ProfileView extends StatelessWidget {
                             },
                           ),
 
-                          SizedBox(height: context.hp(3)),
+                          SizedBox(height: context.hp(2)),
 
                           Text(
                             'SUPPORT',
@@ -401,7 +385,7 @@ class _ProfileView extends StatelessWidget {
                             ),
                           ),
 
-                          SizedBox(height: context.hp(1.5)),
+                          SizedBox(height: context.hp(1)),
 
                           menuContainer(
                             context,
@@ -427,7 +411,7 @@ class _ProfileView extends StatelessWidget {
                             },
                           ),
 
-                          SizedBox(height: context.hp(3)),
+                          SizedBox(height: context.hp(2)),
 
                           Center(
                             child: Text(

@@ -43,8 +43,8 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
                     end: Alignment.bottomCenter,
                     colors: [
                       Colors.transparent,
-                      Colors.black.withValues(alpha: 0.05),
-                      Colors.black.withValues(alpha: 0.72),
+                      context.appTheme.black.withValues(alpha: 0.05),
+                      context.appTheme.black.withValues(alpha: 0.72),
                     ],
                     stops: const [0.35, 0.55, 1.0],
                   ),
@@ -52,23 +52,21 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
               ),
             ),
 
-            // --------------------------------------------------
-            // CATEGORY NAME
-            // --------------------------------------------------
             Positioned(
-              left: context.wp(3.5),
-              right: context.wp(3.5),
-              bottom: context.hp(1.5),
+              left: context.wp(2),
+              right: context.wp(2),
+              bottom: context.hp(1),
               child: Text(
                 category.name,
                 maxLines: 2,
+                textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(16),
+                  fontSize: context.sp(15),
                   height: 1.15,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.bold,
                   letterSpacing: -0.2,
-                  color: Colors.white,
+                  color: context.appTheme.white,
                   shadows: const [
                     Shadow(
                       color: Colors.black54,

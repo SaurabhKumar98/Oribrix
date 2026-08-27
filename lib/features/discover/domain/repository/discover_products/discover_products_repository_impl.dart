@@ -1,5 +1,5 @@
 import 'package:housizy/features/discover/domain/datasource/discover_products/discover_products_remote_datasource.dart';
-import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_subcategory_model.dart';
 import 'package:housizy/features/discover/domain/repository/discover_products/discover_products_repository.dart';
 

@@ -26,35 +26,18 @@ class ProductInfoSection extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(25),
+                fontSize: context.sp(22),
                 height: 1.1,
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.textPrimary,
               ),
             ),
 
-            SizedBox(height: context.hp(1)),
+            SizedBox(height: context.hp(0.5)),
 
             Container(
               width: double.infinity,
-              // padding: EdgeInsets.symmetric(
-              //   horizontal: context.wp(1),
-              //   vertical: context.hp(1.2),
-              // ),
-              decoration: BoxDecoration(
-                // color: context.appTheme.white,
-                // borderRadius: BorderRadius.circular(context.radius(18)),
-                // border: Border.all(
-                //   color: context.appTheme.border.withValues(alpha: 0.55),
-                // ),
-                // boxShadow: [
-                //   BoxShadow(
-                //     color: context.appTheme.primary.withValues(alpha: 0.06),
-                //     blurRadius: 14,
-                //     offset: const Offset(0, 5),
-                //   ),
-                // ],
-              ),
+              decoration: BoxDecoration(),
               child: Row(
                 children: [
                   Container(
@@ -75,8 +58,8 @@ class ProductInfoSection extends StatelessWidget {
                         Text(
                           product.brand.toUpperCase(),
                           style: TextStyle(
-                            fontSize: context.sp(12.5),
-                            fontWeight: FontWeight.w800,
+                            fontSize: context.sp(12),
+                            fontWeight: FontWeight.bold,
                             color: context.appTheme.textPrimary,
                           ),
                         ),
