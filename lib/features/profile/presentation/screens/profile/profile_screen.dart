@@ -377,6 +377,29 @@ class _ProfileView extends StatelessWidget {
                           SizedBox(height: context.hp(2)),
 
                           Text(
+                            'POLICIES',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.black,
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(1)),
+
+                          menuContainer(
+                            context,
+                            menus: state.policiesMenus,
+                            onTap: (menu) {
+                              if (menu.title == 'Legal & Policies') {
+                                context.push(AppRoutes.legalpolicies);
+                              }
+                            },
+                          ),
+
+                          SizedBox(height: context.hp(2)),
+
+                          Text(
                             'SUPPORT',
                             style: TextStyle(
                               fontSize: context.sp(14),

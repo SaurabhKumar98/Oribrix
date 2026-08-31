@@ -48,6 +48,8 @@ class RfqRemoteDatasourceImpl implements RfqRemoteDatasource {
         request.productIds.map((product) => product.toJson()).toList(),
       ),
 
+      'needBy': request.needBy,
+
       'notes': request.notes,
 
       if (request.document != null)

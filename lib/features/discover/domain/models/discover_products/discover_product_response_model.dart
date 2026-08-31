@@ -25,10 +25,12 @@ class DiscoverProductResponseModel extends Equatable {
 
 class DiscoverProductDataModel extends Equatable {
   final List<DiscoverProductModel> products;
+  final List<BrandModel> brands;
   final PaginationModel pagination;
 
   const DiscoverProductDataModel({
     required this.products,
+    required this.brands,
     required this.pagination,
   });
 
@@ -37,12 +39,17 @@ class DiscoverProductDataModel extends Equatable {
       products: (json['products'] as List<dynamic>? ?? [])
           .map((e) => DiscoverProductModel.fromJson(e as Map<String, dynamic>))
           .toList(),
+
+      brands: (json['brands'] as List<dynamic>? ?? [])
+          .map((e) => BrandModel.fromJson(e as Map<String, dynamic>))
+          .toList(),
+
       pagination: PaginationModel.fromJson(json['pagination'] ?? {}),
     );
   }
 
   @override
-  List<Object?> get props => [products, pagination];
+  List<Object?> get props => [products, brands, pagination];
 }
 
 class DiscoverProductModel extends Equatable {
@@ -133,6 +140,23 @@ class BulkPricingModel extends Equatable {
 
   @override
   List<Object?> get props => [minQty, price];
+}
+
+class BrandModel extends Equatable {
+  final String brandId;
+  final String brandName;
+
+  const BrandModel({required this.brandId, required this.brandName});
+
+  factory BrandModel.fromJson(Map<String, dynamic> json) {
+    return BrandModel(
+      brandId: json['brandId'] ?? '',
+      brandName: json['brandName'] ?? '',
+    );
+  }
+
+  @override
+  List<Object?> get props => [brandId, brandName];
 }
 
 class PaginationModel extends Equatable {

@@ -9,6 +9,7 @@ class DiscoverProductsBloc
 
   DiscoverProductsBloc(this.repository) : super(const DiscoverProductsState()) {
     on<DiscoverSubCategoriesLoaded>(_onSubCategoriesLoaded);
+    on<DiscoverSubCategoriesLoadMore>(_onSubCategoriesLoadMore);
     on<DiscoverProductsLoaded>(_onProductsLoaded);
     on<DiscoverSubCategorySelected>(_onSubCategorySelected);
     on<DiscoverProductsLoadMore>(_onProductsLoadMore);
@@ -18,7 +19,14 @@ class DiscoverProductsBloc
     DiscoverSubCategoriesLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(state.copyWith(loadingSubCategories: true, errorMessage: null));
+    emit(
+      state.copyWith(
+        loadingSubCategories: true,
+        errorMessage: null,
+        subCategoriesPage: 1,
+        subCategoriesHasMore: false,
+      ),
+    );
 
     try {
       final response = await repository.getSubCategories(
@@ -26,16 +34,66 @@ class DiscoverProductsBloc
         page: 1,
       );
 
+      final data = response.data.subCategories;
+      final pagination = response.data.pagination;
+
       emit(
         state.copyWith(
           loadingSubCategories: false,
-          subCategories: response.data.subCategories,
+          subCategories: data,
+          subCategoriesPage: pagination.page,
+          subCategoriesHasMore: pagination.page < pagination.totalPages,
+          subCategoriesPaginationLoading: false,
           errorMessage: null,
         ),
       );
     } catch (e) {
       emit(
-        state.copyWith(loadingSubCategories: false, errorMessage: e.toString()),
+        state.copyWith(
+          loadingSubCategories: false,
+          subCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onSubCategoriesLoadMore(
+    DiscoverSubCategoriesLoadMore event,
+    Emitter<DiscoverProductsState> emit,
+  ) async {
+    if (state.subCategoriesPaginationLoading || !state.subCategoriesHasMore) {
+      return;
+    }
+
+    final nextPage = state.subCategoriesPage + 1;
+
+    emit(state.copyWith(subCategoriesPaginationLoading: true));
+
+    try {
+      final response = await repository.getSubCategories(
+        categoryId: event.categoryId,
+        page: nextPage,
+      );
+
+      final data = response.data.subCategories;
+      final pagination = response.data.pagination;
+
+      emit(
+        state.copyWith(
+          subCategories: [...state.subCategories, ...data],
+          subCategoriesPage: pagination.page,
+          subCategoriesHasMore: pagination.page < pagination.totalPages,
+          subCategoriesPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          subCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
   }
@@ -48,9 +106,10 @@ class DiscoverProductsBloc
       state.copyWith(
         loadingProducts: true,
         products: [],
-        page: 1,
-        hasMore: true,
-        isPaginationLoading: false,
+        brands: [],
+        productsPage: 1,
+        productsHasMore: true,
+        productsPaginationLoading: false,
         errorMessage: null,
       ),
     );
@@ -59,6 +118,11 @@ class DiscoverProductsBloc
       final response = await repository.getProducts(
         categoryId: event.categoryId,
         subCategoryId: event.subCategoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        isExpressDelivery: event.expressDelivery,
         page: 1,
       );
 
@@ -69,9 +133,10 @@ class DiscoverProductsBloc
         state.copyWith(
           loadingProducts: false,
           products: data.products,
-          page: pagination.page,
-          hasMore: pagination.page < pagination.totalPages,
-          isPaginationLoading: false,
+          brands: data.brands,
+          productsPage: pagination.page,
+          productsHasMore: pagination.page < pagination.totalPages,
+          productsPaginationLoading: false,
           errorMessage: null,
         ),
       );
@@ -79,7 +144,7 @@ class DiscoverProductsBloc
       emit(
         state.copyWith(
           loadingProducts: false,
-          isPaginationLoading: false,
+          productsPaginationLoading: false,
           errorMessage: e.toString(),
         ),
       );
@@ -96,6 +161,11 @@ class DiscoverProductsBloc
       DiscoverProductsLoaded(
         subCategoryId: event.subCategoryId,
         categoryId: event.categoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        expressDelivery: event.expressDelivery,
       ),
     );
   }
@@ -104,24 +174,27 @@ class DiscoverProductsBloc
     DiscoverProductsLoadMore event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    // Prevent duplicate API calls
-    if (state.isPaginationLoading) {
+    if (state.productsPaginationLoading) {
       return;
     }
 
-    // No more pages
-    if (!state.hasMore) {
+    if (!state.productsHasMore) {
       return;
     }
 
-    final nextPage = state.page + 1;
+    final nextPage = state.productsPage + 1;
 
-    emit(state.copyWith(isPaginationLoading: true));
+    emit(state.copyWith(productsPaginationLoading: true));
 
     try {
       final response = await repository.getProducts(
         categoryId: event.categoryId,
         subCategoryId: event.subCategoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        isExpressDelivery: event.expressDelivery,
         page: nextPage,
       );
 
@@ -131,15 +204,19 @@ class DiscoverProductsBloc
       emit(
         state.copyWith(
           products: [...state.products, ...data.products],
-          page: pagination.page,
-          hasMore: pagination.page < pagination.totalPages,
-          isPaginationLoading: false,
+          brands: [...state.brands, ...data.brands],
+          productsPage: pagination.page,
+          productsHasMore: pagination.page < pagination.totalPages,
+          productsPaginationLoading: false,
           errorMessage: null,
         ),
       );
     } catch (e) {
       emit(
-        state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
+        state.copyWith(
+          productsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
   }

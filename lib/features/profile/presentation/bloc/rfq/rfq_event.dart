@@ -76,7 +76,7 @@ class RemoveRfqItem extends RfqEvent {
 }
 
 class NeedByChanged extends RfqEvent {
-  final String value;
+  final DateTime value;
 
   const NeedByChanged(this.value);
 

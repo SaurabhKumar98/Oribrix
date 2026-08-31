@@ -4,6 +4,7 @@ import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget buildSectionCard(
   BuildContext context, {
+  bool isRequired = false,
   required IconData icon,
   required String title,
   required Widget child,
@@ -62,6 +63,10 @@ Widget buildSectionCard(
                 color: context.appTheme.textPrimary,
               ),
             ),
+            SizedBox(width: context.wp(2)),
+            isRequired ? Text("*",style:TextStyle(
+              color: context.appTheme.error
+            ),) : SizedBox(),
           ],
         ),
 

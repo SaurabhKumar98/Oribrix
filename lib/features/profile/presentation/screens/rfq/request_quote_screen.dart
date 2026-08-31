@@ -15,6 +15,7 @@ import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_added_items_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_address_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_document_card.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/build_needby_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_section_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_container.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_item.dart';
@@ -292,6 +293,10 @@ class _RfqViewState extends State<_RfqView> {
 
                       buildAddedItemsCard(context, state),
                     ],
+
+                    SizedBox(height: context.hp(2)),
+
+                    buildNeedByCard(context, state),
 
                     SizedBox(height: context.hp(2)),
 

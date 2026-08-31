@@ -31,6 +31,7 @@ import 'package:housizy/features/profile/presentation/screens/addresses_pincodes
 import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/add_gst_details_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/gst_billing_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/legal_policies_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
@@ -322,6 +323,14 @@ class AppRouter {
           final productId = state.extra as String;
 
           return ProductReviewsScreen(productId: productId);
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.legalpolicies,
+        name: AppRoutes.legalpoliciesName,
+        builder: (context, state) {
+          return LegalPoliciesScreen();
         },
       ),
     ],

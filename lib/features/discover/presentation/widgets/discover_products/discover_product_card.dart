@@ -11,6 +11,7 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
   final hasBulkPricing = product.bulkPricing.isNotEmpty;
   final isBestSeller = product.isBestSeller;
   final isExpressDelivery = product.isExpressDelivery;
+  final double rating = double.tryParse(product.rating) ?? 0.0;
 
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -119,9 +120,7 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                       top: context.hp(0.75),
                       left: context.wp(2),
                       child: Container(
-                        padding: EdgeInsets.all(
-                         context.radius(3)
-                        ),
+                        padding: EdgeInsets.all(context.radius(3)),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
                             begin: Alignment.centerLeft,
@@ -131,7 +130,7 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                               context.appTheme.black.withValues(alpha: 0.55),
                             ],
                           ),
-                          shape: BoxShape.circle
+                          shape: BoxShape.circle,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -247,6 +246,44 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
           ],
         ],
       ),
+
+      SizedBox(height: context.hp(0.45)),
+
+      if (rating > 0) ...[
+        SizedBox(width: context.wp(2)),
+
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ...List.generate(5, (index) {
+              final difference = rating - index;
+
+              return Icon(
+                difference >= 1
+                    ? Icons.star
+                    : difference >= 0.5
+                    ? Icons.star_half
+                    : Icons.star_border,
+                size: context.sp(15),
+                color: Colors.amber,
+              );
+            }),
+
+            SizedBox(width: context.wp(1)),
+
+            Text(
+              rating.toStringAsFixed(
+                rating.truncateToDouble() == rating ? 0 : 1,
+              ),
+              style: TextStyle(
+                fontSize: context.sp(13),
+                fontWeight: FontWeight.w600,
+                color: context.appTheme.textPrimary,
+              ),
+            ),
+          ],
+        ),
+      ],
     ],
   );
 }

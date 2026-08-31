@@ -12,6 +12,7 @@ import 'package:housizy/features/profile/presentation/widgets/rfq/build_section_
 Widget buildAddressCard(BuildContext context) {
   return buildSectionCard(
     context,
+    isRequired: true,
     icon: Icons.location_on_outlined,
     title: 'Delivery Address',
     child: BlocBuilder<AddressBloc, AddressState>(
@@ -46,7 +47,6 @@ Widget buildAddressCard(BuildContext context) {
               isExpanded: true,
 
               decoration: InputDecoration(
-               
                 hintText: 'Select delivery address',
 
                 filled: true,

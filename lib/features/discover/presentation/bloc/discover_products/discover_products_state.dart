@@ -9,13 +9,18 @@ class DiscoverProductsState extends Equatable {
 
   final List<DiscoverSubCategoryModel> subCategories;
   final List<DiscoverProductModel> products;
+  final List<BrandModel> brands;
 
   final int selectedSubCategoryIndex;
 
   // Pagination
-  final int page;
-  final bool hasMore;
-  final bool isPaginationLoading;
+  final int productsPage;
+  final bool productsHasMore;
+  final bool productsPaginationLoading;
+
+  final int subCategoriesPage;
+  final bool subCategoriesHasMore;
+  final bool subCategoriesPaginationLoading;
 
   const DiscoverProductsState({
     this.loadingSubCategories = false,
@@ -23,11 +28,16 @@ class DiscoverProductsState extends Equatable {
     this.errorMessage,
     this.subCategories = const [],
     this.products = const [],
+    this.brands = const [],
     this.selectedSubCategoryIndex = -1,
 
-    this.page = 1,
-    this.hasMore = true,
-    this.isPaginationLoading = false,
+    this.productsPage = 1,
+    this.productsHasMore = true,
+    this.productsPaginationLoading = false,
+
+    this.subCategoriesPage = 1,
+    this.subCategoriesHasMore = true,
+    this.subCategoriesPaginationLoading = false,
   });
 
   DiscoverProductsState copyWith({
@@ -37,33 +47,38 @@ class DiscoverProductsState extends Equatable {
 
     List<DiscoverSubCategoryModel>? subCategories,
     List<DiscoverProductModel>? products,
+    List<BrandModel>? brands,
 
     int? selectedSubCategoryIndex,
 
     // Pagination
-    int? page,
-    bool? hasMore,
-    bool? isPaginationLoading,
+    int? productsPage,
+    bool? productsHasMore,
+    bool? productsPaginationLoading,
+
+    int? subCategoriesPage,
+    bool? subCategoriesHasMore,
+    bool? subCategoriesPaginationLoading,
   }) {
     return DiscoverProductsState(
       loadingSubCategories: loadingSubCategories ?? this.loadingSubCategories,
-
       loadingProducts: loadingProducts ?? this.loadingProducts,
-
       errorMessage: errorMessage,
-
       subCategories: subCategories ?? this.subCategories,
-
       products: products ?? this.products,
-
+      brands: brands ?? this.brands,
       selectedSubCategoryIndex:
           selectedSubCategoryIndex ?? this.selectedSubCategoryIndex,
 
-      page: page ?? this.page,
+      productsPage: productsPage ?? this.productsPage,
+      productsHasMore: productsHasMore ?? this.productsHasMore,
+      productsPaginationLoading:
+          productsPaginationLoading ?? this.productsPaginationLoading,
 
-      hasMore: hasMore ?? this.hasMore,
-
-      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
+      subCategoriesPage: subCategoriesPage ?? this.subCategoriesPage,
+      subCategoriesHasMore: subCategoriesHasMore ?? this.subCategoriesHasMore,
+      subCategoriesPaginationLoading:
+          subCategoriesPaginationLoading ?? this.subCategoriesPaginationLoading,
     );
   }
 
@@ -74,9 +89,15 @@ class DiscoverProductsState extends Equatable {
     errorMessage,
     subCategories,
     products,
+    brands,
     selectedSubCategoryIndex,
-    page,
-    hasMore,
-    isPaginationLoading,
+
+    productsPage,
+    productsHasMore,
+    productsPaginationLoading,
+
+    subCategoriesPage,
+    subCategoriesHasMore,
+    subCategoriesPaginationLoading,
   ];
 }

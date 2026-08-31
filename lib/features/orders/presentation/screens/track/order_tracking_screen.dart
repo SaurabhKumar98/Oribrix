@@ -65,131 +65,128 @@ class _OrderTrackingView extends StatelessWidget {
 
         final tracking = state.tracking!;
 
-        final isShipped = tracking.trackingTimeline.any(
-          (step) => step.stage == 'SHIPPED' && step.isCompleted,
+        final isPacked = tracking.trackingTimeline.any(
+          (step) => step.stage == 'PACKED' && step.isCompleted,
         );
 
         return Scaffold(
           backgroundColor: context.appTheme.background,
 
           appBar: AppAppBar(title: "${tracking.orderId}"),
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1),
-              ),
-              child: isShipped
-                  ? Row(
-                      children: [
-                        Expanded(
-                          child: Container(
-                            height: context.hp(6),
-                            decoration: BoxDecoration(
-                              color: context.appTheme.black,
-                              borderRadius: BorderRadius.circular(
-                                context.radius(40),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.call_outlined,
-                                  color: context.appTheme.white,
-                                ),
-                                SizedBox(width: context.wp(2)),
-                                Text(
-                                  "Call driver",
-                                  style: TextStyle(
-                                    color: context.appTheme.white,
-                                    fontSize: context.sp(15),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
+          bottomNavigationBar: Padding(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.wp(4),
+              vertical: context.hp(1),
+            ),
+            child: isPacked
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: Container(
+                          height: context.hp(6),
+                          decoration: BoxDecoration(
+                            color: context.appTheme.black,
+                            borderRadius: BorderRadius.circular(
+                              context.radius(40),
                             ),
                           ),
-                        ),
-
-                        SizedBox(width: context.wp(3)),
-
-                        Expanded(
-                          child: Container(
-                            height: context.hp(6),
-                            decoration: BoxDecoration(
-                              color: context.appTheme.white,
-                              borderRadius: BorderRadius.circular(
-                                context.radius(40),
-                              ),
-                              border: Border.all(
-                                color: context.appTheme.border,
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Icon(
-                                  Icons.chat_bubble_outline,
-                                  color: context.appTheme.textPrimary,
-                                ),
-                                SizedBox(width: context.wp(2)),
-                                Text(
-                                  "Get in Touch",
-                                  style: TextStyle(
-                                    fontSize: context.sp(15),
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
-                    )
-                  : InkWell(
-                      onTap: state.isCancelling
-                          ? null
-                          : () {
-                              final trackingBloc = context.read<TrackingBloc>();
-
-                              cancelOrderSheet(
-                                context,
-                                orderId: orderId,
-                                trackingBloc: trackingBloc,
-                              );
-                            },
-                      child: Container(
-                        height: context.hp(6),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.error,
-                          borderRadius: BorderRadius.circular(
-                            context.radius(15),
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.close_rounded,
-                              color: context.appTheme.white,
-                              size: context.sp(21),
-                            ),
-                            SizedBox(width: context.wp(2)),
-                            Text(
-                              "Cancel Order",
-                              style: TextStyle(
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.call_outlined,
                                 color: context.appTheme.white,
-                                fontSize: context.sp(15),
-                                fontWeight: FontWeight.w700,
                               ),
-                            ),
-                          ],
+                              SizedBox(width: context.wp(2)),
+                              Text(
+                                "Call driver",
+                                style: TextStyle(
+                                  color: context.appTheme.white,
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
+          
+                      SizedBox(width: context.wp(3)),
+          
+                      Expanded(
+                        child: Container(
+                          height: context.hp(6),
+                          decoration: BoxDecoration(
+                            color: context.appTheme.white,
+                            borderRadius: BorderRadius.circular(
+                              context.radius(40),
+                            ),
+                            border: Border.all(
+                              color: context.appTheme.border,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.chat_bubble_outline,
+                                color: context.appTheme.textPrimary,
+                              ),
+                              SizedBox(width: context.wp(2)),
+                              Text(
+                                "Get in Touch",
+                                style: TextStyle(
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  )
+                : InkWell(
+                    onTap: state.isCancelling
+                        ? null
+                        : () {
+                            final trackingBloc = context.read<TrackingBloc>();
+          
+                            cancelOrderSheet(
+                              context,
+                              orderId: orderId,
+                              trackingBloc: trackingBloc,
+                            );
+                          },
+                    child: Container(
+                      height: context.hp(6),
+                      decoration: BoxDecoration(
+                        color: context.appTheme.error,
+                        borderRadius: BorderRadius.circular(
+                          context.radius(15),
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(
+                            Icons.close_rounded,
+                            color: context.appTheme.white,
+                            size: context.sp(21),
+                          ),
+                          SizedBox(width: context.wp(2)),
+                          Text(
+                            "Cancel Order",
+                            style: TextStyle(
+                              color: context.appTheme.white,
+                              fontSize: context.sp(15),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
-            ),
+                  ),
           ),
 
           body: SingleChildScrollView(

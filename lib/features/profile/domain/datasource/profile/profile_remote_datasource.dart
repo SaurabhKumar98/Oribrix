@@ -10,6 +10,8 @@ abstract class ProfileRemoteDatasource {
 
   Future<List<ProfileMenuModel>> getAccountMenus();
 
+  Future<List<ProfileMenuModel>> getPolicies();
+
   Future<List<ProfileMenuModel>> getSupportMenus();
 
   Future<List<ProfileMenuModel>> getLogoutMenu();

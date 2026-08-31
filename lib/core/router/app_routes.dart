@@ -96,4 +96,7 @@ class AppRoutes {
 
   static const productReviews = '/product-reviews';
   static const productReviewsName = 'product-reviews';
+
+  static const legalpolicies = "/legal-policies";
+  static const legalpoliciesName = "legal-policies";
 }

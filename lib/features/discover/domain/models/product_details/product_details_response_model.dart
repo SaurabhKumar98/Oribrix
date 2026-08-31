@@ -32,6 +32,9 @@ class ProductDetailsModel {
   final int gstPercentage;
   final String rating;
 
+  final bool bestSeller;
+  final bool expressDelivery;
+
   final ProductModel product;
 
   final List<BulkPricingModel> bulkPricing;
@@ -47,6 +50,8 @@ class ProductDetailsModel {
     required this.priceType,
     required this.gstPercentage,
     required this.rating,
+    required this.bestSeller,
+    required this.expressDelivery,
     required this.product,
     this.bulkPricing = const [],
     this.similarProducts = const [],
@@ -71,6 +76,10 @@ class ProductDetailsModel {
 
       rating: json["rating"]?.toString() ?? "",
 
+      expressDelivery: json["expressDelivery"] ?? false,
+
+      bestSeller: json["bestSeller"] ?? false,
+
       product: ProductModel.fromJson(json["product"] ?? {}),
 
       bulkPricing: (json["bulkPricing"] as List<dynamic>? ?? [])
@@ -92,6 +101,8 @@ class ProductDetailsModel {
     String? priceType,
     int? gstPercentage,
     String? rating,
+    bool? expressDelivery,
+    bool? bestSeller,
     ProductModel? product,
     List<BulkPricingModel>? bulkPricing,
     List<SimilarProductModel>? similarProducts,
@@ -105,6 +116,8 @@ class ProductDetailsModel {
       priceType: priceType ?? this.priceType,
       gstPercentage: gstPercentage ?? this.gstPercentage,
       rating: rating ?? this.rating,
+      bestSeller: bestSeller ?? this.bestSeller,
+      expressDelivery: expressDelivery ?? this.expressDelivery,
       product: product ?? this.product,
       bulkPricing: bulkPricing ?? this.bulkPricing,
       similarProducts: similarProducts ?? this.similarProducts,

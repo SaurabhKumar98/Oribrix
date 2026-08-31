@@ -144,11 +144,27 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
       return;
     }
 
+    if (state.addressId.isEmpty) {
+      emit(state.copyWith(loading: false, errorMessage: "Address is Required"));
+      return;
+    }
+
+    if (state.needBy == null) {
+      emit(
+        state.copyWith(
+          errorMessage: 'When do you need it? is required',
+          loading: false,
+        ),
+      );
+      return;
+    }
+
     emit(state.copyWith(loading: true, submitSuccess: false));
 
     try {
       final request = SubmitRfqRequestModel(
         addressId: state.addressId,
+        needBy: state.needBy!,
 
         productIds: state.addedItems.map((item) {
           return RfqProductRequest(
@@ -172,6 +188,10 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
           submitSuccess: true,
           successMessage: 'Quotation send Successfully',
           addedItems: [],
+          clearNeedBy: true,
+          addressId: '',
+          errorMessage: '',
+          clearSelectedDocument: true,
         ),
       );
     } catch (e) {

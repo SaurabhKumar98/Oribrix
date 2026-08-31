@@ -12,7 +12,7 @@ class RfqState extends Equatable {
   final RFQSubCategory? selectedProduct;
 
   final String quantity;
-  final String needBy;
+  final DateTime? needBy;
 
   final String addressId;
   final String deliverTo;
@@ -43,7 +43,7 @@ class RfqState extends Equatable {
     this.subCategories = const [],
     this.selectedProduct,
     this.quantity = '',
-    this.needBy = '',
+    this.needBy,
     this.addressId = '',
     this.deliverTo = '',
     this.addedItems = const [],
@@ -71,7 +71,8 @@ class RfqState extends Equatable {
     List<RFQSubCategory>? subCategories,
     RFQSubCategory? selectedProduct,
     String? quantity,
-    String? needBy,
+    DateTime? needBy,
+    bool clearNeedBy = false,
     String? addressId,
     String? deliverTo,
     List<RfqAddedItem>? addedItems,
@@ -102,7 +103,8 @@ class RfqState extends Equatable {
           ? null
           : selectedProduct ?? this.selectedProduct,
       quantity: quantity ?? this.quantity,
-      needBy: needBy ?? this.needBy,
+      needBy: clearNeedBy ? null : needBy ?? this.needBy,
+
       addressId: addressId ?? this.addressId,
       deliverTo: deliverTo ?? this.deliverTo,
       addedItems: addedItems ?? this.addedItems,

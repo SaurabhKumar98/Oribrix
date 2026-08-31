@@ -23,11 +23,21 @@ class DiscoverProductsRepositoryImpl implements DiscoverProductsRepository {
   Future<DiscoverProductResponseModel> getProducts({
     String? subCategoryId,
     String? categoryId,
+    List<String>? brands,
+    int? minPrice,
+    int? maxPrice,
+    int? rating,
+    bool? isExpressDelivery,
     int page = 1,
   }) {
     return remoteDatasource.getProducts(
       subCategoryId: subCategoryId,
       categoryId: categoryId,
+      brands: brands,
+      minPrice: minPrice,
+      maxPrice: maxPrice,
+      rating: rating,
+      isExpressDelivery: isExpressDelivery,
       page: page,
     );
   }

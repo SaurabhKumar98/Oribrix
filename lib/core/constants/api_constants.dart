@@ -2,6 +2,7 @@ class ApiConstants {
   ApiConstants._();
 
   static const String baseUrl = 'http://13.206.181.182';
+  // static const String baseUrl = "http://192.168.88.52:5000";
 
   //Refresh Token
   static const String refreshToken = "/api/auth/refresh-token";

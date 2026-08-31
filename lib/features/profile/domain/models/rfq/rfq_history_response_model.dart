@@ -29,19 +29,27 @@ class RfqHistoryResponseModel extends Equatable {
 
 class RfqHistory extends Equatable {
   final String id;
+  final String rfqId;
   final RfqAddress? address;
   final List<RfqHistoryProduct> products;
   final String status;
   final String notes;
+  final DateTime? needBy;
+  final String adminRemarks;
+  final String document;
   final DateTime? createdAt;
   final DateTime? updatedAt;
 
   const RfqHistory({
     required this.id,
+    required this.rfqId,
     this.address,
     required this.products,
     required this.status,
     required this.notes,
+    this.needBy,
+    this.adminRemarks = '',
+    this.document = '',
     this.createdAt,
     this.updatedAt,
   });
@@ -49,6 +57,7 @@ class RfqHistory extends Equatable {
   factory RfqHistory.fromJson(Map<String, dynamic> json) {
     return RfqHistory(
       id: json['_id']?.toString() ?? '',
+      rfqId: json['rfqId']?.toString() ?? '',
       address: json['addressId'] != null
           ? RfqAddress.fromJson(json['addressId'] as Map<String, dynamic>)
           : null,
@@ -57,6 +66,9 @@ class RfqHistory extends Equatable {
           .toList(),
       status: json['status']?.toString() ?? '',
       notes: json['notes']?.toString() ?? '',
+      needBy: DateTime.tryParse(json['needBy']?.toString() ?? ''),
+      adminRemarks: json['adminRemarks']?.toString() ?? '',
+      document: json['document']?.toString() ?? '',
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
     );
@@ -65,10 +77,14 @@ class RfqHistory extends Equatable {
   @override
   List<Object?> get props => [
     id,
+    rfqId,
     address,
     products,
     status,
     notes,
+    needBy,
+    adminRemarks,
+    document,
     createdAt,
     updatedAt,
   ];

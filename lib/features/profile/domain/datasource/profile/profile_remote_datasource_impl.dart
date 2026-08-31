@@ -69,6 +69,17 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<List<ProfileMenuModel>> getPolicies() async {
+    return const [
+      ProfileMenuModel(
+        icon: Icons.description_rounded,
+        title: 'Legal & Policies',
+        subtitle: '',
+      ),
+    ];
+  }
+
+  @override
   Future<List<ProfileMenuModel>> getSupportMenus() async {
     return const [
       ProfileMenuModel(

@@ -27,16 +27,32 @@ class DiscoverProductsRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<DiscoverProductResponseModel> getProducts({
     String? subCategoryId,
     String? categoryId,
+    List<String>? brands,
+    int? minPrice,
+    int? maxPrice,
+    int? rating,
+    bool? isExpressDelivery,
     int page = 1,
   }) {
-
     return apiClient.get(
       url: ApiConstants.getProducts,
       queryParameters: {
         if (subCategoryId != null && subCategoryId.isNotEmpty)
           'subCategoryId': subCategoryId,
+
         if (categoryId != null && categoryId.isNotEmpty)
           'categoryId': categoryId,
+
+        if (brands != null && brands.isNotEmpty) 'brands': brands,
+
+        if (minPrice != null) 'minPrice': minPrice,
+
+        if (maxPrice != null) 'maxPrice': maxPrice,
+
+        if (rating != null) 'rating': rating,
+
+        if (isExpressDelivery != null) 'expressDelivery': isExpressDelivery,
+
         'page': page,
         'limit': 10,
       },

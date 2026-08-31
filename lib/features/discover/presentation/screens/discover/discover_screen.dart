@@ -13,7 +13,6 @@ import 'package:housizy/features/discover/domain/repository/discover/discover_re
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/discover/banner_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover/category_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover/discover_header.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover/search_bar.dart';

@@ -4,12 +4,14 @@ class SubmitRfqRequestModel {
   final String addressId;
   final List<RfqProductRequest> productIds;
   final String notes;
+  final DateTime needBy;
   final PlatformFile? document;
 
   const SubmitRfqRequestModel({
     required this.addressId,
     required this.productIds,
     required this.notes,
+    required this.needBy,
     this.document,
   });
 
@@ -18,8 +20,7 @@ class SubmitRfqRequestModel {
       'addressId': addressId,
       'productIds': productIds.map((product) => product.toJson()).toList(),
       'notes': notes,
-
-      // For logging/debugging only.
+      'needBy': needBy,
       'document': document?.name,
     };
   }

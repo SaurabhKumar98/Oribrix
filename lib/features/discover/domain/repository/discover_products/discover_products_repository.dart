@@ -10,6 +10,11 @@ abstract class DiscoverProductsRepository {
   Future<DiscoverProductResponseModel> getProducts({
     String? subCategoryId,
     String? categoryId,
+    List<String>? brands,
+    int? minPrice,
+    int? maxPrice,
+    int? rating,
+    bool? isExpressDelivery,
     int page = 1,
   });
 }

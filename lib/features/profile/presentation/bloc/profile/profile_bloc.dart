@@ -24,6 +24,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final businessMenus = await repository.getBusinessMenus();
       final accountMenus = await repository.getAccountMenus();
+      final policiesMenus = await repository.getPolicies();
       final supportMenus = await repository.getSupportMenus();
       final logoutMenu = await repository.getLogOutMenu();
 
@@ -36,6 +37,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           businessMenus: businessMenus,
           accountMenus: accountMenus,
           supportMenus: supportMenus,
+          policiesMenus: policiesMenus,
           logoutMenu: logoutMenu,
         ),
       );
