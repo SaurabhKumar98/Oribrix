@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/domain/repository/logout/logout_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_state.dart';
@@ -16,7 +19,7 @@ Future<void> showLogoutBottomsheet(BuildContext context) {
 
     builder: (_) {
       return BlocProvider(
-        create: (_) => LogoutBloc(),
+        create: (_) => LogoutBloc(sl<LogoutRepository>()),
 
         child: const _LogoutBottomsheetView(),
       );
@@ -31,8 +34,12 @@ class _LogoutBottomsheetView extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocConsumer<LogoutBloc, LogoutState>(
       listener: (context, state) {
-        if (state.success) {
+        if (state.successMessage.isNotEmpty) {
+          AppToast.success(context, state.successMessage);
           context.go(AppRoutes.login);
+        }
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+          AppToast.error(context, state.errorMessage!);
         }
       },
 

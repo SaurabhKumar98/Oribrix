@@ -80,245 +80,242 @@ class _HomeView extends StatelessWidget {
             ],
           ),
 
-          body: SafeArea(
-            top: false,
-            child: Column(
-              children: [
-                homeHeader(
-                  context,
-                  address:
-                      "${state.data?.siteAddress.siteName} • ${state.data?.siteAddress.pinCode}",
-                  notificationCount: "3",
-                ),
-                Expanded(
-                  child: RefreshIndicator(
-                    color: context.appTheme.primary,
-                    backgroundColor: context.appTheme.background,
-                    onRefresh: () async {
-                      context.read<HomeBloc>().add(const HomeRefreshed());
-                    },
-                    child: SingleChildScrollView(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (state.data?.latestOrder != null &&
-                              (state.data?.latestOrder.id ?? '')
-                                  .isNotEmpty) ...[
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4.5),
-                                vertical: context.hp(1),
-                              ),
-                              child: orderDeliveryCard(
-                                context,
-                                (state.data?.latestOrder),
-                              ),
-                            ),
-                          ],
-
-                          if (state.data?.banner != null &&
-                              (state.data?.banner.title ?? '').isNotEmpty) ...[
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4.5),
-                                vertical: context.hp(1),
-                              ),
-                              child: homeBanner(context, state.data?.banner),
-                            ),
-                          ],
-
-                          SizedBox(height: context.hp(1)),
-
+          body: Column(
+            children: [
+              homeHeader(
+                context,
+                address:
+                    "${state.data?.siteAddress.siteName} • ${state.data?.siteAddress.pinCode}",
+                notificationCount: "0",
+              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: context.appTheme.primary,
+                  backgroundColor: context.appTheme.background,
+                  onRefresh: () async {
+                    context.read<HomeBloc>().add(const HomeRefreshed());
+                  },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (state.data?.latestOrder != null &&
+                            (state.data?.latestOrder.id ?? '')
+                                .isNotEmpty) ...[
                           Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: context.wp(4.5),
+                              vertical: context.hp(1),
                             ),
-                            child: Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                homeSectionTitlewithSubtitle(
-                                  context,
-                                  "Categories",
-                                  'Explore products by category',
-                                ),
-                                InkWell(
-                                  onTap: () {
-                                    context.read<DashboardCubit>().changeTab(1);
-                                  },
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: context.wp(3),
-                                      vertical: context.hp(0.4),
-                                    ),
-                                    child: Text(
-                                      "See All",
-                                      style: TextStyle(
-                                        fontSize: context.sp(13),
-                                        fontWeight: FontWeight.w700,
-                                        color: context.appTheme.primary,
-                                      ),
+                            child: orderDeliveryCard(
+                              context,
+                              (state.data?.latestOrder),
+                            ),
+                          ),
+                        ],
+          
+                        if (state.data?.banner != null &&
+                            (state.data?.banner.title ?? '').isNotEmpty) ...[
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                              vertical: context.hp(1),
+                            ),
+                            child: homeBanner(context, state.data?.banner),
+                          ),
+                        ],
+          
+                        SizedBox(height: context.hp(1)),
+          
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4.5),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              homeSectionTitlewithSubtitle(
+                                context,
+                                "Categories",
+                                'Explore products by category',
+                              ),
+                              InkWell(
+                                onTap: () {
+                                  context.read<DashboardCubit>().changeTab(1);
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: context.wp(3),
+                                    vertical: context.hp(0.4),
+                                  ),
+                                  child: Text(
+                                    "See All",
+                                    style: TextStyle(
+                                      fontSize: context.sp(13),
+                                      fontWeight: FontWeight.w700,
+                                      color: context.appTheme.primary,
                                     ),
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                            ],
                           ),
-
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4.5),
-                              vertical: context.hp(1.25),
-                            ),
-                            child: Container(
-                              width: double.infinity,
-                              child: GridView.builder(
-                                shrinkWrap: true,
-                                physics: const NeverScrollableScrollPhysics(),
-                                padding: EdgeInsets.zero,
-                                itemCount: state.categories.length,
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                      crossAxisCount: 3,
-                                      mainAxisSpacing: context.hp(1.5),
-                                      crossAxisSpacing: context.wp(3),
-                                      childAspectRatio: 0.9,
-                                    ),
-                                itemBuilder: (context, index) {
-                                  final category = state.categories[index];
-
-                                  return CategoryGridItem(
-                                    category: category,
-                                    onTap: () {
-                                      context.push(
-                                        AppRoutes.discoverProducts,
-                                        extra: {
-                                          'categoryId': category.categoryId,
-                                          'title': category.name,
-                                          'image': category.image,
-                                        },
-                                      );
-                                    },
-                                  );
-                                },
-                              ),
-                            ),
+                        ),
+          
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4.5),
+                            vertical: context.hp(1.25),
                           ),
-
-                          SizedBox(height: context.hp(1)),
-
-                          if (state.data?.trending != null) ...[
-                            Padding(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4.5),
-                              ),
-                              child: homeSectionTitlewithSubtitle(
-                                context,
-                                "Trending",
-                                "What’s popular right now",
-                              ),
-                            ),
-
-                            SizedBox(height: context.hp(1)),
-
-                            InkWell(
-                              onTap: () {
-                                context.push(
-                                  AppRoutes.productDetails,
-                                  extra: {
-                                    'productId': state.data?.trending.productId,
+                          child: Container(
+                            width: double.infinity,
+                            child: GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: EdgeInsets.zero,
+                              itemCount: state.categories.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    mainAxisSpacing: context.hp(1.5),
+                                    crossAxisSpacing: context.wp(3),
+                                    childAspectRatio: 0.9,
+                                  ),
+                              itemBuilder: (context, index) {
+                                final category = state.categories[index];
+          
+                                return CategoryGridItem(
+                                  category: category,
+                                  onTap: () {
+                                    context.push(
+                                      AppRoutes.discoverProducts,
+                                      extra: {
+                                        'categoryId': category.categoryId,
+                                        'title': category.name,
+                                        'image': category.image,
+                                      },
+                                    );
                                   },
                                 );
                               },
-                              child: Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4.5),
-                                ),
-                                child: trending(context, state.data?.trending),
-                              ),
                             ),
-
-                            SizedBox(height: context.hp(2)),
-                          ],
-
-                          if ((state.bestSellers ?? []).isNotEmpty) ...[
-                            BestSellersSection(),
-
-                            SizedBox(height: context.hp(2)),
-                          ],
-
+                          ),
+                        ),
+          
+                        SizedBox(height: context.hp(1)),
+          
+                        if (state.data?.trending != null) ...[
                           Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: context.wp(4.5),
                             ),
                             child: homeSectionTitlewithSubtitle(
                               context,
-                              "Recently Bought",
-                              "Your recently purchased products",
+                              "Trending",
+                              "What’s popular right now",
                             ),
                           ),
-
-                          SizedBox(height: context.hp(1.2)),
-
-                          recentItems.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    children: [
-                                      SizedBox(height: context.hp(1)),
-                                      Container(
-                                        padding: EdgeInsets.all(6),
-                                        decoration: BoxDecoration(
-                                          color: context.appTheme.white,
-                                          borderRadius: BorderRadius.circular(
-                                            context.radius(10),
-                                          ),
-                                          border: Border.all(
-                                            color: context.appTheme.border,
-                                          ),
+          
+                          SizedBox(height: context.hp(1)),
+          
+                          InkWell(
+                            onTap: () {
+                              context.push(
+                                AppRoutes.productDetails,
+                                extra: {
+                                  'productId': state.data?.trending.productId,
+                                },
+                              );
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4.5),
+                              ),
+                              child: trending(context, state.data?.trending),
+                            ),
+                          ),
+          
+                          SizedBox(height: context.hp(2)),
+                        ],
+          
+                        if ((state.bestSellers ?? []).isNotEmpty) ...[
+                          BestSellersSection(),
+          
+                          SizedBox(height: context.hp(2)),
+                        ],
+          
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4.5),
+                          ),
+                          child: homeSectionTitlewithSubtitle(
+                            context,
+                            "Recently Bought",
+                            "Your recently purchased products",
+                          ),
+                        ),
+          
+                        SizedBox(height: context.hp(1.2)),
+          
+                        recentItems.isEmpty
+                            ? Center(
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: context.hp(1)),
+                                    Container(
+                                      padding: EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: context.appTheme.white,
+                                        borderRadius: BorderRadius.circular(
+                                          context.radius(10),
                                         ),
-                                        child: Text(
-                                          "No recent purchases",
-                                          style: TextStyle(
-                                            fontSize: context.sp(14),
-                                            fontWeight: FontWeight.w500,
-                                            color:
-                                                context.appTheme.textSecondary,
-                                          ),
+                                        border: Border.all(
+                                          color: context.appTheme.border,
                                         ),
                                       ),
-                                    ],
-                                  ),
-                                )
-                              : Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: context.wp(4.5),
-                                  ),
-                                  child: Wrap(
-                                    spacing: context.wp(2.5),
-                                    runSpacing: context.hp(1),
-                                    children: recentItems.map((item) {
-                                      return InkWell(
-                                        onTap: () {
-                                          context.push(
-                                            AppRoutes.productDetails,
-                                            extra: {
-                                              'productId': item.productId,
-                                            },
-                                          );
-                                        },
-                                        child: recentChip(context, item.name),
-                                      );
-                                    }).toList(),
-                                  ),
+                                      child: Text(
+                                        "No recent purchases",
+                                        style: TextStyle(
+                                          fontSize: context.sp(14),
+                                          fontWeight: FontWeight.w500,
+                                          color:
+                                              context.appTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
                                 ),
-
-                          SizedBox(height: context.hp(8)),
-                        ],
-                      ),
+                              )
+                            : Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: context.wp(4.5),
+                                ),
+                                child: Wrap(
+                                  spacing: context.wp(2.5),
+                                  runSpacing: context.hp(1),
+                                  children: recentItems.map((item) {
+                                    return InkWell(
+                                      onTap: () {
+                                        context.push(
+                                          AppRoutes.productDetails,
+                                          extra: {
+                                            'productId': item.productId,
+                                          },
+                                        );
+                                      },
+                                      child: recentChip(context, item.name),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+          
+                        SizedBox(height: context.hp(8)),
+                      ],
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

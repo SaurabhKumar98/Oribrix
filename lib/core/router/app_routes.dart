@@ -99,4 +99,16 @@ class AppRoutes {
 
   static const legalpolicies = "/legal-policies";
   static const legalpoliciesName = "legal-policies";
+
+  static const privacyPolicy = "/privacy-policy";
+  static const privacyPolicyName = "privacy-policy";
+
+  static const returnAndRefundPolicy = "/return-and-refund-policy";
+  static const returnAndRefundPolicyName = "return-and-refund-policy";
+
+  static const shippingPolicy = "/shipping-policy";
+  static const shippingPolicyName = "shipping-policy";
+
+  static const cancellationPolicy = "/cancellation-policy";
+  static const cancellationPolicyName = "cancellation-policy";
 }

@@ -31,7 +31,11 @@ import 'package:housizy/features/profile/presentation/screens/addresses_pincodes
 import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/add_gst_details_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/gst/gst_billing_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/cancellation_policy/cancellation_policy_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/policies/legal_policies_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/privacy_policy/privacy_policy_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/return_refund_policy/return_and_refund_policy_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/shipping_policy/shipping_policy_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
@@ -331,6 +335,38 @@ class AppRouter {
         name: AppRoutes.legalpoliciesName,
         builder: (context, state) {
           return LegalPoliciesScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.privacyPolicy,
+        name: AppRoutes.privacyPolicyName,
+        builder: (context, state) {
+          return PrivacyPolicyScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.returnAndRefundPolicy,
+        name: AppRoutes.returnAndRefundPolicyName,
+        builder: (context, state) {
+          return const ReturnAndRefundPolicyScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.shippingPolicy,
+        name: AppRoutes.shippingPolicyName,
+        builder: (context, state) {
+          return const ShippingPolicyScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.cancellationPolicy,
+        name: AppRoutes.cancellationPolicyName,
+        builder: (context, state) {
+          return const CancellationPolicyScreen();
         },
       ),
     ],

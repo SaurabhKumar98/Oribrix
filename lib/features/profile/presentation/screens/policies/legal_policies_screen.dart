@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 
@@ -38,7 +40,9 @@ class LegalPoliciesScreen extends StatelessWidget {
               title: 'Privacy Policy',
               iconColor: const Color(0xFF2563EB),
               iconBackground: const Color(0xFFEFF6FF),
-              onTap: () {},
+              onTap: () {
+                context.push(AppRoutes.privacyPolicy);
+              },
             ),
 
             SizedBox(height: context.hp(1.2)),
@@ -60,7 +64,9 @@ class LegalPoliciesScreen extends StatelessWidget {
               title: 'Return & Refund Policy',
               iconColor: const Color(0xFFEA580C),
               iconBackground: const Color(0xFFFFF7ED),
-              onTap: () {},
+              onTap: () {
+                context.push(AppRoutes.returnAndRefundPolicy);
+              },
             ),
 
             SizedBox(height: context.hp(1.2)),
@@ -71,7 +77,22 @@ class LegalPoliciesScreen extends StatelessWidget {
               title: 'Shipping Policy',
               iconColor: const Color(0xFF059669),
               iconBackground: const Color(0xFFECFDF5),
-              onTap: () {},
+              onTap: () {
+                context.push(AppRoutes.shippingPolicy);
+              },
+            ),
+
+            SizedBox(height: context.hp(1.2)),
+
+            _policyTile(
+              context,
+              icon: Icons.cancel_outlined,
+              title: 'Cancellation Policy',
+              iconColor: const Color(0xFFDC2626),
+              iconBackground: const Color(0xFFFEF2F2),
+              onTap: () {
+                context.push(AppRoutes.cancellationPolicy);
+              },
             ),
 
             SizedBox(height: context.hp(4)),

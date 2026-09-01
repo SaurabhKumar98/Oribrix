@@ -1,5 +1,5 @@
 import 'package:housizy/features/home/domain/datasource/notifications/notifications_remote_datasource.dart';
-import 'package:housizy/features/home/domain/models/notifications/notification_model.dart';
+import 'package:housizy/features/home/domain/models/notifications/notifications_response_model.dart';
 import 'package:housizy/features/home/domain/repository/notifications/notifications_repository.dart';
 
 class NotificationsRepositoryImpl implements NotificationsRepository {
@@ -8,7 +8,7 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   NotificationsRepositoryImpl(this.datasource);
 
   @override
-  Future<List<NotificationModel>> getNotifications() {
-    return datasource.getNotifications();
+  Future<NotificationsResponseModel> getNotifications({required int page}) {
+    return datasource.getNotifications(page: page);
   }
 }

@@ -6,7 +6,6 @@ class AnimatedCartFly extends StatefulWidget {
   final Widget child;
   final Widget flyingWidget;
   final GlobalKey<AppCartButtonState> cartKey;
-
   final Future<void> Function()? onCompleted;
 
   const AnimatedCartFly({
@@ -23,7 +22,7 @@ class AnimatedCartFly extends StatefulWidget {
 
 class _AnimatedCartFlyState extends State<AnimatedCartFly>
     with SingleTickerProviderStateMixin {
-  late AnimationController _controller;
+  late final AnimationController _controller;
 
   OverlayEntry? overlayEntry;
 
@@ -41,12 +40,19 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
 
   @override
   void dispose() {
+    _isAnimating = false;
+
+    overlayEntry?.remove();
+    overlayEntry = null;
+
+    _controller.stop();
     _controller.dispose();
+
     super.dispose();
   }
 
   Future<void> startAnimation() async {
-    if (_isAnimating) return;
+    if (!mounted || _isAnimating) return;
 
     _isAnimating = true;
 
@@ -54,7 +60,7 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
       final overlay = Overlay.maybeOf(context, rootOverlay: true);
 
       if (overlay == null) {
-        debugPrint("AnimatedCartFly: No Overlay found");
+        debugPrint('AnimatedCartFly: No Overlay found');
         return;
       }
 
@@ -62,19 +68,21 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
       final cartContext = widget.cartKey.currentContext;
 
       if (renderObject is! RenderBox || cartContext == null) {
-        debugPrint("AnimatedCartFly: RenderBox not found");
+        debugPrint('AnimatedCartFly: RenderBox not found');
         return;
       }
 
       final cartRenderObject = cartContext.findRenderObject();
 
       if (cartRenderObject is! RenderBox) {
-        debugPrint("AnimatedCartFly: Cart RenderBox not found");
+        debugPrint('AnimatedCartFly: Cart RenderBox not found');
         return;
       }
 
       final start = renderObject.localToGlobal(Offset.zero);
       final end = cartRenderObject.localToGlobal(Offset.zero);
+
+      final screenWidth = MediaQuery.sizeOf(context).width;
 
       final animation = CurvedAnimation(
         parent: _controller,
@@ -86,27 +94,27 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
           return AnimatedBuilder(
             animation: animation,
             builder: (_, __) {
-              final screenWidth = MediaQuery.of(context).size.width;
+              final progress = animation.value;
 
-              double dx = start.dx + (end.dx - start.dx) * animation.value;
+              double dx = start.dx + (end.dx - start.dx) * progress;
 
-              dx -= 28 * animation.value;
+              dx -= 28 * progress;
 
               dx = dx.clamp(0.0, screenWidth - 80);
 
               final dy =
                   start.dy +
-                  (end.dy - start.dy) * animation.value -
-                  (85 * animation.value * (1 - animation.value));
+                  (end.dy - start.dy) * progress -
+                  (85 * progress * (1 - progress));
 
               return Positioned(
                 left: dx,
                 top: dy,
                 child: IgnorePointer(
                   child: Opacity(
-                    opacity: 1 - animation.value * .2,
+                    opacity: 1 - progress * 0.2,
                     child: Transform.scale(
-                      scale: 1 - animation.value * .65,
+                      scale: 1 - progress * 0.65,
                       child: widget.flyingWidget,
                     ),
                   ),
@@ -121,6 +129,8 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
 
       await _controller.forward(from: 0);
 
+      if (!mounted) return;
+
       overlayEntry?.remove();
       overlayEntry = null;
 
@@ -132,12 +142,16 @@ class _AnimatedCartFlyState extends State<AnimatedCartFly>
 
       _controller.reset();
 
-      if (widget.onCompleted != null) {
+      if (mounted && widget.onCompleted != null) {
         await widget.onCompleted!();
       }
+    } catch (e, stackTrace) {
+      debugPrint('AnimatedCartFly error: $e');
+      debugPrintStack(stackTrace: stackTrace);
     } finally {
       overlayEntry?.remove();
       overlayEntry = null;
+
       _isAnimating = false;
     }
   }

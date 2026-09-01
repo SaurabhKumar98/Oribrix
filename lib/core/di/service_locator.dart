@@ -73,6 +73,10 @@ import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_v
 import 'package:housizy/features/profile/domain/datasource/claim_voucher/claim_voucher_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/datasource/gst/gst_remote_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/logout/logout_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/logout/logout_datasource_impl.dart';
+import 'package:housizy/features/profile/domain/datasource/policies/legal_and_policies_remote_datasource.dart';
+import 'package:housizy/features/profile/domain/datasource/policies/legal_and_policies_remote_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/datasource/profile/profile_remote_datasource_impl.dart';
 import 'package:housizy/features/profile/domain/datasource/projects_sites/projects_remote_datasource.dart';
@@ -91,6 +95,10 @@ import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_v
 import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository_impl.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/logout/logout_repository.dart';
+import 'package:housizy/features/profile/domain/repository/logout/logout_repository_impl.dart';
+import 'package:housizy/features/profile/domain/repository/policies/legal_and_policies_repository.dart';
+import 'package:housizy/features/profile/domain/repository/policies/legal_and_policies_repository_impl.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository_impl.dart';
 import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository.dart';
@@ -107,6 +115,7 @@ import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/ad
 import 'package:housizy/features/profile/presentation/bloc/claim_voucher/claim_voucher_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/gst/gst_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/policies/legal_and_policies_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_bloc.dart';
@@ -154,6 +163,7 @@ Future<void> setupServiceLocator() async {
   await registerReorderHistory();
   await registerNotifications();
   await registerRazorpay();
+  await registerLegalAndPolicies();
 }
 
 Future<void> _registerCore() async {
@@ -362,7 +372,15 @@ Future<void> registerReturnClaim() async {
 }
 
 Future<void> registerLogout() async {
-  sl.registerFactory(() => LogoutBloc());
+  sl.registerLazySingleton<LogoutDatasource>(
+    () => LogoutDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<LogoutRepository>(
+    () => LogoutRepositoryImpl(sl<LogoutDatasource>()),
+  );
+
+  sl.registerFactory(() => LogoutBloc(sl<LogoutRepository>()));
 }
 
 Future<void> registerTracking() async {
@@ -429,7 +447,7 @@ Future<void> registerReorderHistory() async {
 
 Future<void> registerNotifications() async {
   sl.registerLazySingleton<NotificationsRemoteDatasource>(
-    () => NotificationsRemoteDatasourceImpl(),
+    () => NotificationsRemoteDatasourceImpl(sl<ApiClient>()),
   );
 
   sl.registerLazySingleton<NotificationsRepository>(
@@ -450,5 +468,18 @@ Future<void> registerRazorpay() async {
 
   sl.registerFactory<RazorpayBloc>(
     () => RazorpayBloc(sl<RazorpayRepository>()),
+  );
+}
+
+Future<void> registerLegalAndPolicies() async {
+  sl.registerLazySingleton<LegalAndPoliciesRemoteDatasource>(
+    () => LegalAndPoliciesRemoteDatasourceImpl(sl<ApiClient>()),
+  );
+  sl.registerLazySingleton<LegalAndPoliciesRepository>(
+    () =>
+        LegalAndPoliciesRepositoryImpl(sl<LegalAndPoliciesRemoteDatasource>()),
+  );
+  sl.registerFactory(
+    () => LegalAndPoliciesBloc(sl<LegalAndPoliciesRepository>()),
   );
 }

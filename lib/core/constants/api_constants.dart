@@ -40,6 +40,7 @@ class ApiConstants {
   //Home
   static const String home = '/api/v1/mobile/home';
   static const String bestSellers = "/api/v1/vendor-product/bestsellers";
+  static const String notifications = "/api/notification/v1/customer";
   //Categories
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';
@@ -63,4 +64,12 @@ class ApiConstants {
   static const String gst = "/api/customer/v1/billing-details";
   //Return History
   static const String returnHistory = "/api/v1/order/returns";
+  //Logout
+  static const String logout = "/api/auth/logout";
+  //Policies
+  static const String privacyPolicy = "/api/v1/policies/privacy";
+  static const String returnRefundPolicy = "/api/v1/policies/return-refund";
+  static const String termsAndConditions = "/api/v1/policies/terms";
+  static const String shippingPolicy = "/api/v1/policies/shipping-delivery";
+  static const String cancellationPolicy = "/api/v1/policies/cancellation";
 }

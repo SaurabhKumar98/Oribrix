@@ -97,4 +97,63 @@ class DateFormatter {
 
     return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
+
+  static String formatTimeAgo(String? date) {
+    if (date == null || date.isEmpty) return "-";
+
+    try {
+      final parsed = DateTime.parse(date).toLocal();
+      final now = DateTime.now();
+
+      final difference = now.difference(parsed);
+
+      if (difference.isNegative) {
+        return "Just now";
+      }
+
+      if (difference.inSeconds < 10) {
+        return "Just now";
+      }
+
+      if (difference.inSeconds < 60) {
+        return "${difference.inSeconds}s ago";
+      }
+
+      if (difference.inMinutes < 60) {
+        return difference.inMinutes == 1
+            ? "1 min ago"
+            : "${difference.inMinutes} mins ago";
+      }
+
+      if (difference.inHours < 24) {
+        return difference.inHours == 1
+            ? "1 hr ago"
+            : "${difference.inHours} hrs ago";
+      }
+
+      if (difference.inDays < 7) {
+        return difference.inDays == 1
+            ? "1 day ago"
+            : "${difference.inDays} days ago";
+      }
+
+      if (difference.inDays < 30) {
+        final weeks = difference.inDays ~/ 7;
+
+        return weeks == 1 ? "1 week ago" : "$weeks weeks ago";
+      }
+
+      if (difference.inDays < 365) {
+        final months = difference.inDays ~/ 30;
+
+        return months == 1 ? "1 month ago" : "$months months ago";
+      }
+
+      final years = difference.inDays ~/ 365;
+
+      return years == 1 ? "1 year ago" : "$years years ago";
+    } catch (_) {
+      return "-";
+    }
+  }
 }
