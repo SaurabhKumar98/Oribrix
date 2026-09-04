@@ -31,8 +31,46 @@ class ClaimVoucherScreen extends StatelessWidget {
   }
 }
 
-class _ClaimVoucherView extends StatelessWidget {
+class _ClaimVoucherView extends StatefulWidget {
   const _ClaimVoucherView();
+
+  @override
+  State<_ClaimVoucherView> createState() => _ClaimVoucherViewState();
+}
+
+class _ClaimVoucherViewState extends State<_ClaimVoucherView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<ClaimVoucherBloc>();
+      final state = bloc.state;
+
+      if (!state.isLoading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const onLoadMoreApprovedVouchers());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +96,11 @@ class _ClaimVoucherView extends StatelessWidget {
           }
         },
         builder: (context, state) {
+          if (state.isLoading && state.approvedVouchers.isEmpty) {
+            return Center(child: CircularProgressIndicator());
+          }
           return SingleChildScrollView(
+            controller: _scrollController,
             padding: EdgeInsets.all(context.wp(5)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -88,6 +130,7 @@ class _ClaimVoucherView extends StatelessWidget {
                 SizedBox(height: context.hp(2.5)),
 
                 AppButton(
+                  height: context.hp(6),
                   borderRadius: context.radius(15),
                   text: "Request for Claim",
                   isLoading: state.isSubmitting,
@@ -111,14 +154,14 @@ class _ClaimVoucherView extends StatelessWidget {
                 Text(
                   "APPROVED VOUCHERS",
                   style: TextStyle(
-                    fontSize: context.sp(18),
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.sp(14),
+                    fontWeight: FontWeight.w600,
                     letterSpacing: 1,
                     color: context.appTheme.black.withValues(alpha: 0.8),
                   ),
                 ),
 
-                SizedBox(height: context.hp(2)),
+                SizedBox(height: context.hp(1)),
 
                 if (state.approvedVouchers.isEmpty)
                   Container(

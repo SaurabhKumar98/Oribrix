@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/url_launcher.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/models/policies/legal_policy_type.dart';
 import 'package:housizy/features/profile/domain/repository/policies/legal_and_policies_repository.dart';
@@ -101,10 +102,6 @@ class _ReturnAndRefundPolicyView extends StatelessWidget {
                     _ReturnAndRefundPolicyContent(sections: data.sections),
 
                     SizedBox(height: context.hp(3)),
-
-                    _ReturnAndRefundPolicyFooter(lastUpdated: data.lastUpdated),
-
-                    SizedBox(height: context.hp(2)),
                   ],
                 ),
               ),
@@ -126,7 +123,6 @@ class _ReturnAndRefundPolicyTitle extends StatelessWidget {
   });
 
   static const Color _iconColor = Color(0xFFEA580C);
-  static const Color _iconBackground = Color(0xFFFFF7ED);
 
   @override
   Widget build(BuildContext context) {
@@ -152,7 +148,6 @@ class _ReturnAndRefundPolicyTitle extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          // Icon
           Container(
             height: context.wp(13),
             width: context.wp(13),
@@ -169,7 +164,6 @@ class _ReturnAndRefundPolicyTitle extends StatelessWidget {
 
           SizedBox(width: context.wp(3.5)),
 
-          // Title + Last Updated
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,10 +284,9 @@ class _ReturnAndRefundPolicySection extends StatelessWidget {
           Text(
             heading,
             style: TextStyle(
-              fontSize: context.sp(15.5),
-              fontWeight: FontWeight.w700,
+              fontSize: context.sp(15),
+              fontWeight: FontWeight.w600,
               color: context.appTheme.black,
-              height: 1.3,
             ),
           ),
 
@@ -305,11 +298,27 @@ class _ReturnAndRefundPolicySection extends StatelessWidget {
             SizedBox(height: context.hp(1.2)),
 
             if (email != null)
-              _PolicyContactRow(icon: Icons.email_outlined, text: email!),
+              InkWell(
+                onTap: () {
+                  openEmail(context, email ?? '');
+                },
+                child: _PolicyContactRow(
+                  icon: Icons.email_outlined,
+                  text: email!,
+                ),
+              ),
 
             if (phone != null) ...[
               SizedBox(height: context.hp(0.7)),
-              _PolicyContactRow(icon: Icons.phone_outlined, text: phone!),
+              InkWell(
+                onTap: () {
+                  openContact(context, phone ?? '');
+                },
+                child: _PolicyContactRow(
+                  icon: Icons.phone_outlined,
+                  text: phone!,
+                ),
+              ),
             ],
           ],
 
@@ -393,10 +402,9 @@ class _ReturnAndRefundFormattedText extends StatelessWidget {
       return Text(
         text,
         style: TextStyle(
-          fontSize: context.sp(13.5),
+          fontSize: context.sp(13),
           fontWeight: FontWeight.w400,
           color: context.appTheme.black.withValues(alpha: 0.72),
-          height: 1.65,
         ),
       );
     }
@@ -408,10 +416,9 @@ class _ReturnAndRefundFormattedText extends StatelessWidget {
         TextSpan(
           text: parts[i],
           style: TextStyle(
-            fontSize: context.sp(13.5),
+            fontSize: context.sp(13),
             fontWeight: i.isOdd ? FontWeight.w600 : FontWeight.w400,
             color: context.appTheme.black.withValues(alpha: 0.72),
-            height: 1.65,
           ),
         ),
       );
@@ -427,24 +434,17 @@ class _PolicyContactRow extends StatelessWidget {
 
   const _PolicyContactRow({required this.icon, required this.text});
 
-  static const Color _iconColor = Color(0xFFEA580C);
-
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.wp(3.5),
-        vertical: context.hp(1.2),
-      ),
-      decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
-        borderRadius: BorderRadius.circular(context.radius(13)),
-        border: Border.all(color: _iconColor.withValues(alpha: 0.12)),
-      ),
       child: Row(
         children: [
-          const Icon(Icons.email_outlined, size: 18, color: _iconColor),
+          Icon(
+            icon,
+            size: context.sp(16),
+            color: context.appTheme.primary.withValues(alpha: 0.88),
+          ),
 
           SizedBox(width: context.wp(2.5)),
 
@@ -454,76 +454,8 @@ class _PolicyContactRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w500,
-                color: context.appTheme.black,
+                color: context.appTheme.primary.withValues(alpha: 0.88),
               ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ReturnAndRefundPolicyFooter extends StatelessWidget {
-  final String lastUpdated;
-
-  const _ReturnAndRefundPolicyFooter({required this.lastUpdated});
-
-  static const Color _iconColor = Color(0xFFEA580C);
-  static const Color _iconBackground = Color(0xFFFFF7ED);
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        vertical: context.hp(1.8),
-        horizontal: context.wp(4),
-      ),
-      decoration: BoxDecoration(
-        color: _iconBackground,
-        borderRadius: BorderRadius.circular(context.radius(18)),
-      ),
-      child: Row(
-        children: [
-          Container(
-            height: context.wp(10),
-            width: context.wp(10),
-            decoration: BoxDecoration(
-              color: context.appTheme.white,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.assignment_return_outlined,
-              color: _iconColor,
-            ),
-          ),
-
-          SizedBox(width: context.wp(3)),
-
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Return & refund information',
-                  style: TextStyle(
-                    fontSize: context.sp(13),
-                    fontWeight: FontWeight.w600,
-                    color: context.appTheme.black,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(0.3)),
-
-                Text(
-                  'Policy last updated on $lastUpdated',
-                  style: TextStyle(
-                    fontSize: context.sp(11),
-                    color: context.appTheme.black.withValues(alpha: 0.55),
-                  ),
-                ),
-              ],
             ),
           ),
         ],

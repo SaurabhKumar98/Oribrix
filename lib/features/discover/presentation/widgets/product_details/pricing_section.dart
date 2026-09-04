@@ -4,7 +4,6 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/product_details/bulk_quantity_selector.dart';
 
 class PricingSection extends StatelessWidget {
   const PricingSection({super.key});
@@ -59,13 +58,11 @@ class PricingSection extends StatelessWidget {
                             Text(
                               "₹${product.sellingPrice.toStringAsFixed(0)}",
                               style: TextStyle(
-                                fontSize: context.sp(22),
+                                fontSize: context.sp(20),
                                 fontWeight: FontWeight.bold,
                                 color: context.appTheme.primary,
                               ),
                             ),
-                            Spacer(),
-                            const BulkQuantitySelector(),
                           ],
                         ),
 
@@ -77,7 +74,7 @@ class PricingSection extends StatelessWidget {
                               Text(
                                 "₹${product.mrp.toStringAsFixed(0)}",
                                 style: TextStyle(
-                                  fontSize: context.sp(14),
+                                  fontSize: context.sp(13),
                                   color: Colors.grey,
                                   decoration: TextDecoration.lineThrough,
                                 ),
@@ -99,7 +96,7 @@ class PricingSection extends StatelessWidget {
                                 child: Text(
                                   "${discount.toStringAsFixed(0)}% OFF",
                                   style: TextStyle(
-                                    fontSize: context.sp(11),
+                                    fontSize: context.sp(10),
                                     color: Colors.green,
                                     fontWeight: FontWeight.bold,
                                   ),
@@ -112,7 +109,7 @@ class PricingSection extends StatelessWidget {
                         Text(
                           "GST : ${product.gstPercentage}% (${product.priceType})",
                           style: TextStyle(
-                            fontSize: context.sp(12),
+                            fontSize: context.sp(11),
                             fontWeight: FontWeight.w500,
                             color: context.appTheme.textSecondary,
                           ),

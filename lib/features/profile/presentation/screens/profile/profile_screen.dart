@@ -189,10 +189,8 @@ class _ProfileView extends StatelessWidget {
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
                                           fontSize: context.sp(19),
-                                          fontWeight: FontWeight.w800,
+                                          fontWeight: FontWeight.w600,
                                           color: context.appTheme.textPrimary,
-                                          height: 1.15,
-                                          letterSpacing: -0.3,
                                         ),
                                       ),
 

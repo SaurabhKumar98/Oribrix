@@ -75,8 +75,8 @@ Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
                   overflow: TextOverflow.ellipsis,
 
                   style: TextStyle(
-                    fontSize: context.sp(17),
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.bold,
                     color: context.appTheme.textPrimary,
                     height: 1,
                   ),
@@ -86,12 +86,12 @@ Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
 
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(3.2),
-                    vertical: context.hp(0.55),
+                    horizontal: context.wp(3),
+                    vertical: context.hp(0.5),
                   ),
 
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(context.radius(50)),
+                    borderRadius: BorderRadius.circular(context.radius(10)),
 
                     gradient: LinearGradient(
                       colors: [
@@ -107,7 +107,7 @@ Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
 
                     style: TextStyle(
                       fontSize: context.sp(11),
-                      fontWeight: FontWeight.w700,
+                      fontWeight: FontWeight.bold,
                       color: Colors.orange,
                     ),
                   ),

@@ -62,9 +62,9 @@ class SimilarProductsSection extends StatelessWidget {
         Text(
           'Similar Products',
           style: TextStyle(
-            fontSize: context.sp(20),
-            fontWeight: FontWeight.w800,
-            color: context.appTheme.textPrimary,
+            fontSize: context.sp(16),
+            color: context.appTheme.textPrimary.withValues(alpha: .85),
+            fontWeight: FontWeight.w700,
           ),
         ),
         SizedBox(height: context.hp(0.3)),
@@ -73,7 +73,7 @@ class SimilarProductsSection extends StatelessWidget {
           style: TextStyle(
             fontSize: context.sp(12),
             fontWeight: FontWeight.w500,
-            color: context.appTheme.textSecondary,
+            color: context.appTheme.textSecondary.withValues(alpha: 0.8),
           ),
         ),
       ],
@@ -109,10 +109,10 @@ class _SimilarProductCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: context.sp(15),
-              fontWeight: FontWeight.bold,
+              fontSize: context.sp(14),
+              fontWeight: FontWeight.w600,
               height: 1.25,
-              color: context.appTheme.textPrimary,
+              color: context.appTheme.textPrimary.withValues(alpha: 0.85),
             ),
           ),
 
@@ -121,7 +121,7 @@ class _SimilarProductCard extends StatelessWidget {
               Text(
                 '₹${product.sellingPrice.toStringAsFixed(0)}',
                 style: TextStyle(
-                  fontSize: context.sp(15),
+                  fontSize: context.sp(14),
                   fontWeight: FontWeight.w800,
                   color: context.appTheme.primary,
                 ),

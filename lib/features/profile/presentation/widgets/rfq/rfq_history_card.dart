@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/date_formatter.dart';
-import 'package:housizy/core/utils/open_document.dart';
+import 'package:housizy/core/utils/url_launcher.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_history_response_model.dart';
+import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
+import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_history_product_item.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_payment_method_sheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/section_title.dart';
 
 class RfqHistoryCard extends StatelessWidget {
   final RfqHistory rfq;
+  final RfqState state;
 
-  const RfqHistoryCard({super.key, required this.rfq});
+  const RfqHistoryCard({super.key, required this.rfq, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -71,6 +76,102 @@ class RfqHistoryCard extends StatelessWidget {
           if (rfq.document.trim().isNotEmpty) ...[
             SizedBox(height: context.hp(1.2)),
             _buildDocument(context),
+          ],
+          if (rfq.quotedAmount != 0) ...[
+            SizedBox(height: context.hp(1.2)),
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(3),
+                vertical: context.hp(1),
+              ),
+              decoration: BoxDecoration(
+                color: context.appTheme.primary,
+                borderRadius: BorderRadius.circular(context.radius(15)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Quoted Amount',
+                          style: TextStyle(
+                            fontSize: context.sp(11),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.white,
+                          ),
+                        ),
+                        SizedBox(height: context.hp(0.3)),
+                        Text(
+                          '₹${rfq.quotedAmount}',
+                          style: TextStyle(
+                            fontSize: context.sp(18),
+                            fontWeight: FontWeight.w800,
+                            color: context.appTheme.white,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  SizedBox(width: context.wp(3)),
+
+                  rfq.status.toUpperCase() == 'ORDER_PLACED'
+                      ? SizedBox()
+                      : SizedBox(
+                          height: context.hp(4),
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: context.appTheme.black,
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
+                              ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(12),
+                                ),
+                              ),
+                            ),
+                            onPressed: state.isOrderPlacing
+                                ? null
+                                : () {
+                                    debugPrint('RFQ Id: ${rfq.id}');
+                                    debugPrint(
+                                      'Quoted Amount: ${rfq.quotedAmount}',
+                                    );
+
+                                    final rfqBloc = context.read<RfqBloc>();
+
+                                    rfqPaymentMethodSheet(
+                                      context,
+                                      rfqBloc,
+                                      rfq.id,
+                                      rfq.quotedAmount.toDouble(),
+                                    );
+                                  },
+                            child: state.isOrderPlacing
+                                ? SizedBox(
+                                    height: context.sp(16),
+                                    width: context.sp(16),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: context.appTheme.white,
+                                    ),
+                                  )
+                                : Text(
+                                    'Place Order',
+                                    style: TextStyle(
+                                      fontSize: context.sp(13),
+                                      color: context.appTheme.white,
+                                      fontWeight: FontWeight.w600,
+                                    ),
+                                  ),
+                          ),
+                        ),
+                ],
+              ),
+            ),
           ],
         ],
       ),
@@ -355,6 +456,9 @@ class RfqHistoryCard extends StatelessWidget {
 
       case 'EXPIRED':
         return Colors.grey;
+
+      case 'ORDER_PLACED':
+        return Colors.black;
 
       default:
         return context.appTheme.textSecondary;

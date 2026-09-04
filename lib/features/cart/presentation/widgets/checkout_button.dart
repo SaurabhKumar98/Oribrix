@@ -23,7 +23,7 @@ Widget checkoutButton(BuildContext context, CartState state) {
       height: context.hp(7),
       decoration: BoxDecoration(
         color: context.appTheme.primary,
-        borderRadius: BorderRadius.circular(context.radius(40)),
+        borderRadius: BorderRadius.circular(context.radius(15)),
       ),
       child: Center(
         child: state.placingOrder
@@ -54,6 +54,10 @@ void _showPaymentMethodSheet(
   CartBloc cartBloc,
 ) {
   String selectedPaymentMethod = "ONLINE";
+
+  bool isCODAvailable = state.cart?.isCodAvailable ?? false;
+
+  debugPrint("IsCOD Available: $isCODAvailable");
 
   showModalBottomSheet(
     context: context,
@@ -118,19 +122,21 @@ void _showPaymentMethodSheet(
                   ),
 
                   SizedBox(height: context.hp(1.5)),
-                  _paymentOption(
-                    context: sheetContext,
-                    title: "Cash on Delivery",
-                    subtitle: "Pay when your order is delivered",
-                    icon: Icons.money,
-                    value: "COD",
-                    selectedValue: selectedPaymentMethod,
-                    onTap: () {
-                      setState(() {
-                        selectedPaymentMethod = "COD";
-                      });
-                    },
-                  ),
+                  isCODAvailable
+                      ? _paymentOption(
+                          context: sheetContext,
+                          title: "Cash on Delivery",
+                          subtitle: "Pay when your order is delivered",
+                          icon: Icons.money,
+                          value: "COD",
+                          selectedValue: selectedPaymentMethod,
+                          onTap: () {
+                            setState(() {
+                              selectedPaymentMethod = "COD";
+                            });
+                          },
+                        )
+                      : SizedBox(),
 
                   SizedBox(height: context.hp(2.5)),
 
@@ -304,6 +310,7 @@ void _startOnlinePayment(
         child: RazorpayPaymentButton(
           amount: state.cart?.cartTotal ?? 0,
           notes: "Online payment",
+          isRFQorder: false,
         ),
       );
     },

@@ -53,7 +53,9 @@ class ApprovedVoucherCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Voucher Code",
+                            voucher.uniqueId.trim().isEmpty
+                                ? "Voucher Name"
+                                : "Voucher Code",
                             style: TextStyle(
                               fontSize: context.sp(12),
                               color: context.appTheme.textSecondary,
@@ -62,9 +64,11 @@ class ApprovedVoucherCard extends StatelessWidget {
                           ),
                           SizedBox(height: context.hp(.3)),
                           Text(
-                            voucher.uniqueId,
+                            voucher.uniqueId.trim().isEmpty
+                                ? voucher.name
+                                : voucher.uniqueId,
                             style: TextStyle(
-                              fontSize: context.sp(18),
+                              fontSize: context.sp(15),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
@@ -78,13 +82,13 @@ class ApprovedVoucherCard extends StatelessWidget {
                         vertical: context.hp(.6),
                       ),
                       decoration: BoxDecoration(
-                        color: Colors.green.shade50,
-                        borderRadius: BorderRadius.circular(30),
+                        color: context.appTheme.success.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
                       ),
                       child: Text(
                         "APPROVED",
                         style: TextStyle(
-                          color: Colors.green.shade700,
+                          color: context.appTheme.success,
                           fontWeight: FontWeight.bold,
                           fontSize: context.sp(11),
                         ),
@@ -101,10 +105,12 @@ class ApprovedVoucherCard extends StatelessWidget {
                     40,
                     (index) => Expanded(
                       child: Container(
-                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        margin: EdgeInsets.symmetric(
+                          horizontal: context.wp(0.25),
+                        ),
                         height: 2,
                         decoration: BoxDecoration(
-                          color: Colors.grey.shade300,
+                          color: context.appTheme.border,
                           borderRadius: BorderRadius.circular(10),
                         ),
                       ),
@@ -124,7 +130,9 @@ class ApprovedVoucherCard extends StatelessWidget {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            "Voucher Amount",
+                            voucher.discountType == 'percentage'
+                                ? "Discount"
+                                : "Voucher Amount",
                             style: TextStyle(
                               color: context.appTheme.textSecondary,
                               fontSize: context.sp(12),
@@ -133,11 +141,13 @@ class ApprovedVoucherCard extends StatelessWidget {
                           ),
                           SizedBox(height: context.hp(.1)),
                           Text(
-                            "₹ ${voucher.amount}",
+                            voucher.discountType == 'percentage'
+                                ? "${voucher.percentage}% OFF"
+                                : "₹ ${voucher.amount}",
                             style: TextStyle(
                               color: context.appTheme.primary,
                               fontWeight: FontWeight.w800,
-                              fontSize: context.sp(24),
+                              fontSize: context.sp(18),
                             ),
                           ),
                         ],

@@ -1,4 +1,5 @@
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/utils/logger.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_added_item_model.dart';
@@ -30,6 +31,7 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
 
     on<LoadRfqHistory>(_onLoadRfqHistory);
     on<RfqHistoryLoadMore>(_onLoadMore);
+    on<RFQPlaceCODOrder>(_onPlaceOrder);
   }
 
   Future<void> _onLoadCategories(
@@ -103,6 +105,7 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
       productName: product.name.toString(),
       quantity: quantity,
       image: product.thumbnail,
+      unit: product.unit,
     );
 
     final updatedItems = <RfqAddedItem>[...state.addedItems, newItem];
@@ -244,6 +247,10 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
             hasMore: hasMore,
             isPaginationLoading: false,
             rfqHistoryError: '',
+
+            isPlaceOrderSuccess: false,
+            successMessage: '',
+            errorMessage: '',
           ),
         );
       } else {
@@ -365,6 +372,56 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
       AppLogger.error('Product Search Error: $e');
 
       emit(state.copyWith(subCategoriesLoading: false));
+    }
+  }
+
+  Future<void> _onPlaceOrder(
+    RFQPlaceCODOrder event,
+    Emitter<RfqState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isOrderPlacing: true,
+        isPlaceOrderSuccess: false,
+        errorMessage: '',
+        successMessage: '',
+      ),
+    );
+
+    try {
+      final response = await repository.placeCodOrder(rfqId: event.rfqId);
+
+      debugPrint("Response :${response.message}");
+
+      if (!response.success) {
+        emit(
+          state.copyWith(
+            isOrderPlacing: false,
+            isPlaceOrderSuccess: false,
+            errorMessage: response.message,
+            successMessage: '',
+          ),
+        );
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          isOrderPlacing: false,
+          isPlaceOrderSuccess: response.success,
+          errorMessage: '',
+          successMessage: response.message,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isOrderPlacing: false,
+          isPlaceOrderSuccess: false,
+          errorMessage: e.toString(),
+          successMessage: '',
+        ),
+      );
     }
   }
 }

@@ -116,3 +116,11 @@ class LoadRfqHistory extends RfqEvent {
 class RfqHistoryLoadMore extends RfqEvent {
   const RfqHistoryLoadMore();
 }
+
+class RFQPlaceCODOrder extends RfqEvent {
+  final String rfqId;
+  const RFQPlaceCODOrder({required this.rfqId});
+
+  @override
+  List<Object?> get props => [rfqId];
+}

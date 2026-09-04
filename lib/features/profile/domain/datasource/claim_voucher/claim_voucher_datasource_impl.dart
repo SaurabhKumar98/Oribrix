@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
@@ -31,9 +30,12 @@ class ClaimVoucherDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
-  Future<ApprovedVouchersResponseModel> getApprovedVouchers() async {
+  Future<ApprovedVouchersResponseModel> getApprovedVouchers({
+    required int page,
+  }) async {
     return await apiClient.get(
       url: ApiConstants.allVouchers,
+      queryParameters: {'page': page, 'limit': 5},
       parser: (json) => ApprovedVouchersResponseModel.fromJson(json),
     );
   }

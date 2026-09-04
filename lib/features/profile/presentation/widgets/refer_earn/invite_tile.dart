@@ -20,7 +20,13 @@ Widget inviteTile(BuildContext context, RelatedInvitedPerson invite) {
             child: SizedBox(
               width: context.wp(13),
               height: context.wp(13),
-              child: AppCachedImage(imageUrl: invite.photo),
+              child: AppCachedImage(
+                imageUrl: invite.photo,
+                errorWidget: Icon(
+                  Icons.person,
+                  color: context.appTheme.textSecondary,
+                ),
+              ),
             ),
           ),
         ),
@@ -35,8 +41,8 @@ Widget inviteTile(BuildContext context, RelatedInvitedPerson invite) {
               Text(
                 invite.fullName,
                 style: TextStyle(
-                  fontSize: context.sp(17),
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.sp(15),
+                  fontWeight: FontWeight.w600,
                   color: context.appTheme.textPrimary,
                 ),
               ),
@@ -47,8 +53,8 @@ Widget inviteTile(BuildContext context, RelatedInvitedPerson invite) {
         Text(
           invite.amount == 0 ? "---" : "₹ ${invite.amount}",
           style: TextStyle(
-            fontSize: context.sp(20),
-            fontWeight: FontWeight.w800,
+            fontSize: context.sp(17),
+            fontWeight: FontWeight.w600,
             color: invite.amount == 0
                 ? context.appTheme.textSecondary
                 : context.appTheme.success,

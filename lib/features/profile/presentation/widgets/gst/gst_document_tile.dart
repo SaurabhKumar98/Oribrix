@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/utils/open_document.dart';
+import 'package:housizy/core/utils/url_launcher.dart';
 
 Widget gstDocumentTile(
   BuildContext context,
@@ -39,9 +39,9 @@ Widget gstDocumentTile(
                 : context.appTheme.textSecondary,
           ),
         ),
-  
+
         SizedBox(width: context.wp(4)),
-  
+
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,14 +51,14 @@ Widget gstDocumentTile(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.textPrimary,
+                  fontSize: context.sp(15),
+                  fontWeight: FontWeight.w600,
+                  color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                 ),
               ),
-  
+
               SizedBox(height: context.hp(0.5)),
-  
+
               Text(
                 hasDocument ? 'Document uploaded' : 'Document not uploaded',
                 style: TextStyle(
@@ -72,9 +72,9 @@ Widget gstDocumentTile(
             ],
           ),
         ),
-  
+
         SizedBox(width: context.wp(2)),
-  
+
         GestureDetector(
           onTap: hasDocument ? () => openDocument(context, document) : null,
           child: Container(

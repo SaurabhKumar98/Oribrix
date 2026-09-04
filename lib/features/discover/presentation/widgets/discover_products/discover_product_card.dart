@@ -13,18 +13,19 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
   final isExpressDelivery = product.isExpressDelivery;
   final double rating = double.tryParse(product.rating) ?? 0.0;
 
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      GestureDetector(
-        onTap: () {
-          context.push(
-            AppRoutes.productDetails,
-            extra: {'productId': product.productId},
-          );
-        },
-        child: AspectRatio(
-          aspectRatio: 0.82,
+  return GestureDetector(
+    onTap: () {
+      context.push(
+        AppRoutes.productDetails,
+        extra: {'productId': product.productId},
+      );
+    },
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(
+          height: context.hp(26),
+          width: double.infinity,
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(context.radius(20)),
@@ -35,11 +36,9 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                   spreadRadius: 1,
                   offset: const Offset(0, 4),
                 ),
-
                 BoxShadow(
                   color: context.appTheme.primary.withValues(alpha: 0.08),
                   blurRadius: 18,
-                  spreadRadius: 0,
                   offset: const Offset(0, 2),
                 ),
               ],
@@ -53,7 +52,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                     imageUrl: product.thumbnail,
                     fit: BoxFit.cover,
                   ),
-
                   Positioned.fill(
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -70,7 +68,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                       ),
                     ),
                   ),
-
                   if (isBestSeller)
                     Positioned(
                       top: context.hp(0.75),
@@ -82,8 +79,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                         ),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
                             colors: [
                               context.appTheme.black.withValues(alpha: 0.75),
                               context.appTheme.black.withValues(alpha: 0.55),
@@ -114,7 +109,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                         ),
                       ),
                     ),
-
                   if (isExpressDelivery)
                     Positioned(
                       top: context.hp(0.75),
@@ -123,8 +117,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                         padding: EdgeInsets.all(context.radius(3)),
                         decoration: BoxDecoration(
                           gradient: LinearGradient(
-                            begin: Alignment.centerLeft,
-                            end: Alignment.centerRight,
                             colors: [
                               context.appTheme.black.withValues(alpha: 0.75),
                               context.appTheme.black.withValues(alpha: 0.55),
@@ -132,15 +124,10 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                           ),
                           shape: BoxShape.circle,
                         ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.flash_on_rounded,
-                              size: context.sp(13),
-                              color: Colors.orange,
-                            ),
-                          ],
+                        child: Icon(
+                          Icons.flash_on_rounded,
+                          size: context.sp(13),
+                          color: Colors.orange,
                         ),
                       ),
                     ),
@@ -160,8 +147,6 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
                           ),
                           decoration: BoxDecoration(
                             gradient: LinearGradient(
-                              begin: Alignment.centerLeft,
-                              end: Alignment.centerRight,
                               colors: [
                                 context.appTheme.black.withValues(alpha: 0.75),
                                 context.appTheme.black.withValues(alpha: 0.55),
@@ -198,92 +183,96 @@ Widget discoverProductCard(BuildContext context, DiscoverProductModel product) {
             ),
           ),
         ),
-      ),
 
-      SizedBox(height: context.hp(0.7)),
+        SizedBox(height: context.hp(0.8)),
 
-      Text(
-        product.name,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontSize: context.sp(15),
-          fontWeight: FontWeight.w600,
-          color: context.appTheme.textPrimary,
-        ),
-      ),
-
-      SizedBox(height: context.hp(0.45)),
-
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: [
-          Text(
-            '₹${product.sellingPrice}',
-            style: TextStyle(
-              fontSize: context.sp(17),
-              height: 1,
-              fontWeight: FontWeight.bold,
-              color: context.appTheme.primary,
-            ),
+        Text(
+          product.name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: context.sp(15),
+            height: 1.25,
+            fontWeight: FontWeight.w600,
+            color: context.appTheme.textPrimary,
           ),
+        ),
 
-          if (product.mrp != product.sellingPrice) ...[
-            SizedBox(width: context.wp(1.5)),
-
-            Flexible(
-              child: Text(
-                '₹${product.mrp}',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+        SizedBox(height: context.hp(0.4)),
+        SizedBox(
+          height: context.sp(17),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                '₹${product.sellingPrice}',
                 style: TextStyle(
-                  fontSize: context.sp(11),
-                  color: context.appTheme.textSecondary,
-                  decoration: TextDecoration.lineThrough,
+                  fontSize: context.sp(17),
+                  height: 1,
+                  fontWeight: FontWeight.bold,
+                  color: context.appTheme.primary,
                 ),
               ),
-            ),
-          ],
-        ],
-      ),
 
-      SizedBox(height: context.hp(0.45)),
+              if (product.mrp != product.sellingPrice) ...[
+                SizedBox(width: context.wp(1.5)),
 
-      if (rating > 0) ...[
-        SizedBox(width: context.wp(2)),
-
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            ...List.generate(5, (index) {
-              final difference = rating - index;
-
-              return Icon(
-                difference >= 1
-                    ? Icons.star
-                    : difference >= 0.5
-                    ? Icons.star_half
-                    : Icons.star_border,
-                size: context.sp(15),
-                color: Colors.amber,
-              );
-            }),
-
-            SizedBox(width: context.wp(1)),
-
-            Text(
-              rating.toStringAsFixed(
-                rating.truncateToDouble() == rating ? 0 : 1,
-              ),
-              style: TextStyle(
-                fontSize: context.sp(13),
-                fontWeight: FontWeight.w600,
-                color: context.appTheme.textPrimary,
-              ),
-            ),
-          ],
+                Flexible(
+                  child: Text(
+                    '₹${product.mrp}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      color: context.appTheme.textSecondary,
+                      decoration: TextDecoration.lineThrough,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
+
+        if (rating > 0) ...[
+          SizedBox(height: context.hp(0.35)),
+
+          SizedBox(
+            height: context.sp(15),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ...List.generate(5, (index) {
+                  final difference = rating - index;
+
+                  return Icon(
+                    difference >= 1
+                        ? Icons.star
+                        : difference >= 0.5
+                        ? Icons.star_half
+                        : Icons.star_border,
+                    size: context.sp(15),
+                    color: Colors.amber,
+                  );
+                }),
+
+                SizedBox(width: context.wp(1)),
+
+                Text(
+                  rating.toStringAsFixed(
+                    rating.truncateToDouble() == rating ? 0 : 1,
+                  ),
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w600,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
-    ],
+    ),
   );
 }

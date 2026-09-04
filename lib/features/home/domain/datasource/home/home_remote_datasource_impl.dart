@@ -26,4 +26,10 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
       parser: BestSellersResponseModel.fromJson,
     );
   }
+
+  @override
+  Future<HomeResponseModel> updateAddress({required String addressId}) {
+    final url = "${ApiConstants.updateHomeAddress}/$addressId";
+    return apiClient.patch(url: url, parser: HomeResponseModel.fromJson);
+  }
 }

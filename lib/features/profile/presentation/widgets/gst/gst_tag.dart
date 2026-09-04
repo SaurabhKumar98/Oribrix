@@ -6,7 +6,7 @@ Widget gstTag(BuildContext context, String title) {
   return Container(
     padding: EdgeInsets.symmetric(
       horizontal: context.wp(3),
-      vertical: context.hp(0.8),
+      vertical: context.hp(0.5),
     ),
 
     decoration: BoxDecoration(
@@ -18,7 +18,7 @@ Widget gstTag(BuildContext context, String title) {
       title,
       style: TextStyle(
         fontSize: context.sp(12),
-        fontWeight: FontWeight.w700,
+        fontWeight: FontWeight.w600,
         color: context.appTheme.white,
       ),
     ),

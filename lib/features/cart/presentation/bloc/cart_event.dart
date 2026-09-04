@@ -84,3 +84,7 @@ class PlaceOrder extends CartEvent {
     this.notes,
   });
 }
+
+class ClearErrorMessage extends CartEvent {
+  const ClearErrorMessage();
+}

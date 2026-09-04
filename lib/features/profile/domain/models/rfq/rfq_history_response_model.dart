@@ -36,6 +36,8 @@ class RfqHistory extends Equatable {
   final String notes;
   final DateTime? needBy;
   final String adminRemarks;
+  final int quotedAmount;
+  final String orderId;
   final String document;
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -47,6 +49,8 @@ class RfqHistory extends Equatable {
     required this.products,
     required this.status,
     required this.notes,
+    this.quotedAmount = 0,
+    this.orderId = '',
     this.needBy,
     this.adminRemarks = '',
     this.document = '',
@@ -68,6 +72,8 @@ class RfqHistory extends Equatable {
       notes: json['notes']?.toString() ?? '',
       needBy: DateTime.tryParse(json['needBy']?.toString() ?? ''),
       adminRemarks: json['adminRemarks']?.toString() ?? '',
+      quotedAmount: json['quotedAmount'] ?? 0,
+      orderId: json['orderId'] ?? null,
       document: json['document']?.toString() ?? '',
       createdAt: DateTime.tryParse(json['createdAt']?.toString() ?? ''),
       updatedAt: DateTime.tryParse(json['updatedAt']?.toString() ?? ''),
@@ -84,6 +90,8 @@ class RfqHistory extends Equatable {
     notes,
     needBy,
     adminRemarks,
+    quotedAmount,
+    orderId,
     document,
     createdAt,
     updatedAt,

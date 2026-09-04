@@ -17,4 +17,9 @@ class HomeRepositoryImpl implements HomeRepository {
   Future<BestSellersResponseModel> getBestSellers({required int page}) {
     return remoteDatasource.getBestSellers(page: page);
   }
+
+  @override
+  Future<HomeResponseModel> updateAddress({required String addressId}) {
+    return remoteDatasource.updateAddress(addressId: addressId);
+  }
 }

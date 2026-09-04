@@ -56,7 +56,7 @@ Widget categoryCard(
               textAlign: TextAlign.center,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(15),
+                fontSize: context.sp(14),
                 height: 1.1,
                 fontWeight: FontWeight.bold,
                 letterSpacing: -0.15,

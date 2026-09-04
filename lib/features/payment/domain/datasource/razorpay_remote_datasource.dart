@@ -9,4 +9,6 @@ abstract class RazorpayRemoteDatasource {
     required String razorpayPaymentId,
     required String razorpaySignature,
   });
+
+  Future<RazorpayCreateOrderResponse> createRFQorder({required String rfqId});
 }

@@ -15,7 +15,7 @@ class UploadCouponCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        height: context.hp(26),
+        height: context.hp(24),
         decoration: BoxDecoration(
           color: context.appTheme.white,
           borderRadius: BorderRadius.circular(context.radius(20)),
@@ -41,7 +41,7 @@ class UploadCouponCard extends StatelessWidget {
                   Text(
                     "Upload Voucher",
                     style: TextStyle(
-                      fontSize: context.sp(20),
+                      fontSize: context.sp(18),
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -50,7 +50,7 @@ class UploadCouponCard extends StatelessWidget {
                     "Tap to choose image",
                     style: TextStyle(
                       color: context.appTheme.textSecondary,
-                      fontSize: context.sp(13),
+                      fontSize: context.sp(12),
                       fontWeight: FontWeight.w500,
                     ),
                   ),

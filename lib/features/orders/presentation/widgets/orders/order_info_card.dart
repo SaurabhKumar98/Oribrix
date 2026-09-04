@@ -72,8 +72,8 @@ class OrderInfoCard extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: TextStyle(
-                fontWeight: FontWeight.bold,
-                color: context.appTheme.textPrimary,
+                fontWeight: FontWeight.w600,
+                color: context.appTheme.textPrimary.withValues(alpha: 0.85),
               ),
             ),
           ),

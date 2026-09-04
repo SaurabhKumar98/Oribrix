@@ -37,8 +37,8 @@ Widget referBannerCard(BuildContext context, ReferralData? data) {
         Text(
           data?.title ?? 'Earn ₹ 500 For Every Contractor you Bring',
           style: TextStyle(
-            fontSize: context.sp(22),
-            fontWeight: FontWeight.w800,
+            fontSize: context.sp(20),
+            fontWeight: FontWeight.w600,
             color: context.appTheme.white,
             height: 1.2,
           ),
@@ -51,9 +51,9 @@ Widget referBannerCard(BuildContext context, ReferralData? data) {
               'They get ₹250 off their first order. '
                   'You get ₹500 credit once they place it.',
           style: TextStyle(
-            fontSize: context.sp(13),
+            fontSize: context.sp(12),
             fontWeight: FontWeight.w500,
-            color: context.appTheme.white.withValues(alpha: 0.92),
+            color: context.appTheme.white.withValues(alpha: 0.85),
           ),
         ),
 
@@ -79,7 +79,7 @@ Widget referBannerCard(BuildContext context, ReferralData? data) {
                       'YOUR CODE',
                       style: TextStyle(
                         fontSize: context.sp(12),
-                        fontWeight: FontWeight.w700,
+                        fontWeight: FontWeight.w600,
                         color: context.appTheme.white.withValues(alpha: 0.7),
                         letterSpacing: 1,
                       ),

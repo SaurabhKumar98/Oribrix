@@ -22,7 +22,7 @@ Widget tabs(BuildContext context, OrdersState state) {
           },
           child: AnimatedContainer(
             duration: const Duration(milliseconds: 250),
-            height: context.hp(5),
+            height: context.hp(4),
             margin: EdgeInsets.only(
               right: index != tabNames.length - 1 ? context.wp(1) : 0,
             ),
@@ -36,7 +36,7 @@ Widget tabs(BuildContext context, OrdersState state) {
               child: Text(
                 tabNames[index],
                 style: TextStyle(
-                  fontSize: context.sp(14),
+                  fontSize: context.sp(13),
                   fontWeight: FontWeight.w600,
                   color: isSelected
                       ? context.appTheme.white

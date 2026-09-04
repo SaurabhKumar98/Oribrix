@@ -57,198 +57,167 @@ class _CartOffersScreenState extends State<CartOffersScreen> {
             ),
             centerTitle: true,
           ),
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(context.wp(4)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    padding: EdgeInsets.all(context.wp(3)),
-                    decoration: BoxDecoration(
-                      color: Colors.orange.shade50,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: Colors.orange.shade200),
-                    ),
-                    child: Row(
-                      children: [
-                        const Icon(Icons.info_outline, color: Colors.orange),
-                        SizedBox(width: context.wp(2)),
-                        Expanded(
-                          child: Text(
-                            "Only one offer can be applied at a time.",
-                            style: TextStyle(fontSize: context.sp(12)),
-                          ),
+          body: SingleChildScrollView(
+            padding: EdgeInsets.all(context.wp(4)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: EdgeInsets.all(context.wp(3)),
+                  decoration: BoxDecoration(
+                    color: Colors.orange.shade50,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: Colors.orange.shade200),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.info_outline, color: Colors.orange),
+                      SizedBox(width: context.wp(2)),
+                      Expanded(
+                        child: Text(
+                          "Only one offer can be applied at a time.",
+                          style: TextStyle(fontSize: context.sp(12)),
                         ),
-                      ],
+                      ),
+                    ],
+                  ),
+                ),
+
+                SizedBox(height: context.hp(3)),
+
+                if (referralOffer != null) ...[
+                  Text(
+                    "Referral Balance",
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: context.sp(16),
                     ),
                   ),
 
-                  SizedBox(height: context.hp(3)),
+                  SizedBox(height: context.hp(1)),
 
-                  if (referralOffer != null) ...[
-                    Text(
-                      "Referral Balance",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: context.sp(18),
-                      ),
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(context.wp(4)),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.white,
+                      borderRadius: BorderRadius.circular(16),
+                      border: Border.all(color: context.appTheme.border),
                     ),
-
-                    SizedBox(height: context.hp(1.3)),
-
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(context.wp(4)),
-                      decoration: BoxDecoration(
-                        color: context.appTheme.white,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: context.appTheme.border),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            "Available Wallet Balance",
-                            style: TextStyle(
-                              color: context.appTheme.textSecondary,
-                            ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Available Wallet Balance",
+                          style: TextStyle(
+                            fontSize: context.sp(13),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.textSecondary,
                           ),
+                        ),
 
-                          SizedBox(height: context.hp(.5)),
+                        SizedBox(height: context.hp(.5)),
 
-                          Text(
-                            "₹${referralOffer.walletBalance?.toStringAsFixed(0) ?? "0"}",
-                            style: TextStyle(
-                              fontWeight: FontWeight.bold,
-                              fontSize: context.sp(26),
-                              color: context.appTheme.success,
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              "₹${referralOffer.walletBalance?.toStringAsFixed(0) ?? "0"}",
+                              style: TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: context.sp(20),
+                                color: context.appTheme.success,
+                              ),
                             ),
-                          ),
 
-                          SizedBox(height: context.hp(.8)),
-
-                          // if (referralOffer.discountAmount != null)
-                          //   Text(
-                          //     "Discount : ₹${referralOffer.discountAmount}",
-                          //     style: TextStyle(
-                          //       color: context.appTheme.textSecondary,
-                          //     ),
-                          //   ),
-                          if (referralOffer.minCartValue != null)
-                            Padding(
-                              padding: EdgeInsets.only(top: context.hp(.4)),
-                              child: Text(
-                                "Minimum Cart : ₹${referralOffer.minCartValue}",
-                                style: TextStyle(
-                                  color: context.appTheme.textSecondary,
+                            Align(
+                              alignment: Alignment.centerRight,
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: cart.isReferralApplied
+                                      ? context.appTheme.textSecondary
+                                            .withValues(alpha: 0.5)
+                                      : context.appTheme.primary,
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      context.radius(15),
+                                    ),
+                                  ),
+                                ),
+                                onPressed: referralOffer.isUsable == true
+                                    ? () {
+                                        context.read<CartBloc>().add(
+                                          const UpdateCartInstructions(
+                                            isReferralApplied: true,
+                                          ),
+                                        );
+                                        context.pop();
+                                      }
+                                    : null,
+                                child: Text(
+                                  cart.isReferralApplied ? "Applied" : "Apply",
+                                  style: TextStyle(
+                                    fontSize: context.sp(13),
+                                    fontWeight: FontWeight.w600,
+                                    color: context.appTheme.white,
+                                  ),
                                 ),
                               ),
                             ),
+                          ],
+                        ),
 
-                          SizedBox(height: context.hp(1)),
-
-                          SizedBox(
-                            width: double.infinity,
-                            child: ElevatedButton(
-                              onPressed: referralOffer.isUsable == true
-                                  ? () {
-                                      context.read<CartBloc>().add(
-                                        const UpdateCartInstructions(
-                                          isReferralApplied: true,
-                                        ),
-                                      );
-                                      context.pop();
-                                    }
-                                  : null,
-                              child: Text(
-                                cart.isReferralApplied
-                                    ? "Applied"
-                                    : "Apply Referral",
+                        if (referralOffer.minCartValue != null)
+                          Padding(
+                            padding: EdgeInsets.only(top: context.hp(.4)),
+                            child: Text(
+                              "Minimum Cart : ₹${referralOffer.minCartValue}",
+                              style: TextStyle(
+                                fontSize: context.sp(12),
+                                fontWeight: FontWeight.w500,
+                                color: context.appTheme.textSecondary,
                               ),
                             ),
                           ),
-                        ],
-                      ),
+
+                        SizedBox(height: context.hp(1)),
+                      ],
                     ),
-                  ],
+                  ),
+                ],
 
-                  SizedBox(height: context.hp(3)),
+                SizedBox(height: context.hp(2)),
 
-                  Text(
-                    "Available Vouchers",
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: context.sp(18),
+                Text(
+                  "Available Vouchers",
+                  style: TextStyle(
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.sp(16),
+                  ),
+                ),
+
+                SizedBox(height: context.hp(1)),
+
+                if (vouchers.isEmpty)
+                  Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(context.wp(5)),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.white,
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Center(child: Text("No vouchers available")),
+                  )
+                else
+                  ...vouchers.map(
+                    (offer) => Padding(
+                      padding: EdgeInsets.only(bottom: context.hp(1.5)),
+                      child: _voucherCard(context, offer, cart),
                     ),
                   ),
 
-                  SizedBox(height: context.hp(1.2)),
-
-                  if (vouchers.isEmpty)
-                    Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.all(context.wp(5)),
-                      decoration: BoxDecoration(
-                        color: context.appTheme.white,
-                        borderRadius: BorderRadius.circular(15),
-                      ),
-                      child: const Center(child: Text("No vouchers available")),
-                    )
-                  else
-                    ...vouchers.map(
-                      (offer) => Padding(
-                        padding: EdgeInsets.only(bottom: context.hp(1.5)),
-                        child: _voucherCard(context, offer, cart),
-                      ),
-                    ),
-
-                  SizedBox(height: context.hp(3)),
-
-                  // Text(
-                  //   "Redeem Coupon",
-                  //   style: TextStyle(
-                  //     fontWeight: FontWeight.bold,
-                  //     fontSize: context.sp(18),
-                  //   ),
-                  // ),
-
-                  // SizedBox(height: context.hp(1.2)),
-
-                  // TextField(
-                  //   controller: couponController,
-                  //   decoration: InputDecoration(
-                  //     hintText: "Enter Coupon Code",
-                  //     prefixIcon: const Icon(Icons.local_offer_outlined),
-                  //     border: OutlineInputBorder(
-                  //       borderRadius: BorderRadius.circular(14),
-                  //     ),
-                  //   ),
-                  // ),
-
-                  // SizedBox(height: context.hp(1.5)),
-
-                  // SizedBox(
-                  //   width: double.infinity,
-                  //   child: ElevatedButton(
-                  //     onPressed: () {
-                  //       if (couponController.text.trim().isEmpty) return;
-
-                  //       context.read<CartBloc>().add(
-                  //         ApplyCoupon(
-                  //           appliedCouponId: couponController.text.trim(),
-                  //         ),
-                  //       );
-
-                  //       context.pop();
-                  //     },
-                  //     child: const Text("Apply Coupon"),
-                  //   ),
-                  // ),
-
-                  // SizedBox(height: context.hp(4)),
-                ],
-              ),
+                SizedBox(height: context.hp(3)),
+              ],
             ),
           ),
         );
@@ -305,59 +274,56 @@ class _CartOffersScreenState extends State<CartOffersScreen> {
                     Text(
                       discount,
                       style: TextStyle(
-                        fontSize: context.sp(16),
-                        fontWeight: FontWeight.bold,
+                        fontSize: context.sp(15),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
-
                     SizedBox(height: context.hp(.4)),
-
                     Text(
                       offer.uniqueId ?? "",
                       style: TextStyle(
                         color: context.appTheme.textSecondary,
-                        fontSize: context.sp(12),
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ],
                 ),
               ),
+
+              SizedBox(width: context.wp(3)),
+
+              SizedBox(
+                width: context.wp(25),
+                height: context.hp(5),
+                child: ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: isApplied
+                        ? context.appTheme.textSecondary.withValues(alpha: 0.5)
+                        : context.appTheme.primary,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(context.radius(15)),
+                    ),
+                  ),
+                  onPressed: isApplied
+                      ? null
+                      : () {
+                          context.read<CartBloc>().add(
+                            ApplyCoupon(appliedCouponId: offer.couponId ?? ""),
+                          );
+                          context.pop();
+                        },
+                  child: Text(
+                    isApplied ? "Applied" : "Apply",
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w600,
+                      color: context.appTheme.white,
+                    ),
+                  ),
+                ),
+              ),
             ],
-          ),
-
-          // if (offer.minCartValue != null) ...[
-          //   SizedBox(height: context.hp(1)),
-
-          //   Text(
-          //     "Minimum Cart : ₹${offer.minCartValue}",
-          //     style: TextStyle(color: context.appTheme.textSecondary),
-          //   ),
-          // ],
-
-          // if (offer.maxDiscount != null) ...[
-          //   SizedBox(height: context.hp(.4)),
-
-          //   Text(
-          //     "Maximum Discount : ₹${offer.maxDiscount}",
-          //     style: TextStyle(color: context.appTheme.textSecondary),
-          //   ),
-          // ],
-          SizedBox(height: context.hp(1.5)),
-
-          SizedBox(
-            width: double.infinity,
-            child: ElevatedButton(
-              onPressed: isApplied
-                  ? null
-                  : () {
-                      context.read<CartBloc>().add(
-                        ApplyCoupon(appliedCouponId: offer.couponId ?? ""),
-                      );
-
-                      Navigator.pop(context);
-                    },
-              child: Text(isApplied ? "Applied" : "Apply"),
-            ),
           ),
         ],
       ),

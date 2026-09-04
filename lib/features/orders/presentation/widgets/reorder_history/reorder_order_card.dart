@@ -41,7 +41,7 @@ Widget reorderOrderCard(
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: context.sp(18),
+            fontSize: context.sp(16),
             fontWeight: FontWeight.bold,
             color: context.appTheme.textPrimary,
           ),
@@ -73,7 +73,7 @@ Widget reorderOrderCard(
             Text(
               '₹${order.payableAmount}',
               style: TextStyle(
-                fontSize: context.sp(18),
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.primary,
               ),
@@ -115,9 +115,9 @@ Widget reorderOrderCard(
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: context.sp(13),
+                        fontSize: context.sp(12),
                         fontWeight: FontWeight.w600,
-                        color: context.appTheme.textPrimary,
+                        color: context.appTheme.textSecondary,
                       ),
                     ),
                   ),

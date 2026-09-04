@@ -12,11 +12,15 @@ import 'package:razorpay_flutter/razorpay_flutter.dart';
 class RazorpayPaymentButton extends StatefulWidget {
   final double amount;
   final String notes;
+  final bool isRFQorder;
+  final String rfqId;
 
   const RazorpayPaymentButton({
     super.key,
     required this.amount,
+    required this.isRFQorder,
     this.notes = 'Online payment',
+    this.rfqId = '',
   });
 
   @override
@@ -28,6 +32,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
 
   bool _orderRequested = false;
   bool _razorpayOpened = false;
+  bool _paymentCancelled = false;
 
   @override
   void initState() {
@@ -36,9 +41,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     _razorpay = Razorpay();
 
     _razorpay.on(Razorpay.EVENT_PAYMENT_SUCCESS, _handlePaymentSuccess);
-
     _razorpay.on(Razorpay.EVENT_PAYMENT_ERROR, _handlePaymentError);
-
     _razorpay.on(Razorpay.EVENT_EXTERNAL_WALLET, _handleExternalWallet);
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -58,11 +61,20 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
 
     debugPrint("Creating Razorpay order...");
 
-    context.read<RazorpayBloc>().add(CreateRazorpayOrder(notes: widget.notes));
+    widget.isRFQorder
+        ? context.read<RazorpayBloc>().add(CreateRFQOrder(rfqId: widget.rfqId))
+        : context.read<RazorpayBloc>().add(
+            CreateRazorpayOrder(notes: widget.notes),
+          );
   }
 
   void _openRazorpay(RazorpayState state) {
     if (!mounted) return;
+
+    if (_paymentCancelled) {
+      debugPrint("Payment was cancelled. Razorpay will not reopen.");
+      return;
+    }
 
     if (_razorpayOpened) {
       debugPrint("Razorpay already opened");
@@ -80,6 +92,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
 
     final amountInPaise = (widget.amount * 100).round();
     final userMobile = AppPreferences.getUserMobile();
+
     print("User mobile number:$userMobile");
 
     final options = {
@@ -104,6 +117,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
       debugPrint("Razorpay Open Error: $e");
 
       _razorpayOpened = false;
+      _paymentCancelled = true;
 
       context.read<RazorpayBloc>().add(RazorpayPaymentFailed(e.toString()));
     }
@@ -118,6 +132,8 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     if (response.orderId == null ||
         response.paymentId == null ||
         response.signature == null) {
+      _paymentCancelled = true;
+
       context.read<RazorpayBloc>().add(
         const RazorpayPaymentFailed("Payment details are incomplete"),
       );
@@ -140,6 +156,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     debugPrint("Message: ${response.message}");
 
     _razorpayOpened = false;
+    _paymentCancelled = true;
 
     context.read<RazorpayBloc>().add(
       RazorpayPaymentFailed(response.message ?? "Payment failed"),
@@ -162,10 +179,15 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
       listener: (context, state) {
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
           AppToast.error(context, state.errorMessage!);
+
           context.pop();
+          return;
         }
 
-        if (state.orderData != null && !state.loading && !_razorpayOpened) {
+        if (state.orderData != null &&
+            !state.loading &&
+            !_razorpayOpened &&
+            !_paymentCancelled) {
           _openRazorpay(state);
         }
 
@@ -173,7 +195,6 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
           context.go(AppRoutes.orderPlaced);
         }
       },
-
       builder: (context, state) {
         if (state.loading || state.verifying) {
           return const Center(child: CircularProgressIndicator());

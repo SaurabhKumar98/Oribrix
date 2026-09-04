@@ -53,7 +53,9 @@ class LegalPoliciesScreen extends StatelessWidget {
               title: 'Terms & Conditions',
               iconColor: const Color(0xFF7C3AED),
               iconBackground: const Color(0xFFF5F3FF),
-              onTap: () {},
+              onTap: () {
+                context.push(AppRoutes.termsAndConditions);
+              },
             ),
 
             SizedBox(height: context.hp(1.2)),

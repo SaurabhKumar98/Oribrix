@@ -29,7 +29,7 @@ Widget summaryCard(BuildContext context, CartState state) {
       ),
     );
 
-    rows.add(SizedBox(height: context.hp(1.2)));
+    rows.add(SizedBox(height: context.hp(1)));
   }
 
   addRow(title: "Subtotal", value: cart.cartSubTotal);
@@ -43,7 +43,7 @@ Widget summaryCard(BuildContext context, CartState state) {
   if (rows.isNotEmpty) {
     rows.add(
       Padding(
-        padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
+        padding: EdgeInsets.symmetric(vertical: context.hp(1)),
         child: Divider(color: context.appTheme.border, height: 1),
       ),
     );
@@ -53,12 +53,59 @@ Widget summaryCard(BuildContext context, CartState state) {
 
   return Container(
     width: double.infinity,
-    padding: EdgeInsets.all(context.wp(5)),
     decoration: BoxDecoration(
       color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(20)),
       border: Border.all(color: context.appTheme.border),
     ),
-    child: Column(children: rows),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: context.hp(1.5)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+          child: Row(
+            children: [
+              Container(
+                height: context.wp(8),
+                width: context.wp(8),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(context.radius(12)),
+                  border: Border.all(color: context.appTheme.border),
+                ),
+                child: Icon(
+                  Icons.receipt_long_outlined,
+                  size: context.sp(18),
+                  color: context.appTheme.textSecondary,
+                ),
+              ),
+
+              SizedBox(width: context.wp(3)),
+
+              Expanded(
+                child: Text(
+                  "Bill Summary",
+                  style: TextStyle(
+                    fontSize: context.sp(16),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: context.hp(1)),
+
+        Divider(height: 0.5, thickness: 0.5, color: context.appTheme.border),
+         SizedBox(height: context.hp(1)),
+
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+          child: Column(children: rows),
+        ),
+        SizedBox(height: context.hp(1)),
+      ],
+    ),
   );
 }

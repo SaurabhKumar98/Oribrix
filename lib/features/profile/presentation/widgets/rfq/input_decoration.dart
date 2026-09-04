@@ -10,7 +10,14 @@ InputDecoration inputDecoration(
 }) {
   return InputDecoration(
     hintText: hintText,
-    prefixIcon: Icon(icon, color: context.appTheme.textSecondary),
+    hintStyle: TextStyle(
+      color: context.appTheme.textSecondary,
+      fontSize: context.sp(13),
+    ),
+    prefixIcon: Icon(
+      icon,
+      color: context.appTheme.textSecondary.withValues(alpha: 0.8),
+    ),
 
     suffixIcon: selected
         ? Icon(Icons.check_circle, color: context.appTheme.primary)

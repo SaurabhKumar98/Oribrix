@@ -22,6 +22,8 @@ class RfqState extends Equatable {
   final PlatformFile? selectedDocument;
 
   final bool loading;
+  final bool isOrderPlacing;
+  final bool isPlaceOrderSuccess;
   final bool categoriesLoading;
   final bool subCategoriesLoading;
 
@@ -49,6 +51,8 @@ class RfqState extends Equatable {
     this.addedItems = const [],
     this.selectedDocument,
     this.loading = false,
+    this.isOrderPlacing = false,
+    this.isPlaceOrderSuccess = false,
     this.categoriesLoading = false,
     this.subCategoriesLoading = false,
 
@@ -79,6 +83,8 @@ class RfqState extends Equatable {
     PlatformFile? selectedDocument,
     bool clearSelectedDocument = false,
     bool? loading,
+    bool? isOrderPlacing,
+    bool? isPlaceOrderSuccess,
     bool? categoriesLoading,
     bool? subCategoriesLoading,
     bool clearSelectedProduct = false,
@@ -112,6 +118,8 @@ class RfqState extends Equatable {
           ? null
           : selectedDocument ?? this.selectedDocument,
       loading: loading ?? this.loading,
+      isOrderPlacing: isOrderPlacing ?? this.isOrderPlacing,
+      isPlaceOrderSuccess: isPlaceOrderSuccess ?? this.isPlaceOrderSuccess,
       categoriesLoading: categoriesLoading ?? this.categoriesLoading,
       subCategoriesLoading: subCategoriesLoading ?? this.subCategoriesLoading,
 
@@ -144,6 +152,8 @@ class RfqState extends Equatable {
     addedItems,
     selectedDocument,
     loading,
+    isOrderPlacing,
+    isPlaceOrderSuccess,
     categoriesLoading,
     subCategoriesLoading,
 

@@ -111,4 +111,7 @@ class AppRoutes {
 
   static const cancellationPolicy = "/cancellation-policy";
   static const cancellationPolicyName = "cancellation-policy";
+
+  static const termsAndConditions = "/terms-and-conditions";
+  static const termsAndConditionsName = "terms-and-conditions";
 }

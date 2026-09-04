@@ -41,6 +41,7 @@ class ApiConstants {
   static const String home = '/api/v1/mobile/home';
   static const String bestSellers = "/api/v1/vendor-product/bestsellers";
   static const String notifications = "/api/notification/v1/customer";
+  static const String updateHomeAddress = "/api/customer/v1/select-address";
   //Categories
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';

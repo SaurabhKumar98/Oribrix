@@ -32,41 +32,53 @@ Widget notificationTile(BuildContext context, NotificationItem item) {
             SizedBox(width: context.wp(3)),
 
             Expanded(
-              child: Text(
-                item.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.textPrimary,
-                ),
-              ),
-            ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(16),
+                            fontWeight: FontWeight.w700,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
+                      ),
 
-            SizedBox(width: context.wp(2)),
+                      SizedBox(width: context.wp(2)),
 
-            Text(
-              DateFormatter.formatTimeAgo(item.createdAt),
-              style: TextStyle(
-                fontSize: context.sp(11),
-                fontWeight: FontWeight.w600,
-                color: context.appTheme.textSecondary,
+                      Text(
+                        DateFormatter.formatTimeAgo(item.createdAt),
+                        style: TextStyle(
+                          fontSize: context.sp(11),
+                          fontWeight: FontWeight.w600,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: context.hp(0.5)),
+
+                  Text(
+                    item.body,
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
+                      color: context.appTheme.textSecondary,
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
-        ),
-
-        SizedBox(height: context.hp(1)),
-
-        Text(
-          item.body,
-          style: TextStyle(
-            fontSize: context.sp(13),
-            fontWeight: FontWeight.w500,
-            height: 1.45,
-            color: context.appTheme.textSecondary,
-          ),
         ),
 
         if (item.orderId.isNotEmpty) ...[
@@ -88,18 +100,13 @@ Widget notificationTile(BuildContext context, NotificationItem item) {
                   color: context.appTheme.primary,
                   borderRadius: BorderRadius.circular(context.radius(24)),
                 ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(
-                      'View Details',
-                      style: TextStyle(
-                        fontSize: context.sp(12),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.white,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  'View Details',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.white,
+                  ),
                 ),
               ),
             ),
@@ -116,21 +123,9 @@ void _handleNotificationNavigation(
 ) {
   switch (item.notificationType) {
     case 'ORDER_PLACED':
-      context.push(AppRoutes.orderTracking, extra: item.orderId);
-      break;
-
     case 'ORDER_ACCEPTED':
-      context.push(AppRoutes.orderTracking, extra: item.orderId);
-      break;
-
     case 'ORDER_PACKED':
-      context.push(AppRoutes.orderTracking, extra: item.orderId);
-      break;
-
     case 'ORDER_SHIPPED':
-      context.push(AppRoutes.orderTracking, extra: item.orderId);
-      break;
-
     case 'OUT_FOR_DELIVERY':
       context.push(AppRoutes.orderTracking, extra: item.orderId);
       break;

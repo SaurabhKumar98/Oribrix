@@ -31,9 +31,9 @@ Widget gstInfoTile(
           child: Text(
             title,
             style: TextStyle(
-              fontSize: context.sp(14),
-              fontWeight: FontWeight.w600,
-              color: Colors.grey,
+              fontSize: context.sp(13),
+              fontWeight: FontWeight.w500,
+              color: context.appTheme.textSecondary,
             ),
           ),
         ),
@@ -44,8 +44,8 @@ Widget gstInfoTile(
             textAlign: TextAlign.right,
             style: TextStyle(
               fontSize: context.sp(15),
-              fontWeight: FontWeight.w700,
-              color: context.appTheme.textPrimary,
+              fontWeight: FontWeight.w600,
+              color: context.appTheme.textPrimary.withValues(alpha: 0.85),
             ),
           ),
         ),

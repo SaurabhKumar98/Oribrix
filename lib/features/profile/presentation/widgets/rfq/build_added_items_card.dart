@@ -73,8 +73,8 @@ Widget buildAddedItemsCard(BuildContext context, RfqState state) {
                       overflow: TextOverflow.ellipsis,
 
                       style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.w600,
                         color: context.appTheme.textPrimary,
                       ),
                     ),
@@ -85,17 +85,17 @@ Widget buildAddedItemsCard(BuildContext context, RfqState state) {
                       children: [
                         Icon(
                           Icons.format_list_numbered,
-                          size: context.sp(14),
+                          size: context.sp(13),
                           color: context.appTheme.textSecondary,
                         ),
 
                         SizedBox(width: context.wp(1)),
 
                         Text(
-                          'Quantity: ${item.quantity}',
+                          'Quantity: ${item.quantity} ${item.unit.isNotEmpty && item.quantity > 1 ? '${item.unit}s' : item.unit}',
 
                           style: TextStyle(
-                            fontSize: context.sp(12),
+                            fontSize: context.sp(11),
                             fontWeight: FontWeight.w600,
                             color: context.appTheme.textSecondary,
                           ),

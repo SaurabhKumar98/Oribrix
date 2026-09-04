@@ -58,7 +58,7 @@ Widget buildSectionCard(
             Text(
               title,
               style: TextStyle(
-                fontSize: context.sp(17),
+                fontSize: context.sp(16),
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.textPrimary,
               ),
@@ -70,7 +70,7 @@ Widget buildSectionCard(
           ],
         ),
 
-        SizedBox(height: context.hp(2)),
+        SizedBox(height: context.hp(1)),
 
         child,
       ],

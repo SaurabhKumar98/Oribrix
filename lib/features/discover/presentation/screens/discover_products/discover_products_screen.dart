@@ -336,46 +336,20 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
       );
     }
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (
-                int index = 0;
-                index < state.products.length;
-                index += 2
-              ) ...[
-                discoverProductCard(context, state.products[index]),
-                if (index + 2 < state.products.length)
-                  SizedBox(height: context.hp(1.5)),
-              ],
-            ],
-          ),
-        ),
-        SizedBox(width: context.wp(3.5)),
-        Expanded(
-          child: Padding(
-            padding: EdgeInsets.only(top: context.hp(3.5)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (
-                  int index = 1;
-                  index < state.products.length;
-                  index += 2
-                ) ...[
-                  discoverProductCard(context, state.products[index]),
-                  if (index + 2 < state.products.length)
-                    SizedBox(height: context.hp(2.2)),
-                ],
-              ],
-            ),
-          ),
-        ),
-      ],
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      padding: EdgeInsets.zero,
+      itemCount: state.products.length,
+      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: context.wp(3.5),
+        mainAxisSpacing: context.hp(1.5),
+        mainAxisExtent: context.hp(36),
+      ),
+      itemBuilder: (context, index) {
+        return discoverProductCard(context, state.products[index]);
+      },
     );
   }
 

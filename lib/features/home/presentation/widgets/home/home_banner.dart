@@ -41,7 +41,7 @@ Widget homeBanner(BuildContext context, HomeBanner? banner) {
               Text(
                 banner?.title ?? 'Bulk Saver · 18% off',
                 style: TextStyle(
-                  fontSize: context.sp(17),
+                  fontSize: context.sp(15),
                   fontWeight: FontWeight.bold,
                   color: context.appTheme.white,
                 ),
@@ -54,7 +54,7 @@ Widget homeBanner(BuildContext context, HomeBanner? banner) {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(13),
+                  fontSize: context.sp(11),
                   fontWeight: FontWeight.w500,
                   color: context.appTheme.white.withValues(alpha: 0.7),
                 ),

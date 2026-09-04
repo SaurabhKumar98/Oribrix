@@ -13,7 +13,7 @@ Widget homeSectionTitlewithSubtitle(
       Text(
         title,
         style: TextStyle(
-          fontSize: context.sp(20),
+          fontSize: context.sp(18),
           fontWeight: FontWeight.bold,
           color: context.appTheme.textPrimary,
         ),
@@ -22,7 +22,7 @@ Widget homeSectionTitlewithSubtitle(
       Text(
         subTitle,
         style: TextStyle(
-          fontSize: context.sp(12),
+          fontSize: context.sp(11),
           fontWeight: FontWeight.w500,
           color: context.appTheme.textSecondary.withValues(alpha: 0.7),
         ),

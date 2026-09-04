@@ -48,8 +48,8 @@ Widget gstHeaderCard(BuildContext context, GSTData profile) {
               Text(
                 profile.isVerified ? 'VERIFIED' : 'UNDER REVIEW',
                 style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.sp(12),
+                  fontWeight: FontWeight.w600,
                   color: profile.isVerified
                       ? context.appTheme.success
                       : context.appTheme.warning,
@@ -66,7 +66,7 @@ Widget gstHeaderCard(BuildContext context, GSTData profile) {
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: TextStyle(
-            fontSize: context.sp(22),
+            fontSize: context.sp(20),
             fontWeight: FontWeight.bold,
             color: context.appTheme.white,
           ),

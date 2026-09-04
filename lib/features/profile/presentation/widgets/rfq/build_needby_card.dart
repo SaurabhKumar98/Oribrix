@@ -45,14 +45,13 @@ Widget buildNeedByCard(BuildContext context, RfqState state) {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.calendar_today_outlined,
-              size: context.sp(20),
-              color: context.appTheme.primary,
-            ),
+            // Icon(
+            //   Icons.calendar_today_outlined,
+            //   size: context.sp(20),
+            //   color: context.appTheme.primary,
+            // ),
 
-            SizedBox(width: context.wp(3)),
-
+            // SizedBox(width: context.wp(3)),
             Expanded(
               child: Text(
                 state.needBy == null
@@ -61,7 +60,7 @@ Widget buildNeedByCard(BuildContext context, RfqState state) {
                         state.needBy!.toIso8601String(),
                       ),
                 style: TextStyle(
-                  fontSize: context.sp(14),
+                  fontSize: context.sp(15),
                   fontWeight: FontWeight.w500,
                   color: state.needBy == null
                       ? context.appTheme.textSecondary

@@ -36,6 +36,7 @@ import 'package:housizy/features/profile/presentation/screens/policies/legal_pol
 import 'package:housizy/features/profile/presentation/screens/policies/privacy_policy/privacy_policy_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/policies/return_refund_policy/return_and_refund_policy_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/policies/shipping_policy/shipping_policy_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/policies/terms_and_conditions/terms_and_conditions_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
@@ -367,6 +368,14 @@ class AppRouter {
         name: AppRoutes.cancellationPolicyName,
         builder: (context, state) {
           return const CancellationPolicyScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.termsAndConditions,
+        name: AppRoutes.termsAndConditionsName,
+        builder: (context, state) {
+          return const TermsAndConditionsScreen();
         },
       ),
     ],

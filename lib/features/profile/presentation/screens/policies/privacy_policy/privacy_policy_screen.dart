@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/url_launcher.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/models/policies/legal_policy_type.dart';
 import 'package:housizy/features/profile/domain/repository/policies/legal_and_policies_repository.dart';
@@ -257,10 +258,9 @@ class _PrivacyPolicySection extends StatelessWidget {
           Text(
             heading,
             style: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w700,
+              fontSize: context.sp(15),
+              fontWeight: FontWeight.w600,
               color: context.appTheme.black,
-              height: 1.3,
             ),
           ),
 
@@ -272,11 +272,21 @@ class _PrivacyPolicySection extends StatelessWidget {
             SizedBox(height: context.hp(1.5)),
 
             if (email != null)
-              _ContactRow(icon: Icons.email_outlined, text: email!),
+              InkWell(
+                onTap: () {
+                  openEmail(context, email ?? '');
+                },
+                child: _ContactRow(icon: Icons.email_outlined, text: email!),
+              ),
 
             if (phone != null) ...[
-              SizedBox(height: context.hp(0.8)),
-              _ContactRow(icon: Icons.phone_outlined, text: phone!),
+              SizedBox(height: context.hp(1)),
+              InkWell(
+                onTap: () {
+                  openContact(context, phone ?? '');
+                },
+                child: _ContactRow(icon: Icons.phone_outlined, text: phone!),
+              ),
             ],
           ],
 
@@ -357,10 +367,9 @@ class _FormattedText extends StatelessWidget {
       return Text(
         text,
         style: TextStyle(
-          fontSize: context.sp(13.5),
+          fontSize: context.sp(13),
           fontWeight: FontWeight.w400,
           color: context.appTheme.black.withValues(alpha: 0.72),
-          height: 1.65,
         ),
       );
     }
@@ -372,10 +381,9 @@ class _FormattedText extends StatelessWidget {
         TextSpan(
           text: parts[i],
           style: TextStyle(
-            fontSize: context.sp(13.5),
+            fontSize: context.sp(13),
             fontWeight: i.isOdd ? FontWeight.w600 : FontWeight.w400,
             color: context.appTheme.black.withValues(alpha: 0.72),
-            height: 1.65,
           ),
         ),
       );
@@ -395,14 +403,6 @@ class _ContactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.wp(3.5),
-        vertical: context.hp(1.3),
-      ),
-      decoration: BoxDecoration(
-        color: context.appTheme.background,
-        borderRadius: BorderRadius.circular(context.radius(14)),
-      ),
       child: Row(
         children: [
           Icon(icon, size: context.sp(19), color: context.appTheme.primary),
@@ -415,7 +415,7 @@ class _ContactRow extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w500,
-                color: context.appTheme.black,
+                color: context.appTheme.primary.withValues(alpha: 0.85),
               ),
             ),
           ),

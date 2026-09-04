@@ -10,6 +10,7 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
     on<CreateRazorpayOrder>(_onCreateOrder);
     on<VerifyRazorpayPayment>(_onVerifyPayment);
     on<RazorpayPaymentFailed>(_onPaymentFailed);
+    on<CreateRFQOrder>(_onCreateRFQOrder);
   }
 
   Future<void> _onCreateOrder(
@@ -22,6 +23,34 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
 
     try {
       final response = await repository.createOrder(notes: event.notes);
+
+      if (!response.success || response.data == null) {
+        emit(state.copyWith(loading: false, errorMessage: response.message));
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          loading: false,
+          orderData: response.data,
+          successMessage: response.message,
+        ),
+      );
+    } catch (e) {
+      emit(state.copyWith(loading: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onCreateRFQOrder(
+    CreateRFQOrder event,
+    Emitter<RazorpayState> emit,
+  ) async {
+    emit(
+      state.copyWith(loading: true, paymentSuccess: false, clearError: true),
+    );
+
+    try {
+      final response = await repository.createRFQorder(rfqId: event.rfqId);
 
       if (!response.success || response.data == null) {
         emit(state.copyWith(loading: false, errorMessage: response.message));

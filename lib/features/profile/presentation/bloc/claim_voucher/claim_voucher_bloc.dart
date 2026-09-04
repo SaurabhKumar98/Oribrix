@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/profile/domain/repository/claim_voucher/claim_voucher_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/claim_voucher/claim_voucher_event.dart';
@@ -12,26 +13,90 @@ class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
     on<VoucherImageRemoved>(_onImageRemoved);
     on<RequestClaimSubmitted>(_onRequestClaimSubmitted);
     on<ClearClaimVoucherMessages>(_onMessagesCleared);
+    on<onLoadMoreApprovedVouchers>(_onLoadMore);
   }
 
   Future<void> _onLoadApprovedVouchers(
     LoadApprovedVouchers event,
     Emitter<ClaimVoucherState> emit,
   ) async {
-    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
+    await _loadApprovedVouchers(emit, page: 1, isInitialLoad: true);
+  }
 
+  Future<void> _loadApprovedVouchers(
+    Emitter<ClaimVoucherState> emit, {
+    required int page,
+    required bool isInitialLoad,
+  }) async {
     try {
-      final response = await repository.getApprovedVouchers();
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(isLoading: true, clearError: true, clearSuccess: true),
+        );
+      } else {
+        emit(state.copyWith(isPaginationLoading: true, clearError: true));
+      }
 
+      final response = await repository.getApprovedVouchers(page: page);
+
+      final newData = response.data.vouchers;
+      final pagination = response.data.pagination;
+
+      final hasMore = pagination.page < pagination.totalPages;
+
+      debugPrint(
+        'Approved Vouchers - Page: ${pagination.page}/${pagination.totalPages}',
+      );
+
+      if (isInitialLoad) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isPaginationLoading: false,
+            approvedVouchers: newData,
+            page: pagination.page,
+            hasMore: hasMore,
+            clearError: true,
+            clearSuccess: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isPaginationLoading: false,
+            approvedVouchers: [...state.approvedVouchers, ...newData],
+            page: pagination.page,
+            hasMore: hasMore,
+            clearError: true,
+            clearSuccess: true,
+          ),
+        );
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          approvedVouchers: response.data?.data.vouchers,
+          isPaginationLoading: false,
+          errorMessage: e.toString(),
         ),
       );
-    } catch (e) {
-      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
     }
+  }
+
+  Future<void> _onLoadMore(
+    onLoadMoreApprovedVouchers event,
+    Emitter<ClaimVoucherState> emit,
+  ) async {
+    if (state.isPaginationLoading || !state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    debugPrint('Loading approved vouchers page: $nextPage');
+
+    await _loadApprovedVouchers(emit, page: nextPage, isInitialLoad: false);
   }
 
   void _onImagePicked(
@@ -72,7 +137,6 @@ class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
         emit(state.copyWith(errorMessage: "Please select an image"));
         return;
       }
-
       final response = await repository.requestClaim(
         image: state.selectedImage!,
       );
@@ -81,7 +145,7 @@ class ClaimVoucherBloc extends Bloc<ClaimVoucherEvent, ClaimVoucherState> {
         state.copyWith(
           isSubmitting: false,
           removeImage: true,
-          successMessage: response.data?.message ?? "Requested Successfully",
+          successMessage: response.message,
         ),
       );
 

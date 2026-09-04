@@ -116,7 +116,7 @@ class ProductItemCard extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: context.sp(15),
-                          fontWeight: FontWeight.w700,
+                          fontWeight: FontWeight.w500,
                           color: context.appTheme.textPrimary,
                         ),
                       ),
@@ -180,7 +180,7 @@ class ProductItemCard extends StatelessWidget {
             title,
             style: TextStyle(
               fontSize: context.sp(isTotal ? 14 : 13),
-              fontWeight: isTotal ? FontWeight.w700 : FontWeight.w500,
+              fontWeight: isTotal ? FontWeight.w600 : FontWeight.w500,
               color: isTotal
                   ? context.appTheme.textPrimary
                   : context.appTheme.textSecondary,
@@ -191,7 +191,7 @@ class ProductItemCard extends StatelessWidget {
           value,
           style: TextStyle(
             fontSize: context.sp(isTotal ? 16 : 13),
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
             color: isTotal
                 ? context.appTheme.primary
                 : context.appTheme.textPrimary,

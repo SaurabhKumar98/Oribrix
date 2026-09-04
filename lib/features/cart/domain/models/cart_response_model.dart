@@ -39,6 +39,7 @@ class CartDataModel {
   final double cartTaxTotal;
   final double cartTotal;
   final double deliveryCharges;
+  final bool isCodAvailable;
 
   final List<CartAddressModel> addresses;
 
@@ -60,6 +61,7 @@ class CartDataModel {
     required this.cartTaxTotal,
     required this.cartTotal,
     required this.deliveryCharges,
+    required this.isCodAvailable,
     required this.addresses,
     this.deliveryDetails,
     required this.isExpressOpted,
@@ -80,6 +82,7 @@ class CartDataModel {
       cartTaxTotal: (json['cartTaxTotal'] ?? 0).toDouble(),
       cartTotal: (json['cartTotal'] ?? 0).toDouble(),
       deliveryCharges: (json['deliveryCharges'] ?? 0).toDouble(),
+      isCodAvailable: json['isCodAvailable'] ?? false,
       addresses: (json['addresses'] as List? ?? [])
           .map((e) => CartAddressModel.fromJson(e))
           .toList(),
@@ -105,6 +108,7 @@ class CartDataModel {
       'cartTaxTotal': cartTaxTotal,
       'cartTotal': cartTotal,
       'deliveryCharges': deliveryCharges,
+      'isCodAvailable': isCodAvailable,
       'addresses': addresses.map((e) => e.toJson()).toList(),
       'deliveryDetails': deliveryDetails?.toJson(),
       'isExpressOpted': isExpressOpted,
@@ -123,6 +127,7 @@ class CartDataModel {
     double? cartTaxTotal,
     double? cartTotal,
     double? deliveryCharges,
+    bool? isCodAvailable,
     List<CartAddressModel>? addresses,
     DeliveryDetailsModel? deliveryDetails,
     bool? isExpressOpted,
@@ -139,6 +144,7 @@ class CartDataModel {
       cartTaxTotal: cartTaxTotal ?? this.cartTaxTotal,
       cartTotal: cartTotal ?? this.cartTotal,
       deliveryCharges: deliveryCharges ?? this.deliveryCharges,
+      isCodAvailable: isCodAvailable ?? this.isCodAvailable,
       addresses: addresses ?? this.addresses,
       deliveryDetails: deliveryDetails ?? this.deliveryDetails,
       isExpressOpted: isExpressOpted ?? this.isExpressOpted,
@@ -169,6 +175,7 @@ class CartItemModel {
 
   final String vendorId;
   final int stockQuantity;
+  final bool isCodAvailable;
   final bool isExpressEligible;
 
   const CartItemModel({
@@ -185,6 +192,7 @@ class CartItemModel {
     required this.totalAmount,
     required this.vendorId,
     required this.stockQuantity,
+    required this.isCodAvailable,
     required this.isExpressEligible,
   });
 
@@ -203,6 +211,7 @@ class CartItemModel {
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
       vendorId: json['vendorId']?.toString() ?? '',
       stockQuantity: json['stockQuantity'] ?? 0,
+      isCodAvailable: json['isCodAvailable'] ?? false,
       isExpressEligible: json['isExpressEligible'] ?? false,
     );
   }
@@ -221,6 +230,7 @@ class CartItemModel {
     'totalAmount': totalAmount,
     'vendorId': vendorId,
     'stockQuantity': stockQuantity,
+    'isCodAvailable': isCodAvailable,
     'isExpressEligible': isExpressEligible,
   };
 
@@ -238,6 +248,7 @@ class CartItemModel {
     double? totalAmount,
     String? vendorId,
     int? stockQuantity,
+    bool? isCodAvailable,
     bool? isExpressEligible,
   }) {
     return CartItemModel(
@@ -254,6 +265,7 @@ class CartItemModel {
       totalAmount: totalAmount ?? this.totalAmount,
       vendorId: vendorId ?? this.vendorId,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      isCodAvailable: isCodAvailable ?? this.isCodAvailable,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
     );
   }
@@ -361,14 +373,10 @@ class CartAddressModel {
 
 class ApplicableOfferModel {
   final String offerType;
-
-  // Coupon
   final String? couponId;
   final String? uniqueId;
   final double? percentage;
   final double? amount;
-
-  // Referral
   final double? discountAmount;
   final double? minCartValue;
   final double? walletBalance;

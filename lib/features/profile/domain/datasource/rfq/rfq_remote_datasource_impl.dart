@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/features/profile/domain/datasource/rfq/rfq_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_category_response_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_history_response_model.dart';
@@ -68,6 +69,17 @@ class RfqRemoteDatasourceImpl implements RfqRemoteDatasource {
       url: ApiConstants.RFQ,
       queryParameters: {"page": page, "limit": 5},
       parser: RfqHistoryResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<GeneralModel> placeCodOrder({required String rfqId}) {
+    final url = "${ApiConstants.RFQ}/$rfqId/accept";
+
+    return apiClient.post(
+      url: url,
+      data: {"paymentMethod": "COD"},
+      parser: GeneralModel.fromJson,
     );
   }
 }

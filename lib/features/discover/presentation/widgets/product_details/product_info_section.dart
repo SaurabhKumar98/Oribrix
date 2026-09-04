@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
@@ -26,7 +24,7 @@ class ProductInfoSection extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(22),
+                fontSize: context.sp(20),
                 height: 1.1,
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.textPrimary,
@@ -79,13 +77,13 @@ class ProductInfoSection extends StatelessWidget {
 
                   if ((state.product?.rating ?? '0') != '0')
                     InkWell(
-                      borderRadius: BorderRadius.circular(context.radius(14)),
-                      onTap: () {
-                        context.push(
-                          AppRoutes.productReviews,
-                          extra: productId,
-                        );
-                      },
+                      // borderRadius: BorderRadius.circular(context.radius(14)),
+                      // onTap: () {
+                      //   context.push(
+                      //     AppRoutes.productReviews,
+                      //     extra: productId,
+                      //   );
+                      // },
                       child: Container(
                         padding: EdgeInsets.symmetric(
                           horizontal: context.wp(2),
@@ -127,18 +125,6 @@ class ProductInfoSection extends StatelessWidget {
                                 ),
                               ],
                             ),
-
-                            SizedBox(height: context.hp(0.2)),
-
-                            Text(
-                              'View All',
-                              style: TextStyle(
-                                fontSize: context.sp(10.5),
-                                fontWeight: FontWeight.w600,
-                                height: 1,
-                                color: context.appTheme.primary,
-                              ),
-                            ),
                           ],
                         ),
                       ),
@@ -159,9 +145,9 @@ class ProductInfoSection extends StatelessWidget {
             Text(
               'Description',
               style: TextStyle(
-                fontSize: context.sp(20),
-                fontWeight: FontWeight.bold,
-                color: context.appTheme.black.withValues(alpha: 0.9),
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.w600,
+                color: context.appTheme.textPrimary.withValues(alpha: 0.85),
               ),
             ),
 
@@ -170,7 +156,7 @@ class ProductInfoSection extends StatelessWidget {
             Text(
               product.description,
               style: TextStyle(
-                fontSize: context.sp(14),
+                fontSize: context.sp(13),
                 height: 1.45,
                 color: context.appTheme.textSecondary.withValues(alpha: 0.8),
                 fontWeight: FontWeight.w500,
@@ -198,7 +184,7 @@ class ProductInfoSection extends StatelessWidget {
       alignment: Alignment.centerLeft,
       child: Container(
         padding: EdgeInsets.symmetric(
-          horizontal: context.wp(2),
+          horizontal: context.wp(3),
           vertical: context.hp(1),
         ),
         decoration: BoxDecoration(
@@ -259,19 +245,7 @@ class ProductInfoSection extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Container(
-          width: context.wp(10),
-          height: context.wp(8),
-          decoration: BoxDecoration(
-            color: context.appTheme.warning.withValues(alpha: 0.10),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            icon,
-            size: context.sp(17),
-            color: context.appTheme.warning,
-          ),
-        ),
+        Icon(icon, size: context.sp(17), color: context.appTheme.warning),
         SizedBox(width: context.wp(1.5)),
         Text(
           title,

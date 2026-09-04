@@ -27,6 +27,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     });
     on<ApplyCoupon>(_onApplyCoupon);
     on<PlaceOrder>(_onPlaceOrder);
+
+    on<ClearErrorMessage>((event, emit) {
+      emit(state.copyWith(errorMessage: null));
+    });
   }
 
   Future<void> _onInitialLoaded(

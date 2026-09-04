@@ -25,4 +25,9 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
       razorpaySignature: razorpaySignature,
     );
   }
+
+  @override
+  Future<RazorpayCreateOrderResponse> createRFQorder({required String rfqId}) {
+    return datasource.createRFQorder(rfqId: rfqId);
+  }
 }

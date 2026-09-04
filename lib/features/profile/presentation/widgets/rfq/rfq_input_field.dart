@@ -14,7 +14,7 @@ Widget rfqInputField(
         title,
         style: TextStyle(
           fontSize: context.sp(13),
-          fontWeight: FontWeight.w800,
+          fontWeight: FontWeight.w600,
           color: const Color(0xFF9A9A9A),
           letterSpacing: 1,
         ),

@@ -24,7 +24,8 @@ class SpecsTabSection extends StatelessWidget {
             Text(
               "Product Details",
               style: TextStyle(
-                fontSize: context.sp(18),
+                fontSize: context.sp(16),
+                color: context.appTheme.textPrimary.withValues(alpha: .85),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -102,8 +103,9 @@ class SpecsTabSection extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: context.sp(14),
-                color: Colors.grey.shade700,
+                fontSize: context.sp(13),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.textSecondary,
               ),
             ),
           ),

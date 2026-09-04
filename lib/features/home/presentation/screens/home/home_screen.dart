@@ -13,7 +13,6 @@ import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 import 'package:housizy/features/home/presentation/widgets/home/best_sellers/best_sellers_section.dart';
 import 'package:housizy/features/home/presentation/widgets/home/category_grid_item.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_banner.dart';
-import 'package:housizy/features/home/presentation/widgets/home/home_error_view.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
@@ -44,16 +43,9 @@ class _HomeView extends StatelessWidget {
         if (state.isLoading ||
             state.isBestSellersLoading ||
             state.data == null) {
-          return Center(child: CircularProgressIndicator());
+          return const Center(child: CircularProgressIndicator());
         }
 
-        if (state.data == null && !state.isLoading) {
-          return HomeErrorView(
-            onRefresh: () {
-              context.read<HomeBloc>().add(const HomeRefreshed());
-            },
-          );
-        }
         final recentItems = state.data?.recentlyBought ?? [];
         return Scaffold(
           backgroundColor: context.appTheme.background,
@@ -84,8 +76,7 @@ class _HomeView extends StatelessWidget {
             children: [
               homeHeader(
                 context,
-                address:
-                    "${state.data?.siteAddress.siteName} • ${state.data?.siteAddress.pinCode}",
+                addresses: state.data?.siteAddress ?? [],
                 notificationCount: "0",
               ),
               Expanded(
@@ -100,8 +91,7 @@ class _HomeView extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         if (state.data?.latestOrder != null &&
-                            (state.data?.latestOrder.id ?? '')
-                                .isNotEmpty) ...[
+                            (state.data?.latestOrder.id ?? '').isNotEmpty) ...[
                           Padding(
                             padding: EdgeInsets.symmetric(
                               horizontal: context.wp(4.5),
@@ -113,7 +103,7 @@ class _HomeView extends StatelessWidget {
                             ),
                           ),
                         ],
-          
+
                         if (state.data?.banner != null &&
                             (state.data?.banner.title ?? '').isNotEmpty) ...[
                           Padding(
@@ -124,9 +114,9 @@ class _HomeView extends StatelessWidget {
                             child: homeBanner(context, state.data?.banner),
                           ),
                         ],
-          
+
                         SizedBox(height: context.hp(1)),
-          
+
                         Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: context.wp(4.5),
@@ -151,7 +141,7 @@ class _HomeView extends StatelessWidget {
                                   child: Text(
                                     "See All",
                                     style: TextStyle(
-                                      fontSize: context.sp(13),
+                                      fontSize: context.sp(12),
                                       fontWeight: FontWeight.w700,
                                       color: context.appTheme.primary,
                                     ),
@@ -161,7 +151,7 @@ class _HomeView extends StatelessWidget {
                             ],
                           ),
                         ),
-          
+
                         Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: context.wp(4.5),
@@ -183,7 +173,7 @@ class _HomeView extends StatelessWidget {
                                   ),
                               itemBuilder: (context, index) {
                                 final category = state.categories[index];
-          
+
                                 return CategoryGridItem(
                                   category: category,
                                   onTap: () {
@@ -201,9 +191,9 @@ class _HomeView extends StatelessWidget {
                             ),
                           ),
                         ),
-          
+
                         SizedBox(height: context.hp(1)),
-          
+
                         if (state.data?.trending != null) ...[
                           Padding(
                             padding: EdgeInsets.symmetric(
@@ -215,9 +205,9 @@ class _HomeView extends StatelessWidget {
                               "What’s popular right now",
                             ),
                           ),
-          
+
                           SizedBox(height: context.hp(1)),
-          
+
                           InkWell(
                             onTap: () {
                               context.push(
@@ -234,16 +224,16 @@ class _HomeView extends StatelessWidget {
                               child: trending(context, state.data?.trending),
                             ),
                           ),
-          
+
                           SizedBox(height: context.hp(2)),
                         ],
-          
+
                         if ((state.bestSellers ?? []).isNotEmpty) ...[
                           BestSellersSection(),
-          
+
                           SizedBox(height: context.hp(2)),
                         ],
-          
+
                         Padding(
                           padding: EdgeInsets.symmetric(
                             horizontal: context.wp(4.5),
@@ -254,9 +244,9 @@ class _HomeView extends StatelessWidget {
                             "Your recently purchased products",
                           ),
                         ),
-          
+
                         SizedBox(height: context.hp(1.2)),
-          
+
                         recentItems.isEmpty
                             ? Center(
                                 child: Column(
@@ -278,8 +268,7 @@ class _HomeView extends StatelessWidget {
                                         style: TextStyle(
                                           fontSize: context.sp(14),
                                           fontWeight: FontWeight.w500,
-                                          color:
-                                              context.appTheme.textSecondary,
+                                          color: context.appTheme.textSecondary,
                                         ),
                                       ),
                                     ),
@@ -298,9 +287,7 @@ class _HomeView extends StatelessWidget {
                                       onTap: () {
                                         context.push(
                                           AppRoutes.productDetails,
-                                          extra: {
-                                            'productId': item.productId,
-                                          },
+                                          extra: {'productId': item.productId},
                                         );
                                       },
                                       child: recentChip(context, item.name),
@@ -308,7 +295,7 @@ class _HomeView extends StatelessWidget {
                                   }).toList(),
                                 ),
                               ),
-          
+
                         SizedBox(height: context.hp(8)),
                       ],
                     ),

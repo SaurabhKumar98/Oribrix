@@ -43,3 +43,12 @@ class RazorpayPaymentFailed extends RazorpayEvent {
   @override
   List<Object?> get props => [message];
 }
+
+class CreateRFQOrder extends RazorpayEvent {
+  final String rfqId;
+
+  const CreateRFQOrder({required this.rfqId});
+
+  @override
+  List<Object?> get props => [rfqId];
+}

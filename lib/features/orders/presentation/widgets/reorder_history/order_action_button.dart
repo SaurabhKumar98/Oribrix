@@ -45,8 +45,8 @@ Widget orderActionButton(
                   Text(
                     text,
                     style: TextStyle(
-                      fontSize: context.sp(14),
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w600,
                       color: isPrimary
                           ? context.appTheme.white
                           : context.appTheme.textPrimary,

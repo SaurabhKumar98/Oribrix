@@ -13,32 +13,55 @@ class PricingSummaryCard extends StatelessWidget {
     return Card(
       elevation: .5,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: EdgeInsets.all(context.wp(4)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Price Summary",
-              style: TextStyle(
-                fontSize: context.sp(18),
-                fontWeight: FontWeight.bold,
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: context.hp(1.5)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(context.wp(1.5)),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: context.appTheme.border),
+                    borderRadius: BorderRadius.circular(context.radius(8)),
+                  ),
+                  child: Icon(
+                    Icons.receipt_long_outlined,
+                    color: context.appTheme.textSecondary,
+                    size: context.sp(20),
+                  ),
+                ),
+                SizedBox(width: context.wp(2)),
+                Text(
+                  "Bill Summary",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: context.sp(16),
+                  ),
+                ),
+              ],
             ),
+          ),
 
-            SizedBox(height: context.hp(2)),
+          Divider(color: context.appTheme.border),
 
-            _row("Subtotal", pricing.subTotal),
-            _row("GST ", pricing.tax),
-            _row("Delivery", pricing.deliveryCharge),
-            _row("Coupon", -pricing.couponDiscount),
-            pricing.referralDiscount == 0
-                ? SizedBox.shrink()
-                : _row("Referral", -pricing.referralDiscount),
+          SizedBox(height: context.hp(1)),
 
-            Divider(color: context.appTheme.border),
+          _row(context, "Subtotal", pricing.subTotal),
+          _row(context, "GST ", pricing.tax),
+          _row(context, "Delivery", pricing.deliveryCharge),
+          _row(context, "Coupon", -pricing.couponDiscount),
+          pricing.referralDiscount == 0
+              ? SizedBox.shrink()
+              : _row(context, "Referral", -pricing.referralDiscount),
 
-            Row(
+          Divider(color: context.appTheme.border),
+
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+            child: Row(
               children: [
                 Expanded(
                   child: Text(
@@ -60,19 +83,38 @@ class PricingSummaryCard extends StatelessWidget {
                 ),
               ],
             ),
-          ],
-        ),
+          ),
+          SizedBox(height: context.hp(1.5)),
+        ],
       ),
     );
   }
 
-  Widget _row(String title, num value) {
+  Widget _row(BuildContext context, String title, num value) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
+      padding: EdgeInsets.symmetric(
+        vertical: context.hp(0.5),
+        horizontal: context.wp(4),
+      ),
       child: Row(
         children: [
-          Expanded(child: Text(title)),
-          Text("₹$value"),
+          Expanded(
+            child: Text(
+              title,
+              style: TextStyle(
+                fontSize: context.sp(13),
+                color: context.appTheme.textSecondary,
+              ),
+            ),
+          ),
+          Text(
+            "₹$value",
+            style: TextStyle(
+              fontSize: context.sp(14),
+              color: context.appTheme.textPrimary.withValues(alpha: 0.85),
+              fontWeight: FontWeight.w600,
+            ),
+          ),
         ],
       ),
     );

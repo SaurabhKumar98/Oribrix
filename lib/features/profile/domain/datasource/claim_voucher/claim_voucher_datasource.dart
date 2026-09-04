@@ -6,5 +6,7 @@ import 'package:housizy/features/profile/domain/models/claim_voucher/request_cla
 abstract class ClaimVoucherDatasource {
   Future<RequestClaimResponseModel> requestClaim({required File image});
 
-  Future<ApprovedVouchersResponseModel> getApprovedVouchers();
+  Future<ApprovedVouchersResponseModel> getApprovedVouchers({
+    required int page,
+  });
 }

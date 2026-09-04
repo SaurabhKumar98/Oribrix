@@ -46,57 +46,54 @@ class _ReturnHistoryView extends StatelessWidget {
 
         context.go(AppRoutes.dashboard, extra: 4);
       },
-      child: SafeArea(
-        top: false,
-        child: Scaffold(
-          backgroundColor: context.appTheme.background,
-          appBar: AppAppBar(
-            title: 'Return History',
-            onBackTap: () {
-              context.go(AppRoutes.dashboard, extra: 4);
-            },
-          ),
-          body: BlocBuilder<ReturnClaimBloc, ReturnClaimState>(
-            builder: (context, state) {
-              if (state.isHistoryLoading && state.returnHistory.isEmpty) {
-                return const Center(child: CircularProgressIndicator());
-              }
+      child: Scaffold(
+        backgroundColor: context.appTheme.background,
+        appBar: AppAppBar(
+          title: 'Return History',
+          onBackTap: () {
+            context.go(AppRoutes.dashboard, extra: 4);
+          },
+        ),
+        body: BlocBuilder<ReturnClaimBloc, ReturnClaimState>(
+          builder: (context, state) {
+            if (state.isHistoryLoading && state.returnHistory.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
 
-              if (state.historyErrorMessage != null &&
-                  state.returnHistory.isEmpty) {
-                return AppLottie(asset: AppLottieAssets.notFound);
-              }
+            if (state.historyErrorMessage != null &&
+                state.returnHistory.isEmpty) {
+              return AppLottie(asset: AppLottieAssets.notFound);
+            }
 
-              if (state.returnHistory.isEmpty) {
-                return _EmptyView();
-              }
+            if (state.returnHistory.isEmpty) {
+              return _EmptyView();
+            }
 
-              return RefreshIndicator(
-                onRefresh: () async {
-                  context.read<ReturnClaimBloc>().add(
-                    const ReturnHistoryRequested(),
-                  );
+            return RefreshIndicator(
+              onRefresh: () async {
+                context.read<ReturnClaimBloc>().add(
+                  const ReturnHistoryRequested(),
+                );
 
-                  await context.read<ReturnClaimBloc>().stream.firstWhere(
-                    (state) => !state.isHistoryLoading,
-                  );
+                await context.read<ReturnClaimBloc>().stream.firstWhere(
+                  (state) => !state.isHistoryLoading,
+                );
+              },
+              child: ListView.separated(
+                padding: EdgeInsets.all(context.wp(4)),
+                physics: const AlwaysScrollableScrollPhysics(),
+                itemCount: state.returnHistory.length,
+                separatorBuilder: (_, __) {
+                  return SizedBox(height: context.hp(1.5));
                 },
-                child: ListView.separated(
-                  padding: EdgeInsets.all(context.wp(4)),
-                  physics: const AlwaysScrollableScrollPhysics(),
-                  itemCount: state.returnHistory.length,
-                  separatorBuilder: (_, __) {
-                    return SizedBox(height: context.hp(1.5));
-                  },
-                  itemBuilder: (context, index) {
-                    final item = state.returnHistory[index];
+                itemBuilder: (context, index) {
+                  final item = state.returnHistory[index];
 
-                    return _ReturnHistoryCard(item: item);
-                  },
-                ),
-              );
-            },
-          ),
+                  return _ReturnHistoryCard(item: item);
+                },
+              ),
+            );
+          },
         ),
       ),
     );
@@ -118,7 +115,7 @@ class _ReturnHistoryCard extends StatelessWidget {
         border: Border.all(color: context.appTheme.border),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: .04),
+            color: context.appTheme.black.withValues(alpha: .04),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -139,7 +136,7 @@ class _ReturnHistoryCard extends StatelessWidget {
                 ),
                 child: Icon(
                   Icons.assignment_return_outlined,
-                  size: context.sp(21),
+                  size: context.sp(20),
                   color: context.appTheme.primary,
                 ),
               ),
@@ -160,13 +157,13 @@ class _ReturnHistoryCard extends StatelessWidget {
                       ),
                     ),
 
-                    SizedBox(height: context.hp(.3)),
+                    SizedBox(height: context.hp(.1)),
 
                     Text(
                       item.returnId,
                       style: TextStyle(
-                        fontSize: context.sp(18),
-                        fontWeight: FontWeight.w800,
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w600,
                         letterSpacing: .2,
                         color: context.appTheme.textPrimary,
                       ),
@@ -177,7 +174,7 @@ class _ReturnHistoryCard extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: context.hp(2)),
+          SizedBox(height: context.hp(1)),
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -186,17 +183,17 @@ class _ReturnHistoryCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(context.radius(16)),
                 child: Image.network(
                   item.productId.thumbnail,
-                  width: context.wp(23),
-                  height: context.wp(23),
+                  width: context.wp(18),
+                  height: context.wp(18),
                   fit: BoxFit.cover,
                   errorBuilder: (_, __, ___) {
                     return Container(
-                      width: context.wp(23),
-                      height: context.wp(23),
+                      width: context.wp(18),
+                      height: context.wp(18),
                       color: context.appTheme.border,
                       child: Icon(
                         Icons.image_not_supported_outlined,
-                        size: context.sp(24),
+                        size: context.sp(18),
                         color: context.appTheme.textSecondary,
                       ),
                     );
@@ -204,7 +201,7 @@ class _ReturnHistoryCard extends StatelessWidget {
                 ),
               ),
 
-              SizedBox(width: context.wp(3.5)),
+              SizedBox(width: context.wp(3)),
 
               Expanded(
                 child: Column(
@@ -215,14 +212,14 @@ class _ReturnHistoryCard extends StatelessWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: context.sp(17),
+                        fontSize: context.sp(15),
                         fontWeight: FontWeight.bold,
                         height: 1.3,
                         color: context.appTheme.primary,
                       ),
                     ),
 
-                    SizedBox(height: context.hp(1.2)),
+                    SizedBox(height: context.hp(1)),
 
                     _StatusChip(status: item.status),
                   ],
@@ -231,7 +228,7 @@ class _ReturnHistoryCard extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: context.hp(1.8)),
+          SizedBox(height: context.hp(1.5)),
 
           Container(
             padding: EdgeInsets.symmetric(
@@ -266,7 +263,7 @@ class _ReturnHistoryCard extends StatelessWidget {
                   DateFormatter.formatDate2(item.createdAt),
                   style: TextStyle(
                     fontSize: context.sp(12),
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w600,
                     color: context.appTheme.textPrimary,
                   ),
                 ),
@@ -275,22 +272,22 @@ class _ReturnHistoryCard extends StatelessWidget {
           ),
 
           if (item.images.isNotEmpty) ...[
-            SizedBox(height: context.hp(1.8)),
+            SizedBox(height: context.hp(1.5)),
 
             Text(
               'PHOTO EVIDENCE',
               style: TextStyle(
                 fontSize: context.sp(10),
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 letterSpacing: .8,
                 color: context.appTheme.textSecondary,
               ),
             ),
 
-            SizedBox(height: context.hp(.8)),
+            SizedBox(height: context.hp(.5)),
 
             SizedBox(
-              height: context.wp(20),
+              height: context.wp(18),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: item.images.length,
@@ -299,8 +296,8 @@ class _ReturnHistoryCard extends StatelessWidget {
                 },
                 itemBuilder: (context, index) {
                   return Container(
-                    width: context.wp(20),
-                    height: context.wp(20),
+                    width: context.wp(18),
+                    height: context.wp(18),
                     padding: EdgeInsets.all(context.wp(.5)),
                     decoration: BoxDecoration(
                       color: context.appTheme.white,
@@ -321,19 +318,19 @@ class _ReturnHistoryCard extends StatelessWidget {
           ],
 
           if (item.adminComments.trim().isNotEmpty) ...[
-            SizedBox(height: context.hp(1.8)),
+            SizedBox(height: context.hp(1.5)),
 
             Text(
               'ADMIN RESPONSE',
               style: TextStyle(
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w700,
+                fontSize: context.sp(10),
+                fontWeight: FontWeight.w600,
                 letterSpacing: .8,
-                color: context.appTheme.textPrimary,
+                color: context.appTheme.textSecondary,
               ),
             ),
 
-            SizedBox(height: context.hp(.8)),
+            SizedBox(height: context.hp(.5)),
 
             Container(
               width: double.infinity,
@@ -348,9 +345,8 @@ class _ReturnHistoryCard extends StatelessWidget {
               child: Text(
                 item.adminComments,
                 style: TextStyle(
-                  fontSize: context.sp(13),
+                  fontSize: context.sp(12),
                   fontWeight: FontWeight.w500,
-                  height: 1.45,
                   color: context.appTheme.textPrimary,
                 ),
               ),

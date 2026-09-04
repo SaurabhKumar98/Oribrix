@@ -36,4 +36,14 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
       parser: RazorpayVerifyPaymentResponse.fromJson,
     );
   }
+
+  @override
+  Future<RazorpayCreateOrderResponse> createRFQorder({required String rfqId}) {
+    final url = "${ApiConstants.RFQ}/$rfqId/accept";
+    return apiClient.post(
+      url: url,
+      data: {"paymentMethod": "ONLINE"},
+      parser: RazorpayCreateOrderResponse.fromJson,
+    );
+  }
 }

@@ -5,4 +5,6 @@ abstract class HomeRemoteDatasource {
   Future<HomeResponseModel> getHomeData();
 
   Future<BestSellersResponseModel> getBestSellers({required int page});
+
+  Future<HomeResponseModel> updateAddress({required String addressId});
 }

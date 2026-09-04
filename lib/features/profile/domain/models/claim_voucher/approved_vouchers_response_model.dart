@@ -62,9 +62,10 @@ class ApprovedVouchersDataModel extends Equatable {
 
 class ApprovedVoucherModel extends Equatable {
   final String id;
-  final String slug;
   final String uniqueId;
+  final String name;
   final String img;
+  final String discountType;
   final double amount;
   final double? percentage;
   final String status;
@@ -73,9 +74,10 @@ class ApprovedVoucherModel extends Equatable {
 
   const ApprovedVoucherModel({
     required this.id,
-    required this.slug,
     required this.uniqueId,
+    required this.name,
     required this.img,
+    required this.discountType,
     required this.amount,
     this.percentage,
     required this.status,
@@ -86,10 +88,11 @@ class ApprovedVoucherModel extends Equatable {
   factory ApprovedVoucherModel.fromJson(Map<String, dynamic> json) {
     return ApprovedVoucherModel(
       id: json['id']?.toString() ?? '',
-      slug: json['slug']?.toString() ?? '',
       uniqueId: json['uniqueId']?.toString() ?? '',
+      name: json['name'] ?? '',
       img: json['img']?.toString() ?? '',
       amount: (json['amount'] as num?)?.toDouble() ?? 0,
+      discountType: json['discountType'] ?? '',
       percentage: (json['percentage'] as num?)?.toDouble(),
       status: json['status']?.toString() ?? '',
       createdAt: json['createdAt']?.toString() ?? '',
@@ -100,10 +103,11 @@ class ApprovedVoucherModel extends Equatable {
   Map<String, dynamic> toJson() {
     return {
       'id': id,
-      'slug': slug,
       'uniqueId': uniqueId,
+      'name': name,
       'img': img,
       'amount': amount,
+      'discountType': discountType,
       'percentage': percentage,
       'status': status,
       'createdAt': createdAt,
@@ -114,10 +118,11 @@ class ApprovedVoucherModel extends Equatable {
   @override
   List<Object?> get props => [
     id,
-    slug,
     uniqueId,
+    name,
     img,
     amount,
+    discountType,
     percentage,
     status,
     createdAt,

@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
@@ -13,7 +16,6 @@ import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_history_er
 
 class RfqHistoryScreen extends StatelessWidget {
   const RfqHistoryScreen({super.key});
-
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
@@ -101,11 +103,16 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<RfqBloc, RfqState>(
-      buildWhen: (previous, current) {
-        return previous.rfqHistory != current.rfqHistory ||
-            previous.rfqHistoryLoading != current.rfqHistoryLoading ||
-            previous.rfqHistoryError != current.rfqHistoryError;
+    return BlocConsumer<RfqBloc, RfqState>(
+      listener: (context, state) {
+        if (state.isPlaceOrderSuccess) {
+          context.go(AppRoutes.orderPlaced);
+          return;
+        }
+
+        if (state.errorMessage.isNotEmpty) {
+          AppToast.error(context, state.errorMessage);
+        }
       },
       builder: (context, state) {
         if (state.rfqHistoryLoading) {
@@ -125,50 +132,39 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
           return const RfqHistoryEmpty();
         }
 
-        return RefreshIndicator(
-          onRefresh: () async {
-            context.read<RfqBloc>().add(const LoadRfqHistory());
-          },
-          child: SafeArea(
-            top: false,
-            child: ListView.separated(
-              controller: _scrollController,
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
-              ),
-              padding: EdgeInsets.fromLTRB(
-                context.wp(5),
-                context.hp(1.5),
-                context.wp(5),
-                context.hp(4),
-              ),
-              itemCount:
-                  state.rfqHistory.length + (state.isPaginationLoading ? 1 : 0),
-              separatorBuilder: (_, __) {
-                return SizedBox(height: context.hp(1.5));
-              },
-              itemBuilder: (context, index) {
-                if (index == state.rfqHistory.length) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: context.hp(2)),
-                    child: Center(
-                      child: SizedBox(
-                        height: context.wp(6),
-                        width: context.wp(6),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: context.appTheme.primary,
-                        ),
-                      ),
-                    ),
-                  );
-                }
-                final rfq = state.rfqHistory[index];
-
-                return RfqHistoryCard(rfq: rfq);
-              },
-            ),
+        return ListView.separated(
+          controller: _scrollController,
+          padding: EdgeInsets.fromLTRB(
+            context.wp(5),
+            context.hp(1.5),
+            context.wp(5),
+            context.hp(4),
           ),
+          itemCount:
+              state.rfqHistory.length + (state.isPaginationLoading ? 1 : 0),
+          separatorBuilder: (_, __) {
+            return SizedBox(height: context.hp(1.5));
+          },
+          itemBuilder: (context, index) {
+            if (index == state.rfqHistory.length) {
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: context.hp(2)),
+                child: Center(
+                  child: SizedBox(
+                    height: context.wp(6),
+                    width: context.wp(6),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: context.appTheme.primary,
+                    ),
+                  ),
+                ),
+              );
+            }
+            final rfq = state.rfqHistory[index];
+
+            return RfqHistoryCard(rfq: rfq, state: state);
+          },
         );
       },
     );

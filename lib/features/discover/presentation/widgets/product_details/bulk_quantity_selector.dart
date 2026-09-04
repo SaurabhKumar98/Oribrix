@@ -7,7 +7,9 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
 class BulkQuantitySelector extends StatelessWidget {
-  const BulkQuantitySelector({super.key});
+  final int bulkCount;
+
+  const BulkQuantitySelector({super.key, required this.bulkCount});
 
   @override
   Widget build(BuildContext context) {
@@ -16,22 +18,20 @@ class BulkQuantitySelector extends StatelessWidget {
         final itemCount = state.itemCount;
 
         final bulkStep = state.product?.bulkPricing.isNotEmpty == true
-            ? state.product!.bulkPricing.first.minQty
+            ? bulkCount
             : 25;
-
-        // final stock = state.product?.inventory.isNotEmpty == true
-        //     ? state.product!.inventory.first.stock
-        //     : 999999;
 
         return Container(
           padding: EdgeInsets.symmetric(
             horizontal: context.wp(3),
-            vertical: context.hp(.9),
+            vertical: context.hp(.5),
           ),
           decoration: BoxDecoration(
             color: context.appTheme.white,
-            border: Border.all(color: context.appTheme.border),
-            borderRadius: BorderRadius.circular(context.radius(30)),
+            border: itemCount != 0
+                ? Border.all(color: context.appTheme.border)
+                : null,
+            borderRadius: BorderRadius.circular(context.radius(10)),
           ),
           child: state.cartLoading
               ? SizedBox(
@@ -44,6 +44,32 @@ class BulkQuantitySelector extends StatelessWidget {
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: context.appTheme.primary,
+                      ),
+                    ),
+                  ),
+                )
+              : itemCount == 0
+              ? InkWell(
+                  onTap: () {
+                    context.read<ProductDetailsBloc>().add(
+                      ProductQuantityChanged(quantity: bulkStep),
+                    );
+                  },
+                  borderRadius: BorderRadius.circular(context.radius(8)),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(vertical: context.hp(1)),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: context.appTheme.primary,
+                      borderRadius: BorderRadius.circular(context.radius(8)),
+                    ),
+                    child: Text(
+                      "Add to Cart",
+                      style: TextStyle(
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.w700,
+                        color: context.appTheme.white,
                       ),
                     ),
                   ),
@@ -84,7 +110,6 @@ class BulkQuantitySelector extends StatelessWidget {
                     _actionButton(
                       context,
                       text: "+$bulkStep",
-                      // enabled: itemCount + bulkStep <= stock,
                       enabled: true,
                       onTap: () {
                         context.read<ProductDetailsBloc>().add(

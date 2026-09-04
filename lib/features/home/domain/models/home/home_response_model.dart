@@ -15,7 +15,7 @@ class HomeResponseModel extends Equatable {
     return HomeResponseModel(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      data: HomeData.fromJson(json['data'] ?? {}),
+      data: HomeData.fromJson(json['data'] as Map<String, dynamic>? ?? {}),
     );
   }
 
@@ -24,7 +24,7 @@ class HomeResponseModel extends Equatable {
 }
 
 class HomeData extends Equatable {
-  final SiteAddress siteAddress;
+  final List<SiteAddress> siteAddress;
   final LatestOrder latestOrder;
   final HomeBanner banner;
   final List<HomeCategory> categories;
@@ -42,15 +42,28 @@ class HomeData extends Equatable {
 
   factory HomeData.fromJson(Map<String, dynamic> json) {
     return HomeData(
-      siteAddress: SiteAddress.fromJson(json['siteAddress'] ?? {}),
-      latestOrder: LatestOrder.fromJson(json['latestOrder'] ?? {}),
-      banner: HomeBanner.fromJson(json['banner'] ?? {}),
-      categories: (json['categories'] as List? ?? [])
-          .map((e) => HomeCategory.fromJson(e))
+      siteAddress: (json['siteAddress'] as List? ?? [])
+          .map((e) => SiteAddress.fromJson(e as Map<String, dynamic>))
           .toList(),
-      trending: TrendingProduct.fromJson(json['trending'] ?? {}),
+
+      latestOrder: LatestOrder.fromJson(
+        json['latestOrder'] as Map<String, dynamic>? ?? {},
+      ),
+
+      banner: HomeBanner.fromJson(
+        json['banner'] as Map<String, dynamic>? ?? {},
+      ),
+
+      categories: (json['categories'] as List? ?? [])
+          .map((e) => HomeCategory.fromJson(e as Map<String, dynamic>))
+          .toList(),
+
+      trending: TrendingProduct.fromJson(
+        json['trending'] as Map<String, dynamic>? ?? {},
+      ),
+
       recentlyBought: (json['recentlyBought'] as List? ?? [])
-          .map((e) => RecentlyBoughtProduct.fromJson(e))
+          .map((e) => RecentlyBoughtProduct.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
   }
@@ -67,29 +80,74 @@ class HomeData extends Equatable {
 }
 
 class SiteAddress extends Equatable {
+  final String addressId;
   final String siteId;
   final String siteName;
-  final String siteAddress;
-  final String pinCode;
+  final String fullName;
+  final String mobileNo;
+  final String address;
+  final String landmark;
+  final String city;
+  final String state;
+  final int pinCode;
+  final String addressType;
+  final bool isSelect;
+  final double latitude;
+  final double longitude;
 
   const SiteAddress({
+    required this.addressId,
     required this.siteId,
     required this.siteName,
-    required this.siteAddress,
+    required this.fullName,
+    required this.mobileNo,
+    required this.address,
+    required this.landmark,
+    required this.city,
+    required this.state,
     required this.pinCode,
+    required this.addressType,
+    required this.isSelect,
+    required this.latitude,
+    required this.longitude,
   });
 
   factory SiteAddress.fromJson(Map<String, dynamic> json) {
     return SiteAddress(
+      addressId: json['addressId'] ?? '',
       siteId: json['siteId'] ?? '',
       siteName: json['siteName'] ?? '',
-      siteAddress: json['siteAddress'] ?? '',
-      pinCode: json['pinCode'] ?? '',
+      fullName: json['fullName'] ?? '',
+      mobileNo: json['mobileNo'] ?? '',
+      address: json['address'] ?? '',
+      landmark: json['landmark'] ?? '',
+      city: json['city'] ?? '',
+      state: json['state'] ?? '',
+      pinCode: _parseInt(json['pinCode']),
+      addressType: json['addressType'] ?? '',
+      isSelect: json['isSelect'] ?? false,
+      latitude: _parseDouble(json['latitude']),
+      longitude: _parseDouble(json['longitude']),
     );
   }
 
   @override
-  List<Object?> get props => [siteId, siteName, siteAddress, pinCode];
+  List<Object?> get props => [
+    addressId,
+    siteId,
+    siteName,
+    fullName,
+    mobileNo,
+    address,
+    landmark,
+    city,
+    state,
+    pinCode,
+    addressType,
+    isSelect,
+    latitude,
+    longitude,
+  ];
 }
 
 class LatestOrder extends Equatable {
@@ -118,8 +176,10 @@ class LatestOrder extends Equatable {
       status: json['status'] ?? '',
       driverName: json['driverName'] ?? '',
       createdAt: json['createdAt'] ?? '',
-      itemCount: json['itemCount'] ?? 0,
-      deliveryAddress: DeliveryAddress.fromJson(json['deliveryAddress'] ?? {}),
+      itemCount: _parseInt(json['itemCount']),
+      deliveryAddress: DeliveryAddress.fromJson(
+        json['deliveryAddress'] as Map<String, dynamic>? ?? {},
+      ),
     );
   }
 
@@ -168,9 +228,9 @@ class DeliveryAddress extends Equatable {
       landmark: json['landmark'] ?? '',
       city: json['city'] ?? '',
       state: json['state'] ?? '',
-      pinCode: json['pinCode'] ?? 0,
-      latitude: (json['latitude'] ?? 0).toDouble(),
-      longitude: (json['longitude'] ?? 0).toDouble(),
+      pinCode: _parseInt(json['pinCode']),
+      latitude: _parseDouble(json['latitude']),
+      longitude: _parseDouble(json['longitude']),
       addressType: json['addressType'] ?? '',
     );
   }
@@ -251,7 +311,7 @@ class TrendingProduct extends Equatable {
       productId: json['productId'] ?? '',
       name: json['name'] ?? '',
       image: json['image'] ?? '',
-      sellingPrice: (json['sellingPrice'] ?? 0).toDouble(),
+      sellingPrice: _parseDouble(json['sellingPrice']),
     );
   }
 
@@ -288,7 +348,7 @@ class RecentlyBoughtProduct extends Equatable {
       vendorProductId: json['vendorProductId'] ?? '',
       name: json['name'] ?? '',
       image: json['image'] ?? '',
-      sellingPrice: (json['sellingPrice'] ?? 0).toDouble(),
+      sellingPrice: _parseDouble(json['sellingPrice']),
       purchasedAt: json['purchasedAt'] ?? '',
     );
   }
@@ -302,4 +362,16 @@ class RecentlyBoughtProduct extends Equatable {
     sellingPrice,
     purchasedAt,
   ];
+}
+
+int _parseInt(dynamic value) {
+  if (value is int) return value;
+  if (value is double) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? 0;
+}
+
+double _parseDouble(dynamic value) {
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
+  return double.tryParse(value?.toString() ?? '') ?? 0.0;
 }

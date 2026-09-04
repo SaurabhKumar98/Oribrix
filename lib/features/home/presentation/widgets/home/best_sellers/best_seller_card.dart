@@ -46,9 +46,9 @@ class BestSellerCard extends StatelessWidget {
           BoxShadow(
             color: context.appTheme.shadow,
             offset: Offset(0, 0),
-            blurRadius: 10
-          )
-        ]
+            blurRadius: 10,
+          ),
+        ],
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(
@@ -175,10 +175,9 @@ class BestSellerCard extends StatelessWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
       style: TextStyle(
-        fontSize: context.sp(15),
+        fontSize: context.sp(13),
         fontWeight: FontWeight.bold,
-        height: 1.25,
-        color: context.appTheme.textPrimary,
+        color: context.appTheme.textPrimary.withValues(alpha: 0.85),
       ),
     );
   }
@@ -190,7 +189,7 @@ class BestSellerCard extends StatelessWidget {
         Text(
           '₹${product.sellingPrice}',
           style: TextStyle(
-            fontSize: context.sp(16),
+            fontSize: context.sp(15),
             fontWeight: FontWeight.w800,
             color: context.appTheme.primary,
           ),
@@ -201,7 +200,7 @@ class BestSellerCard extends StatelessWidget {
         Text(
           '₹${product.mrp}',
           style: TextStyle(
-            fontSize: context.sp(11),
+            fontSize: context.sp(12),
             fontWeight: FontWeight.w500,
             color: context.appTheme.textSecondary,
             decoration: TextDecoration.lineThrough,

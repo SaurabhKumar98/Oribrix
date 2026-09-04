@@ -21,9 +21,9 @@ Widget recentChip(BuildContext context, String title) {
       title,
 
       style: TextStyle(
-        fontSize: context.sp(14),
+        fontSize: context.sp(13),
         fontWeight: FontWeight.w600,
-        color: context.appTheme.textPrimary,
+        color: context.appTheme.textSecondary,
       ),
     ),
   );

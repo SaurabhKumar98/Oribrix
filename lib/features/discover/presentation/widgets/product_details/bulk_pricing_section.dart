@@ -4,6 +4,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
+import 'package:housizy/features/discover/presentation/widgets/product_details/bulk_quantity_selector.dart';
 
 class BulkPricingSection extends StatelessWidget {
   const BulkPricingSection({super.key});
@@ -17,65 +18,6 @@ class BulkPricingSection extends StatelessWidget {
 
         if (bulkPricing.isEmpty) {
           return SizedBox();
-          // return Container(
-
-          //   padding: EdgeInsets.all(context.wp(4)),
-          //   decoration: BoxDecoration(
-          //     color: context.appTheme.white,
-          //     borderRadius: BorderRadius.circular(context.radius(22)),
-          //     boxShadow: [
-          //       BoxShadow(
-          //         color: context.appTheme.black.withValues(alpha: .06),
-          //         blurRadius: 10,
-          //         offset: const Offset(0, 4),
-          //       ),
-          //     ],
-          //   ),
-          //   child: Row(
-          //     children: [
-          //       Container(
-          //         padding: const EdgeInsets.all(10),
-          //         decoration: BoxDecoration(
-          //           color: context.appTheme.primary.withValues(alpha: .1),
-          //           shape: BoxShape.circle,
-          //         ),
-          //         child: Icon(
-          //           Icons.inventory_2_outlined,
-          //           color: context.appTheme.primary,
-          //         ),
-          //       ),
-
-          //       SizedBox(width: context.wp(3)),
-
-          //       // Expanded(
-          //       //   child: Column(
-          //       //     crossAxisAlignment: CrossAxisAlignment.start,
-          //       //     children: [
-          //       //       Text(
-          //       //         "Standard Quantity",
-          //       //         style: TextStyle(
-          //       //           fontSize: context.sp(16),
-          //       //           fontWeight: FontWeight.bold,
-          //       //         ),
-          //       //       ),
-
-          //       //       SizedBox(height: context.hp(.5)),
-
-          //       //       Text(
-          //       //         "This product doesn't have bulk pricing.",
-          //       //         style: TextStyle(
-          //       //           fontSize: context.sp(12),
-          //       //           fontWeight: FontWeight.w500,
-          //       //           color: context.appTheme.textSecondary,
-          //       //         ),
-          //       //       ),
-          //       //     ],
-          //       //   ),
-          //       // ),
-          //     ],
-          //   ),
-          // );
-          //
         }
 
         return Column(
@@ -84,7 +26,8 @@ class BulkPricingSection extends StatelessWidget {
             Text(
               "Bulk Pricing",
               style: TextStyle(
-                fontSize: context.sp(18),
+                fontSize: context.sp(16),
+                color: context.appTheme.textPrimary.withValues(alpha: .85),
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -92,7 +35,7 @@ class BulkPricingSection extends StatelessWidget {
             SizedBox(height: context.hp(1)),
 
             SizedBox(
-              height: context.hp(17),
+              height: context.hp(22),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: bulkPricing.length,
@@ -168,6 +111,7 @@ class BulkPricingSection extends StatelessWidget {
                           style: TextStyle(
                             fontSize: context.sp(14),
                             fontWeight: FontWeight.bold,
+                            color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                           ),
                         ),
 
@@ -176,7 +120,7 @@ class BulkPricingSection extends StatelessWidget {
                         Text(
                           "₹${bulk.price.toStringAsFixed(0)} / Unit",
                           style: TextStyle(
-                            fontSize: context.sp(20),
+                            fontSize: context.sp(18),
                             fontWeight: FontWeight.bold,
                             color: unlocked ? Colors.green : Colors.grey,
                           ),
@@ -223,7 +167,7 @@ class BulkPricingSection extends StatelessWidget {
                                             ? "Add $remaining more item${remaining > 1 ? "s" : ""} to unlock"
                                             : "Add to cart",
                                         style: TextStyle(
-                                          fontSize: context.sp(11),
+                                          fontSize: context.sp(10),
                                           fontWeight: FontWeight.w600,
                                           color: context.appTheme.primary,
                                         ),
@@ -232,6 +176,10 @@ class BulkPricingSection extends StatelessWidget {
                                   ],
                                 ),
                         ),
+
+                        SizedBox(height: context.hp(.7)),
+
+                        BulkQuantitySelector(bulkCount: bulk.minQty),
                       ],
                     ),
                   );

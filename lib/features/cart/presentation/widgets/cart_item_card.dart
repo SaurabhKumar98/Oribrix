@@ -22,7 +22,7 @@ Widget cartItemCard(
         padding: EdgeInsets.all(context.radius(12)),
         decoration: BoxDecoration(
           color: context.appTheme.white,
-          borderRadius: BorderRadius.circular(context.radius(28)),
+          borderRadius: BorderRadius.circular(context.radius(15)),
           border: Border.all(color: context.appTheme.border),
         ),
         child: Row(
@@ -39,10 +39,10 @@ Widget cartItemCard(
                       color: context.appTheme.border,
                       width: 0.5,
                     ),
-                    borderRadius: BorderRadius.circular(context.radius(20)),
+                    borderRadius: BorderRadius.circular(context.radius(15)),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(context.radius(20)),
+                    borderRadius: BorderRadius.circular(context.radius(15)),
                     child: AppCachedImage(imageUrl: item.image),
                   ),
                 ),
@@ -74,7 +74,7 @@ Widget cartItemCard(
                           children: [
                             Icon(
                               Icons.flash_on_rounded,
-                              size: context.sp(13),
+                              size: context.sp(12),
                               color: context.appTheme.warning,
                             ),
                             SizedBox(width: context.wp(0.6)),
@@ -82,7 +82,7 @@ Widget cartItemCard(
                               'Express',
                               style: TextStyle(
                                 fontSize: context.sp(10),
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 color: context.appTheme.warning,
                               ),
                             ),
@@ -108,11 +108,11 @@ Widget cartItemCard(
                           children: [
                             Text(
                               item.productName,
-                              maxLines: 3,
+                              maxLines: 4,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: context.sp(15),
-                                fontWeight: FontWeight.w700,
+                                fontSize: context.sp(13),
+                                fontWeight: FontWeight.w600,
                                 color: context.appTheme.black,
                               ),
                             ),
@@ -253,8 +253,8 @@ Widget cartItemCard(
                             child: Text(
                               "₹${item.totalAmount.toString()}",
                               style: TextStyle(
-                                fontSize: context.sp(17),
-                                fontWeight: FontWeight.bold,
+                                fontSize: context.sp(15),
+                                fontWeight: FontWeight.w600,
                                 color: Colors.teal,
                               ),
                             ),
@@ -276,7 +276,7 @@ Widget cartItemCard(
           color: Colors.transparent,
           child: InkWell(
             borderRadius: BorderRadius.only(
-              topRight: Radius.circular(context.radius(28)),
+              topRight: Radius.circular(context.radius(15)),
               bottomLeft: Radius.circular(context.radius(18)),
             ),
             onTap: () {
@@ -290,7 +290,7 @@ Widget cartItemCard(
               decoration: BoxDecoration(
                 color: context.appTheme.error.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.only(
-                  topRight: Radius.circular(context.radius(28)),
+                  topRight: Radius.circular(context.radius(15)),
                   bottomLeft: Radius.circular(context.radius(18)),
                 ),
               ),

@@ -33,3 +33,7 @@ class LoadApprovedVouchers extends ClaimVoucherEvent {
 class ClearClaimVoucherMessages extends ClaimVoucherEvent {
   const ClearClaimVoucherMessages();
 }
+
+class onLoadMoreApprovedVouchers extends ClaimVoucherEvent {
+  const onLoadMoreApprovedVouchers();
+}

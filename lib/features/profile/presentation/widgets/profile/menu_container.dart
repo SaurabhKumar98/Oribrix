@@ -45,8 +45,8 @@ Widget menuContainer(
             child: Row(
               children: [
                 Container(
-                  width: context.wp(12),
-                  height: context.wp(12),
+                  width: context.wp(11),
+                  height: context.wp(11),
 
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -56,7 +56,7 @@ Widget menuContainer(
                   child: Icon(
                     menu.icon,
                     color: context.appTheme.primary,
-                    size: context.sp(22),
+                    size: context.sp(20),
                   ),
                 ),
 
@@ -69,9 +69,9 @@ Widget menuContainer(
                       Text(
                         menu.title,
                         style: TextStyle(
-                          fontSize: context.sp(15.5),
+                          fontSize: context.sp(14),
                           fontWeight: FontWeight.w700,
-                          color: context.appTheme.textPrimary,
+                          color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                         ),
                       ),
 
@@ -94,7 +94,7 @@ Widget menuContainer(
                 Icon(
                   Icons.chevron_right_rounded,
                   color: context.appTheme.textSecondary,
-                  size: context.sp(24),
+                  size: context.sp(22),
                 ),
               ],
             ),

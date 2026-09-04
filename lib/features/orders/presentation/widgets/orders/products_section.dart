@@ -23,24 +23,51 @@ class ProductsSection extends StatelessWidget {
         borderRadius: BorderRadius.circular(context.radius(16)),
       ),
 
-      child: Padding(
-        padding: EdgeInsets.all(context.wp(4)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "Products",
-              style: TextStyle(
-                fontSize: context.sp(18),
-                fontWeight: FontWeight.bold,
-              ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: context.hp(1.5)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+            child: Row(
+              children: [
+                Container(
+                  padding: EdgeInsets.all(context.wp(1.5)),
+                  decoration: BoxDecoration(
+                    border: Border.all(color: context.appTheme.border),
+                    borderRadius: BorderRadius.circular(context.radius(8)),
+                  ),
+                  child: Icon(
+                    Icons.inventory_2_outlined,
+                    color: context.appTheme.textSecondary,
+                    size: context.sp(20),
+                  ),
+                ),
+
+                SizedBox(width: context.wp(2)),
+                Text(
+                  "Products",
+                  style: TextStyle(
+                    fontWeight: FontWeight.bold,
+                    fontSize: context.sp(16),
+                  ),
+                ),
+              ],
             ),
-            SizedBox(height: context.hp(2)),
-            ...items
-                .map((e) => ProductItemCard(item: e, orderId: orderId))
-                .toList(),
-          ],
-        ),
+          ),
+
+          Divider(color: context.appTheme.border),
+
+          SizedBox(height: context.hp(0.5)),
+          ...items
+              .map(
+                (e) => Padding(
+                  padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+                  child: ProductItemCard(item: e, orderId: orderId),
+                ),
+              )
+              .toList(),
+        ],
       ),
     );
   }

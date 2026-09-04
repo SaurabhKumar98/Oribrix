@@ -62,7 +62,7 @@ Widget shopByCategory(BuildContext context, HomeCategory category) {
                 textAlign: TextAlign.center,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(15),
+                  fontSize: context.sp(14),
                   height: 1.15,
                   fontWeight: FontWeight.bold,
                   letterSpacing: -0.2,

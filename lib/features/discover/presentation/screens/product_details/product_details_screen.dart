@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
@@ -103,8 +101,11 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
           backgroundColor: context.appTheme.black,
 
           bottomNavigationBar: SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.095,
-            child: BottomActionBar(cartKey: cartKey),
+            height: MediaQuery.sizeOf(context).height * 0.08,
+            child: BottomActionBar(
+              cartKey: cartKey,
+              productId: widget.productId,
+            ),
           ),
 
           body: ClipRRect(
@@ -221,22 +222,10 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
                             mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             crossAxisAlignment: CrossAxisAlignment.center,
                             children: [
-                              // BACK BUTTON
                               _FloatingActionButton(
                                 child: AppBackButton(
                                   backgroundColor: context.appTheme.white
                                       .withValues(alpha: 0.38),
-                                ),
-                              ),
-
-                              // CART BUTTON
-                              InkWell(
-                                borderRadius: BorderRadius.circular(50),
-                                onTap: () {
-                                  context.push(AppRoutes.cart, extra: true);
-                                },
-                                child: _FloatingActionButton(
-                                  child: AppCartButton(key: cartKey),
                                 ),
                               ),
                             ],

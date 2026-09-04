@@ -39,7 +39,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     order.orderId,
 
                     style: TextStyle(
-                      fontSize: context.sp(18),
+                      fontSize: context.sp(17),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -50,7 +50,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     '${order.deliveryAddress?.address} · ₹${order.payableAmount.toStringAsFixed(2)}',
 
                     style: TextStyle(
-                      fontSize: context.sp(15),
+                      fontSize: context.sp(13),
                       fontWeight: FontWeight.w500,
                       color: context.appTheme.textSecondary,
                     ),
@@ -106,8 +106,8 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     child: Text(
                       'Details',
                       style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: FontWeight.w700,
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
@@ -153,8 +153,8 @@ Widget orderCard(BuildContext context, OrderModel order) {
                             ? "View Delivered"
                             : "Track",
                         style: TextStyle(
-                          fontSize: context.sp(14),
-                          fontWeight: FontWeight.w700,
+                          fontSize: context.sp(13),
+                          fontWeight: FontWeight.w600,
                           color: context.appTheme.white,
                         ),
                       ),
