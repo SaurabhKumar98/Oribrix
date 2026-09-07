@@ -58,12 +58,10 @@ class _ProfileView extends StatelessWidget {
 
           body: SafeArea(
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.wp(4),
-              ),
+              padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
               child: Column(
                 children: [
+                  SizedBox(height: context.hp(1)),
                   Row(
                     children: [
                       AppLogo(size: context.wp(10)),

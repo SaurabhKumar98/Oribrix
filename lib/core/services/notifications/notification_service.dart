@@ -1,40 +1,25 @@
 import 'dart:convert';
-import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:housizy/core/services/notifications/firebase_messaging_service.dart';
-import 'package:housizy/core/services/notifications/notification_constants.dart';
-import 'package:housizy/core/services/notifications/notification_handler.dart';
-import 'package:housizy/core/services/notifications/notification_models.dart';
-import 'package:housizy/core/storage/app_preferences.dart';
-import 'package:housizy/core/utils/logger.dart';
+import 'notification_constants.dart';
+import 'notification_models.dart';
+import 'notification_navigation.dart';
 
 class NotificationService {
   NotificationService._();
 
   static final NotificationService instance = NotificationService._();
 
-  final FlutterLocalNotificationsPlugin _local =
+  final FlutterLocalNotificationsPlugin _localNotifications =
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
 
   Future<void> initialize() async {
-    if (_initialized) return;
+    if (_initialized) {
+      return;
+    }
 
-    await FirebaseMessagingService.instance.requestPermission();
-
-    await _initLocal();
-
-    _listen();
-
-    await _saveFCMToken();
-
-    _listenForTokenRefresh();
-
-    _initialized = true;
-  }
-
-  Future<void> _initLocal() async {
     const androidSettings = AndroidInitializationSettings(
       '@mipmap/ic_launcher',
     );
@@ -45,37 +30,56 @@ class NotificationService {
       requestSoundPermission: false,
     );
 
-    const settings = InitializationSettings(
+    const initializationSettings = InitializationSettings(
       android: androidSettings,
       iOS: iosSettings,
     );
 
-    await _local.initialize(
-      settings: settings,
-      onDidReceiveNotificationResponse: (response) async {
-        final payload = response.payload;
-
-        if (payload == null || payload.isEmpty) return;
-
-        try {
-          final data = jsonDecode(payload);
-
-          if (data is Map<String, dynamic>) {
-            await NotificationHandler.handle(NotificationPayload.fromMap(data));
-          }
-        } catch (e) {
-          AppLogger.debug('Notification payload parsing failed: $e');
-        }
-      },
+    await _localNotifications.initialize(
+      settings: initializationSettings,
+      onDidReceiveNotificationResponse: _onNotificationTapped,
     );
 
-    await _createChannel();
+    await _createAndroidChannel();
 
-    await _requestAndroidNotificationPermission();
+    await _requestPermissions();
+
+    _initialized = true;
+
+    debugPrint('[NotificationService] Initialized');
   }
 
-  Future<void> _requestAndroidNotificationPermission() async {
-    final androidPlugin = _local
+  Future<void> _createAndroidChannel() async {
+    final androidPlugin = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >();
+
+    if (androidPlugin == null) {
+      return;
+    }
+
+    const channel = AndroidNotificationChannel(
+      NotificationConstants.channelId,
+      NotificationConstants.channelName,
+      description: NotificationConstants.channelDescription,
+      importance: Importance.max,
+      playSound: true,
+      enableVibration: true,
+    );
+
+    await androidPlugin.createNotificationChannel(channel);
+  }
+
+  Future<void> _requestPermissions() async {
+    final iosPlugin = _localNotifications
+        .resolvePlatformSpecificImplementation<
+          IOSFlutterLocalNotificationsPlugin
+        >();
+
+    await iosPlugin?.requestPermissions(alert: true, badge: true, sound: true);
+
+    final androidPlugin = _localNotifications
         .resolvePlatformSpecificImplementation<
           AndroidFlutterLocalNotificationsPlugin
         >();
@@ -83,103 +87,89 @@ class NotificationService {
     await androidPlugin?.requestNotificationsPermission();
   }
 
-  Future<void> _createChannel() async {
-    const channel = AndroidNotificationChannel(
+  Future<void> showForegroundNotification(
+    AppNotificationModel notification,
+  ) async {
+    if (!_initialized) {
+      await initialize();
+    }
+
+    if (notification.title.trim().isEmpty && notification.body.trim().isEmpty) {
+      return;
+    }
+
+    final id = _notificationId(notification);
+
+    const androidDetails = AndroidNotificationDetails(
       NotificationConstants.channelId,
       NotificationConstants.channelName,
-      description: 'Housizy notifications',
+      channelDescription: NotificationConstants.channelDescription,
       importance: Importance.max,
+      priority: Priority.high,
       playSound: true,
+      enableVibration: true,
+      autoCancel: true,
     );
 
-    final androidPlugin = _local
-        .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin
-        >();
+    const iosDetails = DarwinNotificationDetails(
+      presentAlert: true,
+      presentBadge: true,
+      presentSound: true,
+      presentBanner: true,
+      presentList: true,
+      threadIdentifier: 'oribrix_notifications',
+    );
 
-    await androidPlugin?.createNotificationChannel(channel);
-  }
+    const details = NotificationDetails(
+      android: androidDetails,
+      iOS: iosDetails,
+    );
 
-  void _listen() {
-    FirebaseMessagingService.instance.onMessage.listen((message) async {
-      await _show(message);
-    });
-
-    FirebaseMessagingService.instance.onMessageOpenedApp.listen((
-      message,
-    ) async {
-      await NotificationHandler.handle(
-        NotificationPayload.fromMap(message.data),
-      );
-    });
-
-    _handleTerminated();
-  }
-
-  Future<void> _handleTerminated() async {
-    final initial = await FirebaseMessagingService.instance.getInitialMessage();
-
-    if (initial == null) return;
-
-    await NotificationHandler.handle(NotificationPayload.fromMap(initial.data));
-  }
-
-  Future<void> _show(RemoteMessage message) async {
-    final notification = message.notification;
-
-    final title =
-        notification?.title ?? message.data['title'] ?? 'Notification';
-
-    final body = notification?.body ?? message.data['body'] ?? '';
-
-    final payload = jsonEncode(message.data);
-
-    await _local.show(
-      id: DateTime.now().millisecondsSinceEpoch ~/ 1000,
-      title: title,
-      body: body,
-      notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails(
-          NotificationConstants.channelId,
-          NotificationConstants.channelName,
-          channelDescription: 'Housizy notifications',
-          importance: Importance.max,
-          priority: Priority.high,
-          playSound: true,
-          enableVibration: true,
-          icon: '@mipmap/ic_launcher',
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-        ),
-      ),
-      payload: payload,
+    await _localNotifications.show(
+      id: id,
+      title: notification.title,
+      body: notification.body,
+      notificationDetails: details,
+      payload: jsonEncode(notification.toPayload()),
     );
   }
 
-  Future<void> _saveFCMToken() async {
+  void _onNotificationTapped(NotificationResponse response) {
+    final payload = response.payload;
+
+    if (payload == null || payload.isEmpty) {
+      return;
+    }
+
     try {
-      final token = await FirebaseMessagingService.instance.getToken();
+      final decoded = jsonDecode(payload);
 
-      if (token == null || token.isEmpty) return;
+      if (decoded is! Map) {
+        return;
+      }
 
-      await AppPreferences.saveFCMToken(token);
+      final data = Map<String, dynamic>.from(decoded);
 
-      AppLogger.debug('FCM Token: $token');
+      final notification = AppNotificationModel.fromPayload(data);
+
+      NotificationNavigation.instance.handleNotificationTap(notification);
     } catch (e) {
-      AppLogger.debug('FCM token error: $e');
+      debugPrint(
+        '[NotificationService] '
+        'Notification payload error: $e',
+      );
     }
   }
 
-  void _listenForTokenRefresh() {
-    FirebaseMessaging.instance.onTokenRefresh.listen((token) async {
-      if (token.isEmpty) return;
+  int _notificationId(AppNotificationModel notification) {
+    final source =
+        notification.notificationId ??
+        '${notification.type}_${notification.orderId ?? ''}_${DateTime.now().millisecondsSinceEpoch}';
 
-      await AppPreferences.saveFCMToken(token);
+    return source.hashCode & 0x7fffffff;
+  }
 
-      AppLogger.debug('FCM Token refreshed: $token');
-    });
+  Future<void> cancelAll() async {
+    await _localNotifications.cancelAll();
   }
 }

@@ -39,6 +39,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     Emitter<HomeState> emit,
   ) async {
     add(const HomeInitialLoaded());
+    add(const BestSellersInitialLoaded());
   }
 
   void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
@@ -63,6 +64,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final response = await homeRepository.getBestSellers(page: 1);
 
       final pagination = response.meta;
+
+      print("Length : ${response.data.length}");
 
       emit(
         state.copyWith(

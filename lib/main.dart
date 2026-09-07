@@ -3,7 +3,9 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:housizy/app.dart';
 import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/core/router/app_router.dart';
 import 'package:housizy/core/services/notifications/firebase_messaging_service.dart';
+import 'package:housizy/core/services/notifications/notification_navigation.dart';
 import 'package:housizy/core/services/notifications/notification_service.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 
@@ -14,9 +16,9 @@ Future<void> main() async {
   FirebaseMessaging.onBackgroundMessage(
     FirebaseMessagingService.backgroundHandler,
   );
-  await FirebaseMessagingService.instance.initialize();
   await NotificationService.instance.initialize();
+  await FirebaseMessagingService.instance.initialize();
   await setupServiceLocator();
-  //  final bool isLoggedIn = await AppPreferences.isUserLoggedIn();
+  NotificationNavigation.instance.initialize(router: AppRouter.router);
   runApp(const HousizyApp());
 }

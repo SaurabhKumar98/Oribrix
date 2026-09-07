@@ -1,41 +1,114 @@
-import 'dart:convert';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'notification_constants.dart';
 
-class NotificationPayload {
-  final String? id;
-  final String? type;
-  final String? title;
-  final String? body;
+class AppNotificationModel {
+  final String? notificationId;
+  final String type;
+  final String title;
+  final String body;
+
+  final String? orderId;
+  final String? productId;
+  final String? categoryId;
+
   final Map<String, dynamic> data;
 
-  const NotificationPayload({
-    this.id,
-    this.type,
-    this.title,
-    this.body,
+  const AppNotificationModel({
+    this.notificationId,
+    required this.type,
+    required this.title,
+    required this.body,
+    this.orderId,
+    this.productId,
+    this.categoryId,
     this.data = const {},
   });
 
-  factory NotificationPayload.fromMap(Map<String, dynamic> map) {
-    return NotificationPayload(
-      id: map['id']?.toString(),
-      type: map['type']?.toString(),
-      title: map['title']?.toString(),
-      body: map['body']?.toString(),
-      data: Map<String, dynamic>.from(map),
+  factory AppNotificationModel.fromRemoteMessage(RemoteMessage message) {
+    final data = Map<String, dynamic>.from(message.data);
+
+    final String type =
+        _readString(data[NotificationConstants.typeKey]) ??
+        _readString(data[NotificationConstants.notificationTypeKey]) ??
+        '';
+
+    return AppNotificationModel(
+      notificationId: _readString(
+        data[NotificationConstants.notificationIdKey],
+      ),
+      type: type.toUpperCase(),
+      title:
+          message.notification?.title ??
+          _readString(data['title']) ??
+          'Oribrix',
+      body: message.notification?.body ?? _readString(data['body']) ?? '',
+      orderId: _readString(data[NotificationConstants.orderIdKey]),
+      productId: _readString(data[NotificationConstants.productIdKey]),
+      categoryId: _readString(data[NotificationConstants.categoryIdKey]),
+      data: data,
     );
   }
 
-  factory NotificationPayload.fromJson(String source) {
-    try {
-      final json = jsonDecode(source);
+  factory AppNotificationModel.fromPayload(Map<String, dynamic> data) {
+    final String type =
+        _readString(data[NotificationConstants.typeKey]) ??
+        _readString(data[NotificationConstants.notificationTypeKey]) ??
+        '';
 
-      return NotificationPayload.fromMap(Map<String, dynamic>.from(json));
-    } catch (e) {
-      return const NotificationPayload();
-    }
+    return AppNotificationModel(
+      notificationId: _readString(
+        data[NotificationConstants.notificationIdKey],
+      ),
+      type: type.toUpperCase(),
+      title: _readString(data['title']) ?? 'Oribrix',
+      body: _readString(data['body']) ?? '',
+      orderId: _readString(data[NotificationConstants.orderIdKey]),
+      productId: _readString(data[NotificationConstants.productIdKey]),
+      categoryId: _readString(data[NotificationConstants.categoryIdKey]),
+      data: Map<String, dynamic>.from(data),
+    );
   }
 
-  String toJson() {
-    return jsonEncode(data);
+  Map<String, dynamic> toPayload() {
+    return {
+      NotificationConstants.notificationIdKey: notificationId,
+      NotificationConstants.typeKey: type,
+      'title': title,
+      'body': body,
+      NotificationConstants.orderIdKey: orderId,
+      NotificationConstants.productIdKey: productId,
+      NotificationConstants.categoryIdKey: categoryId,
+      ...data,
+    };
+  }
+
+  bool get isOrderNotification {
+    return {
+      NotificationConstants.orderPlaced,
+      NotificationConstants.orderAccepted,
+      NotificationConstants.orderPacked,
+      NotificationConstants.orderShipped,
+      NotificationConstants.outForDelivery,
+      NotificationConstants.orderDelivered,
+      NotificationConstants.orderCancelled,
+    }.contains(type);
+  }
+
+  bool get requiresOrderId => isOrderNotification;
+
+  bool get hasValidOrderId {
+    return orderId != null && orderId!.trim().isNotEmpty;
+  }
+
+  static String? _readString(dynamic value) {
+    if (value == null) return null;
+
+    final result = value.toString().trim();
+
+    if (result.isEmpty || result.toLowerCase() == 'null') {
+      return null;
+    }
+
+    return result;
   }
 }

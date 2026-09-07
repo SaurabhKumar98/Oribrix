@@ -1,33 +1,32 @@
-import 'package:housizy/core/services/notifications/notification_models.dart';
-import 'package:housizy/core/services/notifications/notification_navigation.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'notification_models.dart';
+import 'notification_navigation.dart';
 
 class NotificationHandler {
   NotificationHandler._();
 
-  static Future<void> handle(NotificationPayload payload) async {
-    switch (payload.type?.toUpperCase()) {
-      case "HOME":
-        NotificationNavigation.openHome();
+  static final NotificationHandler instance = NotificationHandler._();
 
-        break;
+  void handleForegroundMessage(RemoteMessage message) {
+    debugPrint('[NotificationHandler] Foreground notification received');
 
-      case "PRODUCT":
-        NotificationNavigation.openProduct(payload.id);
+    debugPrint('[NotificationHandler] Data: ${message.data}');
+  }
 
-        break;
+  void handleMessageOpenedApp(RemoteMessage message) {
+    debugPrint('[NotificationHandler] Background notification tapped');
 
-      case "CATEGORY":
-        NotificationNavigation.openCategory(payload.id);
+    final notification = AppNotificationModel.fromRemoteMessage(message);
 
-        break;
+    NotificationNavigation.instance.handleNotificationTap(notification);
+  }
 
-      case "OFFER":
-        NotificationNavigation.openOffers();
+  void handleInitialMessage(RemoteMessage message) {
+    debugPrint('[NotificationHandler] Terminated notification tapped');
 
-        break;
+    final notification = AppNotificationModel.fromRemoteMessage(message);
 
-      default:
-        NotificationNavigation.openHome();
-    }
+    NotificationNavigation.instance.handleNotificationTap(notification);
   }
 }

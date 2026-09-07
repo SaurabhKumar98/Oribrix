@@ -84,14 +84,16 @@ class _NotificationsViewState extends State<_NotificationsView> {
               ? const Center(child: CircularProgressIndicator())
               : Padding(
                   padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(4),
-                    vertical: context.hp(2),
+                    horizontal: context.wp(2),
+                    vertical: context.hp(1),
                   ),
                   child: state.notifications.isEmpty
                       ? _emptyNotifications(context)
                       : ListView.builder(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(2),
+                          ),
                           controller: _scrollController,
-                          physics: const BouncingScrollPhysics(),
                           itemCount:
                               state.notifications.length +
                               (state.isPaginationLoading ? 1 : 0),
@@ -126,9 +128,9 @@ class _NotificationsViewState extends State<_NotificationsView> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           AppLottie(asset: AppLottieAssets.notificationsEmpty),
-    
+
           SizedBox(height: context.hp(2)),
-    
+
           Text(
             'No Notifications',
             textAlign: TextAlign.center,

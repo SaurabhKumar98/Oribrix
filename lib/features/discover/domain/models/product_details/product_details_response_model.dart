@@ -131,6 +131,7 @@ class ProductModel {
   final String thumbnail;
   final List<String> images;
   final String brand;
+  final String brandId;
   final String category;
   final String subCategory;
   final List<ProductAttributeModel> attributes;
@@ -141,6 +142,7 @@ class ProductModel {
     required this.thumbnail,
     required this.images,
     required this.brand,
+    required this.brandId,
     required this.category,
     required this.subCategory,
     required this.attributes,
@@ -153,6 +155,7 @@ class ProductModel {
       thumbnail: json["thumbnail"] ?? "",
       images: List<String>.from(json["images"] ?? const []),
       brand: json["brand"] ?? "",
+      brandId: json["brandId"] ?? "",
       category: json["category"] ?? "",
       subCategory: json["subCategory"] ?? "",
       attributes: (json["attributes"] as List<dynamic>? ?? [])
@@ -167,6 +170,7 @@ class ProductModel {
     String? thumbnail,
     List<String>? images,
     String? brand,
+    String? brandId,
     String? category,
     String? subCategory,
     List<ProductAttributeModel>? attributes,
@@ -177,6 +181,7 @@ class ProductModel {
       thumbnail: thumbnail ?? this.thumbnail,
       images: images ?? this.images,
       brand: brand ?? this.brand,
+      brandId: brandId ?? this.brandId,
       category: category ?? this.category,
       subCategory: subCategory ?? this.subCategory,
       attributes: attributes ?? this.attributes,

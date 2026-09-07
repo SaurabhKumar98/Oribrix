@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/orders/domain/repository/track/tracking_repository.dart';
@@ -53,38 +55,34 @@ class _OrderTrackingView extends StatelessWidget {
         }
       },
       builder: (context, state) {
-        if (state.loading) {
+        if (state.loading || state.isCancelling) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        if (state.tracking == null) {
-          return Center(child: Text("No order Details Found"));
-        }
+        final tracking = state.tracking ?? null;
 
-        final tracking = state.tracking!;
-
-        final isPacked = tracking.trackingTimeline.any(
+        final isPacked = tracking?.trackingTimeline.any(
           (step) => step.stage == 'PACKED' && step.isCompleted,
         );
 
-        final isCancelled = tracking.trackingTimeline.any(
+        final isCancelled = tracking?.trackingTimeline.any(
           (step) => step.stage == 'CANCELLED' && step.isCompleted,
         );
 
         return Scaffold(
           backgroundColor: context.appTheme.background,
 
-          appBar: AppAppBar(title: "${tracking.orderId}"),
-          bottomNavigationBar: isCancelled
+          appBar: AppAppBar(title: "${tracking?.orderId}"),
+          bottomNavigationBar: isCancelled ?? false || state.tracking == null
               ? SizedBox()
               : Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: context.wp(4),
                     vertical: context.hp(1),
                   ),
-                  child: isPacked
+                  child: isPacked ?? false
                       ? Row(
                           children: [
                             Expanded(
@@ -196,150 +194,181 @@ class _OrderTrackingView extends StatelessWidget {
                         ),
                 ),
 
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(context.wp(4)),
-
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(context.radius(22)),
-
-                  child: Image.asset(
-                    'assets/images/map.png',
-
-                    height: context.hp(22),
-
-                    width: double.infinity,
-
-                    fit: BoxFit.cover,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(2)),
-                Container(
-                  padding: EdgeInsets.all(context.wp(5)),
-                  decoration: BoxDecoration(
-                    color: context.appTheme.white,
-                    borderRadius: BorderRadius.circular(context.radius(30)),
-                    border: Border.all(
-                      color: context.appTheme.border,
-                      width: 0.6,
-                    ),
-                  ),
+          body: state.tracking == null
+              ? Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
+                      AppLottie(
+                        height: context.hp(30),
+                        asset: AppLottieAssets.notFound,
+                      ),
+
                       Text(
-                        'Order Tracking',
+                        "No Order Details Found",
                         style: TextStyle(
-                          fontSize: context.sp(19),
-                          fontWeight: FontWeight.w800,
-                          color: context.appTheme.textPrimary,
+                          fontSize: context.sp(16),
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              : SingleChildScrollView(
+                  padding: EdgeInsets.all(context.wp(4)),
+
+                  child: Column(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(context.radius(22)),
+
+                        child: Image.asset(
+                          'assets/images/map.png',
+
+                          height: context.hp(22),
+
+                          width: double.infinity,
+
+                          fit: BoxFit.cover,
                         ),
                       ),
 
-                      SizedBox(height: context.hp(2.5)),
-
-                      ...tracking.trackingTimeline.asMap().entries.map((entry) {
-                        final index = entry.key;
-                        final step = entry.value;
-
-                        final isLast =
-                            index == tracking.trackingTimeline.length - 1;
-
-                        return Row(
+                      SizedBox(height: context.hp(2)),
+                      Container(
+                        padding: EdgeInsets.all(context.wp(5)),
+                        decoration: BoxDecoration(
+                          color: context.appTheme.white,
+                          borderRadius: BorderRadius.circular(
+                            context.radius(30),
+                          ),
+                          border: Border.all(
+                            color: context.appTheme.border,
+                            width: 0.6,
+                          ),
+                        ),
+                        child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Column(
-                              children: [
-                                AnimatedContainer(
-                                  duration: const Duration(milliseconds: 250),
-                                  width: context.wp(8),
-                                  height: context.wp(8),
-                                  decoration: BoxDecoration(
-                                    color: step.isCompleted
-                                        ? context.appTheme.primary
-                                        : context.appTheme.background,
-                                    shape: BoxShape.circle,
-                                    border: Border.all(
-                                      color: step.isCompleted
-                                          ? context.appTheme.primary
-                                          : context.appTheme.border,
-                                      width: 1,
-                                    ),
-                                  ),
-                                  child: Icon(
-                                    step.stage == 'OUT_FOR_DELIVERY' &&
-                                            step.isCompleted
-                                        ? Icons.local_shipping_rounded
-                                        : step.isCompleted
-                                        ? Icons.check_rounded
-                                        : Icons.circle_outlined,
-                                    color: step.isCompleted
-                                        ? context.appTheme.white
-                                        : context.appTheme.textSecondary,
-                                    size: context.sp(18),
-                                  ),
-                                ),
-
-                                if (!isLast)
-                                  Container(
-                                    width: context.wp(1),
-                                    height: context.hp(5),
-                                    color: step.isCompleted
-                                        ? context.appTheme.primary
-                                        : context.appTheme.border,
-                                  ),
-                              ],
-                            ),
-
-                            SizedBox(width: context.wp(3)),
-
-                            Expanded(
-                              child: Padding(
-                                padding: EdgeInsets.only(
-                                  top: context.hp(0.2),
-                                  bottom: context.hp(2),
-                                ),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      step.title,
-                                      style: TextStyle(
-                                        fontSize: context.sp(16),
-                                        fontWeight: FontWeight.bold,
-                                        color: step.isCompleted
-                                            ? context.appTheme.primary
-                                            : context.appTheme.textPrimary,
-                                      ),
-                                    ),
-
-                                    SizedBox(height: context.hp(0.4)),
-
-                                    Text(
-                                      step.description,
-                                      style: TextStyle(
-                                        fontSize: context.sp(12),
-                                        fontWeight: FontWeight.w600,
-                                        color: context.appTheme.textSecondary,
-                                      ),
-                                    ),
-                                  ],
-                                ),
+                            Text(
+                              'Order Tracking',
+                              style: TextStyle(
+                                fontSize: context.sp(19),
+                                fontWeight: FontWeight.w800,
+                                color: context.appTheme.textPrimary,
                               ),
                             ),
+
+                            SizedBox(height: context.hp(2.5)),
+
+                            ...tracking!.trackingTimeline.asMap().entries.map((
+                              entry,
+                            ) {
+                              final index = entry.key;
+                              final step = entry.value;
+
+                              final isLast =
+                                  index == tracking.trackingTimeline.length - 1;
+
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Column(
+                                    children: [
+                                      AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 250,
+                                        ),
+                                        width: context.wp(8),
+                                        height: context.wp(8),
+                                        decoration: BoxDecoration(
+                                          color: step.isCompleted
+                                              ? context.appTheme.primary
+                                              : context.appTheme.background,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: step.isCompleted
+                                                ? context.appTheme.primary
+                                                : context.appTheme.border,
+                                            width: 1,
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          step.stage == 'OUT_FOR_DELIVERY' &&
+                                                  step.isCompleted
+                                              ? Icons.local_shipping_rounded
+                                              : step.isCompleted
+                                              ? Icons.check_rounded
+                                              : Icons.circle_outlined,
+                                          color: step.isCompleted
+                                              ? context.appTheme.white
+                                              : context.appTheme.textSecondary,
+                                          size: context.sp(18),
+                                        ),
+                                      ),
+
+                                      if (!isLast)
+                                        Container(
+                                          width: context.wp(1),
+                                          height: context.hp(5),
+                                          color: step.isCompleted
+                                              ? context.appTheme.primary
+                                              : context.appTheme.border,
+                                        ),
+                                    ],
+                                  ),
+
+                                  SizedBox(width: context.wp(3)),
+
+                                  Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        top: context.hp(0.2),
+                                        bottom: context.hp(2),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            step.title,
+                                            style: TextStyle(
+                                              fontSize: context.sp(16),
+                                              fontWeight: FontWeight.bold,
+                                              color: step.isCompleted
+                                                  ? context.appTheme.primary
+                                                  : context
+                                                        .appTheme
+                                                        .textPrimary,
+                                            ),
+                                          ),
+
+                                          SizedBox(height: context.hp(0.4)),
+
+                                          Text(
+                                            step.description,
+                                            style: TextStyle(
+                                              fontSize: context.sp(12),
+                                              fontWeight: FontWeight.w600,
+                                              color: context
+                                                  .appTheme
+                                                  .textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              );
+                            }),
                           ],
-                        );
-                      }),
+                        ),
+                      ),
+
+                      SizedBox(height: context.hp(2)),
                     ],
                   ),
                 ),
-
-                SizedBox(height: context.hp(2)),
-              ],
-            ),
-          ),
         );
       },
     );

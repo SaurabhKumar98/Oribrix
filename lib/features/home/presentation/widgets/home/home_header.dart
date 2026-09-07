@@ -79,7 +79,6 @@ class _HomeHeaderState extends State<_HomeHeader> {
   void _toggleAddressOverlay() {
     if (!mounted) return;
 
-    // Don't open dropdown while address update API is running.
     final HomeState homeState = context.read<HomeBloc>().state;
 
     if (homeState.isUpdatingAddress) {
@@ -235,6 +234,26 @@ class _HomeHeaderState extends State<_HomeHeader> {
     return 'Select address';
   }
 
+  Future<void> _handleAddressTap() async {
+    if (!mounted || context.read<HomeBloc>().state.isUpdatingAddress) {
+      return;
+    }
+
+    if (widget.addresses.isEmpty) {
+      final result = await context.push<bool>(AppRoutes.addAddress);
+
+      if (!mounted) return;
+
+      if (result == true) {
+        context.read<HomeBloc>().add(const HomeInitialLoaded());
+      }
+
+      return;
+    }
+
+    _toggleAddressOverlay();
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
@@ -265,11 +284,8 @@ class _HomeHeaderState extends State<_HomeHeader> {
 
               Row(
                 children: [
-                  // LOCATION ICON
                   InkWell(
-                    onTap: widget.addresses.isEmpty || isUpdatingAddress
-                        ? null
-                        : _toggleAddressOverlay,
+                    onTap: isUpdatingAddress ? null : _handleAddressTap,
                     borderRadius: BorderRadius.circular(context.wp(8)),
                     child: Container(
                       width: context.wp(13),
@@ -303,12 +319,9 @@ class _HomeHeaderState extends State<_HomeHeader> {
 
                   SizedBox(width: context.wp(3)),
 
-                  // ADDRESS
                   Expanded(
                     child: InkWell(
-                      onTap: widget.addresses.isEmpty || isUpdatingAddress
-                          ? null
-                          : _toggleAddressOverlay,
+                      onTap: isUpdatingAddress ? null : _handleAddressTap,
                       borderRadius: BorderRadius.circular(context.wp(2)),
                       child: Padding(
                         padding: EdgeInsets.symmetric(
@@ -326,7 +339,7 @@ class _HomeHeaderState extends State<_HomeHeader> {
                               ),
                             ),
 
-                            SizedBox(height: context.hp(0.5)),
+                            SizedBox(height: context.hp(0.25)),
 
                             Row(
                               children: [
@@ -336,8 +349,8 @@ class _HomeHeaderState extends State<_HomeHeader> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: context.sp(15),
-                                      fontWeight: FontWeight.w800,
+                                      fontSize: context.sp(14),
+                                      fontWeight: FontWeight.bold,
                                       height: 1.15,
                                       letterSpacing: -0.2,
                                       color: context.appTheme.black.withValues(
@@ -347,7 +360,7 @@ class _HomeHeaderState extends State<_HomeHeader> {
                                   ),
                                 ),
 
-                                SizedBox(width: context.wp(2)),
+                                SizedBox(width: context.wp(1)),
 
                                 if (!isUpdatingAddress)
                                   AnimatedRotation(
@@ -355,14 +368,14 @@ class _HomeHeaderState extends State<_HomeHeader> {
                                     duration: const Duration(milliseconds: 200),
                                     child: Icon(
                                       Icons.keyboard_arrow_down_rounded,
-                                      size: context.sp(20),
+                                      size: context.sp(19),
                                       color: context.appTheme.textSecondary,
                                     ),
                                   ),
                               ],
                             ),
 
-                            SizedBox(height: context.hp(0.4)),
+                            SizedBox(height: context.hp(0.2)),
                           ],
                         ),
                       ),
