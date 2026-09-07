@@ -252,7 +252,7 @@ class _HomeViewState extends State<_HomeView> {
                         if ((state.bestSellers ?? []).isNotEmpty) ...[
                           BestSellersSection(),
 
-                          SizedBox(height: context.hp(2)),
+                          SizedBox(height: context.hp(1)),
                         ],
 
                         Padding(

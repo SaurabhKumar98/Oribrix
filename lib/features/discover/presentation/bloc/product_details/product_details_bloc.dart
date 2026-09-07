@@ -20,6 +20,10 @@ class ProductDetailsBloc
 
     on<ProductReviewsLoaded>(_onProductReviewsLoaded);
     on<ProductReviewsLoadMore>(_onProductReviewsLoadMore);
+
+    on<BrandWiseProductsInitialLoaded>(_onBrandWiseProductsLoaded);
+    on<BrandWiseProductsLoadMore>(_onBrandWiseProductsLoadMore);
+    on<ProductBrandWiseSearchChanged>(_onBrandWiseSearchChanged);
   }
 
   Future<void> _onLoaded(
@@ -201,6 +205,155 @@ class ProductDetailsBloc
     } catch (e) {
       emit(
         state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onBrandWiseProductsLoaded(
+    BrandWiseProductsInitialLoaded event,
+    Emitter<ProductDetailsState> emit,
+  ) async {
+    final search = state.searchQuery.trim();
+
+    emit(
+      state.copyWith(
+        brandWiseProductsLoading: true,
+        clearBrandWiseProducts: true,
+        brandWiseProductsPage: 1,
+        hasbrandWiseProductsMore: true,
+        isBrandWiseProductsPaginationLoading: false,
+        errorMessage: null,
+      ),
+    );
+
+    try {
+      final response = await repository.getProductsByBrand(
+        brandId: event.brandId,
+        page: 1,
+        search: search.isEmpty ? null : search,
+      );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
+      emit(
+        state.copyWith(
+          brandWiseProductsLoading: false,
+          brandWiseProductData: data.products,
+          brandWiseProductsPage: pagination.page,
+          hasbrandWiseProductsMore: pagination.page < pagination.totalPages,
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          brandWiseProductsLoading: false,
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onBrandWiseProductsLoadMore(
+    BrandWiseProductsLoadMore event,
+    Emitter<ProductDetailsState> emit,
+  ) async {
+    if (state.isBrandWiseProductsPaginationLoading) {
+      return;
+    }
+
+    if (!state.hasbrandWiseProductsMore) {
+      return;
+    }
+
+    final nextPage = state.brandWiseProductsPage + 1;
+
+    final search = state.searchQuery.trim();
+
+    emit(state.copyWith(isBrandWiseProductsPaginationLoading: true));
+
+    try {
+      final response = await repository.getProductsByBrand(
+        brandId: event.brandId,
+        page: nextPage,
+        search: search.isEmpty ? null : search,
+      );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
+      emit(
+        state.copyWith(
+          brandWiseProductData: [
+            ...state.brandWiseProductsData,
+            ...data.products,
+          ],
+          brandWiseProductsPage: pagination.page,
+          hasbrandWiseProductsMore: pagination.page < pagination.totalPages,
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onBrandWiseSearchChanged(
+    ProductBrandWiseSearchChanged event,
+    Emitter<ProductDetailsState> emit,
+  ) async {
+    final search = event.query.trim();
+
+    emit(
+      state.copyWith(
+        searchQuery: search,
+        brandWiseProductsLoading: true,
+        clearBrandWiseProducts: true,
+        brandWiseProductsPage: 1,
+        hasbrandWiseProductsMore: true,
+        isBrandWiseProductsPaginationLoading: false,
+        errorMessage: null,
+      ),
+    );
+
+    try {
+      final response = await repository.getProductsByBrand(
+        brandId: event.brandId,
+        page: 1,
+        search: search.isEmpty ? null : search,
+      );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
+      emit(
+        state.copyWith(
+          searchQuery: search,
+          brandWiseProductsLoading: false,
+          brandWiseProductData: data.products,
+          brandWiseProductsPage: pagination.page,
+          hasbrandWiseProductsMore: pagination.page < pagination.totalPages,
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          searchQuery: search,
+          brandWiseProductsLoading: false,
+          isBrandWiseProductsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
   }

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
@@ -38,38 +40,51 @@ class ProductInfoSection extends StatelessWidget {
               decoration: BoxDecoration(),
               child: Row(
                 children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(3),
-                      vertical: context.hp(0.8),
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.appTheme.primary.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(context.radius(13)),
-                      border: Border.all(
-                        color: context.appTheme.primary.withValues(alpha: 0.12),
+                  InkWell(
+                    onTap: () {
+                      // context.push(
+                      //   AppRoutes.brandWiseProducts,
+                      //   extra: {
+                      //     'brandId': product.brandId,
+                      //     'brandName': product.brand,
+                      //   },
+                      // );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(3),
+                        vertical: context.hp(0.8),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          product.brand.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: context.sp(12),
-                            fontWeight: FontWeight.bold,
-                            color: context.appTheme.textPrimary,
+                      decoration: BoxDecoration(
+                        color: context.appTheme.primary.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(context.radius(13)),
+                        border: Border.all(
+                          color: context.appTheme.primary.withValues(
+                            alpha: 0.12,
                           ),
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            product.brand.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: context.sp(12),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.textPrimary,
+                            ),
+                          ),
 
-                        SizedBox(width: context.wp(1.5)),
+                          SizedBox(width: context.wp(1.5)),
 
-                        Icon(
-                          Icons.verified_rounded,
-                          color: context.appTheme.primary,
-                          size: context.sp(17),
-                        ),
-                      ],
+                          Icon(
+                            Icons.verified_rounded,
+                            color: context.appTheme.primary,
+                            size: context.sp(17),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 

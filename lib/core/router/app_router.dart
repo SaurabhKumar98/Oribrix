@@ -17,6 +17,7 @@ import 'package:housizy/features/cart/presentation/screeens/cart_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/dashboard/screens/dashboard_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/discover_products/discover_products_screen.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/brand_wise_products_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/product_details_screen.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/product_reviews_screen.dart';
 import 'package:housizy/features/home/presentation/screens/notifications/notifications_screen.dart';
@@ -376,6 +377,19 @@ class AppRouter {
         name: AppRoutes.termsAndConditionsName,
         builder: (context, state) {
           return const TermsAndConditionsScreen();
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.brandWiseProducts,
+        name: AppRoutes.brandWiseProductsName,
+        builder: (context, state) {
+          final extra = state.extra as Map<String, dynamic>;
+
+          return BrandWiseProductsScreen(
+            brandId: extra['brandId'] as String,
+            brandName: extra['brandName'] as String,
+          );
         },
       ),
     ],

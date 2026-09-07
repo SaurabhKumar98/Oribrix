@@ -10,12 +10,12 @@ Widget discoverFilterChip(
   return Container(
     padding: EdgeInsets.symmetric(
       horizontal: context.wp(4),
-      vertical: context.hp(0.5),
+      vertical: context.hp(0.25),
     ),
     decoration: BoxDecoration(
-      color: selected ? context.appTheme.primary : context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(15)),
-      border: Border.all(color: context.appTheme.border),
+      color: selected ? context.appTheme.primary : context.appTheme.background,
+      borderRadius: BorderRadius.circular(context.radius(10)),
+      // border: Border.all(color: context.appTheme.border),
     ),
     child: Center(
       child: Text(

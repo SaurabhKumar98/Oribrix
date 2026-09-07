@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
-import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 
 void showBulkPricingBottomSheet(
   BuildContext context,

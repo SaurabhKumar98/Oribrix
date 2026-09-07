@@ -237,7 +237,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
     DiscoverProductsState state,
   ) {
     return SizedBox(
-      height: context.hp(4),
+      height: context.hp(3.5),
       child: ListView.separated(
         controller: _subCategoryPagination.controller,
         scrollDirection: Axis.horizontal,
@@ -345,7 +345,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         crossAxisCount: 2,
         crossAxisSpacing: context.wp(3.5),
         mainAxisSpacing: context.hp(1.5),
-        mainAxisExtent: context.hp(36),
+        mainAxisExtent: context.hp(31),
       ),
       itemBuilder: (context, index) {
         return discoverProductCard(context, state.products[index]);

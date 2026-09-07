@@ -48,6 +48,7 @@ class ApiConstants {
   static const String getProducts = '/api/v1/vendor-product/search';
   static const String getProductDetails = '/api/v1/vendor-product/details';
   static const String getProductReviews = '/api/v1/vendor-product/reviews';
+  static const String getProductsByBrand = "/api/v1/brands";
   //Cart
   static const String updateCart = '/api/v1/cart/item';
   static const String getCart = '/api/v1/cart';

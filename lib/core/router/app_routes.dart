@@ -114,4 +114,7 @@ class AppRoutes {
 
   static const termsAndConditions = "/terms-and-conditions";
   static const termsAndConditionsName = "terms-and-conditions";
+
+  static const brandWiseProducts = "/brand-wise-products";
+  static const brandWiseProductsName = "brand-wise-products";
 }

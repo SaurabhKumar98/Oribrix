@@ -75,7 +75,7 @@ class _BestSellersSectionState extends State<BestSellersSection> {
       child: ListView.separated(
         controller: _pagination.controller,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.only(top: context.hp(1)),
+        padding: EdgeInsets.only(top: context.hp(1),bottom: context.hp(1)),
         itemCount: products.length + (state.isPaginationLoading ? 1 : 0),
         separatorBuilder: (_, __) {
           return SizedBox(width: context.wp(3));

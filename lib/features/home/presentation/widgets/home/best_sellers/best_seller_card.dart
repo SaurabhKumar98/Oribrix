@@ -16,82 +16,133 @@ class BestSellerCard extends StatelessWidget {
     final rating = double.tryParse(product.rating.toString()) ?? 0;
 
     return InkWell(
+      borderRadius: BorderRadius.circular(context.radius(18)),
       onTap: () {
         context.push(
           AppRoutes.productDetails,
           extra: {'productId': product.productId},
         );
       },
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: _buildImageCard(context, rating)),
-          SizedBox(height: context.hp(1)),
-          _buildProductName(context),
-
-          SizedBox(height: context.hp(0.25)),
-          _buildPriceRow(context),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImageCard(BuildContext context, double rating) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(20)),
-        boxShadow: [
-          BoxShadow(
-            color: context.appTheme.shadow,
-            offset: Offset(0, 0),
-            blurRadius: 10,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: context.appTheme.white,
+          borderRadius: BorderRadius.circular(context.radius(18)),
+          border: Border.all(
+            color: context.appTheme.textSecondary.withValues(alpha: 0.10),
           ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AppCachedImage(
-            imageUrl: product.thumbnail,
-            width: double.infinity,
-            height: double.infinity,
-            fit: BoxFit.cover,
-          ),
+          boxShadow: [
+            BoxShadow(
+              color: context.appTheme.shadow.withValues(alpha: 0.08),
+              blurRadius: 5,
+              spreadRadius: 0,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              height: context.hp(18),
+              width: double.infinity,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  AppCachedImage(
+                    borderRadius: BorderRadius.circular(context.radius(18)),
+                    imageUrl: product.thumbnail,
+                    width: double.infinity,
+                    height: double.infinity,
+                    fit: BoxFit.cover,
+                  ),
 
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              height: context.hp(8),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    context.appTheme.black.withValues(alpha: 0.55),
-                  ],
-                ),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [
+                            Colors.transparent,
+                            context.appTheme.black.withValues(alpha: 0.40),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    top: context.hp(0.8),
+                    right: context.wp(2),
+                    child: _buildRating(context, rating),
+                  ),
+
+                  Positioned(
+                    bottom: context.hp(0.8),
+                    left: context.wp(2),
+                    child: _buildBrand(context),
+                  ),
+                ],
               ),
             ),
-          ),
 
-          Positioned(
-            top: context.hp(1),
-            right: context.wp(2.5),
-            child: _buildRating(context, rating),
-          ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                context.wp(3),
+                context.hp(1),
+                context.wp(3),
+                context.hp(1),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    product.name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w600,
+                      color: context.appTheme.textPrimary,
+                    ),
+                  ),
 
-          Positioned(
-            bottom: context.hp(1),
-            left: context.wp(2.5),
-            child: _buildBrand(context),
-          ),
-        ],
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        '₹${product.sellingPrice}',
+                        style: TextStyle(
+                          fontSize: context.sp(16),
+                          fontWeight: FontWeight.bold,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+
+                      SizedBox(width: context.wp(1.8)),
+
+                      Flexible(
+                        child: Text(
+                          '₹${product.mrp}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(11.5),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.textSecondary,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: context.appTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -99,8 +150,8 @@ class BestSellerCard extends StatelessWidget {
   Widget _buildBrand(BuildContext context) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: context.wp(2.5),
-        vertical: context.hp(0.6),
+        horizontal: context.wp(2.2),
+        vertical: context.hp(0.45),
       ),
       decoration: BoxDecoration(
         color: context.appTheme.black.withValues(alpha: 0.72),
@@ -110,15 +161,15 @@ class BestSellerCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
-            Icons.verified,
+            Icons.verified_rounded,
             size: context.sp(12),
             color: context.appTheme.white,
           ),
 
-          SizedBox(width: context.wp(1.2)),
+          SizedBox(width: context.wp(1)),
 
           ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: context.wp(25)),
+            constraints: BoxConstraints(maxWidth: context.wp(24)),
             child: Text(
               product.brandName,
               maxLines: 1,
@@ -138,8 +189,8 @@ class BestSellerCard extends StatelessWidget {
   Widget _buildRating(BuildContext context, double rating) {
     return Container(
       padding: EdgeInsets.symmetric(
-        horizontal: context.wp(2),
-        vertical: context.hp(0.5),
+        horizontal: context.wp(1.8),
+        vertical: context.hp(0.4),
       ),
       decoration: BoxDecoration(
         color: context.appTheme.black.withValues(alpha: 0.72),
@@ -154,7 +205,7 @@ class BestSellerCard extends StatelessWidget {
             color: context.appTheme.warning,
           ),
 
-          SizedBox(width: context.wp(0.8)),
+          SizedBox(width: context.wp(0.7)),
 
           Text(
             rating.toStringAsFixed(1),
@@ -166,47 +217,6 @@ class BestSellerCard extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildProductName(BuildContext context) {
-    return Text(
-      product.name,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: TextStyle(
-        fontSize: context.sp(13),
-        fontWeight: FontWeight.bold,
-        color: context.appTheme.textPrimary.withValues(alpha: 0.85),
-      ),
-    );
-  }
-
-  Widget _buildPriceRow(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Text(
-          '₹${product.sellingPrice}',
-          style: TextStyle(
-            fontSize: context.sp(15),
-            fontWeight: FontWeight.w800,
-            color: context.appTheme.primary,
-          ),
-        ),
-
-        SizedBox(width: context.wp(2)),
-
-        Text(
-          '₹${product.mrp}',
-          style: TextStyle(
-            fontSize: context.sp(12),
-            fontWeight: FontWeight.w500,
-            color: context.appTheme.textSecondary,
-            decoration: TextDecoration.lineThrough,
-          ),
-        ),
-      ],
     );
   }
 }
