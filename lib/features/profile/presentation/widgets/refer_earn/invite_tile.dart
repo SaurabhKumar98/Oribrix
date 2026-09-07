@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/features/profile/domain/models/refer_earn/invite_user_model.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/features/profile/domain/models/refer_earn/referral_response_model.dart';
 
-Widget inviteTile(BuildContext context, InviteUserModel invite) {
+Widget inviteTile(BuildContext context, RelatedInvitedPerson invite) {
   return Padding(
     padding: EdgeInsets.symmetric(
       horizontal: context.wp(4),
@@ -13,15 +15,18 @@ Widget inviteTile(BuildContext context, InviteUserModel invite) {
       children: [
         CircleAvatar(
           radius: context.wp(6.5),
-
-          backgroundColor: invite.avatarColor,
-
-          child: Text(
-            invite.initials,
-            style: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w700,
-              color: Colors.white,
+          backgroundColor: context.appTheme.background,
+          child: ClipOval(
+            child: SizedBox(
+              width: context.wp(13),
+              height: context.wp(13),
+              child: AppCachedImage(
+                imageUrl: invite.photo,
+                errorWidget: Icon(
+                  Icons.person,
+                  color: context.appTheme.textSecondary,
+                ),
+              ),
             ),
           ),
         ),
@@ -34,22 +39,11 @@ Widget inviteTile(BuildContext context, InviteUserModel invite) {
 
             children: [
               Text(
-                invite.name,
+                invite.fullName,
                 style: TextStyle(
-                  fontSize: context.sp(17),
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1D1D1D),
-                ),
-              ),
-
-              SizedBox(height: context.hp(0.3)),
-
-              Text(
-                invite.subtitle,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w500,
-                  color: const Color(0xFF7C7C7C),
+                  fontSize: context.sp(15),
+                  fontWeight: FontWeight.w600,
+                  color: context.appTheme.textPrimary,
                 ),
               ),
             ],
@@ -57,11 +51,13 @@ Widget inviteTile(BuildContext context, InviteUserModel invite) {
         ),
 
         Text(
-          invite.reward,
+          invite.amount == 0 ? "---" : "₹ ${invite.amount}",
           style: TextStyle(
-            fontSize: context.sp(20),
-            fontWeight: FontWeight.w800,
-            color: invite.reward == '₹0' ? Colors.grey : Colors.green,
+            fontSize: context.sp(17),
+            fontWeight: FontWeight.w600,
+            color: invite.amount == 0
+                ? context.appTheme.textSecondary
+                : context.appTheme.success,
           ),
         ),
       ],

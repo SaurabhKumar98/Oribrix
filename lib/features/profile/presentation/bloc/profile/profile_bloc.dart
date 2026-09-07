@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
 import 'profile_event.dart';
 import 'profile_state.dart';
@@ -23,6 +24,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     try {
       final businessMenus = await repository.getBusinessMenus();
       final accountMenus = await repository.getAccountMenus();
+      final policiesMenus = await repository.getPolicies();
       final supportMenus = await repository.getSupportMenus();
       final logoutMenu = await repository.getLogOutMenu();
 
@@ -35,6 +37,7 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
           businessMenus: businessMenus,
           accountMenus: accountMenus,
           supportMenus: supportMenus,
+          policiesMenus: policiesMenus,
           logoutMenu: logoutMenu,
         ),
       );
@@ -50,6 +53,32 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     emit(
       state.copyWith(isUpdating: true, updateSuccess: false, clearError: true),
     );
+
+    final nameError = AppValidator.fullName(event.name);
+
+    if (nameError != null) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: false,
+          errorMessage: nameError,
+        ),
+      );
+      return;
+    }
+
+    final emailError = AppValidator.email(event.email);
+
+    if (emailError != null) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: false,
+          errorMessage: emailError,
+        ),
+      );
+      return;
+    }
 
     try {
       final profile = await repository.updateProfileDetails(

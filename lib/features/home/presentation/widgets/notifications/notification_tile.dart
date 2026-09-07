@@ -1,114 +1,206 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/features/home/domain/models/notifications/notification_model.dart';
+import 'package:housizy/core/utils/date_formatter.dart';
+import 'package:housizy/features/home/domain/models/notifications/notifications_response_model.dart';
 
-Widget notificationTile(BuildContext context, NotificationModel item) {
+Widget notificationTile(BuildContext context, NotificationItem item) {
   return Container(
     margin: EdgeInsets.only(bottom: context.hp(1.5)),
-
     padding: EdgeInsets.all(context.wp(4)),
-
     decoration: BoxDecoration(
       color: context.appTheme.white,
-
       borderRadius: BorderRadius.circular(context.radius(24)),
-
-      border: Border.all(
-        color: item.isUnread
-            ? const Color(0xFF8DD8FF)
-            : const Color(0xFFE8E8E8),
-      ),
-
       boxShadow: [
-        item.isUnread
-            ? BoxShadow()
-            : BoxShadow(
-                offset: Offset(0, 4),
-                color: context.appTheme.primary.withValues(alpha: 0.3),
-                blurRadius: 10,
-              ),
+        BoxShadow(
+          color: context.appTheme.black.withValues(alpha: 0.06),
+          blurRadius: 18,
+          offset: const Offset(0, 6),
+        ),
       ],
     ),
-
-    child: Row(
+    child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: context.wp(14),
-          height: context.wp(14),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _notificationIcon(context, item.notificationType),
 
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: item.iconColor,
-          ),
+            SizedBox(width: context.wp(3)),
 
-          child: Icon(item.icon, color: context.appTheme.white, size: context.sp(24)),
-        ),
-
-        SizedBox(width: context.wp(3.5)),
-
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Expanded(
-                    child: Text(
-                      item.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.sp(16),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.textPrimary,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          item.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(16),
+                            fontWeight: FontWeight.w700,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
                       ),
+
+                      SizedBox(width: context.wp(2)),
+
+                      Text(
+                        DateFormatter.formatTimeAgo(item.createdAt),
+                        style: TextStyle(
+                          fontSize: context.sp(11),
+                          fontWeight: FontWeight.w600,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  SizedBox(height: context.hp(0.5)),
+
+                  Text(
+                    item.body,
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w500,
+                      height: 1.45,
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
                 ],
               ),
-
-              SizedBox(height: context.hp(0.4)),
-
-              Text(
-                item.subtitle,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.textSecondary
-                ),
-              ),
-            ],
-          ),
-        ),
-
-        SizedBox(width: context.wp(2)),
-
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.end,
-          children: [
-            if (item.isUnread)
-              Container(
-                width: 8,
-                height: 8,
-                decoration:  BoxDecoration(
-                  color: context.appTheme.primary,
-                  shape: BoxShape.circle,
-                ),
-              ),
-            SizedBox(height: context.hp(1)),
-            Text(
-              item.time,
-              style: TextStyle(
-                fontSize: context.sp(11.5),
-                fontWeight: FontWeight.w600,
-                color: context.appTheme.textSecondary
-              ),
             ),
           ],
         ),
+
+        if (item.orderId.isNotEmpty) ...[
+          SizedBox(height: context.hp(1)),
+
+          Align(
+            alignment: Alignment.centerRight,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(context.radius(24)),
+              onTap: () {
+                _handleNotificationNavigation(context, item);
+              },
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(3),
+                  vertical: context.hp(0.75),
+                ),
+                decoration: BoxDecoration(
+                  color: context.appTheme.primary,
+                  borderRadius: BorderRadius.circular(context.radius(24)),
+                ),
+                child: Text(
+                  'View Details',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.white,
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ],
     ),
+  );
+}
+
+void _handleNotificationNavigation(
+  BuildContext context,
+  NotificationItem item,
+) {
+  switch (item.notificationType) {
+    case 'ORDER_PLACED':
+    case 'ORDER_ACCEPTED':
+    case 'ORDER_PACKED':
+    case 'ORDER_SHIPPED':
+    case 'OUT_FOR_DELIVERY':
+      context.push(AppRoutes.orderTracking, extra: item.orderId);
+      break;
+
+    case 'ORDER_DELIVERED':
+      context.push(AppRoutes.deliveredOrder, extra: item.orderId);
+      break;
+
+    case 'ORDER_CANCELLED':
+      context.push(AppRoutes.orderDetails, extra: item.orderId);
+      break;
+
+    default:
+      break;
+  }
+}
+
+Widget _notificationIcon(BuildContext context, String notificationType) {
+  IconData icon;
+  Color backgroundColor;
+  Color iconColor;
+
+  switch (notificationType) {
+    case 'ORDER_PLACED':
+      icon = Icons.shopping_bag_outlined;
+      backgroundColor = context.appTheme.primary.withValues(alpha: 0.10);
+      iconColor = context.appTheme.primary;
+      break;
+
+    case 'ORDER_ACCEPTED':
+      icon = Icons.check_circle_outline_rounded;
+      backgroundColor = Colors.green.withValues(alpha: 0.10);
+      iconColor = Colors.green;
+      break;
+
+    case 'ORDER_PACKED':
+      icon = Icons.inventory_2_outlined;
+      backgroundColor = Colors.orange.withValues(alpha: 0.10);
+      iconColor = Colors.orange;
+      break;
+
+    case 'ORDER_SHIPPED':
+      icon = Icons.local_shipping_outlined;
+      backgroundColor = Colors.blue.withValues(alpha: 0.10);
+      iconColor = Colors.blue;
+      break;
+
+    case 'OUT_FOR_DELIVERY':
+      icon = Icons.delivery_dining_outlined;
+      backgroundColor = Colors.deepPurple.withValues(alpha: 0.10);
+      iconColor = Colors.deepPurple;
+      break;
+
+    case 'ORDER_DELIVERED':
+      icon = Icons.task_alt_rounded;
+      backgroundColor = Colors.green.withValues(alpha: 0.10);
+      iconColor = Colors.green;
+      break;
+
+    case 'ORDER_CANCELLED':
+      icon = Icons.cancel_outlined;
+      backgroundColor = context.appTheme.error.withValues(alpha: 0.10);
+      iconColor = context.appTheme.error;
+      break;
+
+    default:
+      icon = Icons.notifications_none_rounded;
+      backgroundColor = context.appTheme.primary.withValues(alpha: 0.10);
+      iconColor = context.appTheme.primary;
+  }
+
+  return Container(
+    width: context.wp(12),
+    height: context.wp(12),
+    decoration: BoxDecoration(color: backgroundColor, shape: BoxShape.circle),
+    child: Icon(icon, size: context.sp(23), color: iconColor),
   );
 }

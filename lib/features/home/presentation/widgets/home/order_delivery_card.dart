@@ -3,18 +3,19 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
-Widget orderDeliveryCard(BuildContext context) {
+Widget orderDeliveryCard(BuildContext context, LatestOrder? order) {
   return InkWell(
     onTap: () {
-      context.push(AppRoutes.orderTracking, extra: "HZ-88421");
+      context.push(AppRoutes.orderDetails, extra: order?.id ?? "HZ-88421");
     },
     child: Container(
       width: double.infinity,
 
       padding: EdgeInsets.symmetric(
         horizontal: context.wp(4),
-        vertical: context.hp(1.9),
+        vertical: context.hp(2),
       ),
 
       decoration: BoxDecoration(
@@ -26,9 +27,9 @@ Widget orderDeliveryCard(BuildContext context) {
 
         boxShadow: [
           BoxShadow(
-            color: context.appTheme.primary.withValues(alpha: 0.2),
-            blurRadius: 18,
-            offset: const Offset(0, 4),
+            color: context.appTheme.primary.withValues(alpha: 0.1),
+            blurRadius: 4,
+            offset: const Offset(0, 2),
           ),
         ],
       ),
@@ -36,12 +37,12 @@ Widget orderDeliveryCard(BuildContext context) {
       child: Row(
         children: [
           Container(
-            width: context.wp(14),
-            height: context.wp(14),
+            width: context.wp(12),
+            height: context.wp(12),
 
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: context.appTheme.white,
+              color: context.appTheme.primary,
 
               boxShadow: [
                 BoxShadow(
@@ -54,12 +55,12 @@ Widget orderDeliveryCard(BuildContext context) {
 
             child: Icon(
               Icons.local_shipping_outlined,
-              color: context.appTheme.primary,
+              color: context.appTheme.white,
               size: context.sp(24),
             ),
           ),
 
-          SizedBox(width: context.wp(3.8)),
+          SizedBox(width: context.wp(3)),
 
           Expanded(
             child: Column(
@@ -67,15 +68,15 @@ Widget orderDeliveryCard(BuildContext context) {
 
               children: [
                 Text(
-                  "Order HZ-88421",
+                  order?.orderId ?? "Order HZ-88421",
 
                   maxLines: 1,
 
                   overflow: TextOverflow.ellipsis,
 
                   style: TextStyle(
-                    fontSize: context.sp(17),
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.bold,
                     color: context.appTheme.textPrimary,
                     height: 1,
                   ),
@@ -85,12 +86,12 @@ Widget orderDeliveryCard(BuildContext context) {
 
                 Container(
                   padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(3.2),
-                    vertical: context.hp(0.55),
+                    horizontal: context.wp(3),
+                    vertical: context.hp(0.5),
                   ),
 
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(context.radius(50)),
+                    borderRadius: BorderRadius.circular(context.radius(10)),
 
                     gradient: LinearGradient(
                       colors: [
@@ -102,54 +103,56 @@ Widget orderDeliveryCard(BuildContext context) {
                   ),
 
                   child: Text(
-                    "Out for delivery",
+                    order?.status ?? "Out for delivery",
 
                     style: TextStyle(
-                      fontSize: context.sp(12.5),
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.bold,
                       color: Colors.orange,
                     ),
                   ),
                 ),
 
-                SizedBox(height: context.hp(0.8)),
-                Row(
-                  children: [
-                    Container(
-                      width: 6,
-                      height: 6,
+                if ((order?.driverName ?? '').trim().isNotEmpty) ...[
+                  SizedBox(height: context.hp(0.8)),
+                  Row(
+                    children: [
+                      Container(
+                        width: 6,
+                        height: 6,
 
-                      decoration: BoxDecoration(
-                        color: const Color(0xFF32C759),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-
-                    SizedBox(width: context.wp(1.5)),
-
-                    Expanded(
-                      child: Text(
-                        "Ravi K. driving",
-
-                        maxLines: 1,
-
-                        overflow: TextOverflow.ellipsis,
-
-                        style: TextStyle(
-                          fontSize: context.sp(13.2),
-                          fontWeight: FontWeight.w500,
-                          color: context.appTheme.textSecondary
+                        decoration: BoxDecoration(
+                          color: context.appTheme.success,
+                          shape: BoxShape.circle,
                         ),
                       ),
-                    ),
-                  ],
-                ),
+
+                      SizedBox(width: context.wp(2)),
+
+                      Expanded(
+                        child: Text(
+                          order?.driverName ?? "Not Found",
+
+                          maxLines: 1,
+
+                          overflow: TextOverflow.ellipsis,
+
+                          style: TextStyle(
+                            fontSize: context.sp(12),
+                            fontWeight: FontWeight.bold,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ],
             ),
           ),
           Container(
-            width: context.wp(10),
-            height: context.wp(10),
+            width: context.wp(8),
+            height: context.wp(8),
 
             decoration: BoxDecoration(
               color: context.appTheme.white,
@@ -167,7 +170,7 @@ Widget orderDeliveryCard(BuildContext context) {
             child: Icon(
               Icons.arrow_forward_ios_rounded,
               color: context.appTheme.primary,
-              size: context.sp(17),
+              size: context.sp(15),
             ),
           ),
         ],

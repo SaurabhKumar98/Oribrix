@@ -1,10 +1,13 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
+import 'package:housizy/features/profile/domain/repository/logout/logout_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_state.dart';
 
 class LogoutBloc extends Bloc<LogoutEvent, LogoutState> {
-  LogoutBloc() : super(const LogoutState()) {
+  final LogoutRepository repository;
+
+  LogoutBloc(this.repository) : super(const LogoutState()) {
     on<LogoutPressed>(_onLogoutPressed);
   }
 
@@ -12,12 +15,24 @@ class LogoutBloc extends Bloc<LogoutEvent, LogoutState> {
     LogoutPressed event,
     Emitter<LogoutState> emit,
   ) async {
-    emit(state.copyWith(loading: true));
+    emit(state.copyWith(loading: true, error: null, success: null));
 
-    AppPreferences.clearSession();
+    try {
+      final refreshToken = await AppPreferences.getRefreshToken();
 
-    await Future.delayed(const Duration(milliseconds: 500));
+      final response = await repository.logout(
+        refreshToken: refreshToken ?? '',
+      );
 
-    emit(state.copyWith(loading: false, success: true));
+      if (response.success) {
+        await AppPreferences.clearSession();
+
+        emit(state.copyWith(loading: false, success: response.message));
+      } else {
+        emit(state.copyWith(loading: false, error: response.message));
+      }
+    } catch (e) {
+      emit(state.copyWith(loading: false, error: e.toString()));
+    }
   }
 }

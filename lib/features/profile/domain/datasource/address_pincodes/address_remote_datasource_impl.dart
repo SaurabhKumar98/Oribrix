@@ -3,7 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
-import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_model.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 
 class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
@@ -13,15 +13,13 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
   AddressRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<List<AddressModel>> getAddresses() async {
+  Future<AddressResponseModel> getAddresses({required int page}) async {
     try {
-      return await apiClient.get<List<AddressModel>>(
+      return apiClient.get<AddressResponseModel>(
         url: ApiConstants.allAddresses,
-        parser: (json) {
-          final List data = json['data'] as List;
+        queryParameters: {"page": page, "limit": 10},
 
-          return data.map((e) => AddressModel.fromJson(e)).toList();
-        },
+        parser: (json) => AddressResponseModel.fromJson(json),
       );
     } catch (e) {
       handleError(e);
@@ -33,7 +31,7 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
     try {
       final response = await apiClient.getMap(url: ApiConstants.sitesNames);
 
-      final List list = response['data'] ?? [];
+      final List list = response['data'] as List? ?? [];
 
       return list
           .map((e) => SiteNameModel.fromJson(e as Map<String, dynamic>))
@@ -59,7 +57,23 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
     await apiClient.patch(
       url: "${ApiConstants.updateAddress}/$addressId",
       data: model.toJson(),
-      parser: AddAddressModel.fromJson,
+      parser: (json) => json,
+    );
+  }
+
+  @override
+  Future<void> setDefaultAddress({required String addressId}) async {
+    await apiClient.patchVoid(
+      url: "${ApiConstants.updateAddress}/$addressId",
+      data: {"isSelect": true},
+    );
+  }
+
+  @override
+  Future<void> deleteAddress({required String addressId}) async {
+    await apiClient.delete(
+      url: "${ApiConstants.deleteAddress}/$addressId",
+      parser: (json) => json,
     );
   }
 }

@@ -1,126 +1,158 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/features/orders/domain/models/reorder_history/reorder_order_model.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
+import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_bloc.dart';
+import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_event.dart';
 import 'package:housizy/features/orders/presentation/widgets/reorder_history/order_action_button.dart';
 
-Widget reorderOrderCard(BuildContext context, ReorderOrderModel order) {
+Widget reorderOrderCard(
+  BuildContext context,
+  OrderModel order,
+  bool isLoading,
+) {
+  final itemNames = order.items
+      .map((item) => item.productName)
+      .where((name) => name.trim().isNotEmpty)
+      .toList();
+
   return Container(
     width: double.infinity,
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: Colors.white,
-      borderRadius: BorderRadius.circular(context.radius(28)),
+      color: context.appTheme.white,
+      borderRadius: BorderRadius.circular(context.radius(24)),
       boxShadow: [
         BoxShadow(
-          offset: Offset(0, 4),
+          offset: const Offset(0, 4),
           blurRadius: 10,
-          color: AppColors.primary.withValues(alpha: 0.3),
+          color: context.appTheme.primary.withValues(alpha: 0.15),
         ),
       ],
     ),
     child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        Text(
+          order.orderId,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: context.sp(16),
+            fontWeight: FontWeight.bold,
+            color: context.appTheme.textPrimary,
+          ),
+        ),
+
+        SizedBox(height: context.hp(0.6)),
+
         Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Text(
-                        order.orderId,
-                        style: TextStyle(
-                          fontSize: context.sp(18),
-                          fontWeight: FontWeight.w800,
-                          color: const Color(0xFF1D1D1D),
-                        ),
-                      ),
-                      SizedBox(width: context.wp(2)),
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(2.5),
-                          vertical: context.hp(0.3),
-                        ),
-                        decoration: BoxDecoration(
-                          color: order.isActive
-                              ? AppColors.primary.withValues(alpha: 0.12)
-                              : Colors.green.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(
-                            context.radius(40),
-                          ),
-                        ),
-                        child: Text(
-                          order.status,
-                          style: TextStyle(
-                            fontSize: context.sp(11),
-                            fontWeight: FontWeight.w700,
-                            color: order.isActive
-                                ? AppColors.primary
-                                : Colors.green,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: context.hp(0.5)),
-                  Text(
-                    order.date,
-                    style: TextStyle(
-                      fontSize: context.sp(12),
-                      fontWeight: FontWeight.w500,
-                      color: const Color(0xFF7A7A7A),
-                    ),
-                  ),
-                  SizedBox(height: context.hp(0.7)),
-                  Text(
-                    order.items,
-                    style: TextStyle(
-                      fontSize: context.sp(13),
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF4E4E4E),
-                    ),
-                  ),
-                ],
+            Container(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(2.5),
+                vertical: context.hp(0.35),
+              ),
+              decoration: BoxDecoration(
+                color: context.appTheme.success.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(context.radius(40)),
+              ),
+              child: Text(
+                order.displayStatus,
+                style: TextStyle(
+                  fontSize: context.sp(10.5),
+                  fontWeight: FontWeight.bold,
+                  color: context.appTheme.success,
+                ),
               ),
             ),
             Text(
-              order.amount,
+              '₹${order.payableAmount}',
               style: TextStyle(
-                fontSize: context.sp(19),
-                fontWeight: FontWeight.w800,
-                color: const Color(0xFF1D1D1D),
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.bold,
+                color: context.appTheme.primary,
               ),
             ),
           ],
         ),
-        SizedBox(height: context.hp(1)),
+
+        SizedBox(height: context.hp(0.7)),
+
+        if (itemNames.isEmpty)
+          Text(
+            'No items available',
+            style: TextStyle(
+              fontSize: context.sp(13),
+              color: context.appTheme.textSecondary,
+            ),
+          )
+        else
+          ...itemNames.map((name) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: context.hp(0.4)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: EdgeInsets.only(top: context.hp(0.7)),
+                    child: Icon(
+                      Icons.circle,
+                      size: context.sp(5),
+                      color: context.appTheme.primary,
+                    ),
+                  ),
+
+                  SizedBox(width: context.wp(2)),
+
+                  Expanded(
+                    child: Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(12),
+                        fontWeight: FontWeight.w600,
+                        color: context.appTheme.textSecondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          }),
+
+        SizedBox(height: context.hp(1.2)),
+
         Row(
           children: [
-            orderActionButton(
-              onTap: () {
-                if (order.isActive) {
-                  context.push(AppRoutes.orderTracking, extra: order.orderId);
-                } else {
-                  context.push(AppRoutes.deliveredOrder, extra: order.orderId);
-                }
-              },
-              context,
-              text: order.isActive ? "Track" : "Details",
-              isPrimary: false,
+            Expanded(
+              child: orderActionButton(
+                context,
+                text: 'Details',
+                isPrimary: false,
+                onTap: () {
+                  context.push(AppRoutes.orderDetails, extra: order.id);
+                },
+              ),
             ),
+
             SizedBox(width: context.wp(3)),
-            orderActionButton(
-              onTap: () {
-                context.push(AppRoutes.dashboard, extra: 2);
-              },
-              context,
-              text: "↻ Reorder",
-              isPrimary: true,
+
+            Expanded(
+              child: orderActionButton(
+                context,
+                text: 'Reorder',
+                isPrimary: true,
+                onTap: () {
+                  context.read<ReorderHistoryBloc>().add(ReOrder(order.id));
+                },
+                isLoading: isLoading,
+              ),
             ),
           ],
         ),

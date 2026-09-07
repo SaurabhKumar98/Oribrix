@@ -1,31 +1,84 @@
 import 'package:equatable/equatable.dart';
+import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
 class HomeState extends Equatable {
-  final List<HomeCategoryModel> categories;
+  final bool isLoading;
+  final bool isBestSellersLoading;
+  final bool isUpdatingAddress;
 
-  const HomeState({this.categories = const []});
+  final HomeResponseModel? homeResponse;
+  final List<BestSellerProduct>? bestSellers;
 
-  HomeState copyWith({List<HomeCategoryModel>? categories}) {
-    return HomeState(categories: categories ?? this.categories);
+  final String? errorMessage;
+  final String? successMessage;
+
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
+
+  const HomeState({
+    this.isLoading = false,
+    this.isBestSellersLoading = false,
+    this.isUpdatingAddress = false,
+    this.homeResponse,
+    this.bestSellers,
+    this.errorMessage,
+    this.successMessage,
+
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
+  });
+
+  HomeData? get data => homeResponse?.data;
+
+  List<HomeCategory> get categories => data?.categories ?? [];
+
+  HomeState copyWith({
+    bool? isLoading,
+    bool? isBestSellersLoading,
+    bool? isUpdatingAddress,
+    HomeResponseModel? homeResponse,
+    List<BestSellerProduct>? bestSellers,
+    String? errorMessage,
+    String? successMessage,
+    bool clearError = false,
+    bool clearSuccess = false,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
+  }) {
+    return HomeState(
+      isLoading: isLoading ?? this.isLoading,
+      isBestSellersLoading: isBestSellersLoading ?? this.isBestSellersLoading,
+      isUpdatingAddress: isUpdatingAddress ?? this.isUpdatingAddress,
+      homeResponse: homeResponse ?? this.homeResponse,
+      bestSellers: bestSellers ?? this.bestSellers,
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+      successMessage: clearSuccess
+          ? null
+          : successMessage ?? this.successMessage,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
+    );
   }
 
   @override
-  List<Object?> get props => [categories];
-}
+  List<Object?> get props => [
+    isLoading,
+    isBestSellersLoading,
+    isUpdatingAddress,
+    bestSellers,
+    homeResponse,
+    errorMessage,
+    successMessage,
 
-class HomeCategoryModel extends Equatable {
-  final String title;
-  final int brands;
-  final String image;
-  final String selectedImage;
-
-  const HomeCategoryModel({
-    required this.title,
-    required this.brands,
-    required this.image,
-    required this.selectedImage,
-  });
-
-  @override
-  List<Object?> get props => [title, brands, image, selectedImage];
+    page,
+    hasMore,
+    isPaginationLoading,
+  ];
 }

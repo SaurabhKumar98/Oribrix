@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/domain/repository/projects_sites/projects_repository.dart';
@@ -25,8 +25,46 @@ class ProjectsAndSitesScreen extends StatelessWidget {
   }
 }
 
-class _ProjectsAndSitesView extends StatelessWidget {
+class _ProjectsAndSitesView extends StatefulWidget {
   const _ProjectsAndSitesView();
+
+  @override
+  State<_ProjectsAndSitesView> createState() => _ProjectsAndSitesViewState();
+}
+
+class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
+  late final ScrollController _scrollController;
+
+  @override
+  void initState() {
+    super.initState();
+
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+
+    final position = _scrollController.position;
+
+    if (position.pixels >= position.maxScrollExtent - 300) {
+      final bloc = context.read<ProjectsBloc>();
+      final state = bloc.state;
+
+      if (!state.isLoading && !state.isPaginationLoading && state.hasMore) {
+        bloc.add(const ProjectsAndSitesLoadMore());
+      }
+    }
+  }
+
+  @override
+  void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +88,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
             SafeArea(
               top: false,
               child: Scaffold(
-                backgroundColor: const Color(0xFFF8F8F8),
+                backgroundColor: context.appTheme.background,
                 appBar: AppAppBar(title: "Projects & Sites"),
 
                 body: state.isLoading
@@ -64,15 +102,35 @@ class _ProjectsAndSitesView extends StatelessWidget {
                           );
                         },
                         child: ListView.separated(
+                          controller: _scrollController,
                           physics: const AlwaysScrollableScrollPhysics(),
                           padding: EdgeInsets.symmetric(
                             horizontal: context.wp(4),
                             vertical: context.hp(2),
                           ),
-                          itemCount: state.projects.length,
+                          itemCount:
+                              state.projects.length +
+                              (state.isPaginationLoading ? 1 : 0),
                           separatorBuilder: (_, __) =>
                               SizedBox(height: context.hp(1.5)),
                           itemBuilder: (_, index) {
+                            if (index == state.projects.length) {
+                              return Padding(
+                                padding: EdgeInsets.symmetric(
+                                  vertical: context.hp(2),
+                                ),
+                                child: Center(
+                                  child: SizedBox(
+                                    height: context.wp(6),
+                                    width: context.wp(6),
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2.5,
+                                      color: context.appTheme.primary,
+                                    ),
+                                  ),
+                                ),
+                              );
+                            }
                             final project = state.projects[index];
 
                             return projectCard(context, project: project);
@@ -83,10 +141,10 @@ class _ProjectsAndSitesView extends StatelessWidget {
                 bottomNavigationBar: SafeArea(
                   child: Padding(
                     padding: EdgeInsets.fromLTRB(
-                      context.wp(4),
+                      context.wp(2),
                       context.hp(1),
-                      context.wp(4),
-                      context.hp(2),
+                      context.wp(2),
+                      context.hp(1),
                     ),
                     child: SizedBox(
                       height: context.hp(7),
@@ -95,18 +153,22 @@ class _ProjectsAndSitesView extends StatelessWidget {
                             ? SizedBox(
                                 width: context.sp(18),
                                 height: context.sp(18),
-                                child: const CircularProgressIndicator(
+                                child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: Colors.white,
+                                  color: context.appTheme.white,
                                 ),
                               )
-                            : const Icon(Icons.add, color: Colors.white),
+                            : Icon(
+                                Icons.add,
+                                color: context.appTheme.white,
+                                size: context.sp(24),
+                              ),
                         label: Text(
                           state.isSubmitting ? "Adding..." : "Add New Site",
                           style: TextStyle(
                             fontSize: context.sp(16),
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: context.appTheme.white,
                           ),
                         ),
                         onPressed: state.isSubmitting
@@ -118,8 +180,8 @@ class _ProjectsAndSitesView extends StatelessWidget {
                                 );
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
+                          backgroundColor: context.appTheme.primary,
+                          foregroundColor: context.appTheme.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
@@ -137,7 +199,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
             if (state.isLoading || state.isSubmitting)
               Positioned.fill(
                 child: ColoredBox(
-                  color: Colors.black26,
+                  color: context.appTheme.black.withValues(alpha: 0.26),
                   child: const Center(child: CircularProgressIndicator()),
                 ),
               ),
@@ -171,7 +233,7 @@ class _ProjectsAndSitesView extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(20),
                 fontWeight: FontWeight.w700,
-                color: Colors.black87,
+                color: context.appTheme.black.withValues(alpha: 0.87),
               ),
             ),
           ),

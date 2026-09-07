@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
 
 class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -30,7 +31,7 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       scrolledUnderElevation: 0,
 
-      backgroundColor: Colors.white,
+      backgroundColor: context.appTheme.white,
 
       centerTitle: true,
 

@@ -1,15 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget reorderBanner(BuildContext context) {
   return Container(
     width: double.infinity,
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: const Color(0xFFEAF7FF),
+      color: context.appTheme.primaryContainer,
       borderRadius: BorderRadius.circular(context.radius(24)),
-      border: Border.all(color: AppColors.primary.withValues(alpha: 0.25)),
+      border: Border.all(
+        color: context.appTheme.primary.withValues(alpha: 0.25),
+      ),
     ),
     child: Row(
       children: [
@@ -17,12 +19,12 @@ Widget reorderBanner(BuildContext context) {
           width: context.wp(12),
           height: context.wp(12),
           decoration: BoxDecoration(
-            color: AppColors.primary.withValues(alpha: 0.12),
+            color: context.appTheme.primary.withValues(alpha: 0.12),
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.refresh_rounded,
-            color: AppColors.primary,
+            color: context.appTheme.primary,
             size: context.sp(22),
           ),
         ),
@@ -36,7 +38,7 @@ Widget reorderBanner(BuildContext context) {
                 style: TextStyle(
                   fontSize: context.sp(17),
                   fontWeight: FontWeight.w700,
-                  color: const Color(0xFF1D1D1D),
+                  color: context.appTheme.textPrimary,
                 ),
               ),
               SizedBox(height: context.hp(0.3)),
@@ -45,7 +47,7 @@ Widget reorderBanner(BuildContext context) {
                 style: TextStyle(
                   fontSize: context.sp(13),
                   fontWeight: FontWeight.w500,
-                  color: const Color(0xFF6E6E6E),
+                  color: context.appTheme.textSecondary,
                 ),
               ),
             ],

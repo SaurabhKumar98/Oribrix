@@ -19,3 +19,16 @@ class OrdersTabChanged extends OrdersEvent {
   @override
   List<Object?> get props => [index];
 }
+
+class OrderDetailsLoaded extends OrdersEvent {
+  final String orderId;
+
+  const OrderDetailsLoaded(this.orderId);
+
+  @override
+  List<Object?> get props => [orderId];
+}
+
+class OrdersLoadMore extends OrdersEvent {
+  const OrdersLoadMore();
+}

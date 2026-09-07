@@ -14,7 +14,6 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<DiscoverResponseModel> getDiscoverData({
     String? name,
     int page = 1,
-    int limit = 10,
   }) async {
     return dio.get(
       url: ApiConstants.discover,
@@ -22,7 +21,7 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
       queryParameters: {
         if (name != null && name.isNotEmpty) 'name': name,
         'page': page,
-        'limit': limit,
+        'limit': 24,
       },
     );
   }

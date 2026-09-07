@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
+import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/orders/domain/repository/track/tracking_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_event.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_state.dart';
+import 'package:housizy/features/orders/presentation/widgets/track/cancel_order_bottomsheet.dart';
 
 class OrderTrackingScreen extends StatefulWidget {
   final String orderId;
@@ -22,7 +27,8 @@ class _OrderTrackingScreenState extends State<OrderTrackingScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) =>
-          TrackingBloc(sl<TrackingRepository>())..add(const TrackingLoaded()),
+          TrackingBloc(sl<TrackingRepository>())
+            ..add(TrackingLoaded(widget.orderId)),
 
       child: _OrderTrackingView(orderId: widget.orderId),
     );
@@ -36,361 +42,333 @@ class _OrderTrackingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<TrackingBloc, TrackingState>(
+    return BlocConsumer<TrackingBloc, TrackingState>(
+      listener: (context, state) {
+        if (state.successMessage != null) {
+          AppToast.success(context, state.successMessage!);
+          context.pop(true);
+          return;
+        }
+
+        if (state.errorMessage != null) {
+          AppToast.error(context, state.errorMessage!);
+        }
+      },
       builder: (context, state) {
-        if (state.loading || state.tracking == null) {
+        if (state.loading || state.isCancelling) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),
           );
         }
 
-        final tracking = state.tracking!;
+        final tracking = state.tracking ?? null;
+
+        final isPacked = tracking?.trackingTimeline.any(
+          (step) => step.stage == 'PACKED' && step.isCompleted,
+        );
+
+        final isCancelled = tracking?.trackingTimeline.any(
+          (step) => step.stage == 'CANCELLED' && step.isCompleted,
+        );
 
         return Scaffold(
-          backgroundColor: const Color(0xFFF7F7F7),
+          backgroundColor: context.appTheme.background,
 
-          appBar: AppAppBar(title: "Order $orderId"),
+          appBar: AppAppBar(title: "${tracking?.orderId}"),
+          bottomNavigationBar: isCancelled ?? false || state.tracking == null
+              ? SizedBox()
+              : Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: context.wp(4),
+                    vertical: context.hp(1),
+                  ),
+                  child: isPacked ?? false
+                      ? Row(
+                          children: [
+                            Expanded(
+                              child: Container(
+                                height: context.hp(6),
+                                decoration: BoxDecoration(
+                                  color: context.appTheme.black,
+                                  borderRadius: BorderRadius.circular(
+                                    context.radius(40),
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.call_outlined,
+                                      color: context.appTheme.white,
+                                    ),
+                                    SizedBox(width: context.wp(2)),
+                                    Text(
+                                      "Call driver",
+                                      style: TextStyle(
+                                        color: context.appTheme.white,
+                                        fontSize: context.sp(15),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
 
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1),
-              ),
+                            SizedBox(width: context.wp(3)),
 
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Container(
-                      height: context.hp(6),
+                            Expanded(
+                              child: Container(
+                                height: context.hp(6),
+                                decoration: BoxDecoration(
+                                  color: context.appTheme.white,
+                                  borderRadius: BorderRadius.circular(
+                                    context.radius(40),
+                                  ),
+                                  border: Border.all(
+                                    color: context.appTheme.border,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    Icon(
+                                      Icons.chat_bubble_outline,
+                                      color: context.appTheme.textPrimary,
+                                    ),
+                                    SizedBox(width: context.wp(2)),
+                                    Text(
+                                      "Get in Touch",
+                                      style: TextStyle(
+                                        fontSize: context.sp(15),
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        )
+                      : InkWell(
+                          onTap: state.isCancelling
+                              ? null
+                              : () {
+                                  final trackingBloc = context
+                                      .read<TrackingBloc>();
 
-                      decoration: BoxDecoration(
-                        color: Colors.black,
-
-                        borderRadius: BorderRadius.circular(context.radius(40)),
-                      ),
-
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-
-                        children: [
-                          const Icon(Icons.call_outlined, color: Colors.white),
-
-                          SizedBox(width: context.wp(2)),
-
-                          Text(
-                            "Call driver",
-
-                            style: TextStyle(
-                              color: Colors.white,
-
-                              fontSize: context.sp(15),
-
-                              fontWeight: FontWeight.w700,
+                                  cancelOrderSheet(
+                                    context,
+                                    orderId: orderId,
+                                    trackingBloc: trackingBloc,
+                                  );
+                                },
+                          child: Container(
+                            height: context.hp(6),
+                            decoration: BoxDecoration(
+                              color: context.appTheme.error,
+                              borderRadius: BorderRadius.circular(
+                                context.radius(15),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.close_rounded,
+                                  color: context.appTheme.white,
+                                  size: context.sp(21),
+                                ),
+                                SizedBox(width: context.wp(2)),
+                                Text(
+                                  "Cancel Order",
+                                  style: TextStyle(
+                                    color: context.appTheme.white,
+                                    fontSize: context.sp(15),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(width: context.wp(3)),
-
-                  Expanded(
-                    child: Container(
-                      height: context.hp(6),
-
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-
-                        borderRadius: BorderRadius.circular(context.radius(40)),
-
-                        border: Border.all(color: const Color(0xFFE1E1E1)),
-                      ),
-
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-
-                        children: [
-                          const Icon(Icons.chat_bubble_outline),
-
-                          SizedBox(width: context.wp(2)),
-
-                          Text(
-                            "Get in Touch",
-
-                            style: TextStyle(
-                              fontSize: context.sp(15),
-
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          body: SingleChildScrollView(
-            padding: EdgeInsets.all(context.wp(4)),
-
-            child: Column(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(context.radius(22)),
-
-                  child: Image.asset(
-                    tracking.mapImage,
-
-                    height: context.hp(22),
-
-                    width: double.infinity,
-
-                    fit: BoxFit.cover,
-                  ),
+                        ),
                 ),
 
-                SizedBox(height: context.hp(2)),
-
-                Container(
-                  width: double.infinity,
-
-                  padding: EdgeInsets.all(context.wp(4)),
-
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF9EB),
-
-                    borderRadius: BorderRadius.circular(context.radius(24)),
-
-                    border: Border.all(color: const Color(0xFFF2D06B)),
-                  ),
-
+          body: state.tracking == null
+              ? Center(
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-
+                    crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Row(
-                        children: [
-                          Container(
-                            height: context.wp(10),
-
-                            width: context.wp(10),
-
-                            decoration: const BoxDecoration(
-                              color: Color(0xFFFFF1D6),
-
-                              shape: BoxShape.circle,
-                            ),
-
-                            child: const Icon(
-                              Icons.warning_amber_rounded,
-
-                              color: Color(0xFFD87A00),
-                            ),
-                          ),
-
-                          SizedBox(width: context.wp(2)),
-
-                          Expanded(
-                            child: Text(
-                              tracking.warningTitle,
-
-                              style: TextStyle(
-                                fontSize: context.sp(15),
-
-                                fontWeight: FontWeight.w800,
-
-                                color: const Color(0xFF9E5200),
-                              ),
-                            ),
-                          ),
-                        ],
+                      AppLottie(
+                        height: context.hp(30),
+                        asset: AppLottieAssets.notFound,
                       ),
-
-                      SizedBox(height: context.hp(0.5)),
 
                       Text(
-                        tracking.warningSubtitle,
-
+                        "No Order Details Found",
                         style: TextStyle(
-                          fontSize: context.sp(12),
+                          fontSize: context.sp(16),
                           fontWeight: FontWeight.w500,
-
-                          color: const Color(0xFFB06C28),
                         ),
-                      ),
-
-                      SizedBox(height: context.hp(0.5)),
-
-                      Wrap(
-                        spacing: context.wp(2),
-
-                        runSpacing: context.hp(1),
-
-                        children: tracking.tags.map((tag) {
-                          return Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(3),
-
-                              vertical: context.hp(0.7),
-                            ),
-
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(
-                                context.radius(30),
-                              ),
-
-                              border: Border.all(
-                                color: const Color(0xFFF0C85C),
-                              ),
-                            ),
-
-                            child: Text(
-                              tag,
-
-                              style: TextStyle(
-                                fontSize: context.sp(11),
-
-                                fontWeight: FontWeight.w700,
-
-                                color: const Color(0xFF9A5C00),
-                              ),
-                            ),
-                          );
-                        }).toList(),
                       ),
                     ],
                   ),
-                ),
-
-                SizedBox(height: context.hp(2)),
-
-                Container(
-                  padding: EdgeInsets.all(context.wp(5)),
-
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-
-                    borderRadius: BorderRadius.circular(context.radius(30)),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
+                )
+              : SingleChildScrollView(
+                  padding: EdgeInsets.all(context.wp(4)),
 
                   child: Column(
-                    children: tracking.steps.map((step) {
-                      final index = tracking.steps.indexOf(step);
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(context.radius(22)),
 
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        child: Image.asset(
+                          'assets/images/map.png',
 
-                        children: [
-                          Column(
-                            children: [
-                              Container(
-                                height: context.wp(8),
+                          height: context.hp(22),
 
-                                width: context.wp(8),
+                          width: double.infinity,
 
-                                decoration: BoxDecoration(
-                                  color: step.completed
-                                      ? Colors.black
-                                      : step.active
-                                      ? AppColors.primary
-                                      : const Color(0xFFEAEAEA),
+                          fit: BoxFit.cover,
+                        ),
+                      ),
 
-                                  shape: BoxShape.circle,
-                                ),
+                      SizedBox(height: context.hp(2)),
+                      Container(
+                        padding: EdgeInsets.all(context.wp(5)),
+                        decoration: BoxDecoration(
+                          color: context.appTheme.white,
+                          borderRadius: BorderRadius.circular(
+                            context.radius(30),
+                          ),
+                          border: Border.all(
+                            color: context.appTheme.border,
+                            width: 0.6,
+                          ),
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Order Tracking',
+                              style: TextStyle(
+                                fontSize: context.sp(19),
+                                fontWeight: FontWeight.w800,
+                                color: context.appTheme.textPrimary,
+                              ),
+                            ),
 
-                                child: step.completed
-                                    ? const Icon(
-                                        Icons.check,
-                                        color: Colors.white,
+                            SizedBox(height: context.hp(2.5)),
 
-                                        size: 18,
-                                      )
-                                    : step.active
-                                    ? const Icon(
-                                        Icons.local_shipping,
-                                        color: Colors.white,
-                                        size: 18,
-                                      )
-                                    : Center(
-                                        child: Text(
-                                          "${step.step}",
+                            ...tracking!.trackingTimeline.asMap().entries.map((
+                              entry,
+                            ) {
+                              final index = entry.key;
+                              final step = entry.value;
 
-                                          style: TextStyle(
-                                            color: step.active
-                                                ? Colors.white
-                                                : Colors.grey,
+                              final isLast =
+                                  index == tracking.trackingTimeline.length - 1;
 
-                                            fontWeight: FontWeight.w700,
+                              return Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Column(
+                                    children: [
+                                      AnimatedContainer(
+                                        duration: const Duration(
+                                          milliseconds: 250,
+                                        ),
+                                        width: context.wp(8),
+                                        height: context.wp(8),
+                                        decoration: BoxDecoration(
+                                          color: step.isCompleted
+                                              ? context.appTheme.primary
+                                              : context.appTheme.background,
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: step.isCompleted
+                                                ? context.appTheme.primary
+                                                : context.appTheme.border,
+                                            width: 1,
                                           ),
                                         ),
+                                        child: Icon(
+                                          step.stage == 'OUT_FOR_DELIVERY' &&
+                                                  step.isCompleted
+                                              ? Icons.local_shipping_rounded
+                                              : step.isCompleted
+                                              ? Icons.check_rounded
+                                              : Icons.circle_outlined,
+                                          color: step.isCompleted
+                                              ? context.appTheme.white
+                                              : context.appTheme.textSecondary,
+                                          size: context.sp(18),
+                                        ),
                                       ),
-                              ),
 
-                              if (index != tracking.steps.length - 1)
-                                Container(
-                                  width: context.wp(1),
-
-                                  height: context.hp(4.5),
-
-                                  color: Colors.black,
-                                ),
-                            ],
-                          ),
-
-                          SizedBox(width: context.wp(4)),
-
-                          Expanded(
-                            child: Padding(
-                              padding: EdgeInsets.only(top: context.hp(0.2)),
-
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-
-                                children: [
-                                  Text(
-                                    step.title,
-
-                                    style: TextStyle(
-                                      fontSize: context.sp(18),
-
-                                      fontWeight: FontWeight.w700,
-
-                                      color: step.active
-                                          ? AppColors.primary
-                                          : Colors.black,
-                                    ),
+                                      if (!isLast)
+                                        Container(
+                                          width: context.wp(1),
+                                          height: context.hp(5),
+                                          color: step.isCompleted
+                                              ? context.appTheme.primary
+                                              : context.appTheme.border,
+                                        ),
+                                    ],
                                   ),
 
-                                  SizedBox(height: context.hp(0.3)),
+                                  SizedBox(width: context.wp(3)),
 
-                                  Text(
-                                    step.subtitle,
-                                    style: TextStyle(
-                                      fontSize: context.sp(13),
-                                      fontWeight: FontWeight.w500,
-                                      color: Colors.grey,
+                                  Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(
+                                        top: context.hp(0.2),
+                                        bottom: context.hp(2),
+                                      ),
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            step.title,
+                                            style: TextStyle(
+                                              fontSize: context.sp(16),
+                                              fontWeight: FontWeight.bold,
+                                              color: step.isCompleted
+                                                  ? context.appTheme.primary
+                                                  : context
+                                                        .appTheme
+                                                        .textPrimary,
+                                            ),
+                                          ),
+
+                                          SizedBox(height: context.hp(0.4)),
+
+                                          Text(
+                                            step.description,
+                                            style: TextStyle(
+                                              fontSize: context.sp(12),
+                                              fontWeight: FontWeight.w600,
+                                              color: context
+                                                  .appTheme
+                                                  .textSecondary,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                          ),
-                        ],
-                      );
-                    }).toList(),
+                              );
+                            }),
+                          ],
+                        ),
+                      ),
+
+                      SizedBox(height: context.hp(2)),
+                    ],
                   ),
                 ),
-
-                SizedBox(height: context.hp(12)),
-              ],
-            ),
-          ),
         );
       },
     );

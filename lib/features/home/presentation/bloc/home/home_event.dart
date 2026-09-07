@@ -10,3 +10,46 @@ abstract class HomeEvent extends Equatable {
 class HomeInitialLoaded extends HomeEvent {
   const HomeInitialLoaded();
 }
+
+class HomeRefreshed extends HomeEvent {
+  const HomeRefreshed();
+}
+
+class HomeMessagesCleared extends HomeEvent {
+  const HomeMessagesCleared();
+}
+
+class HomeCategorySelected extends HomeEvent {
+  final String categoryId;
+
+  const HomeCategorySelected(this.categoryId);
+
+  @override
+  List<Object?> get props => [categoryId];
+}
+
+class TrendingProductSelected extends HomeEvent {
+  final String vendorProductId;
+
+  const TrendingProductSelected(this.vendorProductId);
+
+  @override
+  List<Object?> get props => [vendorProductId];
+}
+
+class BestSellersInitialLoaded extends HomeEvent {
+  const BestSellersInitialLoaded();
+}
+
+class BestSellersLoadMore extends HomeEvent {
+  const BestSellersLoadMore();
+}
+
+class HomeAddressUpdated extends HomeEvent {
+  final String addressId;
+
+  const HomeAddressUpdated(this.addressId);
+
+  @override
+  List<Object?> get props => [addressId];
+}

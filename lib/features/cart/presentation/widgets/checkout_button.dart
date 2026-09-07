@@ -1,24 +1,318 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
+import 'package:housizy/features/payment/presentation/bloc/razorpay_bloc.dart';
+import 'package:housizy/features/payment/presentation/widgets/razorpay_payment_handler.dart';
 
 Widget checkoutButton(BuildContext context, CartState state) {
-  return Container(
-    height: context.hp(7),
-    decoration: BoxDecoration(
-      color: context.appTheme.primary,
-      borderRadius: BorderRadius.circular(context.radius(40)),
-    ),
-    child: Center(
-      child: Text(
-        'Proceed to Checkout',
-        style: TextStyle(
-          fontSize: context.sp(16),
-          fontWeight: FontWeight.w700,
-          color: context.appTheme.white,
-        ),
+  final cartBloc = context.read<CartBloc>();
+
+  return InkWell(
+    borderRadius: BorderRadius.circular(context.radius(40)),
+    onTap: state.placingOrder
+        ? null
+        : () {
+            _showPaymentMethodSheet(context, state, cartBloc);
+          },
+    child: Container(
+      height: context.hp(7),
+      decoration: BoxDecoration(
+        color: context.appTheme.primary,
+        borderRadius: BorderRadius.circular(context.radius(15)),
+      ),
+      child: Center(
+        child: state.placingOrder
+            ? SizedBox(
+                height: 22,
+                width: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: context.appTheme.white,
+                ),
+              )
+            : Text(
+                "Proceed to Checkout",
+                style: TextStyle(
+                  fontSize: context.sp(16),
+                  fontWeight: FontWeight.w700,
+                  color: context.appTheme.white,
+                ),
+              ),
       ),
     ),
+  );
+}
+
+void _showPaymentMethodSheet(
+  BuildContext context,
+  CartState state,
+  CartBloc cartBloc,
+) {
+  String selectedPaymentMethod = "ONLINE";
+
+  bool isCODAvailable = state.cart?.isCodAvailable ?? false;
+
+  debugPrint("IsCOD Available: $isCODAvailable");
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) {
+      return SafeArea(
+        top: false,
+        child: StatefulBuilder(
+          builder: (sheetContext, setState) {
+            return Container(
+              padding: EdgeInsets.fromLTRB(
+                context.wp(5),
+                context.hp(2),
+                context.wp(5),
+                context.hp(3),
+              ),
+              decoration: BoxDecoration(
+                color: context.appTheme.white,
+                borderRadius: BorderRadius.vertical(
+                  top: Radius.circular(context.radius(28)),
+                ),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: context.wp(12),
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: context.appTheme.border,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(2.5)),
+
+                  Text(
+                    "Select Payment Method",
+                    style: TextStyle(
+                      fontSize: context.sp(20),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(2)),
+                  _paymentOption(
+                    context: sheetContext,
+                    title: "Pay Online",
+                    subtitle: "UPI, Cards, Net Banking & more",
+                    icon: Icons.payment,
+                    value: "ONLINE",
+                    selectedValue: selectedPaymentMethod,
+                    onTap: () {
+                      setState(() {
+                        selectedPaymentMethod = "ONLINE";
+                      });
+                    },
+                  ),
+
+                  SizedBox(height: context.hp(1.5)),
+                  isCODAvailable
+                      ? _paymentOption(
+                          context: sheetContext,
+                          title: "Cash on Delivery",
+                          subtitle: "Pay when your order is delivered",
+                          icon: Icons.money,
+                          value: "COD",
+                          selectedValue: selectedPaymentMethod,
+                          onTap: () {
+                            setState(() {
+                              selectedPaymentMethod = "COD";
+                            });
+                          },
+                        )
+                      : SizedBox(),
+
+                  SizedBox(height: context.hp(2.5)),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: context.hp(6.5),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.of(sheetContext).pop();
+
+                        _handlePayment(
+                          context,
+                          state,
+                          selectedPaymentMethod,
+                          cartBloc,
+                        );
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: context.appTheme.primary,
+                        foregroundColor: context.appTheme.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            context.radius(40),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        selectedPaymentMethod == "ONLINE"
+                            ? "Proceed to Pay"
+                            : "Place Order",
+                        style: TextStyle(
+                          fontSize: context.sp(16),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      );
+    },
+  );
+}
+
+Widget _paymentOption({
+  required BuildContext context,
+  required String title,
+  required String subtitle,
+  required IconData icon,
+  required String value,
+  required String selectedValue,
+  required VoidCallback onTap,
+}) {
+  final isSelected = value == selectedValue;
+
+  return InkWell(
+    onTap: onTap,
+    borderRadius: BorderRadius.circular(context.radius(16)),
+    child: Container(
+      padding: EdgeInsets.all(context.wp(4)),
+      decoration: BoxDecoration(
+        color: isSelected
+            ? context.appTheme.primary.withValues(alpha: 0.08)
+            : context.appTheme.white,
+        borderRadius: BorderRadius.circular(context.radius(16)),
+        border: Border.all(
+          color: isSelected
+              ? context.appTheme.primary
+              : context.appTheme.border,
+          width: isSelected ? 1.5 : 1,
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            height: context.wp(11),
+            width: context.wp(11),
+            decoration: BoxDecoration(
+              color: isSelected
+                  ? context.appTheme.primary.withValues(alpha: 0.15)
+                  : context.appTheme.background,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: isSelected
+                  ? context.appTheme.primary
+                  : context.appTheme.textSecondary,
+            ),
+          ),
+
+          SizedBox(width: context.wp(3.5)),
+
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                SizedBox(height: context.hp(0.4)),
+                Text(
+                  subtitle,
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    color: context.appTheme.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+
+          Radio<String>(
+            value: value,
+            groupValue: selectedValue,
+            onChanged: (_) {
+              onTap();
+            },
+            activeColor: context.appTheme.primary,
+          ),
+        ],
+      ),
+    ),
+  );
+}
+
+void _handlePayment(
+  BuildContext context,
+  CartState state,
+  String paymentMethod,
+  CartBloc cartBloc,
+) {
+  final deliveryDate = state.cart?.isExpressOpted ?? false
+      ? null
+      : state.selectedDeliveryDate;
+
+  if (paymentMethod == "COD") {
+    cartBloc.add(
+      PlaceOrder(paymentMethod: "COD", deliveryDate: deliveryDate, notes: ""),
+    );
+
+    return;
+  }
+
+  _startOnlinePayment(context, state, cartBloc);
+}
+
+void _startOnlinePayment(
+  BuildContext context,
+  CartState state,
+  CartBloc cartBloc,
+) {
+  final razorpayBloc = sl<RazorpayBloc>();
+
+  print("Entered into Start Online");
+
+  showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) {
+      return BlocProvider.value(
+        value: razorpayBloc,
+        child: RazorpayPaymentButton(
+          amount: state.cart?.cartTotal ?? 0,
+          notes: "Online payment",
+          isRFQorder: false,
+        ),
+      );
+    },
   );
 }

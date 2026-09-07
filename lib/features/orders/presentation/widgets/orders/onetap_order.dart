@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/orders/one_tap_order_model.dart';
 
 Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
@@ -25,11 +25,11 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
               padding: EdgeInsets.all(context.wp(4)),
 
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: context.appTheme.white,
 
                 borderRadius: BorderRadius.circular(context.radius(26)),
 
-                border: Border.all(color: const Color(0xFFE8E8E8)),
+                border: Border.all(color: context.appTheme.border),
               ),
 
               child: Column(
@@ -42,12 +42,14 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
 
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: AppColors.primary.withValues(alpha: 0.12),
+                          color: context.appTheme.primary.withValues(
+                            alpha: 0.12,
+                          ),
                         ),
 
                         child: Icon(
                           Icons.receipt_long_rounded,
-                          color: AppColors.primary,
+                          color: context.appTheme.primary,
                           size: context.sp(24),
                         ),
                       ),
@@ -65,7 +67,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                               style: TextStyle(
                                 fontSize: context.sp(18),
                                 fontWeight: FontWeight.w700,
-                                color: const Color(0xFF1A1A1A),
+                                color: context.appTheme.black,
                               ),
                             ),
 
@@ -77,7 +79,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                               style: TextStyle(
                                 fontSize: context.sp(14),
                                 fontWeight: FontWeight.w500,
-                                color: const Color(0xFF7B7B7B),
+                                color: context.appTheme.textSecondary,
                               ),
                             ),
                           ],
@@ -91,7 +93,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                         ),
 
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: context.appTheme.primary,
 
                           borderRadius: BorderRadius.circular(
                             context.radius(40),
@@ -103,7 +105,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                           style: TextStyle(
                             fontSize: context.sp(14),
                             fontWeight: FontWeight.w700,
-                            color: Colors.white,
+                            color: context.appTheme.white,
                           ),
                         ),
                       ),
@@ -113,7 +115,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                   if (expanded && item.products.isNotEmpty) ...[
                     SizedBox(height: context.hp(2)),
 
-                    Divider(color: const Color(0xFFEAEAEA), height: 1),
+                    Divider(color: context.appTheme.border, height: 1),
 
                     SizedBox(height: context.hp(1.5)),
 
@@ -132,7 +134,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                                 child: Icon(
                                   Icons.check,
                                   size: context.sp(16),
-                                  color: AppColors.primary,
+                                  color: context.appTheme.primary,
                                 ),
                               ),
 
@@ -145,7 +147,7 @@ Widget oneTapCard(BuildContext context, OneTapOrderModel item) {
                                   style: TextStyle(
                                     fontSize: context.sp(14),
                                     fontWeight: FontWeight.w500,
-                                    color: const Color(0xFF555555),
+                                    color: context.appTheme.textSecondary,
                                     height: 1.4,
                                   ),
                                 ),

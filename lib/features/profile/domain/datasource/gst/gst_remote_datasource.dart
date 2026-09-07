@@ -1,8 +1,8 @@
-import 'package:housizy/features/profile/domain/models/gst/gst_document_model.dart';
-import 'package:housizy/features/profile/domain/models/gst/gst_profile_model.dart';
+import 'package:dio/dio.dart';
+import 'package:housizy/features/profile/domain/models/gst/gst_response_model.dart';
 
 abstract class GstRemoteDatasource {
-  Future<GstProfileModel> getGstProfile();
+  Future<GSTResponseModel> getGstProfile();
 
-  Future<List<GstDocumentModel>> getDocuments();
+  Future<GSTResponseModel> addGSTDetails({required FormData formData});
 }

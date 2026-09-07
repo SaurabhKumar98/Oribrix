@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget addressTypeChip(
   BuildContext context, {
@@ -20,12 +20,12 @@ Widget addressTypeChip(
       ),
 
       decoration: BoxDecoration(
-        color: selected ? AppColors.primary : Colors.white,
+        color: selected ? context.appTheme.primary : context.appTheme.white,
 
         borderRadius: BorderRadius.circular(context.radius(30)),
 
         border: Border.all(
-          color: selected ? AppColors.primary : const Color(0xFFE2E2E2),
+          color: selected ? context.appTheme.primary : context.appTheme.border,
         ),
       ),
 
@@ -36,7 +36,9 @@ Widget addressTypeChip(
           fontSize: context.sp(13),
           fontWeight: FontWeight.w700,
 
-          color: selected ? Colors.white : const Color(0xFF555555),
+          color: selected
+              ? context.appTheme.white
+              : context.appTheme.textSecondary,
         ),
       ),
     ),

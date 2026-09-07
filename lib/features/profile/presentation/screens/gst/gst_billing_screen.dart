@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/constants/app_colors.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/features/profile/domain/repository/gst/gst_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/gst/gst_bloc.dart';
@@ -31,55 +33,169 @@ class _GstBillingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<GstBloc, GstState>(
-      builder: (context, state) {
-        final profile = state.profile;
+    return SafeArea(
+      top: false,
+      child: BlocBuilder<GstBloc, GstState>(
+        builder: (context, state) {
+          if (state.isLoading) {
+            return Center(child: CircularProgressIndicator());
+          }
+          final profile = state.gstProfile;
 
-        if (profile == null) {
-          return const Scaffold(
-            body: Center(child: CircularProgressIndicator()),
-          );
-        }
-
-        return Scaffold(
-          backgroundColor: const Color(0xFFF8F8F8),
-          appBar: AppAppBar(title: 'GST & Billing'),
-
-          bottomNavigationBar: SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1),
-              ),
-              child: SizedBox(
-                height: context.hp(7),
-
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(context.radius(40)),
+          if (profile == null || profile.gstin.isEmpty) {
+            return Scaffold(
+              backgroundColor: context.appTheme.background,
+              appBar: AppAppBar(title: 'GST & Billing'),
+              body: Center(
+                child: Padding(
+                  padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.all(context.wp(6)),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.white,
+                      borderRadius: BorderRadius.circular(context.radius(24)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: context.appTheme.primary.withValues(
+                            alpha: 0.08,
+                          ),
+                          blurRadius: 15,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
                     ),
-                  ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: context.wp(18),
+                          height: context.wp(18),
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: context.appTheme.primary.withValues(
+                              alpha: 0.1,
+                            ),
+                          ),
+                          child: Icon(
+                            Icons.receipt_long_outlined,
+                            size: context.sp(32),
+                            color: context.appTheme.primary,
+                          ),
+                        ),
 
-                  onPressed: () {},
+                        SizedBox(height: context.hp(2)),
 
-                  child: Text(
-                    'Update GST details',
-                    style: TextStyle(
-                      fontSize: context.sp(16),
-                      fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                        Text(
+                          'No GST Details Found',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: context.sp(19),
+                            fontWeight: FontWeight.w800,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
+
+                        SizedBox(height: context.hp(1)),
+
+                        Text(
+                          'Add your GST and billing details to manage your business information and invoices.',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: context.sp(15),
+                            fontWeight: FontWeight.w500,
+                            height: 1.5,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+
+                        SizedBox(height: context.hp(2.5)),
+
+                        SizedBox(
+                          width: double.infinity,
+                          height: context.hp(6),
+                          child: ElevatedButton.icon(
+                            onPressed: () async {
+                              final result = await context.push(
+                                AppRoutes.addGSTDetails,
+                              );
+
+                              if (result == true && context.mounted) {
+                                context.read<GstBloc>().add(
+                                  const GstInitialLoaded(),
+                                );
+                              }
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: context.appTheme.primary,
+                              elevation: 0,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(15),
+                                ),
+                              ),
+                            ),
+                            icon: Icon(
+                              Icons.add,
+                              color: context.appTheme.white,
+                            ),
+                            label: Text(
+                              'Add GST Details',
+                              style: TextStyle(
+                                fontSize: context.sp(15),
+                                fontWeight: FontWeight.w700,
+                                color: context.appTheme.white,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
-            ),
-          ),
+            );
+          }
+          ;
 
-          body: SafeArea(
-            child: SingleChildScrollView(
+          return Scaffold(
+            backgroundColor: context.appTheme.background,
+            appBar: AppAppBar(title: 'GST & Billing'),
+
+            // bottomNavigationBar: profile.isVerified
+            //     ? Padding(
+            //         padding: EdgeInsets.symmetric(
+            //           horizontal: context.wp(4),
+            //           vertical: context.hp(1),
+            //         ),
+            //         child: SizedBox(
+            //           height: context.hp(7),
+
+            //           child: ElevatedButton(
+            //             style: ElevatedButton.styleFrom(
+            //               backgroundColor: context.appTheme.primary,
+            //               shape: RoundedRectangleBorder(
+            //                 borderRadius: BorderRadius.circular(
+            //                   context.radius(40),
+            //                 ),
+            //               ),
+            //             ),
+
+            //             onPressed: () {},
+
+            //             child: Text(
+            //               'Update GST details',
+            //               style: TextStyle(
+            //                 fontSize: context.sp(16),
+            //                 fontWeight: FontWeight.w700,
+            //                 color: context.appTheme.white,
+            //               ),
+            //             ),
+            //           ),
+            //         ),
+            //       )
+            //     : SizedBox(),
+            body: SingleChildScrollView(
               padding: EdgeInsets.all(context.wp(4)),
 
               child: Column(
@@ -92,10 +208,9 @@ class _GstBillingView extends StatelessWidget {
                   Text(
                     'ENTITY DETAILS',
                     style: TextStyle(
-                      fontSize: context.sp(13),
+                      fontSize: context.sp(15),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
-                      letterSpacing: 1.2,
+                      color: context.appTheme.black,
                     ),
                   ),
 
@@ -103,8 +218,15 @@ class _GstBillingView extends StatelessWidget {
 
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.appTheme.white,
                       borderRadius: BorderRadius.circular(context.radius(28)),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: Offset(0, 2),
+                          color: context.appTheme.shadow,
+                          blurRadius: 10,
+                        ),
+                      ],
                     ),
 
                     child: Column(
@@ -112,7 +234,7 @@ class _GstBillingView extends StatelessWidget {
                         gstInfoTile(
                           context,
                           title: 'Legal name',
-                          value: profile.companyName,
+                          value: profile.legalName,
                         ),
 
                         gstInfoTile(
@@ -126,7 +248,7 @@ class _GstBillingView extends StatelessWidget {
                         gstInfoTile(
                           context,
                           title: 'State',
-                          value: profile.state,
+                          value: profile.billingState,
                         ),
 
                         gstInfoTile(
@@ -146,7 +268,7 @@ class _GstBillingView extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.bold,
-                      color: Colors.black,
+                      color: context.appTheme.black,
                       letterSpacing: 1.2,
                     ),
                   ),
@@ -154,25 +276,48 @@ class _GstBillingView extends StatelessWidget {
                   SizedBox(height: context.hp(1.5)),
 
                   Container(
+                    width: double.infinity,
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: context.appTheme.white,
                       borderRadius: BorderRadius.circular(context.radius(28)),
+                      boxShadow: [
+                        BoxShadow(
+                          offset: Offset(0, 2),
+                          color: context.appTheme.shadow,
+                          blurRadius: 10,
+                        ),
+                      ],
                     ),
-
                     child: Column(
-                      children: state.documents.map((document) {
-                        return gstDocumentTile(context, document);
-                      }).toList(),
+                      children: [
+                        gstDocumentTile(
+                          context,
+                          profile.gstCertificateUrl,
+                          'GST Certificate',
+                        ),
+
+                        gstDocumentTile(
+                          context,
+                          profile.panCardUrl,
+                          'PAN Card',
+                        ),
+
+                        gstDocumentTile(
+                          context,
+                          profile.tradeLicenseUrl,
+                          'Trade License',
+                          isLast: true,
+                        ),
+                      ],
                     ),
                   ),
-
                   SizedBox(height: context.hp(4)),
                 ],
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

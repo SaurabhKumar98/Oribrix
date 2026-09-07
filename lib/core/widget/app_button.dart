@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
+import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class AppButton extends StatelessWidget {
   final String text;
@@ -39,55 +40,46 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onTap,
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          disabledBackgroundColor:
-              AppColors.primary.withValues(alpha: 0.6),
-          padding:
-              padding ??
-              const EdgeInsets.symmetric(
-                horizontal: 20,
-              ),
+          backgroundColor: context.appTheme.primary,
+          foregroundColor: context.appTheme.white,
+          disabledBackgroundColor: context.appTheme.primary.withValues(
+            alpha: 0.6,
+          ),
+          padding: padding ?? EdgeInsets.symmetric(horizontal: context.wp(4)),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(
-              borderRadius,
-            ),
+            borderRadius: BorderRadius.circular(borderRadius),
           ),
         ),
         child: isLoading
-            ? const SizedBox(
-                height: 22,
-                width: 22,
+            ? SizedBox(
+                height: context.wp(4),
+                width: context.wp(4),
                 child: CircularProgressIndicator(
                   strokeWidth: 2.2,
-                  color: Colors.white,
+                  color: context.appTheme.white,
                 ),
               )
             : Row(
-                mainAxisAlignment:
-                    MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   if (prefix != null) ...[
                     prefix!,
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.wp(2)),
                   ],
 
                   Flexible(
                     child: Text(
                       text,
-                      overflow:
-                          TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight:
-                            FontWeight.w700,
-                        letterSpacing: -0.2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
 
                   if (suffix != null) ...[
-                    const SizedBox(width: 8),
+                    SizedBox(width: context.wp(2)),
                     suffix!,
                   ],
                 ],

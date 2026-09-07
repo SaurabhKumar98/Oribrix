@@ -1,32 +1,42 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/features/profile/domain/models/gst/gst_document_model.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/url_launcher.dart';
 
-Widget gstDocumentTile(BuildContext context, GstDocumentModel document) {
+Widget gstDocumentTile(
+  BuildContext context,
+  String document,
+  String name, {
+  bool isLast = false,
+}) {
+  final hasDocument = document.trim().isNotEmpty;
+
   return Container(
     padding: EdgeInsets.symmetric(
       horizontal: context.wp(5),
       vertical: context.hp(2),
     ),
-
-    decoration: const BoxDecoration(
-      border: Border(bottom: BorderSide(color: Color(0xFFF0F0F0))),
+    decoration: BoxDecoration(
+      border: isLast
+          ? null
+          : Border(bottom: BorderSide(color: context.appTheme.border)),
     ),
-
     child: Row(
       children: [
         Container(
           width: context.wp(12),
           height: context.wp(12),
-
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: Color(0xFFEAF6FF),
+            color: hasDocument
+                ? const Color(0xFFEAF6FF)
+                : context.appTheme.border.withValues(alpha: 0.4),
           ),
-
-          child: const Icon(
+          child: Icon(
             Icons.description_outlined,
-            color: Color(0xFF1DA1F2),
+            color: hasDocument
+                ? context.appTheme.primary
+                : context.appTheme.textSecondary,
           ),
         ),
 
@@ -37,33 +47,53 @@ Widget gstDocumentTile(BuildContext context, GstDocumentModel document) {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                document.title,
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w700,
+                  fontSize: context.sp(15),
+                  fontWeight: FontWeight.w600,
+                  color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                 ),
               ),
 
-              SizedBox(height: context.hp(0.4)),
+              SizedBox(height: context.hp(0.5)),
 
               Text(
-                document.subtitle,
-                style: TextStyle(fontSize: context.sp(13), color: Colors.grey),
+                hasDocument ? 'Document uploaded' : 'Document not uploaded',
+                style: TextStyle(
+                  fontSize: context.sp(12),
+                  fontWeight: FontWeight.w500,
+                  color: hasDocument
+                      ? context.appTheme.success
+                      : context.appTheme.textSecondary,
+                ),
               ),
             ],
           ),
         ),
 
-        Container(
-          width: context.wp(10),
-          height: context.wp(10),
+        SizedBox(width: context.wp(2)),
 
-          decoration: const BoxDecoration(
-            shape: BoxShape.circle,
-            color: Color(0xFFF6F6F6),
+        GestureDetector(
+          onTap: hasDocument ? () => openDocument(context, document) : null,
+          child: Container(
+            width: context.wp(10),
+            height: context.wp(10),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: hasDocument
+                  ? context.appTheme.primary.withValues(alpha: 0.1)
+                  : context.appTheme.border.withValues(alpha: 0.4),
+            ),
+            child: Icon(
+              hasDocument ? Icons.visibility : Icons.visibility_off,
+              size: context.sp(20),
+              color: hasDocument
+                  ? context.appTheme.primary
+                  : context.appTheme.textSecondary,
+            ),
           ),
-
-          child: const Icon(Icons.download_rounded, size: 20),
         ),
       ],
     ),

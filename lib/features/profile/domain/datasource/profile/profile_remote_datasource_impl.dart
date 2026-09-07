@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:housizy/core/constants/api_constants.dart';
@@ -32,12 +31,6 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         subtitle: '',
       ),
 
-      // ProfileMenuModel(
-      //   icon: Icons.groups_2_outlined,
-      //   title: 'Team & approvals',
-      //   subtitle: '',
-      // ),
-
       ProfileMenuModel(
         icon: Icons.request_quote_outlined,
         title: 'Request a Quote (RFQ)',
@@ -57,7 +50,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
 
       ProfileMenuModel(
         icon: Icons.receipt_long_outlined,
-        title: 'GST, billing & payment methods',
+        title: 'GST & Billing',
         subtitle: '',
       ),
 
@@ -76,11 +69,22 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<List<ProfileMenuModel>> getPolicies() async {
+    return const [
+      ProfileMenuModel(
+        icon: Icons.description_rounded,
+        title: 'Legal & Policies',
+        subtitle: '',
+      ),
+    ];
+  }
+
+  @override
   Future<List<ProfileMenuModel>> getSupportMenus() async {
     return const [
       ProfileMenuModel(
         icon: Icons.assignment_return_outlined,
-        title: 'Return / issue / damage claim',
+        title: 'Return History',
         subtitle: '',
       ),
 

@@ -13,12 +13,12 @@ class AddressInitialLoaded extends AddressEvent {
 }
 
 class SetDefaultAddress extends AddressEvent {
-  final int index;
+  final String id;
 
-  const SetDefaultAddress(this.index);
+  const SetDefaultAddress({required this.id});
 
   @override
-  List<Object?> get props => [index];
+  List<Object?> get props => [id];
 }
 
 class FullNameChanged extends AddressEvent {
@@ -120,7 +120,6 @@ class UpdateAddressPressed extends AddressEvent {
 class UpdateAddressEvent extends AddressEvent {
   final String addressId;
   final String? siteId;
-  final String fullName;
   final String mobileNo;
   final String address;
   final String landmark;
@@ -132,7 +131,6 @@ class UpdateAddressEvent extends AddressEvent {
   const UpdateAddressEvent({
     required this.addressId,
     this.siteId,
-    required this.fullName,
     required this.mobileNo,
     required this.address,
     required this.landmark,
@@ -146,7 +144,6 @@ class UpdateAddressEvent extends AddressEvent {
   List<Object?> get props => [
     addressId,
     siteId,
-    fullName,
     mobileNo,
     address,
     landmark,
@@ -155,4 +152,16 @@ class UpdateAddressEvent extends AddressEvent {
     pinCode,
     addressType,
   ];
+}
+
+class DeleteAddress extends AddressEvent {
+  final String addressId;
+  const DeleteAddress(this.addressId);
+
+  @override
+  List<Object?> get props => [addressId];
+}
+
+class AddressesLoadMore extends AddressEvent {
+  const AddressesLoadMore();
 }

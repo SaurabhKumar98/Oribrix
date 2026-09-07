@@ -9,31 +9,27 @@ Widget discoverheader(BuildContext context) {
       AppLogo(),
 
       SizedBox(width: context.wp(3)),
-
-      Expanded(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'Browse',
-              style: TextStyle(
-                fontSize: context.sp(24),
-                fontWeight: FontWeight.w700,
-                color: context.appTheme.textPrimary
-              ),
-            ),
-
-            Text(
-              'Pincode 560066 · in stock',
-              style: TextStyle(
-                fontSize: context.sp(13),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.textSecondary
-              ),
-            ),
-          ],
+      Text(
+        'Browse',
+        style: TextStyle(
+          fontSize: context.sp(24),
+          fontWeight: FontWeight.w700,
+          color: context.appTheme.textPrimary,
         ),
       ),
+      // Column(
+      //   crossAxisAlignment: CrossAxisAlignment.start,
+      //   children: [
+      //     // Text(
+      //     //   'Pincode 560066 · in stock',
+      //     //   style: TextStyle(
+      //     //     fontSize: context.sp(13),
+      //     //     fontWeight: FontWeight.w500,
+      //     //     color: context.appTheme.textSecondary
+      //     //   ),
+      //     // ),
+      //   ],
+      // ),
 
       // Stack(
       //   children: [

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget infoTile(
   BuildContext context, {
@@ -14,13 +15,13 @@ Widget infoTile(
       vertical: context.hp(2),
     ),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(40)),
-      border: Border.all(color: const Color(0xFFE9E9E9)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Row(
       children: [
-        Icon(icon, size: context.sp(22), color: const Color(0xFF7D7D7D)),
+        Icon(icon, size: context.sp(22), color: context.appTheme.textSecondary),
 
         SizedBox(width: context.wp(3)),
 

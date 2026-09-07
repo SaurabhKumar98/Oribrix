@@ -1,12 +1,12 @@
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/send_login_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-
-import 'login_event.dart';
-import 'login_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 
 class LoginBloc extends Bloc<LoginEvent, LoginState> {
   final AuthRepository authRepository;
@@ -89,34 +89,45 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await authRepository.loginWithPassword(
-      request: LoginWithPasswordRequestModel(
-        identifier: state.identifier,
-        password: state.password,
-      ),
-    );
+    try {
+      final fcmToken = AppPreferences.getFCMToken();
 
-    if (result.isSuccess && result.data != null) {
-      final response = result.data!;
-
-      await AppPreferences.saveSession(
-        accessToken: response.accessToken ?? '',
-        refreshToken: response.refreshToken ?? '',
-        userId: response.userId ?? '',
-      );
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isAuthenticated: true,
-          successMessage: response.message,
+      final result = await authRepository.loginWithPassword(
+        request: LoginWithPasswordRequestModel(
+          identifier: state.identifier,
+          password: state.password,
+          fcmToken: fcmToken ?? "",
         ),
       );
-    } else {
+
+      if (result.success) {
+        final response = result.data!;
+
+        await AppPreferences.saveSession(
+          accessToken: response.accessToken ?? '',
+          refreshToken: response.refreshToken ?? '',
+          userId: response.user?.id ?? '',
+        );
+        if (!state.identifier.contains("@")) {
+          debugPrint("User Mobile:${state.identifier}");
+          await AppPreferences.saveUserMobile(state.identifier);
+        }
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isAuthenticated: true,
+            successMessage: response.message,
+          ),
+        );
+      } else {
+        emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: result.error ?? 'Login failed.',
+          errorMessage: e.toString().replaceFirst("Exception: ", ""),
         ),
       );
     }
@@ -137,23 +148,27 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await authRepository.sendLoginOtp(
-      request: SendLoginOtpRequestModel(identifier: state.identifier),
-    );
-
-    if (result.isSuccess && result.data != null) {
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isOtpSent: true,
-          successMessage: result.data!.message,
-        ),
+    try {
+      final result = await authRepository.sendLoginOtp(
+        request: SendLoginOtpRequestModel(identifier: state.identifier),
       );
-    } else {
+
+      if (result.success) {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isOtpSent: true,
+            successMessage: result.message,
+          ),
+        );
+      } else {
+        emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: result.error ?? 'Unable to send OTP.',
+          errorMessage: e.toString().replaceFirst("Exception: ", ""),
         ),
       );
     }
@@ -172,35 +187,46 @@ class LoginBloc extends Bloc<LoginEvent, LoginState> {
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await authRepository.loginWithOtp(
-      request: LoginWithOtpRequestModel(
-        identifier: state.identifier,
-        otp: state.otp,
-      ),
-    );
+    try {
+      final fcmToken = AppPreferences.getFCMToken();
 
-    if (result.isSuccess && result.data != null) {
-      final response = result.data!;
-
-      await AppPreferences.saveSession(
-        accessToken: response.accessToken ?? '',
-        refreshToken: response.refreshToken ?? '',
-        userId: response.userId ?? '',
-      );
-
-
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isAuthenticated: true,
-          successMessage: response.message,
+      final result = await authRepository.loginWithOtp(
+        request: LoginWithOtpRequestModel(
+          identifier: state.identifier,
+          otp: state.otp,
+          fcmToken: fcmToken ?? "",
         ),
       );
-    } else {
+
+      if (result.success) {
+        final response = result.data!;
+
+        await AppPreferences.saveSession(
+          accessToken: response.accessToken ?? '',
+          refreshToken: response.refreshToken ?? '',
+          userId: response.user?.id ?? '',
+        );
+
+        if (!state.identifier.contains("@")) {
+          debugPrint("User Mobile:${state.identifier}");
+          await AppPreferences.saveUserMobile(state.identifier);
+        }
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isAuthenticated: true,
+            successMessage: response.message,
+          ),
+        );
+      } else {
+        emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: result.error ?? 'OTP verification failed.',
+          errorMessage: e.toString().replaceFirst("Exception: ", ""),
         ),
       );
     }

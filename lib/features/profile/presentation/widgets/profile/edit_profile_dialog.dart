@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
@@ -68,13 +68,13 @@ void showEditProfileDialog(
                             borderRadius: BorderRadius.circular(30),
                             child: Container(
                               padding: EdgeInsets.all(context.radius(3)),
-                              decoration: const BoxDecoration(
-                                color: AppColors.primary,
+                              decoration: BoxDecoration(
+                                color: context.appTheme.primary,
                                 shape: BoxShape.circle,
                               ),
-                              child: const Icon(
+                              child: Icon(
                                 Icons.close,
-                                color: Colors.white,
+                                color: context.appTheme.white,
                               ),
                             ),
                           ),
@@ -163,8 +163,8 @@ void showEditProfileDialog(
                         height: context.hp(6.2),
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
+                            backgroundColor: context.appTheme.primary,
+                            foregroundColor: context.appTheme.white,
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -214,12 +214,12 @@ void showEditProfileDialog(
                                   );
                                 },
                           child: state.isUpdating
-                              ? const SizedBox(
+                              ? SizedBox(
                                   width: 22,
                                   height: 22,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    color: Colors.white,
+                                    color: context.appTheme.white,
                                   ),
                                 )
                               : Text(

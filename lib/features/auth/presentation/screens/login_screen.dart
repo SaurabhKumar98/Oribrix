@@ -11,9 +11,9 @@ import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
 import 'package:housizy/features/auth/presentation/cubit/login_ui_cubit.dart';
-import 'package:housizy/features/auth/presentation/widgets/auth_tab.dart';
-import 'package:housizy/features/auth/presentation/widgets/build_email_field.dart';
-import 'package:housizy/features/auth/presentation/widgets/build_phone_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/auth_tab.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/login_email_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/login_phone_field.dart';
 import 'package:pinput/pinput.dart';
 
 class LoginScreen extends StatelessWidget {
@@ -147,7 +147,7 @@ class _LoginViewState extends State<_LoginView> {
                                 fontSize: context.sp(13),
                                 fontWeight: FontWeight.w700,
                                 letterSpacing: 0.8,
-                                color: context.appTheme.hintText,
+                                color: context.appTheme.textPrimary,
                               ),
                             ),
                           ),
@@ -173,12 +173,12 @@ class _LoginViewState extends State<_LoginView> {
                             },
 
                             child: uiState.isPhoneSelected
-                                ? buildPhoneField(
+                                ? loginPhoneField(
                                     context,
                                     key: ValueKey("phone_${uiState.isOtpMode}"),
                                     showSendOtp: uiState.isOtpMode,
                                   )
-                                : buildEmailField(
+                                : loginEmailField(
                                     context,
                                     key: ValueKey("email_${uiState.isOtpMode}"),
                                     showSendOtp: uiState.isOtpMode,
@@ -207,7 +207,7 @@ class _LoginViewState extends State<_LoginView> {
                                   fontSize: context.sp(13),
                                   fontWeight: FontWeight.w700,
                                   letterSpacing: 0.8,
-                                  color: context.appTheme.hintText,
+                                  color: context.appTheme.textPrimary,
                                 ),
                               ),
                             ),
@@ -262,7 +262,9 @@ class _LoginViewState extends State<_LoginView> {
                         alignment: Alignment.centerRight,
 
                         child: GestureDetector(
-                          onTap: () {},
+                          onTap: () {
+                            context.push(AppRoutes.forgotPassword);
+                          },
 
                           child: Text(
                             'Forgot Password?',
@@ -338,7 +340,9 @@ class _LoginViewState extends State<_LoginView> {
                             boxShadow: [
                               BoxShadow(
                                 offset: const Offset(0, 4),
-                                color: context.appTheme.primary.withValues(alpha: 0.2),
+                                color: context.appTheme.primary.withValues(
+                                  alpha: 0.2,
+                                ),
                                 blurRadius: 10,
                               ),
                             ],
@@ -428,24 +432,15 @@ class _LoginViewState extends State<_LoginView> {
               Expanded(
                 child: TextField(
                   obscureText: uiState.obscurePassword,
-
                   cursorColor: context.appTheme.primary,
-
                   style: TextStyle(
                     fontSize: context.sp(16),
                     fontWeight: FontWeight.w500,
                     color: context.appTheme.textPrimary,
                   ),
-
                   decoration: InputDecoration(
                     hintText: 'Enter your password',
-
-                    hintStyle: TextStyle(
-                      fontSize: context.sp(15),
-                      fontWeight: FontWeight.w500,
-                      color: context.appTheme.hintText,
-                    ),
-
+                    hintStyle: TextStyle(color: context.appTheme.hintText),
                     border: InputBorder.none,
                     enabledBorder: InputBorder.none,
                     focusedBorder: InputBorder.none,

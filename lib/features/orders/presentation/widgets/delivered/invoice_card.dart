@@ -1,30 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/orders/presentation/widgets/delivered/download_invoice_button.dart';
 
 Widget invoiceCard(
   BuildContext context, {
   required String title,
   required String subtitle,
+  required String link,
 }) {
   return Container(
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: context.appTheme.white,
       borderRadius: BorderRadius.circular(context.radius(24)),
-      border: Border.all(color: const Color(0xFFEAEAEA)),
+      border: Border.all(color: context.appTheme.border),
     ),
     child: Row(
       children: [
         Container(
           width: context.wp(14),
           height: context.wp(14),
-          decoration: const BoxDecoration(
-            color: Color(0xFFE9F7FF),
+          decoration: BoxDecoration(
+            color: context.appTheme.primaryContainer,
             shape: BoxShape.circle,
           ),
           child: Icon(
             Icons.description_outlined,
-            color: Color(0xFF12A8F5),
+            color: context.appTheme.primary,
             size: context.sp(24),
           ),
         ),
@@ -50,26 +53,14 @@ Widget invoiceCard(
                 style: TextStyle(
                   fontSize: context.sp(13),
                   fontWeight: FontWeight.bold,
-                  color: Colors.grey,
+                  color: context.appTheme.textSecondary,
                 ),
               ),
             ],
           ),
         ),
 
-        Container(
-          width: context.wp(12),
-          height: context.wp(12),
-          decoration: const BoxDecoration(
-            color: Color(0xFF12A8F5),
-            shape: BoxShape.circle,
-          ),
-          child: Icon(
-            Icons.download_rounded,
-            color: Colors.white,
-            size: context.sp(22),
-          ),
-        ),
+        DownloadInvoiceButton(link: link, orderId: subtitle),
       ],
     ),
   );

@@ -1,8 +1,7 @@
 import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 class UploadCouponCard extends StatelessWidget {
   final File? image;
@@ -16,16 +15,16 @@ class UploadCouponCard extends StatelessWidget {
       onTap: onTap,
       child: Container(
         width: double.infinity,
-        height: context.hp(26),
+        height: context.hp(24),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: context.appTheme.white,
           borderRadius: BorderRadius.circular(context.radius(20)),
-          border: Border.all(color: AppColors.primary.withValues(alpha: .25)),
+
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: .05),
+              color: context.appTheme.shadow,
               blurRadius: 12,
-              offset: const Offset(0, 5),
+              offset: const Offset(0, 4),
             ),
           ],
         ),
@@ -36,22 +35,23 @@ class UploadCouponCard extends StatelessWidget {
                   Icon(
                     Icons.cloud_upload_rounded,
                     size: context.sp(55),
-                    color: AppColors.primary,
+                    color: context.appTheme.primary,
                   ),
                   SizedBox(height: context.hp(1.5)),
                   Text(
-                    "Upload Coupon",
+                    "Upload Voucher",
                     style: TextStyle(
-                      fontSize: context.sp(17),
-                      fontWeight: FontWeight.w700,
+                      fontSize: context.sp(18),
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                   SizedBox(height: context.hp(.6)),
                   Text(
                     "Tap to choose image",
                     style: TextStyle(
-                      color: Colors.grey.shade600,
-                      fontSize: context.sp(13),
+                      color: context.appTheme.textSecondary,
+                      fontSize: context.sp(12),
+                      fontWeight: FontWeight.w500,
                     ),
                   ),
                 ],

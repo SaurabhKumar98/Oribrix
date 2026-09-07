@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget addressInputField(
   BuildContext context, {
@@ -7,6 +9,7 @@ Widget addressInputField(
   required String hint,
   int maxLines = 1,
   TextInputType? keyboardType,
+  List<TextInputFormatter>? inputFormatters,
   required Function(String value) onChanged,
 }) {
   return Column(
@@ -18,7 +21,7 @@ Widget addressInputField(
         style: TextStyle(
           fontSize: context.sp(13),
           fontWeight: FontWeight.bold,
-          color: Colors.black,
+          color: context.appTheme.black,
         ),
       ),
 
@@ -26,6 +29,7 @@ Widget addressInputField(
 
       TextField(
         keyboardType: keyboardType,
+        inputFormatters: inputFormatters,
         maxLines: maxLines,
         onChanged: onChanged,
 
@@ -35,7 +39,7 @@ Widget addressInputField(
           hintText: hint,
 
           hintStyle: TextStyle(
-            color: const Color(0xFFB3B3B3),
+            color: context.appTheme.textSecondary,
             fontSize: context.sp(14),
           ),
 
@@ -56,13 +60,13 @@ Widget addressInputField(
           enabledBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(context.radius(18)),
 
-            borderSide: BorderSide(color: const Color(0xFFE5E5E5)),
+            borderSide: BorderSide(color: context.appTheme.border),
           ),
 
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(context.radius(18)),
 
-            borderSide: const BorderSide(color: Colors.red, width: 1.4),
+            borderSide: BorderSide(color: context.appTheme.error, width: 1.4),
           ),
         ),
       ),

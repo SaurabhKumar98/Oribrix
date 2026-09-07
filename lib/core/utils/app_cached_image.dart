@@ -35,19 +35,22 @@ class AppCachedImage extends StatelessWidget {
         height: height,
         width: width,
         fit: fit,
-        placeholder: (_, __) =>
-            placeholder ??
-            SizedBox(
-              height: height,
-              width: width,
-              child: Center(
-                child: SizedBox(
-                  height: context.hp(12),
-                  width: context.wp(12),
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
+        placeholder: (_, __) => SizedBox(
+          height: height,
+          width: width,
+          child: Container(
+            color: context.appTheme.primaryContainer,
+            alignment: Alignment.center,
+            child: SizedBox(
+              width: context.wp(6),
+              height: context.wp(6),
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                valueColor: AlwaysStoppedAnimation(context.appTheme.primary),
               ),
             ),
+          ),
+        ),
         errorWidget: (_, __, ___) =>
             errorWidget ??
             SizedBox(

@@ -1,19 +1,31 @@
+import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/features/orders/domain/datasource/delivered/delivered_order_remote_datasource.dart';
-import 'package:housizy/features/orders/domain/models/delivered/delivered_order_model.dart';
+import 'package:housizy/features/orders/domain/models/delivered/delivered_order_response_model.dart';
+import 'package:housizy/features/orders/domain/models/delivered/ratings_submit_model.dart';
 
 class DeliveredOrderRemoteDatasourceImpl
     implements DeliveredOrderRemoteDatasource {
-  @override
-  Future<DeliveredOrderModel> getDeliveredOrder() async {
-    await Future.delayed(const Duration(milliseconds: 300));
+  final ApiClient apiClient;
 
-    return const DeliveredOrderModel(
-      orderId: '#HZ-88421',
-      deliveredTime: 'Delivered in 58 min',
-      deliveredDate: '14 Nov · 10:58 AM · 2 min ahead of SLA',
-      invoiceTitle: 'GST Invoice INV-88421',
-      invoiceSubtitle: 'PDF · ₹46,551 · 18% GST',
-      referralCode: 'RAMESH500',
+  DeliveredOrderRemoteDatasourceImpl(this.apiClient);
+  @override
+  Future<DeliveredOrderResponseModel> getDeliveredOrder({
+    required String orderId,
+  }) async {
+    final url = "${ApiConstants.orders}/$orderId/delivered-details";
+    return apiClient.get(
+      url: url,
+      parser: DeliveredOrderResponseModel.fromJson,
     );
+  }
+
+  @override
+  Future<void> submitRatings({
+    required RatingSubmitModel request,
+    required String orderId,
+  }) {
+    final url = "${ApiConstants.orders}/$orderId/rate";
+    return apiClient.postVoid(url: url, data: request.toJson());
   }
 }

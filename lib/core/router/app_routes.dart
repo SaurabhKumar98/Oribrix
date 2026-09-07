@@ -4,11 +4,17 @@ class AppRoutes {
   static const String splash = '/splash';
   static const String splashName = 'splash';
 
+  static const String splashVideo = "/splashVideo";
+  static const String splashVideoName = "splashVideo";
+
   static const String onboarding = '/';
   static const String onboardingName = 'onboarding';
 
   static const String login = '/login';
   static const String loginName = 'login';
+
+  static const String forgotPassword = "/forgot-password";
+  static const String forgotPasswordName = "forgot-password";
 
   static const String signup = '/signup';
   static const String signupName = 'signup';
@@ -31,6 +37,9 @@ class AppRoutes {
   static const rfq = '/request-quote';
   static const rfqName = 'request-quote';
 
+  static const rfqHistory = "/rfq-history";
+  static const rfqHistoryName = "rfq-history";
+
   static const addressPincodes = '/address-pincodes';
   static const addressPincodesName = "address-pincodes";
 
@@ -39,6 +48,9 @@ class AppRoutes {
 
   static const gstBilling = '/gst-billing';
   static const gstBillingName = 'gst-billing';
+
+  static const addGSTDetails = "/gst-details";
+  static const addGSTDetailsName = "gst-details";
 
   static const referEarn = "/refer-earn";
   static const referEarnName = 'refer-earn';
@@ -66,4 +78,40 @@ class AppRoutes {
 
   static const notifications = '/notifications';
   static const notificationsName = "notifications";
+
+  static const cart = "/cart";
+  static const cartName = "cart";
+
+  static const cartOffers = "/cart-offers";
+  static const cartOffersName = "cart-offers";
+
+  static const orderDetails = "/order-details";
+  static const orderDetailsName = "order-details";
+
+  static const orderPlaced = "/order-placed";
+  static const orderPlacedName = "order-placed";
+
+  static const returnHistory = "/return-history";
+  static const returnHistoryName = "return-history";
+
+  static const productReviews = '/product-reviews';
+  static const productReviewsName = 'product-reviews';
+
+  static const legalpolicies = "/legal-policies";
+  static const legalpoliciesName = "legal-policies";
+
+  static const privacyPolicy = "/privacy-policy";
+  static const privacyPolicyName = "privacy-policy";
+
+  static const returnAndRefundPolicy = "/return-and-refund-policy";
+  static const returnAndRefundPolicyName = "return-and-refund-policy";
+
+  static const shippingPolicy = "/shipping-policy";
+  static const shippingPolicyName = "shipping-policy";
+
+  static const cancellationPolicy = "/cancellation-policy";
+  static const cancellationPolicyName = "cancellation-policy";
+
+  static const termsAndConditions = "/terms-and-conditions";
+  static const termsAndConditionsName = "terms-and-conditions";
 }

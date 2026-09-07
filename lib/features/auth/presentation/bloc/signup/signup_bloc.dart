@@ -1,7 +1,9 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
+import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-import 'signup_event.dart';
-import 'signup_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
 
 class SignupBloc extends Bloc<SignupEvent, SignupState> {
   final AuthRepository authRepository;
@@ -18,6 +20,10 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     on<SignupPincodeChanged>(_onPincodeChanged);
 
     on<SignupTermsToggled>(_onTermsToggled);
+
+    on<SignupProfileImageChanged>(_onProfileImageChanged);
+
+    on<SignupReferralCodeChanged>(_onReferralCodeChanged);
 
     on<SignupSubmitted>(_onSignupSubmitted);
 
@@ -81,40 +87,74 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(state.copyWith(acceptTerms: !state.acceptTerms, clearError: true));
   }
 
+  void _onProfileImageChanged(
+    SignupProfileImageChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        profileImage: event.image,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
+  void _onReferralCodeChanged(
+    SignupReferralCodeChanged event,
+    Emitter<SignupState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        referralCode: event.referralCode.trim(),
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+  }
+
   Future<void> _onSignupSubmitted(
     SignupSubmitted event,
     Emitter<SignupState> emit,
   ) async {
-    if (state.isLoading) {
+    if (state.isLoading) return;
+
+    // if (state.profileImage == null) {
+    //   emit(state.copyWith(errorMessage: 'Please upload image.'));
+    //   return;
+    // }
+    final fullNameError = AppValidator.fullName(state.fullName);
+
+    if (fullNameError != null) {
+      emit(state.copyWith(errorMessage: fullNameError));
       return;
     }
 
-    if (!state.isValidFullName) {
-      emit(state.copyWith(errorMessage: 'Please enter valid full name.'));
+    final phoneError = AppValidator.mobile(state.phone);
+
+    if (phoneError != null) {
+      emit(state.copyWith(errorMessage: phoneError));
       return;
     }
 
-    if (!state.isValidPhone) {
-      emit(state.copyWith(errorMessage: 'Please enter valid mobile number.'));
+    final emailError = AppValidator.email(state.email);
+
+    if (emailError != null) {
+      emit(state.copyWith(errorMessage: emailError));
       return;
     }
 
-    if (!state.isValidEmail) {
-      emit(state.copyWith(errorMessage: 'Please enter valid email address.'));
+    final passwordError = AppValidator.password(state.password);
+
+    if (passwordError != null) {
+      emit(state.copyWith(errorMessage: passwordError));
       return;
     }
 
-    if (!state.isValidPassword) {
-      emit(
-        state.copyWith(
-          errorMessage: 'Password must contain minimum 6 characters.',
-        ),
-      );
-      return;
-    }
+    final pincodeError = AppValidator.pincode(state.pincode);
 
-    if (!state.isValidPincode) {
-      emit(state.copyWith(errorMessage: 'Please enter valid pincode.'));
+    if (pincodeError != null) {
+      emit(state.copyWith(errorMessage: pincodeError));
       return;
     }
 
@@ -127,29 +167,32 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
 
     emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
 
-    final result = await authRepository.signup(
-      fullName: state.fullName,
-      phone: state.phone,
-      email: state.email,
-      password: state.password,
-      pincode: state.pincode,
-    );
+    try {
+      final result = await authRepository.signup(
+        profileImage: state.profileImage,
+        fullName: state.fullName,
+        phone: state.phone,
+        email: state.email,
+        password: state.password,
+        pincode: state.pincode,
+        referralCode: state.referralCode,
+      );
 
-    if (result.isSuccess && result.data != null) {
-      final response = result.data!;
+      await AppPreferences.saveUserMobile(state.phone);
 
       emit(
         state.copyWith(
           isLoading: false,
           isSuccess: true,
-          successMessage: response.message,
+          successMessage: result.message,
         ),
       );
-    } else {
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
-          errorMessage: result.error ?? 'Signup failed.',
+          isSuccess: false,
+          errorMessage: e.toString().replaceFirst('Exception: ', ''),
         ),
       );
     }

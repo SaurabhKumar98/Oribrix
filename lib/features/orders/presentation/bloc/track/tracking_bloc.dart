@@ -8,16 +8,69 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
 
   TrackingBloc(this.repository) : super(const TrackingState()) {
     on<TrackingLoaded>(_onLoaded);
+    on<CancelOrder>(_onCancelOrder);
   }
 
   Future<void> _onLoaded(
     TrackingLoaded event,
     Emitter<TrackingState> emit,
   ) async {
-    emit(state.copyWith(loading: true));
+    emit(state.copyWith(loading: true, errorMessage: ''));
 
-    final tracking = await repository.getTrackingDetails();
+    try {
+      final response = await repository.getOrderTrackingDetails(
+        orderId: event.orderId,
+      );
 
-    emit(state.copyWith(loading: false, tracking: tracking));
+      if (response.success) {
+        emit(state.copyWith(loading: false, tracking: response.data));
+      } else {
+        emit(state.copyWith(loading: false, errorMessage: response.message));
+      }
+    } catch (e) {
+      emit(state.copyWith(loading: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onCancelOrder(
+    CancelOrder event,
+    Emitter<TrackingState> emit,
+  ) async {
+    emit(
+      state.copyWith(isCancelling: true, errorMessage: '', successMessage: ''),
+    );
+
+    try {
+      final response = await repository.cancelOrder(
+        orderId: event.orderId,
+        reason: event.reason,
+      );
+
+      if (response.success) {
+        emit(
+          state.copyWith(
+            isCancelling: false,
+            successMessage: response.message,
+            errorMessage: '',
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isCancelling: false,
+            errorMessage: response.message,
+            successMessage: '',
+          ),
+        );
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isCancelling: false,
+          errorMessage: e.toString(),
+          successMessage: '',
+        ),
+      );
+    }
   }
 }

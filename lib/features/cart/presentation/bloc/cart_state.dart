@@ -1,49 +1,112 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
-import 'package:housizy/features/cart/domain/models/delivery_slot_model.dart';
 
 class CartState extends Equatable {
   final bool loading;
-final String? updatingCartItemId;  final CartDataModel? cart;
-  final List<DeliverySlotModel> deliverySlots;
+  final String? updatingCartItemId;
+  final String? removingCartItemId;
+
+  final CartDataModel? cart;
   final String? errorMessage;
 
-const CartState({
-  this.loading = false,
-  this.updatingCartItemId,
-  this.cart,
-  this.deliverySlots = const [],
-  this.errorMessage,
-});
+  final bool updatingAddress;
+
+  final bool isExpressDelivery;
+  final DateTime? selectedDeliveryDate;
+
+  final bool applyingCoupon;
+
+  final bool placingOrder;
+  final bool placeOrderSuccess;
+  final String? placeOrderMessage;
+  CartState({
+    this.loading = false,
+    this.updatingCartItemId,
+    this.removingCartItemId,
+    this.cart,
+    this.errorMessage,
+    this.updatingAddress = false,
+    this.isExpressDelivery = true,
+
+    this.applyingCoupon = false,
+
+    this.placingOrder = false,
+    this.placeOrderSuccess = false,
+    this.placeOrderMessage,
+    DateTime? selectedDeliveryDate,
+  }) : selectedDeliveryDate = selectedDeliveryDate ?? DateTime.now();
 
   CartState copyWith({
-  bool? loading,
-  String? updatingCartItemId,
-  bool clearUpdatingCartItem = false,
-  CartDataModel? cart,
-  List<DeliverySlotModel>? deliverySlots,
-  String? errorMessage,
-  bool clearError = false,
-}) {
-  return CartState(
-    loading: loading ?? this.loading,
-    updatingCartItemId: clearUpdatingCartItem
-        ? null
-        : (updatingCartItemId ?? this.updatingCartItemId),
-    cart: cart ?? this.cart,
-    deliverySlots: deliverySlots ?? this.deliverySlots,
-    errorMessage: clearError
-        ? null
-        : (errorMessage ?? this.errorMessage),
-  );
-}
+    bool? loading,
 
-@override
-List<Object?> get props => [
-  loading,
-  updatingCartItemId,
-  cart,
-  deliverySlots,
-  errorMessage,
-];
+    String? updatingCartItemId,
+    bool clearUpdatingCartItem = false,
+
+    String? removingCartItemId,
+    bool clearRemovingCartItem = false,
+
+    CartDataModel? cart,
+
+    String? errorMessage,
+    bool clearError = false,
+
+    bool? updatingAddress,
+
+    bool? isExpressDelivery,
+    DateTime? selectedDeliveryDate,
+
+    bool? applyingCoupon,
+
+    bool? placingOrder,
+    bool? placeOrderSuccess,
+    String? placeOrderMessage,
+  }) {
+    return CartState(
+      loading: loading ?? this.loading,
+
+      updatingCartItemId: clearUpdatingCartItem
+          ? null
+          : updatingCartItemId ?? this.updatingCartItemId,
+
+      removingCartItemId: clearRemovingCartItem
+          ? null
+          : removingCartItemId ?? this.removingCartItemId,
+
+      cart: cart ?? this.cart,
+
+      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+
+      updatingAddress: updatingAddress ?? this.updatingAddress,
+
+      isExpressDelivery: isExpressDelivery ?? this.isExpressDelivery,
+
+      selectedDeliveryDate: selectedDeliveryDate ?? this.selectedDeliveryDate,
+
+      applyingCoupon: applyingCoupon ?? this.applyingCoupon,
+
+      placingOrder: placingOrder ?? this.placingOrder,
+
+      placeOrderSuccess: placeOrderSuccess ?? this.placeOrderSuccess,
+
+      placeOrderMessage: placeOrderMessage ?? this.placeOrderMessage,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    loading,
+    updatingCartItemId,
+    removingCartItemId,
+    cart,
+    errorMessage,
+    updatingAddress,
+    isExpressDelivery,
+    selectedDeliveryDate,
+
+    applyingCoupon,
+
+    placingOrder,
+    placeOrderSuccess,
+    placeOrderMessage,
+  ];
 }

@@ -1,17 +1,22 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/services/notifications/notification_navigation.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/widget/app_logo.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
+import 'package:housizy/features/home/presentation/widgets/home/best_sellers/best_sellers_section.dart';
+import 'package:housizy/features/home/presentation/widgets/home/category_grid_item.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_banner.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
 import 'package:housizy/features/home/presentation/widgets/home/recent_chip.dart';
 
@@ -21,20 +26,48 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) =>
-          HomeBloc(sl<HomeRepository>())..add(const HomeInitialLoaded()),
+      create: (_) => HomeBloc(sl<HomeRepository>())
+        ..add(const HomeInitialLoaded())
+        ..add(const BestSellersInitialLoaded()),
       child: const _HomeView(),
     );
   }
 }
 
-class _HomeView extends StatelessWidget {
+class _HomeView extends StatefulWidget {
   const _HomeView();
+
+  @override
+  State<_HomeView> createState() => _HomeViewState();
+}
+
+class _HomeViewState extends State<_HomeView> {
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotificationNavigation.instance.markHomeReady();
+    });
+  }
+
+  @override
+  void dispose() {
+    NotificationNavigation.instance.markHomeNotReady();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
+        if (state.isLoading ||
+            state.isBestSellersLoading ||
+            state.data == null) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        final recentItems = state.data?.recentlyBought ?? [];
         return Scaffold(
           backgroundColor: context.appTheme.background,
           floatingActionButton: Column(
@@ -44,7 +77,7 @@ class _HomeView extends StatelessWidget {
                 width: context.wp(13),
                 height: context.wp(13),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF25D366),
+                  color: context.appTheme.success,
                   shape: BoxShape.circle,
                   border: Border.all(color: context.appTheme.white, width: 2),
                   boxShadow: [
@@ -60,674 +93,240 @@ class _HomeView extends StatelessWidget {
             ],
           ),
 
-          body: SafeArea(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1.5),
+          body: Column(
+            children: [
+              homeHeader(
+                context,
+                addresses: state.data?.siteAddress ?? [],
+                notificationCount: "0",
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppLogo(),
-                      SizedBox(width: context.wp(3)),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Delivering to',
-                              style: TextStyle(
-                                fontSize: context.sp(13.5),
-                                height: 1.4,
-                                fontWeight: FontWeight.w500,
-                                color: context.appTheme.textSecondary,
-                              ),
+              Expanded(
+                child: RefreshIndicator(
+                  color: context.appTheme.primary,
+                  backgroundColor: context.appTheme.background,
+                  onRefresh: () async {
+                    context.read<HomeBloc>().add(const HomeRefreshed());
+                  },
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (state.data?.latestOrder != null &&
+                            (state.data?.latestOrder.id ?? '').isNotEmpty) ...[
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                              vertical: context.hp(1),
                             ),
-                            SizedBox(height: context.hp(0.3)),
-                            Text(
-                              'Site B-12 . Whitefield',
-                              style: TextStyle(
-                                fontSize: context.sp(16),
-                                fontWeight: FontWeight.w800,
-                                height: 1.1,
-                                color: context.appTheme.textPrimary,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      _topIcon(
-                        context,
-                        icon: Icons.notifications_none_rounded,
-                        count: '3',
-                      ),
-                    ],
-                  ),
-
-                  // SizedBox(height: context.hp(1.5)),
-                  // Row(
-                  //   children: [
-                  //     Icon(
-                  //       Icons.location_on_outlined,
-                  //       color: AppColors.primary,
-                  //       size: context.sp(16),
-                  //     ),
-
-                  //     SizedBox(width: context.wp(1.2)),
-
-                  //     Text(
-                  //       'Site B-12',
-                  //       style: TextStyle(
-                  //         fontSize: context.sp(13.5),
-                  //         fontWeight: FontWeight.w700,
-                  //         color: const Color(0xFF4B4B4B),
-                  //       ),
-                  //     ),
-
-                  //     Text(
-                  //       ' · Whitefield · Serviceable',
-                  //       style: TextStyle(
-                  //         fontSize: context.sp(13.5),
-                  //         fontWeight: FontWeight.w500,
-                  //         color: const Color(0xFF8B8B8B),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  SizedBox(height: context.hp(2.5)),
-                  orderDeliveryCard(context),
-                  SizedBox(height: context.hp(2)),
-                  InkWell(
-                    // onTap: () {
-                    //   context.push(AppRoutes.rfq);
-                    // },
-                    child: Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(4),
-                        vertical: context.hp(2),
-                      ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(context.radius(28)),
-                        gradient: const LinearGradient(
-                          colors: [Color(0xFF7CC5F0), Color(0xFF469CD7)],
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: context.wp(14),
-                            height: context.wp(14),
-                            decoration: BoxDecoration(
-                              color: context.appTheme.primary,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              Icons.local_offer_outlined,
-                              color: context.appTheme.white,
-                              size: context.sp(26),
+                            child: orderDeliveryCard(
+                              context,
+                              (state.data?.latestOrder),
                             ),
                           ),
-
-                          SizedBox(width: context.wp(3.5)),
-
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Bulk Saver · 18% off',
-                                  style: TextStyle(
-                                    fontSize: context.sp(18),
-                                    fontWeight: FontWeight.w700,
-                                    color: context.appTheme.white,
-                                  ),
-                                ),
-
-                                SizedBox(height: context.hp(0.3)),
-
-                                Text(
-                                  'Request a quote for BOQ > ₹1L',
-                                  style: TextStyle(
-                                    fontSize: context.sp(13),
-                                    fontWeight: FontWeight.w500,
-                                    color: context.appTheme.white.withValues(
-                                      alpha: 0.7,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          // Container(
-                          //   width: context.wp(10),
-                          //   height: context.wp(10),
-
-                          //   decoration: BoxDecoration(
-                          //     color: AppColors.primary,
-
-                          //     shape: BoxShape.circle,
-                          //     boxShadow: [
-                          //       BoxShadow(
-                          //         offset: Offset(0, 0),
-                          //         color: AppColors.white.withValues(alpha: 0.3),
-                          //         blurRadius: 10,
-                          //       ),
-                          //     ],
-                          //   ),
-
-                          //   child: Icon(
-                          //     Icons.arrow_forward_ios_rounded,
-                          //     color: AppColors.white,
-                          //     size: context.sp(17),
-                          //   ),
-                          // ),
                         ],
-                      ),
-                    ),
-                  ),
 
-                  // SizedBox(height: context.hp(3)),
-                  // Row(
-                  //   mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  //   children: [
-                  //     Column(
-                  //       crossAxisAlignment: CrossAxisAlignment.start,
-                  //       children: [
-                  //         Text(
-                  //           'Why Oribrix?',
-                  //           style: TextStyle(
-                  //             fontSize: context.sp(25),
-                  //             fontWeight: FontWeight.w800,
-                  //             color: const Color(0xFF1D1D1D),
-                  //           ),
-                  //         ),
+                        if (state.data?.banner != null &&
+                            (state.data?.banner.title ?? '').isNotEmpty) ...[
+                          Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(4.5),
+                              vertical: context.hp(1),
+                            ),
+                            child: homeBanner(context, state.data?.banner),
+                          ),
+                        ],
 
-                  //         SizedBox(height: context.hp(0.3)),
+                        SizedBox(height: context.hp(1)),
 
-                  //         Text(
-                  //           "Built for India's contractors",
-                  //           style: TextStyle(
-                  //             fontSize: context.sp(14),
-                  //             fontWeight: FontWeight.w500,
-                  //             color: const Color(0xFF7B7B7B),
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-
-                  //     Container(
-                  //       padding: EdgeInsets.symmetric(
-                  //         horizontal: context.wp(3),
-                  //         vertical: context.hp(0.8),
-                  //       ),
-                  //       decoration: BoxDecoration(
-                  //         color: const Color(0xFFF9E8EC),
-                  //         borderRadius: BorderRadius.circular(
-                  //           context.radius(30),
-                  //         ),
-                  //       ),
-                  //       child: Text(
-                  //         '60 min',
-                  //         style: TextStyle(
-                  //           fontSize: context.sp(13),
-                  //           fontWeight: FontWeight.w700,
-                  //           color: AppColors.primary,
-                  //         ),
-                  //       ),
-                  //     ),
-                  //   ],
-                  // ),
-                  // SizedBox(height: context.hp(2)),
-                  // Container(
-                  //   height: context.hp(28),
-                  //   decoration: BoxDecoration(
-                  //     borderRadius: BorderRadius.circular(context.radius(30)),
-                  //     image: const DecorationImage(
-                  //       image: AssetImage('assets/images/home.jpg'),
-                  //       fit: BoxFit.cover,
-                  //     ),
-                  //   ),
-                  //   child: Container(
-                  //     padding: EdgeInsets.all(context.wp(4)),
-                  //     decoration: BoxDecoration(
-                  //       borderRadius: BorderRadius.circular(context.radius(30)),
-                  //       gradient: LinearGradient(
-                  //         begin: Alignment.bottomCenter,
-                  //         end: Alignment.topCenter,
-                  //         colors: [
-                  //           Colors.black.withValues(alpha: 0.65),
-                  //           Colors.transparent,
-                  //         ],
-                  //       ),
-                  //     ),
-                  //     child: Column(
-                  //       mainAxisAlignment: MainAxisAlignment.end,
-                  //       crossAxisAlignment: CrossAxisAlignment.start,
-                  //       children: [
-                  //         Text(
-                  //           'Materials. Trust. On time.',
-                  //           style: TextStyle(
-                  //             fontSize: context.sp(24),
-                  //             fontWeight: FontWeight.w800,
-                  //             color: Colors.white,
-                  //           ),
-                  //         ),
-
-                  //         SizedBox(height: context.hp(0.5)),
-
-                  //         Text(
-                  //           'Verified suppliers · Transparent pricing · Live tracking',
-                  //           style: TextStyle(
-                  //             fontSize: context.sp(13),
-                  //             fontWeight: FontWeight.w500,
-                  //             color: Colors.white,
-                  //           ),
-                  //         ),
-                  //       ],
-                  //     ),
-                  //   ),
-                  // ),
-                  SizedBox(height: context.hp(3)),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        'Shop by Category',
-                        style: TextStyle(
-                          fontSize: context.sp(18),
-                          fontWeight: FontWeight.w800,
-                          color: context.appTheme.textPrimary,
-                        ),
-                      ),
-
-                      InkWell(
-                        onTap: () {
-                          context.read<DashboardCubit>().changeTab(1);
-                        },
-                        child: Container(
+                        Padding(
                           padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(3),
-                            vertical: context.hp(0.4),
+                            horizontal: context.wp(4.5),
                           ),
-                          decoration: BoxDecoration(
-                            color: context.appTheme.white,
-                            borderRadius: BorderRadius.circular(
-                              context.radius(20),
-                            ),
-                            border: Border.all(color: context.appTheme.border),
-                          ),
-                          child: Text(
-                            "View All",
-                            style: TextStyle(
-                              fontSize: context.sp(13),
-                              fontWeight: FontWeight.w700,
-                              color: context.appTheme.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: context.hp(2)),
-
-                  GridView.builder(
-                    shrinkWrap: true,
-
-                    physics: const NeverScrollableScrollPhysics(),
-
-                    itemCount: state.categories.length,
-
-                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                      crossAxisCount: 3,
-
-                      crossAxisSpacing: context.wp(3),
-
-                      mainAxisSpacing: context.hp(1.5),
-
-                      childAspectRatio: 0.85,
-                    ),
-
-                    itemBuilder: (context, index) {
-                      final category = state.categories[index];
-
-                      return InkWell(
-                        onTap: () {
-                          context.push(
-                            AppRoutes.discoverProducts,
-                            extra: {
-                              'title': category.title,
-                              'image': category.selectedImage,
-                            },
-                          );
-                        },
-                        child: Container(
-                          decoration: BoxDecoration(
-                            color: context.appTheme.white,
-
-                            borderRadius: BorderRadius.circular(
-                              context.radius(24),
-                            ),
-
-                            border: Border.all(color: context.appTheme.border),
-                          ),
-
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Expanded(
-                                child: ClipRRect(
-                                  borderRadius: BorderRadius.vertical(
-                                    top: Radius.circular(context.radius(24)),
-                                  ),
-
-                                  child: Image.asset(
-                                    category.image,
-                                    width: double.infinity,
-                                    fit: BoxFit.cover,
-                                  ),
-                                ),
+                              homeSectionTitlewithSubtitle(
+                                context,
+                                "Categories",
+                                'Explore products by category',
                               ),
-
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(2.5),
-                                  vertical: context.hp(0.5),
-                                ),
-
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                                  children: [
-                                    Text(
-                                      category.title,
-
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-
-                                      style: TextStyle(
-                                        fontSize: context.sp(14),
-                                        fontWeight: FontWeight.w700,
-                                        color: context.appTheme.textPrimary,
-                                      ),
+                              InkWell(
+                                onTap: () {
+                                  context.read<DashboardCubit>().changeTab(1);
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: context.wp(3),
+                                    vertical: context.hp(0.4),
+                                  ),
+                                  child: Text(
+                                    "See All",
+                                    style: TextStyle(
+                                      fontSize: context.sp(12),
+                                      fontWeight: FontWeight.w700,
+                                      color: context.appTheme.primary,
                                     ),
-
-                                    Text(
-                                      '${category.brands} brands',
-
-                                      style: TextStyle(
-                                        fontSize: context.sp(11),
-                                        fontWeight: FontWeight.w500,
-                                        color: context.appTheme.textSecondary,
-                                      ),
-                                    ),
-                                  ],
+                                  ),
                                 ),
                               ),
                             ],
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  SizedBox(height: context.hp(2.5)),
 
-                  Text(
-                    'Trending',
-                    style: TextStyle(
-                      fontSize: context.sp(18),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.textPrimary,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.2)),
-
-                  InkWell(
-                    onTap: () {
-                      context.push(
-                        AppRoutes.discoverProducts,
-                        extra: {
-                          'title': "cement",
-                          'image': "assets/images/cement_selected.png",
-                        },
-                      );
-                    },
-                    child: Container(
-                      width: double.infinity,
-                      height: context.hp(13),
-
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(context.radius(24)),
-                      ),
-
-                      child: Stack(
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(24),
-                            ),
-
-                            child: Image.asset(
-                              "assets/images/cement_selected.png",
-                              width: double.infinity,
-                              height: double.infinity,
-                              fit: BoxFit.cover,
-                            ),
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4.5),
+                            vertical: context.hp(1.25),
                           ),
-
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(24),
-                            ),
-
-                            child: BackdropFilter(
-                              filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  gradient: LinearGradient(
-                                    begin: Alignment.centerLeft,
-                                    end: Alignment.centerRight,
-
-                                    colors: [
-                                      context.appTheme.black.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                      context.appTheme.black.withValues(
-                                        alpha: 0.15,
-                                      ),
-                                    ],
+                          child: Container(
+                            width: double.infinity,
+                            child: GridView.builder(
+                              shrinkWrap: true,
+                              physics: const NeverScrollableScrollPhysics(),
+                              padding: EdgeInsets.zero,
+                              itemCount: state.categories.length,
+                              gridDelegate:
+                                  SliverGridDelegateWithFixedCrossAxisCount(
+                                    crossAxisCount: 3,
+                                    mainAxisSpacing: context.hp(1.5),
+                                    crossAxisSpacing: context.wp(3),
+                                    childAspectRatio: 0.9,
                                   ),
-                                ),
-                              ),
+                              itemBuilder: (context, index) {
+                                final category = state.categories[index];
+
+                                return CategoryGridItem(
+                                  category: category,
+                                  onTap: () {
+                                    context.push(
+                                      AppRoutes.discoverProducts,
+                                      extra: {
+                                        'categoryId': category.categoryId,
+                                        'title': category.name,
+                                        'image': category.image,
+                                      },
+                                    );
+                                  },
+                                );
+                              },
                             ),
                           ),
+                        ),
 
+                        SizedBox(height: context.hp(1)),
+
+                        if (state.data?.trending != null) ...[
                           Padding(
                             padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4),
-                              vertical: context.hp(1.5),
+                              horizontal: context.wp(4.5),
                             ),
-
-                            child: Row(
-                              children: [
-                                Container(
-                                  width: context.wp(18),
-                                  height: context.wp(18),
-
-                                  decoration: BoxDecoration(
-                                    color: context.appTheme.white.withValues(
-                                      alpha: 0.15,
-                                    ),
-
-                                    borderRadius: BorderRadius.circular(
-                                      context.radius(18),
-                                    ),
-                                  ),
-
-                                  child: ClipRRect(
-                                    borderRadius: BorderRadius.circular(
-                                      context.radius(15),
-                                    ),
-
-                                    child: Image.asset(
-                                      "assets/images/cement.png",
-                                      fit: BoxFit.cover,
-                                    ),
-                                  ),
-                                ),
-
-                                SizedBox(width: context.wp(3.5)),
-
-                                Expanded(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-
-                                    children: [
-                                      Text(
-                                        "UltraTech PPC",
-                                        style: TextStyle(
-                                          fontSize: context.sp(20),
-                                          fontWeight: FontWeight.bold,
-                                          color: context.appTheme.white,
-                                        ),
-                                      ),
-
-                                      SizedBox(height: context.hp(0.4)),
-
-                                      Text(
-                                        "₹385 / bag",
-                                        style: TextStyle(
-                                          fontSize: context.sp(16),
-                                          fontWeight: FontWeight.w600,
-                                          color: context.appTheme.white
-                                              .withValues(alpha: 0.9),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ),
-
-                                Container(
-                                  width: context.wp(11),
-                                  height: context.wp(11),
-
-                                  decoration: BoxDecoration(
-                                    color: context.appTheme.primary.withValues(
-                                      alpha: 0.4,
-                                    ),
-                                    borderRadius: BorderRadius.circular(
-                                      context.radius(15),
-                                    ),
-                                  ),
-
-                                  child: Icon(
-                                    Icons.trending_up_rounded,
-                                    color: context.appTheme.white,
-                                    size: context.sp(22),
-                                  ),
-                                ),
-                              ],
+                            child: homeSectionTitlewithSubtitle(
+                              context,
+                              "Trending",
+                              "What’s popular right now",
                             ),
                           ),
+
+                          SizedBox(height: context.hp(1)),
+
+                          InkWell(
+                            onTap: () {
+                              context.push(
+                                AppRoutes.productDetails,
+                                extra: {
+                                  'productId': state.data?.trending.productId,
+                                },
+                              );
+                            },
+                            child: Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4.5),
+                              ),
+                              child: trending(context, state.data?.trending),
+                            ),
+                          ),
+
+                          SizedBox(height: context.hp(2)),
                         ],
-                      ),
+
+                        if ((state.bestSellers ?? []).isNotEmpty) ...[
+                          BestSellersSection(),
+
+                          SizedBox(height: context.hp(2)),
+                        ],
+
+                        Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: context.wp(4.5),
+                          ),
+                          child: homeSectionTitlewithSubtitle(
+                            context,
+                            "Recently Bought",
+                            "Your recently purchased products",
+                          ),
+                        ),
+
+                        SizedBox(height: context.hp(1.2)),
+
+                        recentItems.isEmpty
+                            ? Center(
+                                child: Column(
+                                  children: [
+                                    SizedBox(height: context.hp(1)),
+                                    Container(
+                                      padding: EdgeInsets.all(6),
+                                      decoration: BoxDecoration(
+                                        color: context.appTheme.white,
+                                        borderRadius: BorderRadius.circular(
+                                          context.radius(10),
+                                        ),
+                                        border: Border.all(
+                                          color: context.appTheme.border,
+                                        ),
+                                      ),
+                                      child: Text(
+                                        "No recent purchases",
+                                        style: TextStyle(
+                                          fontSize: context.sp(14),
+                                          fontWeight: FontWeight.w500,
+                                          color: context.appTheme.textSecondary,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: context.wp(4.5),
+                                ),
+                                child: Wrap(
+                                  spacing: context.wp(2.5),
+                                  runSpacing: context.hp(1),
+                                  children: recentItems.map((item) {
+                                    return InkWell(
+                                      onTap: () {
+                                        context.push(
+                                          AppRoutes.productDetails,
+                                          extra: {'productId': item.productId},
+                                        );
+                                      },
+                                      child: recentChip(context, item.name),
+                                    );
+                                  }).toList(),
+                                ),
+                              ),
+
+                        SizedBox(height: context.hp(8)),
+                      ],
                     ),
                   ),
-
-                  SizedBox(height: context.hp(2)),
-
-                  Text(
-                    "Recently bought",
-                    style: TextStyle(
-                      fontSize: context.sp(18),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.textPrimary,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.2)),
-
-                  Wrap(
-                    spacing: context.wp(2.5),
-                    runSpacing: context.hp(1),
-
-                    children: [
-                      recentChip(context, "UltraTech PPC"),
-                      recentChip(context, "TMT 12mm"),
-                      recentChip(context, "M-sand"),
-                      recentChip(context, "Steel rods"),
-                    ],
-                  ),
-
-                  SizedBox(height: context.hp(20)),
-                ],
+                ),
               ),
-            ),
+            ],
           ),
         );
       },
-    );
-  }
-
-  Widget _topIcon(
-    BuildContext context, {
-    required IconData icon,
-    required String count,
-  }) {
-    return InkWell(
-      onTap: () {
-        context.push(AppRoutes.notifications);
-      },
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            padding: EdgeInsets.all(context.wp(2)),
-            decoration: BoxDecoration(
-              color: context.appTheme.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: context.appTheme.border, width: 1),
-            ),
-            child: Icon(
-              icon,
-              size: context.sp(28),
-              color: context.appTheme.textPrimary,
-            ),
-          ),
-
-          Positioned(
-            right: -5,
-            top: -5,
-            child: Container(
-              width: context.wp(5),
-              height: context.wp(5),
-              decoration: BoxDecoration(
-                color: context.appTheme.primary,
-                shape: BoxShape.circle,
-              ),
-              alignment: Alignment.center,
-              child: Text(
-                count,
-                style: TextStyle(
-                  fontSize: context.sp(9),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

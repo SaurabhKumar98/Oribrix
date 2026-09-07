@@ -1,14 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_state.dart';
 import 'package:housizy/features/onboarding/widgets/future_item.dart';
+import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -34,7 +35,7 @@ class _OnboardingView extends StatelessWidget {
         // }
       },
       child: Scaffold(
-        backgroundColor: AppColors.white,
+        backgroundColor: context.appTheme.background,
         body: SafeArea(
           top: false,
           child: Column(
@@ -74,8 +75,12 @@ class _OnboardingView extends StatelessWidget {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    AppColors.white.withValues(alpha: 0.65),
-                                    AppColors.white.withValues(alpha: 0.45),
+                                    context.appTheme.white.withValues(
+                                      alpha: 0.65,
+                                    ),
+                                    context.appTheme.white.withValues(
+                                      alpha: 0.45,
+                                    ),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(
@@ -88,9 +93,9 @@ class _OnboardingView extends StatelessWidget {
                                   Container(
                                     width: context.spacing(8),
                                     height: context.spacing(8),
-                                    decoration: const BoxDecoration(
+                                    decoration: BoxDecoration(
                                       shape: BoxShape.circle,
-                                      color: AppColors.primary,
+                                      color: context.appTheme.primary,
                                     ),
                                   ),
 
@@ -102,7 +107,7 @@ class _OnboardingView extends StatelessWidget {
                                       fontSize: context.sp(12),
                                       fontWeight: FontWeight.w800,
                                       letterSpacing: 1.3,
-                                      color: AppColors.textPrimary,
+                                      color: context.appTheme.textPrimary,
                                     ),
                                   ),
                                 ],
@@ -123,8 +128,12 @@ class _OnboardingView extends StatelessWidget {
                                   begin: Alignment.topLeft,
                                   end: Alignment.bottomRight,
                                   colors: [
-                                    AppColors.white.withValues(alpha: 0.85),
-                                    AppColors.white.withValues(alpha: 0.75),
+                                    context.appTheme.white.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    context.appTheme.white.withValues(
+                                      alpha: 0.75,
+                                    ),
                                   ],
                                 ),
                                 borderRadius: BorderRadius.circular(
@@ -136,15 +145,14 @@ class _OnboardingView extends StatelessWidget {
                                   Container(
                                     padding: EdgeInsets.all(context.spacing(3)),
                                     decoration: BoxDecoration(
-                                      color: AppColors.primary.withValues(
-                                        alpha: 0.08,
-                                      ),
+                                      color: context.appTheme.primary
+                                          .withValues(alpha: 0.08),
                                       shape: BoxShape.circle,
                                     ),
                                     child: Icon(
                                       Icons.verified_user_outlined,
                                       size: context.sp(18),
-                                      color: AppColors.primary,
+                                      color: context.appTheme.primary,
                                     ),
                                   ),
 
@@ -155,7 +163,7 @@ class _OnboardingView extends StatelessWidget {
                                     style: TextStyle(
                                       fontSize: context.sp(14),
                                       fontWeight: FontWeight.w700,
-                                      color: AppColors.textPrimary,
+                                      color: context.appTheme.textPrimary,
                                       letterSpacing: -0.2,
                                     ),
                                   ),
@@ -183,7 +191,7 @@ class _OnboardingView extends StatelessWidget {
                                       fontSize: context.sp(30),
                                       fontWeight: FontWeight.w800,
                                       height: 1.08,
-                                      color: AppColors.textPrimary,
+                                      color: context.appTheme.textPrimary,
                                       letterSpacing: -1,
                                     ),
                                   ),
@@ -194,7 +202,7 @@ class _OnboardingView extends StatelessWidget {
                                       fontSize: context.sp(30),
                                       fontWeight: FontWeight.w800,
                                       height: 1.08,
-                                      color: AppColors.primary,
+                                      color: context.appTheme.primary,
                                       letterSpacing: -1,
                                     ),
                                   ),
@@ -210,7 +218,7 @@ class _OnboardingView extends StatelessWidget {
                                 fontSize: context.sp(15),
                                 fontWeight: FontWeight.w400,
                                 height: 1.7,
-                                color: AppColors.textSecondary,
+                                color: context.appTheme.textSecondary,
                               ),
                             ),
 
@@ -228,7 +236,7 @@ class _OnboardingView extends StatelessWidget {
                                 Container(
                                   width: 1,
                                   height: context.hp(7),
-                                  color: AppColors.border,
+                                  color: context.appTheme.border,
                                 ),
 
                                 Expanded(
@@ -241,7 +249,7 @@ class _OnboardingView extends StatelessWidget {
                                 Container(
                                   width: 1,
                                   height: context.hp(7),
-                                  color: AppColors.border,
+                                  color: context.appTheme.border,
                                 ),
 
                                 Expanded(
@@ -263,9 +271,16 @@ class _OnboardingView extends StatelessWidget {
                                 print("Access Token :$token");
 
                                 if (token != null && token.isNotEmpty) {
-                                  context.goNamed(
-                                    AppRoutes.dashboardName,
-                                    extra: 0,
+                                  // context.goNamed(
+                                  //   AppRoutes.dashboardName,
+                                  //   extra: 0,
+                                  // );
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const SplashAnimationScreen(),
+                                    ),
                                   );
                                 } else {
                                   context.goNamed(AppRoutes.loginName);

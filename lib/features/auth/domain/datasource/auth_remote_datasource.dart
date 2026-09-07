@@ -1,3 +1,5 @@
+import 'package:housizy/core/shared/models/general_model.dart';
+import 'package:housizy/features/auth/domain/models/forgot_password/forgot_password_otp_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_response_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_otp_request_model.dart';
 import 'package:housizy/features/auth/domain/models/login/login_with_password_request_model.dart';
@@ -26,4 +28,15 @@ abstract class AuthRemoteDatasource {
   Future<VerifyOtpResponseModel> verifyOtp({
     required VerifyOtpRequestModel request,
   });
+
+  Future<GeneralModel> resendOTP({required String identifier});
+
+  Future<GeneralModel> sendForgotPasswordOtp({required String identifier});
+
+  Future<ForgotPasswordOTPResponseModel> verifyForgotPasswordOtp({
+    required String identifier,
+    required String otp,
+  });
+
+  Future<GeneralModel> updateNewPassword({required dynamic body});
 }

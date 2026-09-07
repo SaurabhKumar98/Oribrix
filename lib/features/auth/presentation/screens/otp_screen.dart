@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/constants/navigator_key.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
@@ -12,7 +11,7 @@ import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_state.dart';
-import 'package:housizy/features/auth/presentation/widgets/otp_box.dart';
+import 'package:housizy/features/auth/presentation/widgets/otp/otp_box.dart';
 
 class OtpScreen extends StatefulWidget {
   final String identifier;
@@ -76,35 +75,16 @@ class _OtpScreenState extends State<OtpScreen> {
         child: BlocConsumer<OtpBloc, OtpState>(
           listener: (context, state) {
             if (state.errorMessage != null) {
-              // ScaffoldMessenger.of(
-              //   context,
-              // ).showSnackBar(SnackBar(content: Text(state.errorMessage!)));
-
+              AppToast.error(context, state.errorMessage!);
               context.read<OtpBloc>().add(const OtpMessagesCleared());
             }
 
             if (state.successMessage != null) {
-              // ScaffoldMessenger.of(
-              //   context,
-              // ).showSnackBar(SnackBar(content: Text(state.successMessage!)));
-
-              context.read<OtpBloc>().add(const OtpMessagesCleared());
+              AppToast.success(context, state.successMessage!);
             }
 
             if (state.isVerified) {
-              final message =
-                  state.successMessage ?? 'OTP Verified SuccessFully';
-              AppToast.success(context, message);
-
-              context.go(AppRoutes.setupAccount);
-
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                final currentContext = navigatorKey.currentContext;
-
-                if (currentContext != null) {
-                  AppToast.success(currentContext, message);
-                }
-              });
+              context.go(AppRoutes.dashboard, extra: 0);
 
               context.read<OtpBloc>().add(const OtpMessagesCleared());
             }

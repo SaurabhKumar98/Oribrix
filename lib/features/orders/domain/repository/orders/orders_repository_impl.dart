@@ -1,6 +1,7 @@
 import 'package:housizy/features/orders/domain/datasource/orders/orders_remote_datasource.dart';
-import 'package:housizy/features/orders/domain/models/orders/order_model.dart';
 import 'package:housizy/features/orders/domain/models/orders/one_tap_order_model.dart';
+import 'package:housizy/features/orders/domain/models/orders/order_details_response_model.dart';
+import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 
 class OrdersRepositoryImpl implements OrdersRepository {
@@ -9,8 +10,16 @@ class OrdersRepositoryImpl implements OrdersRepository {
   OrdersRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<List<OrderModel>> getOrders() async {
-    return await remoteDatasource.getOrders();
+  Future<OrdersResponseModel> getOrders({
+    required String status,
+    int page = 1,
+  }) async {
+    return remoteDatasource.getOrders(status: status, page: page);
+  }
+
+  @override
+  Future<OrderDetailsResponseModel> getOrderDetails(String orderId) {
+    return remoteDatasource.getOrderDetails(orderId);
   }
 
   @override

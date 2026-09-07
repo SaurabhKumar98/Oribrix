@@ -1,15 +1,22 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_image_picker.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/core/widget/app_page_scaffold.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
+import 'package:housizy/features/auth/presentation/widgets/signup/signup_password_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/signup/signup_phone_field.dart';
+import 'package:housizy/features/auth/presentation/widgets/signup/signup_textfield.dart';
+import 'package:housizy/features/auth/presentation/widgets/signup/signup_title.dart';
+import 'package:image_picker/image_picker.dart';
 
 class SignupScreen extends StatefulWidget {
   const SignupScreen({super.key});
@@ -19,7 +26,7 @@ class SignupScreen extends StatefulWidget {
 }
 
 class _SignupScreenState extends State<SignupScreen> {
-  bool obscurePassword = true;
+  File? profileImage;
 
   @override
   Widget build(BuildContext context) {
@@ -28,13 +35,13 @@ class _SignupScreenState extends State<SignupScreen> {
       child: BlocConsumer<SignupBloc, SignupState>(
         listener: (context, state) {
           if (state.errorMessage != null) {
-            AppToast.error(context, state.errorMessage ?? "Signup Failed");
+            AppToast.error(context, state.errorMessage!);
 
             context.read<SignupBloc>().add(const SignupMessagesCleared());
           }
 
           if (state.successMessage != null) {
-            final message = state.successMessage ?? '';
+            final message = state.successMessage!;
 
             context.pushNamed(AppRoutes.otpName, extra: state.phone);
 
@@ -102,13 +109,73 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   SizedBox(height: context.hp(3)),
 
-                  _title(context, 'FULL NAME'),
+                  Center(
+                    child: GestureDetector(
+                      onTap: () async {
+                        final source = await showPicker(context);
+
+                        if (source == null) return;
+
+                        final picker = ImagePicker();
+
+                        final file = await picker.pickImage(
+                          source: source,
+                          imageQuality: 80,
+                        );
+
+                        if (file != null && context.mounted) {
+                          context.read<SignupBloc>().add(
+                            SignupProfileImageChanged(File(file.path)),
+                          );
+                        }
+                      },
+                      child: Stack(
+                        children: [
+                          CircleAvatar(
+                            radius: context.wp(14),
+                            backgroundColor: context.appTheme.white,
+                            backgroundImage: state.profileImage != null
+                                ? FileImage(state.profileImage!)
+                                : null,
+                            child: state.profileImage == null
+                                ? Icon(
+                                    Icons.person,
+                                    size: context.sp(40),
+                                    color: context.appTheme.primary,
+                                  )
+                                : null,
+                          ),
+
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: Container(
+                              padding: const EdgeInsets.all(6),
+                              decoration: BoxDecoration(
+                                color: context.appTheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                              child: Icon(
+                                Icons.camera_alt,
+                                color: context.appTheme.white,
+                                size: context.radius(18),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(3)),
+
+                  signUpTitle(context, 'FULL NAME'),
 
                   SizedBox(height: context.hp(1.2)),
 
-                  _field(
+                  signUpTextField(
                     context,
-                    hint: 'Ramesh Kumar',
+                    hint: 'Enter Name',
                     onChanged: (value) {
                       context.read<SignupBloc>().add(
                         SignupFullNameChanged(value),
@@ -118,21 +185,21 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   SizedBox(height: context.hp(2.5)),
 
-                  _title(context, 'MOBILE NUMBER'),
+                  signUpTitle(context, 'MOBILE NUMBER'),
 
                   SizedBox(height: context.hp(1.2)),
 
-                  _phoneField(context),
+                  signUpPhoneField(context),
 
                   SizedBox(height: context.hp(2.5)),
 
-                  _title(context, 'EMAIL'),
+                  signUpTitle(context, 'EMAIL'),
 
                   SizedBox(height: context.hp(1.2)),
 
-                  _field(
+                  signUpTextField(
                     context,
-                    hint: 'ramesh@acme.in',
+                    hint: 'Enter Email',
                     keyboardType: TextInputType.emailAddress,
                     onChanged: (value) {
                       context.read<SignupBloc>().add(SignupEmailChanged(value));
@@ -141,26 +208,42 @@ class _SignupScreenState extends State<SignupScreen> {
 
                   SizedBox(height: context.hp(2.5)),
 
-                  _title(context, 'PASSWORD'),
+                  signUpTitle(context, 'PASSWORD'),
 
                   SizedBox(height: context.hp(1.2)),
 
-                  _passwordField(context),
+                  signUpPasswordField(context),
 
                   SizedBox(height: context.hp(2.5)),
 
-                  _title(context, 'PINCODE (FOR SERVICEABILITY)'),
+                  signUpTitle(context, 'PINCODE (FOR SERVICEABILITY)'),
 
                   SizedBox(height: context.hp(1.2)),
 
-                  _field(
+                  signUpTextField(
                     context,
                     isPincode: true,
-                    hint: '560066',
+                    hint: 'Enter Pincode',
                     keyboardType: TextInputType.number,
                     onChanged: (value) {
                       context.read<SignupBloc>().add(
                         SignupPincodeChanged(value),
+                      );
+                    },
+                  ),
+
+                  SizedBox(height: context.hp(2.5)),
+
+                  signUpTitle(context, 'REFERRAL CODE (OPTIONAL)'),
+
+                  SizedBox(height: context.hp(1.2)),
+
+                  signUpTextField(
+                    context,
+                    hint: 'Enter referral code',
+                    onChanged: (value) {
+                      context.read<SignupBloc>().add(
+                        SignupReferralCodeChanged(value),
                       );
                     },
                   ),
@@ -192,7 +275,7 @@ class _SignupScreenState extends State<SignupScreen> {
                               ? Icon(
                                   Icons.check,
                                   size: context.sp(12),
-                                  color: Colors.white,
+                                  color: context.appTheme.white,
                                 )
                               : null,
                         ),
@@ -261,192 +344,6 @@ class _SignupScreenState extends State<SignupScreen> {
             ),
           );
         },
-      ),
-    );
-  }
-
-  Widget _title(BuildContext context, String title) {
-    return Text(
-      title,
-      style: TextStyle(
-        fontSize: context.sp(13),
-        fontWeight: FontWeight.bold,
-        letterSpacing: 0.8,
-        color: context.appTheme.black,
-      ),
-    );
-  }
-
-  Widget _field(
-    BuildContext context, {
-    bool isPincode = false,
-    required String hint,
-    required Function(String value) onChanged,
-    TextInputType keyboardType = TextInputType.text,
-  }) {
-    return Container(
-      height: context.hp(6.6),
-      padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: context.appTheme.border),
-      ),
-      child: Center(
-        child: TextField(
-          maxLength: isPincode ? 6 : null,
-          keyboardType: isPincode ? TextInputType.number : keyboardType,
-          cursorColor: context.appTheme.primary,
-          style: TextStyle(
-            fontSize: context.sp(16),
-            fontWeight: FontWeight.w500,
-          ),
-          decoration: InputDecoration(
-            counterText: "",
-            hintText: hint,
-            hintStyle: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w500,
-              color: context.appTheme.hintText,
-            ),
-            border: InputBorder.none,
-            enabledBorder: InputBorder.none,
-            focusedBorder: InputBorder.none,
-            disabledBorder: InputBorder.none,
-            errorBorder: InputBorder.none,
-            focusedErrorBorder: InputBorder.none,
-            isCollapsed: true,
-            contentPadding: EdgeInsets.zero,
-          ),
-          onChanged: onChanged,
-        ),
-      ),
-    );
-  }
-
-  Widget _phoneField(BuildContext context) {
-    return Container(
-      height: context.hp(6.6),
-      padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: context.appTheme.border),
-      ),
-      child: Row(
-        children: [
-          Text(
-            '+91',
-            style: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w600,
-              color: context.appTheme.textSecondary,
-            ),
-          ),
-
-          SizedBox(width: context.wp(3)),
-
-          Container(
-            width: 1,
-            height: context.hp(2.4),
-            color: context.appTheme.textSecondary,
-          ),
-
-          SizedBox(width: context.wp(3)),
-
-          Expanded(
-            child: TextField(
-              maxLength: 10,
-              keyboardType: TextInputType.phone,
-              cursorColor: context.appTheme.primary,
-              style: TextStyle(
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                counterText: "",
-                hintText: '98765 43210',
-                hintStyle: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.hintText,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: (value) {
-                context.read<SignupBloc>().add(SignupPhoneChanged(value));
-              },
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _passwordField(BuildContext context) {
-    return Container(
-      height: context.hp(6.6),
-      padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(40)),
-        border: Border.all(color: context.appTheme.border),
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: TextField(
-              obscureText: obscurePassword,
-              cursorColor: context.appTheme.primary,
-              style: TextStyle(
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w500,
-              ),
-              decoration: InputDecoration(
-                hintText: '••••••••',
-                hintStyle: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 2,
-                  color: context.appTheme.hintText,
-                ),
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                disabledBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                isCollapsed: true,
-                contentPadding: EdgeInsets.zero,
-              ),
-              onChanged: (value) {
-                context.read<SignupBloc>().add(SignupPasswordChanged(value));
-              },
-            ),
-          ),
-
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                obscurePassword = !obscurePassword;
-              });
-            },
-            child: Icon(
-              obscurePassword
-                  ? Icons.visibility_off_outlined
-                  : Icons.visibility_outlined,
-              size: context.sp(21),
-              color: context.appTheme.textSecondary,
-            ),
-          ),
-        ],
       ),
     );
   }

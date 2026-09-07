@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/theme/theme_extension.dart';
 
 Widget referEarnCard(BuildContext context, {required String code}) {
   return Container(
     padding: EdgeInsets.all(context.wp(5)),
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(context.radius(28)),
-      color: const Color(0xFF121212),
+      color: context.appTheme.black,
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -17,7 +17,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
           style: TextStyle(
             fontSize: context.sp(20),
             fontWeight: FontWeight.w800,
-            color: Colors.white,
+            color: context.appTheme.white,
           ),
         ),
 
@@ -28,7 +28,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
           style: TextStyle(
             fontSize: context.sp(13),
             fontWeight: FontWeight.bold,
-            color: Colors.white70,
+            color: context.appTheme.white.withValues(alpha: 0.7),
           ),
         ),
 
@@ -40,7 +40,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
             vertical: context.hp(1.6),
           ),
           decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.10),
+            color: context.appTheme.white.withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(context.radius(40)),
           ),
           child: Row(
@@ -51,7 +51,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
                   style: TextStyle(
                     fontSize: context.sp(16),
                     fontWeight: FontWeight.w800,
-                    color: Colors.white,
+                    color: context.appTheme.white,
                   ),
                 ),
               ),
@@ -62,7 +62,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
                   vertical: context.hp(1),
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primary,
+                  color: context.appTheme.primary,
                   borderRadius: BorderRadius.circular(context.radius(30)),
                 ),
                 child: Text(
@@ -70,7 +70,7 @@ Widget referEarnCard(BuildContext context, {required String code}) {
                   style: TextStyle(
                     fontSize: context.sp(14),
                     fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                    color: context.appTheme.white,
                   ),
                 ),
               ),

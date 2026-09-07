@@ -10,19 +10,21 @@ Widget discoverFilterChip(
   return Container(
     padding: EdgeInsets.symmetric(
       horizontal: context.wp(4),
-      vertical: context.hp(0.9),
+      vertical: context.hp(0.5),
     ),
     decoration: BoxDecoration(
       color: selected ? context.appTheme.primary : context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(30)),
+      borderRadius: BorderRadius.circular(context.radius(15)),
       border: Border.all(color: context.appTheme.border),
     ),
-    child: Text(
-      title,
-      style: TextStyle(
-        fontSize: context.sp(13),
-        fontWeight: FontWeight.w600,
-        color: selected ? context.appTheme.white : context.appTheme.black,
+    child: Center(
+      child: Text(
+        title,
+        style: TextStyle(
+          fontSize: context.sp(13),
+          fontWeight: FontWeight.w600,
+          color: selected ? context.appTheme.white : context.appTheme.black,
+        ),
       ),
     ),
   );

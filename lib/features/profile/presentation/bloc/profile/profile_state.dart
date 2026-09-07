@@ -17,6 +17,8 @@ class ProfileState extends Equatable {
 
   final List<ProfileMenuModel> supportMenus;
 
+  final List<ProfileMenuModel> policiesMenus;
+
   final List<ProfileMenuModel> logoutMenu;
 
   final String? errorMessage;
@@ -29,6 +31,7 @@ class ProfileState extends Equatable {
     this.businessMenus = const [],
     this.accountMenus = const [],
     this.supportMenus = const [],
+    this.policiesMenus = const [],
     this.logoutMenu = const [],
     this.errorMessage,
   });
@@ -40,6 +43,7 @@ class ProfileState extends Equatable {
     ProfileModel? profile,
     List<ProfileMenuModel>? businessMenus,
     List<ProfileMenuModel>? accountMenus,
+    List<ProfileMenuModel>? policiesMenus,
     List<ProfileMenuModel>? supportMenus,
     List<ProfileMenuModel>? logoutMenu,
     String? errorMessage,
@@ -53,6 +57,7 @@ class ProfileState extends Equatable {
       businessMenus: businessMenus ?? this.businessMenus,
       accountMenus: accountMenus ?? this.accountMenus,
       supportMenus: supportMenus ?? this.supportMenus,
+      policiesMenus: policiesMenus ?? this.policiesMenus,
       logoutMenu: logoutMenu ?? this.logoutMenu,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
     );
@@ -67,6 +72,7 @@ class ProfileState extends Equatable {
     businessMenus,
     accountMenus,
     supportMenus,
+    policiesMenus,
     logoutMenu,
     errorMessage,
   ];

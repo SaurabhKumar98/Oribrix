@@ -11,12 +11,10 @@ class DiscoverRepositoryImpl implements DiscoverRepository {
   Future<DiscoverResponseModel> getDiscoverData({
     String? name,
     int page = 1,
-    int limit = 10,
   }) {
     return remoteDatasource.getDiscoverData(
       name: name,
       page: page,
-      limit: limit,
     );
   }
 }

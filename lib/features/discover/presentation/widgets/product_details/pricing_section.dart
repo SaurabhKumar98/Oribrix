@@ -4,7 +4,6 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/product_details/quantity_selector.dart';
 
 class PricingSection extends StatelessWidget {
   const PricingSection({super.key});
@@ -13,82 +12,111 @@ class PricingSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final pricing = state.product!.pricing;
-        final inventory = state.product!.inventory;
+        final product = state.product;
+
+        if (product == null) {
+          return const SizedBox.shrink();
+        }
+
+        final discount = product.mrp > 0
+            ? ((product.mrp - product.sellingPrice) / product.mrp * 100).clamp(
+                0,
+                100,
+              )
+            : 0.0;
 
         return Container(
-          padding: EdgeInsets.all(context.wp(5)),
+          padding: EdgeInsets.all(context.wp(4)),
           decoration: BoxDecoration(
-            color: context.appTheme.primary.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(context.radius(28)),
+            color: context.appTheme.white.withValues(alpha: .08),
+            borderRadius: BorderRadius.circular(context.radius(24)),
+            border: Border.all(color: context.appTheme.border),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'PRICE',
+                "PRICE",
                 style: TextStyle(
-                  fontSize: context.sp(13),
+                  fontSize: context.sp(12),
                   fontWeight: FontWeight.w600,
                   color: context.appTheme.textSecondary,
                 ),
               ),
 
-              SizedBox(height: context.hp(1)),
+              SizedBox(height: context.hp(0.5)),
 
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        '₹${pricing.sellingPrice.toStringAsFixed(0)}',
-                        style: TextStyle(
-                          fontSize: context.sp(30),
-                          fontWeight: FontWeight.w800,
-                          color: context.appTheme.primary,
-                        ),
-                      ),
-
-                      SizedBox(height: context.hp(.4)),
-
-                      Row(
-                        children: [
-                          Text(
-                            '₹${pricing.mrp.toStringAsFixed(0)}',
-                            style: TextStyle(
-                              fontSize: context.sp(14),
-                              decoration: TextDecoration.lineThrough,
-                              color: Colors.grey,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Text(
+                              "₹${product.sellingPrice.toStringAsFixed(0)}",
+                              style: TextStyle(
+                                fontSize: context.sp(20),
+                                fontWeight: FontWeight.bold,
+                                color: context.appTheme.primary,
+                              ),
                             ),
-                          ),
-
-                          SizedBox(width: context.wp(2)),
-
-                          Text(
-                            '${pricing.discountPercentage.toStringAsFixed(0)}% OFF',
-                            style: TextStyle(
-                              fontSize: context.sp(13),
-                              fontWeight: FontWeight.w700,
-                              color: Colors.green,
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: context.hp(.6)),
-                      Text(
-                        'Minimum Order : ${inventory.minOrderQuantity}',
-                        style: TextStyle(
-                          fontSize: context.sp(12),
-                          color: context.appTheme.textSecondary,
-                          fontWeight: FontWeight.bold,
+                          ],
                         ),
-                      ),
-                    ],
+
+                        SizedBox(height: context.hp(.5)),
+
+                        Row(
+                          children: [
+                            if (product.mrp > product.sellingPrice)
+                              Text(
+                                "₹${product.mrp.toStringAsFixed(0)}",
+                                style: TextStyle(
+                                  fontSize: context.sp(13),
+                                  color: Colors.grey,
+                                  decoration: TextDecoration.lineThrough,
+                                ),
+                              ),
+
+                            if (product.mrp > product.sellingPrice)
+                              SizedBox(width: context.wp(2)),
+
+                            if (product.mrp > product.sellingPrice)
+                              Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: context.wp(2),
+                                  vertical: context.hp(.3),
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.green.withValues(alpha: .12),
+                                  borderRadius: BorderRadius.circular(20),
+                                ),
+                                child: Text(
+                                  "${discount.toStringAsFixed(0)}% OFF",
+                                  style: TextStyle(
+                                    fontSize: context.sp(10),
+                                    color: Colors.green,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                          ],
+                        ),
+
+                        SizedBox(height: context.hp(1)),
+                        Text(
+                          "GST : ${product.gstPercentage}% (${product.priceType})",
+                          style: TextStyle(
+                            fontSize: context.sp(11),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
-                  const QuantitySelector(),
                 ],
               ),
             ],

@@ -25,6 +25,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<List<ProfileMenuModel>> getPolicies() {
+    return datasource.getPolicies();
+  }
+
+  @override
   Future<List<ProfileMenuModel>> getSupportMenus() {
     return datasource.getSupportMenus();
   }

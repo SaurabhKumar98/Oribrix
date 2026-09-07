@@ -1,5 +1,10 @@
+import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
 abstract class HomeRepository {
   Future<HomeResponseModel> getHomeData();
+
+  Future<BestSellersResponseModel> getBestSellers({required int page});
+
+  Future<HomeResponseModel> updateAddress({required String addressId});
 }

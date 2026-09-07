@@ -1,5 +1,5 @@
-import 'package:housizy/features/profile/domain/models/refer_earn/refer_earn_model.dart';
+import 'package:housizy/features/profile/domain/models/refer_earn/referral_response_model.dart';
 
 abstract class ReferEarnRemoteDatasource {
-  Future<ReferEarnModel> getReferEarnData();
+  Future<ReferralResponseModel> getReferEarnData();
 }

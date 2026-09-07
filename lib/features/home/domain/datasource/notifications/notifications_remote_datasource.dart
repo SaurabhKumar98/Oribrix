@@ -1,5 +1,5 @@
-import 'package:housizy/features/home/domain/models/notifications/notification_model.dart';
+import 'package:housizy/features/home/domain/models/notifications/notifications_response_model.dart';
 
 abstract class NotificationsRemoteDatasource {
-  Future<List<NotificationModel>> getNotifications();
+  Future<NotificationsResponseModel> getNotifications({required int page});
 }

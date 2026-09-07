@@ -12,15 +12,24 @@ class CartInitialLoaded extends CartEvent {
 }
 
 class CartQuantityIncreased extends CartEvent {
-  final String cartItemId;
+  final String productId;
 
-  const CartQuantityIncreased(this.cartItemId);
+  const CartQuantityIncreased(this.productId);
 }
 
 class CartQuantityDecreased extends CartEvent {
+  final String productId;
+
+  const CartQuantityDecreased(this.productId);
+}
+
+class CartItemRemoved extends CartEvent {
   final String cartItemId;
 
-  const CartQuantityDecreased(this.cartItemId);
+  const CartItemRemoved(this.cartItemId);
+
+  @override
+  List<Object?> get props => [cartItemId];
 }
 
 class DeliverySlotChanged extends CartEvent {
@@ -30,4 +39,52 @@ class DeliverySlotChanged extends CartEvent {
 
   @override
   List<Object?> get props => [index];
+}
+
+class UpdateCartInstructions extends CartEvent {
+  final String? addressId;
+  final bool? isExpressOpted;
+  final bool? isReferralApplied;
+
+  const UpdateCartInstructions({
+    this.addressId,
+    this.isExpressOpted,
+    this.isReferralApplied,
+  });
+
+  @override
+  List<Object?> get props => [addressId, isExpressOpted, isReferralApplied];
+}
+
+class SelectExpressDelivery extends CartEvent {}
+
+class SelectScheduledDelivery extends CartEvent {
+  final DateTime date;
+
+  SelectScheduledDelivery(this.date);
+}
+
+class ApplyCoupon extends CartEvent {
+  final String appliedCouponId;
+
+  const ApplyCoupon({required this.appliedCouponId});
+
+  @override
+  List<Object?> get props => [appliedCouponId];
+}
+
+class PlaceOrder extends CartEvent {
+  final String paymentMethod;
+  final DateTime? deliveryDate;
+  final String? notes;
+
+  const PlaceOrder({
+    required this.paymentMethod,
+    this.deliveryDate,
+    this.notes,
+  });
+}
+
+class ClearErrorMessage extends CartEvent {
+  const ClearErrorMessage();
 }

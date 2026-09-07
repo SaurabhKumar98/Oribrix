@@ -23,6 +23,12 @@ class HousizyApp extends StatelessWidget {
             title: 'oribrix',
             theme: AppTheme.lightTheme,
             routerConfig: AppRouter.router,
+            builder: (context, child) {
+              return SafeArea(
+                top: false,
+                child: child ?? const SizedBox.shrink(),
+              );
+            },
           );
         },
       ),

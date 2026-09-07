@@ -11,10 +11,8 @@ class LoginState extends Equatable {
 
   final bool isLoading;
 
-  /// Password login success
   final bool isAuthenticated;
 
-  /// OTP request success
   final bool isOtpSent;
 
   final String? errorMessage;

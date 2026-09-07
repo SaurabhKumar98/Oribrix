@@ -8,14 +8,41 @@ abstract class DeliveredOrderEvent extends Equatable {
 }
 
 class DeliveredOrderLoaded extends DeliveredOrderEvent {
-  const DeliveredOrderLoaded();
-}
+  final String orderId;
 
-class RatingChanged extends DeliveredOrderEvent {
-  final int rating;
-
-  const RatingChanged(this.rating);
+  const DeliveredOrderLoaded(this.orderId);
 
   @override
-  List<Object?> get props => [rating];
+  List<Object?> get props => [orderId];
+}
+
+class DeliveredRatingChanged extends DeliveredOrderEvent {
+  final String vendorProductId;
+  final int rating;
+
+  const DeliveredRatingChanged({
+    required this.vendorProductId,
+    required this.rating,
+  });
+
+  @override
+  List<Object?> get props => [vendorProductId, rating];
+}
+
+class DeliveredCommentChanged extends DeliveredOrderEvent {
+  final String vendorProductId;
+  final String comment;
+
+  const DeliveredCommentChanged({
+    required this.vendorProductId,
+    required this.comment,
+  });
+
+  @override
+  List<Object?> get props => [vendorProductId, comment];
+}
+
+class SubmitProductRatings extends DeliveredOrderEvent {
+  final orderId;
+  const SubmitProductRatings(this.orderId);
 }

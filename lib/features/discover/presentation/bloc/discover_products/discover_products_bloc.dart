@@ -9,30 +9,91 @@ class DiscoverProductsBloc
 
   DiscoverProductsBloc(this.repository) : super(const DiscoverProductsState()) {
     on<DiscoverSubCategoriesLoaded>(_onSubCategoriesLoaded);
+    on<DiscoverSubCategoriesLoadMore>(_onSubCategoriesLoadMore);
     on<DiscoverProductsLoaded>(_onProductsLoaded);
     on<DiscoverSubCategorySelected>(_onSubCategorySelected);
+    on<DiscoverProductsLoadMore>(_onProductsLoadMore);
   }
 
   Future<void> _onSubCategoriesLoaded(
     DiscoverSubCategoriesLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(state.copyWith(loadingSubCategories: true, errorMessage: null));
+    emit(
+      state.copyWith(
+        loadingSubCategories: true,
+        errorMessage: null,
+        subCategoriesPage: 1,
+        subCategoriesHasMore: false,
+      ),
+    );
 
     try {
       final response = await repository.getSubCategories(
         categoryId: event.categoryId,
+        page: 1,
       );
+
+      final data = response.data.subCategories;
+      final pagination = response.data.pagination;
 
       emit(
         state.copyWith(
           loadingSubCategories: false,
-          subCategories: response.data.subCategories,
+          subCategories: data,
+          subCategoriesPage: pagination.page,
+          subCategoriesHasMore: pagination.page < pagination.totalPages,
+          subCategoriesPaginationLoading: false,
+          errorMessage: null,
         ),
       );
     } catch (e) {
       emit(
-        state.copyWith(loadingSubCategories: false, errorMessage: e.toString()),
+        state.copyWith(
+          loadingSubCategories: false,
+          subCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onSubCategoriesLoadMore(
+    DiscoverSubCategoriesLoadMore event,
+    Emitter<DiscoverProductsState> emit,
+  ) async {
+    if (state.subCategoriesPaginationLoading || !state.subCategoriesHasMore) {
+      return;
+    }
+
+    final nextPage = state.subCategoriesPage + 1;
+
+    emit(state.copyWith(subCategoriesPaginationLoading: true));
+
+    try {
+      final response = await repository.getSubCategories(
+        categoryId: event.categoryId,
+        page: nextPage,
+      );
+
+      final data = response.data.subCategories;
+      final pagination = response.data.pagination;
+
+      emit(
+        state.copyWith(
+          subCategories: [...state.subCategories, ...data],
+          subCategoriesPage: pagination.page,
+          subCategoriesHasMore: pagination.page < pagination.totalPages,
+          subCategoriesPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          subCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
   }
@@ -41,22 +102,52 @@ class DiscoverProductsBloc
     DiscoverProductsLoaded event,
     Emitter<DiscoverProductsState> emit,
   ) async {
-    emit(state.copyWith(loadingProducts: true, errorMessage: null));
+    emit(
+      state.copyWith(
+        loadingProducts: true,
+        products: [],
+        brands: [],
+        productsPage: 1,
+        productsHasMore: true,
+        productsPaginationLoading: false,
+        errorMessage: null,
+      ),
+    );
 
     try {
-
       final response = await repository.getProducts(
         categoryId: event.categoryId,
         subCategoryId: event.subCategoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        isExpressDelivery: event.expressDelivery,
+        page: 1,
       );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
       emit(
         state.copyWith(
           loadingProducts: false,
-          products: response.data.products,
+          products: data.products,
+          brands: data.brands,
+          productsPage: pagination.page,
+          productsHasMore: pagination.page < pagination.totalPages,
+          productsPaginationLoading: false,
+          errorMessage: null,
         ),
       );
     } catch (e) {
-      emit(state.copyWith(loadingProducts: false, errorMessage: e.toString()));
+      emit(
+        state.copyWith(
+          loadingProducts: false,
+          productsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -70,7 +161,63 @@ class DiscoverProductsBloc
       DiscoverProductsLoaded(
         subCategoryId: event.subCategoryId,
         categoryId: event.categoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        expressDelivery: event.expressDelivery,
       ),
     );
+  }
+
+  Future<void> _onProductsLoadMore(
+    DiscoverProductsLoadMore event,
+    Emitter<DiscoverProductsState> emit,
+  ) async {
+    if (state.productsPaginationLoading) {
+      return;
+    }
+
+    if (!state.productsHasMore) {
+      return;
+    }
+
+    final nextPage = state.productsPage + 1;
+
+    emit(state.copyWith(productsPaginationLoading: true));
+
+    try {
+      final response = await repository.getProducts(
+        categoryId: event.categoryId,
+        subCategoryId: event.subCategoryId,
+        brands: event.brands,
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        isExpressDelivery: event.expressDelivery,
+        page: nextPage,
+      );
+
+      final data = response.data;
+      final pagination = data.pagination;
+
+      emit(
+        state.copyWith(
+          products: [...state.products, ...data.products],
+          brands: [...state.brands, ...data.brands],
+          productsPage: pagination.page,
+          productsHasMore: pagination.page < pagination.totalPages,
+          productsPaginationLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          productsPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
   }
 }

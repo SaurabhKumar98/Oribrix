@@ -10,16 +10,16 @@ abstract class ProfileRepository {
 
   Future<List<ProfileMenuModel>> getAccountMenus();
 
+  Future<List<ProfileMenuModel>> getPolicies();
+
   Future<List<ProfileMenuModel>> getSupportMenus();
 
   Future<List<ProfileMenuModel>> getLogOutMenu();
 
-  /// Update Name & Email
   Future<ProfileModel> updateProfileDetails({
     required String name,
     required String email,
   });
 
-  /// Update Profile Picture
   Future<ProfileModel> updateProfilePicture(File image);
 }

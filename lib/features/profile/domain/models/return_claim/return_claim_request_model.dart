@@ -1,18 +1,40 @@
 import 'package:equatable/equatable.dart';
 
 class ReturnClaimRequestModel extends Equatable {
-  final String claimType;
-  final String description;
+  final String vendorProductId;
+  final String itemId;
+  final int returnQuantity;
+  final String reason;
+  final String comments;
+  final List<String> images;
 
   const ReturnClaimRequestModel({
-    required this.claimType,
-    required this.description,
+    required this.vendorProductId,
+    required this.itemId,
+    required this.returnQuantity,
+    required this.reason,
+    required this.comments,
+    required this.images,
   });
 
   Map<String, dynamic> toJson() {
-    return {'claim_type': claimType, 'description': description};
+    return {
+      'vendorProductId': vendorProductId,
+      'itemId': itemId,
+      'returnQuantity': returnQuantity,
+      'reason': reason,
+      'comments': comments,
+      'images': images,
+    };
   }
 
   @override
-  List<Object?> get props => [claimType, description];
+  List<Object?> get props => [
+    vendorProductId,
+    itemId,
+    returnQuantity,
+    reason,
+    comments,
+    images,
+  ];
 }

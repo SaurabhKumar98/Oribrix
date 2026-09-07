@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:equatable/equatable.dart';
 
 abstract class SignupEvent extends Equatable {
@@ -54,6 +56,24 @@ class SignupPincodeChanged extends SignupEvent {
 
 class SignupTermsToggled extends SignupEvent {
   const SignupTermsToggled();
+}
+
+class SignupProfileImageChanged extends SignupEvent {
+  final File image;
+
+  const SignupProfileImageChanged(this.image);
+
+  @override
+  List<Object?> get props => [image];
+}
+
+class SignupReferralCodeChanged extends SignupEvent {
+  final String referralCode;
+
+  const SignupReferralCodeChanged(this.referralCode);
+
+  @override
+  List<Object?> get props => [referralCode];
 }
 
 class SignupSubmitted extends SignupEvent {

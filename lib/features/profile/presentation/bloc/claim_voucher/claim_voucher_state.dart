@@ -1,27 +1,30 @@
 import 'dart:io';
 import 'package:equatable/equatable.dart';
-import 'package:housizy/features/profile/domain/models/claim_voucher/approved_coupon_response_model.dart';
+import 'package:housizy/features/profile/domain/models/claim_voucher/approved_vouchers_response_model.dart';
 
 class ClaimVoucherState extends Equatable {
   final File? selectedImage;
-
   final bool isLoading;
-
   final bool isSubmitting;
-
-  final List<ApprovedCouponModel> approvedCoupons;
+  final List<ApprovedVoucherModel> approvedVouchers;
 
   final String? errorMessage;
-
   final String? successMessage;
+
+  final int page;
+  final bool hasMore;
+  final bool isPaginationLoading;
 
   const ClaimVoucherState({
     this.selectedImage,
     this.isLoading = false,
     this.isSubmitting = false,
-    this.approvedCoupons = const [],
+    this.approvedVouchers = const [],
     this.errorMessage,
     this.successMessage,
+    this.page = 1,
+    this.hasMore = true,
+    this.isPaginationLoading = false,
   });
 
   bool get canSubmit => selectedImage != null && !isSubmitting;
@@ -31,21 +34,31 @@ class ClaimVoucherState extends Equatable {
     bool removeImage = false,
     bool? isLoading,
     bool? isSubmitting,
-    List<ApprovedCouponModel>? approvedCoupons,
+    List<ApprovedVoucherModel>? approvedVouchers,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
     bool clearSuccess = false,
+
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
   }) {
     return ClaimVoucherState(
       selectedImage: removeImage ? null : selectedImage ?? this.selectedImage,
       isLoading: isLoading ?? this.isLoading,
       isSubmitting: isSubmitting ?? this.isSubmitting,
-      approvedCoupons: approvedCoupons ?? this.approvedCoupons,
+      approvedVouchers: approvedVouchers ?? this.approvedVouchers,
+
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
+
       successMessage: clearSuccess
           ? null
           : successMessage ?? this.successMessage,
+
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
     );
   }
 
@@ -54,8 +67,11 @@ class ClaimVoucherState extends Equatable {
     selectedImage,
     isLoading,
     isSubmitting,
-    approvedCoupons,
+    approvedVouchers,
     errorMessage,
     successMessage,
+    page,
+    hasMore,
+    isPaginationLoading,
   ];
 }

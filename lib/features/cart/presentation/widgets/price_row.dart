@@ -13,7 +13,7 @@ Widget priceRow(
       Text(
         title,
         style: TextStyle(
-          fontSize: context.sp(15),
+          fontSize: context.sp(13),
           fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
           color: context.appTheme.textSecondary,
         ),
@@ -24,8 +24,8 @@ Widget priceRow(
       Text(
         value,
         style: TextStyle(
-          fontSize: context.sp(17),
-          fontWeight: FontWeight.w700,
+          fontSize: isBold ? context.sp(16) : context.sp(14),
+          fontWeight: isBold ? FontWeight.w700 : FontWeight.w500,
           color: context.appTheme.textPrimary,
         ),
       ),

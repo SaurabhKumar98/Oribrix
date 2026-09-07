@@ -17,8 +17,21 @@ class CartRepositoryImpl implements CartRepository {
   Future<CartResponseModel> updateCart({
     required UpdateCartRequestModel request,
   }) {
-    return remoteDatasource.updateCart(
-      request: request,
-    );
+    return remoteDatasource.updateCart(request: request);
+  }
+
+  @override
+  Future<void> removeCartItem(String cartItemId) {
+    return remoteDatasource.removeCartItem(cartItemId);
+  }
+
+  @override
+  Future<CartResponseModel> updateCartInstructions(Map<String, dynamic> body) {
+    return remoteDatasource.updateCartInstructions(body: body);
+  }
+
+  @override
+  Future<String> placeOrder({required Map<String, dynamic> body}) {
+    return remoteDatasource.placeOrder(body: body);
   }
 }

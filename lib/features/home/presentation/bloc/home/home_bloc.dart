@@ -5,50 +5,145 @@ import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository homeRepository;
+
   HomeBloc(this.homeRepository) : super(const HomeState()) {
     on<HomeInitialLoaded>(_onInitialLoaded);
+    on<HomeRefreshed>(_onRefreshed);
+    on<HomeMessagesCleared>(_onMessagesCleared);
+    on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
+    on<BestSellersLoadMore>(_onBestSellersLoadMore);
+    on<HomeAddressUpdated>(_onHomeAddressUpdated);
   }
 
-  void _onInitialLoaded(HomeInitialLoaded event, Emitter<HomeState> emit) {
+  Future<void> _onInitialLoaded(
+    HomeInitialLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
+
+    try {
+      final result = await homeRepository.getHomeData();
+
+      if (result.success) {
+        emit(state.copyWith(isLoading: false, homeResponse: result));
+      } else {
+        emit(state.copyWith(isLoading: false, errorMessage: result.message));
+      }
+    } catch (e) {
+      emit(state.copyWith(isLoading: false, errorMessage: e.toString()));
+    }
+  }
+
+  Future<void> _onRefreshed(
+    HomeRefreshed event,
+    Emitter<HomeState> emit,
+  ) async {
+    add(const HomeInitialLoaded());
+    add(const BestSellersInitialLoaded());
+  }
+
+  void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
+    emit(state.copyWith(clearError: true, clearSuccess: true));
+  }
+
+  Future<void> _onBestSellersInitialLoaded(
+    BestSellersInitialLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
     emit(
       state.copyWith(
-        categories: [
-          const HomeCategoryModel(
-            title: 'Cement',
-            brands: 5,
-            image: 'assets/images/cement.png',
-            selectedImage: 'assets/images/cement_selected.png',
-          ),
-
-          const HomeCategoryModel(
-            title: 'Steel & TMT',
-            brands: 4,
-            image: 'assets/images/steel.png',
-            selectedImage: 'assets/images/steel_selected.png',
-          ),
-
-          const HomeCategoryModel(
-            title: 'Aggregates',
-            brands: 4,
-            image: 'assets/images/aggregrates.png',
-            selectedImage: 'assets/images/aggregrates_selected.png',
-          ),
-
-          const HomeCategoryModel(
-            title: 'Paint',
-            brands: 4,
-            image: 'assets/images/paint.png',
-            selectedImage: 'assets/images/paint_selected.png',
-          ),
-
-          const HomeCategoryModel(
-            title: 'Tiles',
-            brands: 4,
-            image: 'assets/images/tiles.png',
-            selectedImage: 'assets/images/tiles_selected.png',
-          ),
-        ],
+        isBestSellersLoading: true,
+        page: 1,
+        clearError: true,
+        clearSuccess: true,
+        hasMore: true,
       ),
     );
+
+    try {
+      final response = await homeRepository.getBestSellers(page: 1);
+
+      final pagination = response.meta;
+
+      print("Length : ${response.data.length}");
+
+      emit(
+        state.copyWith(
+          bestSellers: response.data,
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isBestSellersLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isBestSellersLoading: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onBestSellersLoadMore(
+    BestSellersLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (state.isPaginationLoading) {
+      return;
+    }
+
+    if (!state.hasMore) {
+      return;
+    }
+
+    final nextPage = state.page + 1;
+
+    emit(state.copyWith(isPaginationLoading: true));
+
+    try {
+      final response = await homeRepository.getBestSellers(page: nextPage);
+
+      final newData = response.data;
+
+      final pagination = response.meta;
+
+      emit(
+        state.copyWith(
+          bestSellers: [...state.bestSellers ?? [], ...newData],
+          page: pagination.page,
+          hasMore: pagination.page < pagination.totalPages,
+          isPaginationLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onHomeAddressUpdated(
+    HomeAddressUpdated event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(state.copyWith(isUpdatingAddress: true, clearError: true));
+
+    try {
+      final result = await homeRepository.updateAddress(
+        addressId: event.addressId,
+      );
+
+      emit(
+        state.copyWith(
+          isUpdatingAddress: false,
+          homeResponse: result,
+          clearError: true,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(isUpdatingAddress: false, errorMessage: e.toString()),
+      );
+    }
   }
 }

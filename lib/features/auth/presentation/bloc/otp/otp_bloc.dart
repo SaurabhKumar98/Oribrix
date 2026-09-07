@@ -2,8 +2,8 @@ import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
-import 'otp_event.dart';
-import 'otp_state.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_event.dart';
+import 'package:housizy/features/auth/presentation/bloc/otp/otp_state.dart';
 
 class OtpBloc extends Bloc<OtpEvent, OtpState> {
   final AuthRepository authRepository;
@@ -32,9 +32,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     OtpSubmitted event,
     Emitter<OtpState> emit,
   ) async {
-    if (state.isLoading) {
-      return;
-    }
+    if (state.isLoading) return;
 
     if (state.otp.length != 6) {
       emit(
@@ -44,7 +42,6 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
           isVerified: false,
         ),
       );
-
       return;
     }
 
@@ -57,35 +54,51 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
       ),
     );
 
-    final result = await authRepository.verifyOtp(
-      identifier: event.identifier,
-      otp: state.otp,
-    );
+    try {
+      final fcmToken = AppPreferences.getFCMToken();
 
-    if (result.isSuccess && result.data != null) {
-      final response = result.data ?? null;
-
-      await AppPreferences.saveSession(
-        accessToken: response?.accessToken ?? '',
-        refreshToken: response?.refreshToken ?? '',
-        userId: response?.userId ?? '',
+      final result = await authRepository.verifyOtp(
+        identifier: event.identifier,
+        otp: state.otp,
+        fcmToken: fcmToken ?? '',
       );
 
-      emit(
-        state.copyWith(
-          isLoading: false,
-          isVerified: true,
-          successMessage: response?.message,
-          clearError: true,
-        ),
-      );
-    } else {
+      if (result.success) {
+        await AppPreferences.saveSession(
+          accessToken: result.accessToken ?? '',
+          refreshToken: result.refreshToken ?? '',
+          userId: result.userId ?? '',
+        );
+
+        if (!event.identifier.contains("@")) {
+          await AppPreferences.saveUserMobile(event.identifier);
+        }
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isVerified: true,
+            successMessage: result.message,
+            clearError: true,
+          ),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isLoading: false,
+            isVerified: false,
+            clearSuccess: true,
+            errorMessage: result.message,
+          ),
+        );
+      }
+    } catch (e) {
       emit(
         state.copyWith(
           isLoading: false,
           isVerified: false,
           clearSuccess: true,
-          errorMessage: result.error ?? 'OTP verification failed',
+          errorMessage: e.toString().replaceFirst('Exception: ', ''),
         ),
       );
     }
@@ -109,7 +122,7 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
   ) async {
     emit(
       state.copyWith(
-        secondsRemaining: 24,
+        secondsRemaining: 30,
         clearError: true,
         clearSuccess: true,
       ),
@@ -117,7 +130,33 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
 
     _startTimer();
 
-    emit(state.copyWith(successMessage: 'OTP sent again successfully.'));
+    try {
+      final response = await authRepository.resendOTP(
+        identifier: event.identifier,
+      );
+
+      if (response.success) {
+        emit(
+          state.copyWith(
+            clearError: true,
+            successMessage: response.message,
+            clearSuccess: false,
+          ),
+        );
+
+        Future.delayed(const Duration(seconds: 1), () {
+          if (!isClosed) {
+            add(const OtpMessagesCleared());
+          }
+        });
+      } else {
+        emit(
+          state.copyWith(clearSuccess: true, errorMessage: response.message),
+        );
+      }
+    } catch (e) {
+      emit(state.copyWith(clearSuccess: true, errorMessage: e.toString()));
+    }
   }
 
   void _onMessagesCleared(OtpMessagesCleared event, Emitter<OtpState> emit) {

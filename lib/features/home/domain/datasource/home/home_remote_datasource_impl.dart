@@ -1,6 +1,7 @@
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
+import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 import 'home_remote_datasource.dart';
 
@@ -15,5 +16,20 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
       url: ApiConstants.home,
       parser: HomeResponseModel.fromJson,
     );
+  }
+
+  @override
+  Future<BestSellersResponseModel> getBestSellers({required int page}) {
+    return apiClient.get(
+      url: ApiConstants.bestSellers,
+      queryParameters: {'page': page, 'limit': 5},
+      parser: BestSellersResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<HomeResponseModel> updateAddress({required String addressId}) {
+    final url = "${ApiConstants.updateHomeAddress}/$addressId";
+    return apiClient.patch(url: url, parser: HomeResponseModel.fromJson);
   }
 }
