@@ -8,28 +8,46 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
-import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
+import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/address_input_field.dart';
 import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/address_type_chip.dart';
+import 'package:housizy/features/profile/presentation/widgets/projects_sites/show_add_site_bottomsheet.dart';
 
 class AddAddressScreen extends StatelessWidget {
   const AddAddressScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => AddressBloc(sl<AddressRepository>())..add(LoadSiteNames()),
-
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(create: (_) => sl<AddressBloc>()..add(LoadSiteNames())),
+        BlocProvider(create: (_) => sl<ProjectsBloc>()),
+      ],
       child: const _AddAddressView(),
     );
   }
 }
 
-class _AddAddressView extends StatelessWidget {
+class _AddAddressView extends StatefulWidget {
   const _AddAddressView();
+
+  @override
+  State<_AddAddressView> createState() => _AddAddressViewState();
+}
+
+class _AddAddressViewState extends State<_AddAddressView> {
+  Future<void> _addSite() async {
+    final result = await showAddSiteBottomsheet(
+      context,
+      bloc: context.read<ProjectsBloc>(),
+    );
+    if (result == true && mounted) {
+      context.read<AddressBloc>().add(LoadSiteNames());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -50,6 +68,55 @@ class _AddAddressView extends StatelessWidget {
           backgroundColor: context.appTheme.background,
 
           appBar: const AppAppBar(title: 'Add Address'),
+
+          floatingActionButton: Material(
+            color: Colors.transparent,
+            elevation: 8,
+            shadowColor: context.appTheme.black.withValues(alpha: 0.3),
+            borderRadius: BorderRadius.circular(context.radius(18)),
+            child: InkWell(
+              onTap: _addSite,
+              borderRadius: BorderRadius.circular(context.radius(15)),
+              child: Container(
+                height: context.hp(5),
+                padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+                decoration: BoxDecoration(
+                  color: context.appTheme.black,
+                  borderRadius: BorderRadius.circular(context.radius(15)),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      width: context.wp(7),
+                      height: context.wp(7),
+                      decoration: BoxDecoration(
+                        color: context.appTheme.white.withValues(alpha: 0.16),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: context.sp(18),
+                        color: context.appTheme.white,
+                      ),
+                    ),
+          
+                    SizedBox(width: context.wp(2.5)),
+          
+                    Text(
+                      'Add Site',
+                      style: TextStyle(
+                        fontSize: context.sp(13),
+                        fontWeight: FontWeight.w700,
+                        color: context.appTheme.white,
+                        letterSpacing: 0.1,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
 
           bottomNavigationBar: SafeArea(
             top: false,

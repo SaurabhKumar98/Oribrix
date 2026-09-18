@@ -19,18 +19,19 @@ Widget ordersHeader(BuildContext context) {
             Text(
               'My Orders',
               style: TextStyle(
-                fontSize: context.sp(24),
-                fontWeight: FontWeight.w700,
+                fontSize: context.sp(20),
+                fontWeight: FontWeight.bold,
               ),
             ),
 
-            // Text(
-            //   'Track active · view delivered',
-            //   style: TextStyle(
-            //     fontSize: context.sp(13),
-            //     color: context.appTheme.textSecondary,
-            //   ),
-            // ),
+            Text(
+              'Track active · view delivered',
+              style: TextStyle(
+                fontSize: context.sp(11),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.textSecondary,
+              ),
+            ),
           ],
         ),
       ),

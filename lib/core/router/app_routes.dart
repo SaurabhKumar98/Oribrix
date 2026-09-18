@@ -117,4 +117,7 @@ class AppRoutes {
 
   static const brandWiseProducts = "/brand-wise-products";
   static const brandWiseProductsName = "brand-wise-products";
+
+  static const search = "/search";
+  static const searchName = "search";
 }

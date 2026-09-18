@@ -13,6 +13,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
     on<BestSellersLoadMore>(_onBestSellersLoadMore);
     on<HomeAddressUpdated>(_onHomeAddressUpdated);
+    on<BroadCastInitialLoaded>(_onbroadCastLoaded);
   }
 
   Future<void> _onInitialLoaded(
@@ -38,6 +39,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeRefreshed event,
     Emitter<HomeState> emit,
   ) async {
+    add(const BroadCastInitialLoaded());
     add(const HomeInitialLoaded());
     add(const BestSellersInitialLoaded());
   }
@@ -143,6 +145,40 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     } catch (e) {
       emit(
         state.copyWith(isUpdatingAddress: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onbroadCastLoaded(
+    BroadCastInitialLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isBroadCastLoading: true,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+
+    try {
+      final result = await homeRepository.getBroadCastData();
+
+      if (result.success) {
+        emit(
+          state.copyWith(isBroadCastLoading: false, broadCastData: result.data),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isBroadCastLoading: false,
+            errorMessage: result.message,
+          ),
+        );
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(isBroadCastLoading: false, errorMessage: e.toString()),
       );
     }
   }

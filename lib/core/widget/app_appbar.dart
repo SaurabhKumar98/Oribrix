@@ -52,8 +52,8 @@ class AppAppBar extends StatelessWidget implements PreferredSizeWidget {
         overflow: TextOverflow.ellipsis,
 
         style: TextStyle(
-          fontSize: context.sp(22),
-          fontWeight: FontWeight.w700,
+          fontSize: context.sp(18),
+          fontWeight: FontWeight.bold,
           color: const Color(0xFF111111),
           letterSpacing: -0.3,
         ),

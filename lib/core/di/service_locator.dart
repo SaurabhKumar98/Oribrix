@@ -3,7 +3,6 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/network/network_client.dart';
 import 'package:housizy/core/session/session_manager.dart';
 import 'package:housizy/core/shared/cubits/session/session_service.dart';
-import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource.dart';
 import 'package:housizy/features/auth/domain/datasource/auth_remote_datasource_impl.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
@@ -17,6 +16,8 @@ import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource_i
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository_impl.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource.dart';
 import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource_impl.dart';
 import 'package:housizy/features/discover/domain/datasource/discover_products/discover_products_remote_datasource.dart';
@@ -121,6 +122,16 @@ import 'package:housizy/features/profile/presentation/bloc/project_sites/project
 import 'package:housizy/features/profile/presentation/bloc/refer_earn/refer_earn_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/team_approvals/team_bloc.dart';
+import 'package:housizy/features/quantity_selector/domain/datasource/quantity_selector_datasource.dart';
+import 'package:housizy/features/quantity_selector/domain/datasource/quantity_selector_datasource_impl.dart';
+import 'package:housizy/features/quantity_selector/domain/repository/quantity_selector_repository.dart';
+import 'package:housizy/features/quantity_selector/domain/repository/quantity_selector_repository_impl.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/search/domain/datasource/search_remote_datasource.dart';
+import 'package:housizy/features/search/domain/datasource/search_remote_datasource_impl.dart';
+import 'package:housizy/features/search/domain/repository/search_repository.dart';
+import 'package:housizy/features/search/domain/repository/search_repository_impl.dart';
+import 'package:housizy/features/search/presentation/bloc/search_bloc.dart';
 import 'package:housizy/features/setup_account/domain/datasource/setup_account_remote_datasource.dart';
 import 'package:housizy/features/setup_account/domain/datasource/setup_account_remote_datasource_impl.dart';
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository.dart';
@@ -140,6 +151,8 @@ Future<void> setupServiceLocator() async {
   await _registerAuth();
   await _registerSetupAccount();
   await _registerHome();
+  await _registerSearch();
+  await registerQuantitySelector();
   await _registerDiscover();
   await _registerCart();
   await _registerOrders();
@@ -179,12 +192,16 @@ Future<void> _registerAuth() async {
   sl.registerLazySingleton<AuthRemoteDatasource>(
     () => AuthRemoteDatasourceImpl(sl<ApiClient>()),
   );
+
   sl.registerLazySingleton<AuthRepository>(
     () => AuthRepositoryImpl(sl<AuthRemoteDatasource>()),
   );
-  sl.registerFactory<LoginBloc>(() => LoginBloc(sl<AuthRepository>()));
 
-  sl.registerFactory(() => SignupBloc(sl<AuthRepository>()));
+  sl.registerFactory<LoginBloc>(
+    () => LoginBloc(authRepository: sl<AuthRepository>()),
+  );
+
+  sl.registerFactory<SignupBloc>(() => SignupBloc(sl<AuthRepository>()));
 
   sl.registerFactory<OtpBloc>(() => OtpBloc(sl<AuthRepository>()));
 
@@ -251,6 +268,10 @@ Future<void> _registerCart() async {
   );
 
   sl.registerFactory(() => CartBloc(sl<CartRepository>()));
+
+  sl.registerFactory<CartSummaryCubit>(
+    () => CartSummaryCubit(sl<CartRepository>(), sl<CartCubit>()),
+  );
 }
 
 Future<void> _registerOrders() async {
@@ -482,4 +503,30 @@ Future<void> registerLegalAndPolicies() async {
   sl.registerFactory(
     () => LegalAndPoliciesBloc(sl<LegalAndPoliciesRepository>()),
   );
+}
+
+Future<void> registerQuantitySelector() async {
+  sl.registerLazySingleton<QuantitySelectorDatasource>(
+    () => QuantitySelectorDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<QuantitySelectorRepository>(
+    () => QuantitySelectorRepositoryImpl(sl<QuantitySelectorDatasource>()),
+  );
+
+  sl.registerFactory(
+    () => QuantitySelectorBloc(repository: sl<QuantitySelectorRepository>()),
+  );
+}
+
+Future<void> _registerSearch() async {
+  sl.registerLazySingleton<SearchRemoteDatasource>(
+    () => SearchRemoteDatasourceImpl(sl<ApiClient>()),
+  );
+
+  sl.registerLazySingleton<SearchRepository>(
+    () => SearchRepositoryImpl(sl<SearchRemoteDatasource>()),
+  );
+
+  sl.registerFactory<SearchBloc>(() => SearchBloc(sl<SearchRepository>()));
 }

@@ -122,7 +122,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                                 Text(
                                   "Add Address",
                                   style: TextStyle(
-                                    fontSize: context.sp(18),
+                                    fontSize: context.sp(15),
                                     fontWeight: FontWeight.w600,
                                     color: context.appTheme.primary,
                                   ),
@@ -140,11 +140,10 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                         Align(
                           alignment: Alignment.centerLeft,
                           child: Text(
-                            "SAVED ADDRESSES",
+                            "Saved Addresses",
                             style: TextStyle(
-                              fontSize: context.sp(14),
+                              fontSize: context.sp(13),
                               fontWeight: FontWeight.w600,
-                              letterSpacing: 2,
                               color: context.appTheme.textSecondary,
                             ),
                           ),

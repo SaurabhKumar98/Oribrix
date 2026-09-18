@@ -255,7 +255,7 @@ class _BrandWiseProductsScreenState extends State<BrandWiseProductsScreen> {
 
             sliver: SliverGrid(
               delegate: SliverChildBuilderDelegate((context, index) {
-                return discoverProductCard(context, products[index]);
+                // return discoverProductCard(context, products[index]);
               }, childCount: products.length),
 
               gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(

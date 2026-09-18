@@ -45,6 +45,7 @@ import 'package:housizy/features/profile/presentation/screens/return_claim/retur
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
+import 'package:housizy/features/search/presentation/screens/search_screen.dart';
 import 'package:housizy/features/setup_account/presentation/screens/setup_account_screen.dart';
 import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
 import 'package:housizy/features/splash/presentation/splash_screen.dart';
@@ -390,6 +391,14 @@ class AppRouter {
             brandId: extra['brandId'] as String,
             brandName: extra['brandName'] as String,
           );
+        },
+      ),
+
+      GoRoute(
+        path: AppRoutes.search,
+        name: AppRoutes.searchName,
+        builder: (context, state) {
+          return const SearchScreen();
         },
       ),
     ],

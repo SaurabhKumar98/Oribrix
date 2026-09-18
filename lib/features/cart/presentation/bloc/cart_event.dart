@@ -88,3 +88,7 @@ class PlaceOrder extends CartEvent {
 class ClearErrorMessage extends CartEvent {
   const ClearErrorMessage();
 }
+
+class CartSummaryRequested extends CartEvent {
+  const CartSummaryRequested();
+}

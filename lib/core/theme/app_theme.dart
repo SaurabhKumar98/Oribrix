@@ -34,6 +34,7 @@ class AppTheme {
         hintText: AppColors.hintText,
         disabledText: AppColors.disabledText,
         success: AppColors.success,
+        darkGreen: AppColors.darkGreen,
         warning: AppColors.warning,
         error: AppColors.error,
         info: AppColors.info,

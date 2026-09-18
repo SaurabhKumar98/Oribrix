@@ -23,6 +23,7 @@ class AppColors {
   static const Color disabledText = Color(0xFFBDBDBD);
 
   static const Color success = Color(0xFF22C55E);
+  static const Color darkGreen = Color(0xFF2A7C13);
   static const Color warning = Color(0xFFF59E0B);
   static const Color error = Color(0xFFEF4444);
   static const Color info = Color(0xFF3B82F6);

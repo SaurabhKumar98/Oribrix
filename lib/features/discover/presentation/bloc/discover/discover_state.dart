@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 
 enum DiscoverStatus { initial, loading, success, failure }
 
@@ -9,68 +10,136 @@ class DiscoverState extends Equatable {
   final DiscoverStatus status;
   final String? errorMessage;
   final DiscoverSearchStatus searchStatus;
+
   final List<DiscoverCategoryModel> categories;
+
   final int selectedIndex;
+
   final String searchQuery;
 
-  final bool hasMore;
-  final bool isPaginationLoading;
-  final int page;
+  final bool leftHasMore;
+  final bool leftPaginationLoading;
+  final int leftPage;
+
+  final bool rightLoading;
+
+  final List<DiscoverProductModel> rightItems;
+
+  final int rightSelectedIndex;
+
+  final String? rightCategoryId;
+
+  final bool rightHasMore;
+  final bool rightPaginationLoading;
+  final int rightPage;
 
   const DiscoverState({
     this.status = DiscoverStatus.initial,
     this.searchStatus = DiscoverSearchStatus.idle,
     this.errorMessage,
     this.categories = const [],
-    this.selectedIndex = 0,
+    this.selectedIndex = -1,
     this.searchQuery = '',
-    this.hasMore = true,
-    this.isPaginationLoading = false,
-    this.page = 1,
+    this.leftHasMore = true,
+    this.leftPaginationLoading = false,
+    this.leftPage = 1,
+
+    this.rightLoading = false,
+    this.rightItems = const [],
+    this.rightSelectedIndex = -1,
+    this.rightCategoryId,
+    this.rightHasMore = true,
+    this.rightPaginationLoading = false,
+    this.rightPage = 1,
   });
 
   DiscoverCategoryModel? get selectedCategory {
-    if (categories.isEmpty) {
+    if (categories.isEmpty ||
+        selectedIndex < 0 ||
+        selectedIndex >= categories.length) {
       return null;
     }
 
     return categories[selectedIndex];
   }
 
+  DiscoverProductModel? get selectedRightItem {
+    if (rightItems.isEmpty ||
+        rightSelectedIndex < 0 ||
+        rightSelectedIndex >= rightItems.length) {
+      return null;
+    }
+
+    return rightItems[rightSelectedIndex];
+  }
+
   DiscoverState copyWith({
     DiscoverStatus? status,
     DiscoverSearchStatus? searchStatus,
     String? errorMessage,
+
     List<DiscoverCategoryModel>? categories,
     int? selectedIndex,
     String? searchQuery,
-    bool? hasMore,
-    bool? isPaginationLoading,
-    int? page,
+    bool? leftHasMore,
+    bool? leftPaginationLoading,
+    int? leftPage,
+
+    bool? rightLoading,
+    List<DiscoverProductModel>? rightItems,
+    int? rightSelectedIndex,
+    String? rightCategoryId,
+    bool? rightHasMore,
+    bool? rightPaginationLoading,
+    int? rightPage,
   }) {
     return DiscoverState(
       status: status ?? this.status,
       searchStatus: searchStatus ?? this.searchStatus,
       errorMessage: errorMessage ?? this.errorMessage,
+
+      // LEFT
       categories: categories ?? this.categories,
       selectedIndex: selectedIndex ?? this.selectedIndex,
       searchQuery: searchQuery ?? this.searchQuery,
-      hasMore: hasMore ?? this.hasMore,
-      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
-      page: page ?? this.page,
+      leftHasMore: leftHasMore ?? this.leftHasMore,
+      leftPaginationLoading:
+          leftPaginationLoading ?? this.leftPaginationLoading,
+      leftPage: leftPage ?? this.leftPage,
+
+      // RIGHT
+      rightLoading: rightLoading ?? this.rightLoading,
+      rightItems: rightItems ?? this.rightItems,
+      rightSelectedIndex: rightSelectedIndex ?? this.rightSelectedIndex,
+      rightCategoryId: rightCategoryId ?? this.rightCategoryId,
+      rightHasMore: rightHasMore ?? this.rightHasMore,
+      rightPaginationLoading:
+          rightPaginationLoading ?? this.rightPaginationLoading,
+      rightPage: rightPage ?? this.rightPage,
     );
   }
 
   @override
   List<Object?> get props => [
+    status,
+    searchStatus,
+    errorMessage,
+
+    // LEFT
     categories,
     selectedIndex,
     searchQuery,
-    status,
-    errorMessage,
+    leftHasMore,
+    leftPaginationLoading,
+    leftPage,
 
-    hasMore,
-    isPaginationLoading,
-    page,
+    // RIGHT
+    rightLoading,
+    rightItems,
+    rightSelectedIndex,
+    rightCategoryId,
+    rightHasMore,
+    rightPaginationLoading,
+    rightPage,
   ];
 }

@@ -53,3 +53,7 @@ class HomeAddressUpdated extends HomeEvent {
   @override
   List<Object?> get props => [addressId];
 }
+
+class BroadCastInitialLoaded extends HomeEvent {
+  const BroadCastInitialLoaded();
+}

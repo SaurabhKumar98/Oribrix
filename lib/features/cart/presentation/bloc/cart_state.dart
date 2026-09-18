@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
+import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 
 class CartState extends Equatable {
   final bool loading;
@@ -7,6 +8,7 @@ class CartState extends Equatable {
   final String? removingCartItemId;
 
   final CartDataModel? cart;
+  final CartSummaryModel? cartSummary;
   final String? errorMessage;
 
   final bool updatingAddress;
@@ -24,6 +26,7 @@ class CartState extends Equatable {
     this.updatingCartItemId,
     this.removingCartItemId,
     this.cart,
+    this.cartSummary,
     this.errorMessage,
     this.updatingAddress = false,
     this.isExpressDelivery = true,
@@ -46,6 +49,7 @@ class CartState extends Equatable {
     bool clearRemovingCartItem = false,
 
     CartDataModel? cart,
+    CartSummaryModel? cartSummary,
 
     String? errorMessage,
     bool clearError = false,
@@ -74,6 +78,8 @@ class CartState extends Equatable {
 
       cart: cart ?? this.cart,
 
+      cartSummary: cartSummary ?? this.cartSummary,
+
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
 
       updatingAddress: updatingAddress ?? this.updatingAddress,
@@ -98,6 +104,7 @@ class CartState extends Equatable {
     updatingCartItemId,
     removingCartItemId,
     cart,
+    cartSummary,
     errorMessage,
     updatingAddress,
     isExpressDelivery,

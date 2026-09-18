@@ -1,5 +1,6 @@
 import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
+import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
@@ -33,5 +34,10 @@ class CartRepositoryImpl implements CartRepository {
   @override
   Future<String> placeOrder({required Map<String, dynamic> body}) {
     return remoteDatasource.placeOrder(body: body);
+  }
+
+  @override
+  Future<CartSummaryModel> getCartSummary() async {
+    return remoteDatasource.getCartSummary();
   }
 }

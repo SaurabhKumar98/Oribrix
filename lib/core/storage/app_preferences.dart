@@ -9,6 +9,17 @@ class AppPreferences {
   static const String _userIdKey = 'user_id';
   static const String _fcmToken = 'fcm_token';
   static const String _userMobile = 'user_mobile';
+
+  // Location
+  static const String _selectedAddressIdKey = 'selected_address_id';
+  static const String _selectedFullAddressKey = 'selected_full_address';
+  static const String _selectedStageKey = 'selected_stage';
+  static const String _selectedAreaKey = 'selected_area';
+  static const String _selectedLatitudeKey = 'selected_latitude';
+  static const String _selectedLongitudeKey = 'selected_longitude';
+
+  static const String _cartProductImagesKey = 'cart_product_images';
+
   static Future<void> init() async {
     _prefs = await SharedPreferences.getInstance();
   }
@@ -69,6 +80,95 @@ class AppPreferences {
       saveRefreshToken(refreshToken),
       saveUserId(userId),
     ]);
+  }
+
+  static Future<void> saveLocation({
+    required String addressId,
+    required String fullAddress,
+    required String stage,
+    required String area,
+    required double latitude,
+    required double longitude,
+  }) async {
+    await Future.wait([
+      _prefs.setString(_selectedAddressIdKey, addressId),
+      _prefs.setString(_selectedFullAddressKey, fullAddress),
+      _prefs.setString(_selectedStageKey, stage),
+      _prefs.setString(_selectedAreaKey, area),
+      _prefs.setDouble(_selectedLatitudeKey, latitude),
+      _prefs.setDouble(_selectedLongitudeKey, longitude),
+    ]);
+  }
+
+  static String? getSelectedAddressId() {
+    return _prefs.getString(_selectedAddressIdKey);
+  }
+
+  static String? getSelectedFullAddress() {
+    return _prefs.getString(_selectedFullAddressKey);
+  }
+
+  static String? getSelectedStage() {
+    return _prefs.getString(_selectedStageKey);
+  }
+
+  static String? getSelectedArea() {
+    return _prefs.getString(_selectedAreaKey);
+  }
+
+  static double? getSelectedLatitude() {
+    return _prefs.getDouble(_selectedLatitudeKey);
+  }
+
+  static double? getSelectedLongitude() {
+    return _prefs.getDouble(_selectedLongitudeKey);
+  }
+
+  static bool hasSelectedLocation() {
+    return getSelectedFullAddress()?.isNotEmpty == true &&
+        getSelectedLatitude() != null &&
+        getSelectedLongitude() != null;
+  }
+
+  static bool isUsingCurrentLocation() {
+    return getSelectedAddressId() == 'current_location';
+  }
+
+  static bool isUsingSavedAddress() {
+    final addressId = getSelectedAddressId();
+
+    return addressId != null &&
+        addressId.isNotEmpty &&
+        addressId != 'current_location';
+  }
+
+  static Future<void> clearLocation() async {
+    await Future.wait([
+      _prefs.remove(_selectedAddressIdKey),
+      _prefs.remove(_selectedFullAddressKey),
+      _prefs.remove(_selectedStageKey),
+      _prefs.remove(_selectedAreaKey),
+      _prefs.remove(_selectedLatitudeKey),
+      _prefs.remove(_selectedLongitudeKey),
+    ]);
+  }
+
+  static Future<void> saveCartProductImages(List<String> images) async {
+    final uniqueImages = images
+        .where((image) => image.trim().isNotEmpty)
+        .toSet()
+        .take(3)
+        .toList();
+
+    await _prefs.setStringList(_cartProductImagesKey, uniqueImages);
+  }
+
+  static List<String> getCartProductImages() {
+    return _prefs.getStringList(_cartProductImagesKey) ?? [];
+  }
+
+  static Future<void> clearCartProductImages() async {
+    await _prefs.remove(_cartProductImagesKey);
   }
 
   static Future<void> clearSession() async {

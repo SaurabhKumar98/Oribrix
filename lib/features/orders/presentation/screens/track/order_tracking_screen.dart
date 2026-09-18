@@ -252,8 +252,8 @@ class _OrderTrackingView extends StatelessWidget {
                             Text(
                               'Order Tracking',
                               style: TextStyle(
-                                fontSize: context.sp(19),
-                                fontWeight: FontWeight.w800,
+                                fontSize: context.sp(15),
+                                fontWeight: FontWeight.bold,
                                 color: context.appTheme.textPrimary,
                               ),
                             ),
@@ -278,8 +278,8 @@ class _OrderTrackingView extends StatelessWidget {
                                         duration: const Duration(
                                           milliseconds: 250,
                                         ),
-                                        width: context.wp(8),
-                                        height: context.wp(8),
+                                        width: context.wp(7),
+                                        height: context.wp(7),
                                         decoration: BoxDecoration(
                                           color: step.isCompleted
                                               ? context.appTheme.primary
@@ -332,8 +332,10 @@ class _OrderTrackingView extends StatelessWidget {
                                           Text(
                                             step.title,
                                             style: TextStyle(
-                                              fontSize: context.sp(16),
-                                              fontWeight: FontWeight.bold,
+                                              fontSize: context.sp(13),
+                                              fontWeight: step.isCompleted
+                                                  ? FontWeight.bold
+                                                  : FontWeight.w600,
                                               color: step.isCompleted
                                                   ? context.appTheme.primary
                                                   : context
@@ -347,7 +349,7 @@ class _OrderTrackingView extends StatelessWidget {
                                           Text(
                                             step.description,
                                             style: TextStyle(
-                                              fontSize: context.sp(12),
+                                              fontSize: context.sp(11),
                                               fontWeight: FontWeight.w600,
                                               color: context
                                                   .appTheme

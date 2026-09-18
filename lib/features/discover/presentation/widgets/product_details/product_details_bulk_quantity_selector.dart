@@ -6,10 +6,13 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
-class BulkQuantitySelector extends StatelessWidget {
+class ProductDetailsBulkQuantitySelector extends StatelessWidget {
   final int bulkCount;
 
-  const BulkQuantitySelector({super.key, required this.bulkCount});
+  const ProductDetailsBulkQuantitySelector({
+    super.key,
+    required this.bulkCount,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -27,7 +30,9 @@ class BulkQuantitySelector extends StatelessWidget {
             vertical: context.hp(.5),
           ),
           decoration: BoxDecoration(
-            color: context.appTheme.white,
+            color: itemCount == 0
+                ? Colors.transparent
+                : context.appTheme.border.withValues(alpha: 0.8),
             border: itemCount != 0
                 ? Border.all(color: context.appTheme.border)
                 : null,
@@ -97,7 +102,7 @@ class BulkQuantitySelector extends StatelessWidget {
                         child: Text(
                           "$itemCount",
                           style: TextStyle(
-                            fontSize: context.sp(18),
+                            fontSize: context.sp(15),
                             fontWeight: FontWeight.bold,
                             color: context.appTheme.textPrimary,
                           ),
@@ -137,13 +142,13 @@ class BulkQuantitySelector extends StatelessWidget {
       borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: context.wp(2),
+          horizontal: context.wp(1),
           vertical: context.hp(.5),
         ),
         child: Text(
           text,
           style: TextStyle(
-            fontSize: context.sp(13),
+            fontSize: context.sp(11),
             fontWeight: FontWeight.w700,
             color: enabled
                 ? context.appTheme.primary

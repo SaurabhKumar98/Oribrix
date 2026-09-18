@@ -1,5 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:housizy/core/widget/app_cart_button.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';

@@ -132,7 +132,7 @@ class _OrdersViewState extends State<_OrdersView> {
 
     return ListView.builder(
       controller: _scrollController,
-      physics: const BouncingScrollPhysics(),
+      // physics: const BouncingScrollPhysics(),
       padding: EdgeInsets.symmetric(
         horizontal: context.wp(4),
         vertical: context.hp(0.5),

@@ -316,7 +316,7 @@ class _CartOffersScreenState extends State<CartOffersScreen> {
                   child: Text(
                     isApplied ? "Applied" : "Apply",
                     style: TextStyle(
-                      fontSize: context.sp(13),
+                      fontSize: context.sp(12),
                       fontWeight: FontWeight.w600,
                       color: context.appTheme.white,
                     ),

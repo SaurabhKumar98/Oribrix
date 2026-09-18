@@ -1,31 +1,12 @@
 import 'dart:io';
-
 import 'package:equatable/equatable.dart';
-
 class SignupState extends Equatable {
-  final String fullName;
-  final String phone;
-  final String email;
-  final String password;
-  final String pincode;
-  final File? profileImage;
-  final String referralCode;
-
-  final bool acceptTerms;
-
-  final bool isLoading;
-  final bool isSuccess;
-
-  final String? errorMessage;
-  final String? successMessage;
-
   const SignupState({
     this.profileImage,
     this.referralCode = '',
     this.fullName = '',
     this.phone = '',
     this.email = '',
-    this.password = '',
     this.pincode = '',
     this.acceptTerms = false,
     this.isLoading = false,
@@ -34,7 +15,96 @@ class SignupState extends Equatable {
     this.successMessage,
   });
 
-  bool get canSubmit => profileImage != null && acceptTerms;
+  final File? profileImage;
+  final String referralCode;
+  final String fullName;
+  final String phone;
+  final String email;
+  final String pincode;
+  final bool acceptTerms;
+  final bool isLoading;
+  final bool isSuccess;
+  final String? errorMessage;
+  final String? successMessage;
+
+  bool get isFullNameValid {
+    final value = fullName.trim();
+
+    if (value.length < 4) return false;
+
+    return RegExp(r'^[a-zA-Z]+(?:[ ][a-zA-Z]+)*$').hasMatch(value);
+  }
+
+  bool get isPhoneValid {
+    return RegExp(r'^[6-9][0-9]{9}$').hasMatch(phone.trim());
+  }
+
+  bool get isEmailValid {
+    return RegExp(
+      r'^[a-zA-Z0-9.!#$%&*+/=?^_`{|}~-]+@'
+      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}'
+      r'[a-zA-Z0-9])?'
+      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}'
+      r'[a-zA-Z0-9])?)+$',
+    ).hasMatch(email.trim());
+  }
+
+  bool get isPincodeValid {
+    return RegExp(r'^[0-9]{6}$').hasMatch(pincode.trim());
+  }
+
+  bool get canSubmit {
+    return isFullNameValid &&
+        isPhoneValid &&
+        isEmailValid &&
+        isPincodeValid &&
+        acceptTerms &&
+        !isLoading;
+  }
+
+  String? get fullNameError {
+    if (fullName.trim().isEmpty) return null;
+
+    if (fullName.trim().length < 4) {
+      return 'Name must be at least 4 characters';
+    }
+
+    if (!RegExp(r'^[a-zA-Z]+(?:[ ][a-zA-Z]+)*$').hasMatch(fullName.trim())) {
+      return 'Name can contain only letters and spaces';
+    }
+
+    return null;
+  }
+
+  String? get phoneError {
+    if (phone.trim().isEmpty) return null;
+
+    if (!isPhoneValid) {
+      return 'Enter a valid mobile number';
+    }
+
+    return null;
+  }
+
+  String? get emailError {
+    if (email.trim().isEmpty) return null;
+
+    if (!isEmailValid) {
+      return 'Enter a valid email address';
+    }
+
+    return null;
+  }
+
+  String? get pincodeError {
+    if (pincode.trim().isEmpty) return null;
+
+    if (!isPincodeValid) {
+      return 'Enter a valid 6-digit pincode';
+    }
+
+    return null;
+  }
 
   SignupState copyWith({
     File? profileImage,
@@ -43,7 +113,6 @@ class SignupState extends Equatable {
     String? fullName,
     String? phone,
     String? email,
-    String? password,
     String? pincode,
     bool? acceptTerms,
     bool? isLoading,
@@ -61,7 +130,6 @@ class SignupState extends Equatable {
       fullName: fullName ?? this.fullName,
       phone: phone ?? this.phone,
       email: email ?? this.email,
-      password: password ?? this.password,
       pincode: pincode ?? this.pincode,
       acceptTerms: acceptTerms ?? this.acceptTerms,
       isLoading: isLoading ?? this.isLoading,
@@ -80,7 +148,6 @@ class SignupState extends Equatable {
     fullName,
     phone,
     email,
-    password,
     pincode,
     acceptTerms,
     isLoading,

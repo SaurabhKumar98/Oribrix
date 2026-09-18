@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
@@ -26,7 +24,7 @@ class ProductInfoSection extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(20),
+                fontSize: context.sp(18),
                 height: 1.1,
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.textPrimary,

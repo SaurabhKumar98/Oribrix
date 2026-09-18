@@ -122,17 +122,17 @@ class _DashboardView extends StatelessWidget {
                 backgroundColor: context.appTheme.background,
                 body: _screens[currentIndex],
                 bottomNavigationBar: Container(
-                  height: context.hp(8),
-                  margin: EdgeInsets.only(
-                    left: context.wp(4),
-                    right: context.wp(4),
-                    bottom: context.hp(1),
-                    top: context.hp(1),
-                  ),
+                  height: context.hp(7.5),
+                  // margin: EdgeInsets.only(
+                  //   left: context.wp(3),
+                  //   right: context.wp(3),
+                  //   bottom: context.hp(1),
+                  //   top: context.hp(0.5),
+                  // ),
                   padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                   decoration: BoxDecoration(
                     color: context.appTheme.white,
-                    borderRadius: BorderRadius.circular(context.radius(40)),
+                    // borderRadius: BorderRadius.circular(context.radius(20)),
                     boxShadow: [
                       BoxShadow(
                         color: context.appTheme.black.withValues(alpha: 0.06),
@@ -162,39 +162,47 @@ class _DashboardView extends StatelessWidget {
                         label: 'Discover',
                       ),
 
-                      Transform.translate(
-                        offset: Offset(0, -context.hp(3)),
-                        child: GestureDetector(
-                          onTap: () {
-                            context.read<DashboardCubit>().changeTab(2);
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 250),
-                            width: context.wp(17),
-                            height: context.wp(17),
-                            decoration: BoxDecoration(
-                              shape: BoxShape.circle,
-                              color: context.appTheme.primary,
-                              border: Border.all(color: Colors.white, width: 4),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: context.appTheme.primary.withValues(
-                                    alpha: 0.28,
-                                  ),
-                                  blurRadius: 18,
-                                  offset: const Offset(0, 8),
-                                ),
-                              ],
-                            ),
-                            child: Icon(
-                              Icons.shopping_cart_outlined,
-                              color: context.appTheme.white,
-                              size: context.sp(24),
-                            ),
-                          ),
-                        ),
+                      _navItem(
+                        context,
+                        currentIndex: currentIndex,
+                        index: 2,
+                        icon: Icons.shopping_cart_outlined,
+                        selectedIcon: Icons.shopping_cart,
+                        label: 'Cart',
                       ),
 
+                      // Transform.translate(
+                      //   offset: Offset(0, -context.hp(3)),
+                      //   child: GestureDetector(
+                      //     onTap: () {
+                      //       context.read<DashboardCubit>().changeTab(2);
+                      //     },
+                      //     child: AnimatedContainer(
+                      //       duration: const Duration(milliseconds: 250),
+                      //       width: context.wp(17),
+                      //       height: context.wp(17),
+                      //       decoration: BoxDecoration(
+                      //         shape: BoxShape.circle,
+                      //         color: context.appTheme.primary,
+                      //         border: Border.all(color: Colors.white, width: 4),
+                      //         boxShadow: [
+                      //           BoxShadow(
+                      //             color: context.appTheme.primary.withValues(
+                      //               alpha: 0.28,
+                      //             ),
+                      //             blurRadius: 18,
+                      //             offset: const Offset(0, 8),
+                      //           ),
+                      //         ],
+                      //       ),
+                      //       child: Icon(
+                      //         Icons.shopping_cart_outlined,
+                      //         color: context.appTheme.white,
+                      //         size: context.sp(24),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                       _navItem(
                         context,
                         currentIndex: currentIndex,

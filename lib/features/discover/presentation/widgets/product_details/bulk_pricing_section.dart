@@ -4,7 +4,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/product_details/bulk_quantity_selector.dart';
+import 'package:housizy/features/discover/presentation/widgets/product_details/product_details_bulk_quantity_selector.dart';
 
 class BulkPricingSection extends StatelessWidget {
   const BulkPricingSection({super.key});
@@ -35,7 +35,7 @@ class BulkPricingSection extends StatelessWidget {
             SizedBox(height: context.hp(1)),
 
             SizedBox(
-              height: context.hp(22),
+              height: context.hp(21),
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 itemCount: bulkPricing.length,
@@ -109,9 +109,11 @@ class BulkPricingSection extends StatelessWidget {
                         Text(
                           "Add ${bulk.minQty}+ Units",
                           style: TextStyle(
-                            fontSize: context.sp(14),
+                            fontSize: context.sp(12),
                             fontWeight: FontWeight.bold,
-                            color: context.appTheme.textPrimary.withValues(alpha: 0.85),
+                            color: context.appTheme.textPrimary.withValues(
+                              alpha: 0.85,
+                            ),
                           ),
                         ),
 
@@ -120,7 +122,7 @@ class BulkPricingSection extends StatelessWidget {
                         Text(
                           "₹${bulk.price.toStringAsFixed(0)} / Unit",
                           style: TextStyle(
-                            fontSize: context.sp(18),
+                            fontSize: context.sp(12),
                             fontWeight: FontWeight.bold,
                             color: unlocked ? Colors.green : Colors.grey,
                           ),
@@ -179,7 +181,9 @@ class BulkPricingSection extends StatelessWidget {
 
                         SizedBox(height: context.hp(.7)),
 
-                        BulkQuantitySelector(bulkCount: bulk.minQty),
+                        ProductDetailsBulkQuantitySelector(
+                          bulkCount: bulk.minQty,
+                        ),
                       ],
                     ),
                   );

@@ -5,68 +5,89 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
 
-Widget signUpPhoneField(BuildContext context) {
-  return Container(
-    height: context.hp(6.6),
-    padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-    decoration: BoxDecoration(
-      color: context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(40)),
-      border: Border.all(color: context.appTheme.border),
-    ),
-    child: Row(
-      children: [
-        Text(
-          '+91',
-          style: TextStyle(
-            fontSize: context.sp(16),
-            fontWeight: FontWeight.w600,
-            color: context.appTheme.textSecondary,
+Widget signUpPhoneField(BuildContext context, {String? errorText}) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextField(
+        keyboardType: TextInputType.phone,
+        maxLength: 10,
+        onChanged: (value) {
+          context.read<SignupBloc>().add(SignupPhoneChanged(value));
+        },
+        style: TextStyle(
+          fontSize: context.sp(14),
+          fontWeight: FontWeight.w600,
+          color: context.appTheme.textPrimary,
+        ),
+        decoration: InputDecoration(
+          prefixText: '+91 ',
+          prefixStyle: TextStyle(
+            fontSize: context.sp(14),
+            fontWeight: FontWeight.w700,
+            color: context.appTheme.textPrimary,
+          ),
+          hintText: 'Enter mobile number',
+          hintStyle: TextStyle(
+            fontSize: context.sp(13),
+            fontWeight: FontWeight.w500,
+            color: Colors.grey.shade500,
+          ),
+          counterText: '',
+          filled: true,
+          fillColor: context.appTheme.background,
+          contentPadding: EdgeInsets.symmetric(
+            horizontal: context.wp(4),
+            vertical: context.hp(1.8),
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(14)),
+            borderSide: BorderSide(color: context.appTheme.border),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(14)),
+            borderSide: BorderSide(
+              color: errorText != null
+                  ? Colors.red.shade400
+                  : context.appTheme.border,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(14)),
+            borderSide: BorderSide(
+              color: errorText != null
+                  ? Colors.red.shade500
+                  : context.appTheme.primary,
+              width: 1.5,
+            ),
           ),
         ),
+      ),
 
-        SizedBox(width: context.wp(3)),
-
-        Container(
-          width: 1,
-          height: context.hp(2.4),
-          color: context.appTheme.textSecondary,
-        ),
-
-        SizedBox(width: context.wp(3)),
-
-        Expanded(
-          child: TextField(
-            maxLength: 10,
-            keyboardType: TextInputType.phone,
-            cursorColor: context.appTheme.primary,
-            style: TextStyle(
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w500,
+      if (errorText != null && errorText.isNotEmpty) ...[
+        SizedBox(height: context.hp(0.6)),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.error_outline_rounded,
+              size: context.sp(15),
+              color: Colors.red.shade600,
             ),
-            decoration: InputDecoration(
-              counterText: "",
-              hintText: 'Enter Mobile Number',
-              hintStyle: TextStyle(
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.hintText,
+            SizedBox(width: context.wp(1.2)),
+            Expanded(
+              child: Text(
+                errorText,
+                style: TextStyle(
+                  fontSize: context.sp(11.5),
+                  fontWeight: FontWeight.w600,
+                  color: Colors.red.shade600,
+                ),
               ),
-              border: InputBorder.none,
-              enabledBorder: InputBorder.none,
-              focusedBorder: InputBorder.none,
-              disabledBorder: InputBorder.none,
-              errorBorder: InputBorder.none,
-              focusedErrorBorder: InputBorder.none,
-              isCollapsed: true,
-              contentPadding: EdgeInsets.zero,
             ),
-            onChanged: (value) {
-              context.read<SignupBloc>().add(SignupPhoneChanged(value));
-            },
-          ),
+          ],
         ),
       ],
-    ),
+    ],
   );
 }

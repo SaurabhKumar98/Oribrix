@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
+import 'package:housizy/core/widget/app_cart_summary.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/core/widget/horizontal_pagination.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/domain/repository/discover_products/discover_products_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover_products/discover_products_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover_products/discover_products_event.dart';
@@ -15,6 +20,9 @@ import 'package:housizy/features/discover/presentation/bloc/discover_products/di
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_filter_chip.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/filters/discover_filter_bottomsheet.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
 
 class DiscoverProductsScreen extends StatelessWidget {
   final String categoryId;
@@ -30,10 +38,17 @@ class DiscoverProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
-        ..add(DiscoverSubCategoriesLoaded(categoryId))
-        ..add(DiscoverProductsLoaded(categoryId: categoryId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<DiscoverProductsBloc>(
+          create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
+            ..add(DiscoverSubCategoriesLoaded(categoryId))
+            ..add(DiscoverProductsLoaded(categoryId: categoryId)),
+        ),
+        BlocProvider<CartSummaryCubit>(
+          create: (_) => sl<CartSummaryCubit>()..getCartSummary(),
+        ),
+      ],
       child: _DiscoverProductsView(
         categoryId: categoryId,
         category: category,
@@ -342,13 +357,70 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
       padding: EdgeInsets.zero,
       itemCount: state.products.length,
       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        crossAxisSpacing: context.wp(3.5),
+        crossAxisCount: 3,
+        crossAxisSpacing: context.wp(1.5),
         mainAxisSpacing: context.hp(1.5),
-        mainAxisExtent: context.hp(31),
+        mainAxisExtent: context.hp(23),
       ),
       itemBuilder: (context, index) {
-        return discoverProductCard(context, state.products[index]);
+        final product = state.products[index];
+
+        return BlocProvider<QuantitySelectorBloc>(
+          create: (_) => sl<QuantitySelectorBloc>()
+            ..add(
+              QuantityInitialized(
+                productId: product.productId,
+                quantity: product.itemCount,
+              ),
+            ),
+          child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+            builder: (quantityContext, quantityState) {
+              return GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () async {
+                  await context.push(
+                    AppRoutes.productDetails,
+                    extra: {'productId': product.productId},
+                  );
+                  if (!context.mounted) return;
+                  context.read<DiscoverProductsBloc>().add(
+                    DiscoverProductsLoaded(
+                      categoryId: widget.categoryId,
+                      subCategoryId: _getSelectedSubCategoryId(),
+                    ),
+                  );
+                },
+                child: discoverProductCard(
+                  quantityContext,
+                  product,
+                  itemCount: quantityState.itemCount,
+                  isQuantityLoading: quantityState.isLoading,
+                  onTap: () {
+                    quantityContext.read<QuantitySelectorBloc>().add(
+                      QuantityAddPressed(productId: product.productId),
+                    );
+                  },
+                  onIncrement: () {
+                    quantityContext.read<QuantitySelectorBloc>().add(
+                      QuantityIncrementPressed(
+                        productId: product.productId,
+                        currentQuantity: quantityState.itemCount,
+                      ),
+                    );
+                  },
+                  onDecrement: () {
+                    quantityContext.read<QuantitySelectorBloc>().add(
+                      QuantityDecrementPressed(
+                        productId: product.productId,
+                        currentQuantity: quantityState.itemCount,
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        );
       },
     );
   }
@@ -399,27 +471,50 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
             ),
             body: state.loadingSubCategories
                 ? const Center(child: CircularProgressIndicator())
-                : SingleChildScrollView(
-                    controller: _scrollController,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(4),
-                      vertical: context.hp(1.5),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildSubCategories(context, state),
-
-                        SizedBox(height: context.hp(2)),
-
-                        _buildProducts(context, state),
-
-                        if (state.productsPaginationLoading)
-                          _buildProductPaginationLoader(context),
-
-                        SizedBox(height: context.hp(2)),
-                      ],
-                    ),
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned.fill(
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          padding: EdgeInsets.fromLTRB(
+                            context.wp(2.5),
+                            context.hp(1.5),
+                            context.wp(2.5),
+                            context.hp(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildSubCategories(context, state),
+                              SizedBox(height: context.hp(2)),
+                              _buildProducts(context, state),
+                              if (state.productsPaginationLoading)
+                                _buildProductPaginationLoader(context),
+                              SizedBox(height: context.hp(2)),
+                            ],
+                          ),
+                        ),
+                      ),
+                      Positioned(
+                        left: context.wp(5),
+                        right: context.wp(5),
+                        bottom: context.hp(1.5),
+                        child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                          builder: (context, cartState) {
+                            if (cartState.productCount <= 0) {
+                              return const SizedBox.shrink();
+                            }
+                            return AppCartSummary(
+                              images: AppPreferences.getCartProductImages(),
+                              onTap: () {
+                                context.push(AppRoutes.cart, extra: true);
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                    ],
                   ),
           ),
         );

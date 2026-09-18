@@ -7,6 +7,7 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
@@ -18,6 +19,8 @@ import 'package:housizy/features/discover/presentation/widgets/product_details/p
 import 'package:housizy/features/discover/presentation/widgets/product_details/product_info_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/similar_products_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/specs_tab_section.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
 
 class ProductDetailsScreen extends StatelessWidget {
   final String productId;
@@ -26,11 +29,16 @@ class ProductDetailsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => ProductDetailsBloc(
-        sl<ProductDetailsRepository>(),
-        context.read<CartCubit>(),
-      )..add(ProductDetailsLoaded(productId)),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => ProductDetailsBloc(
+            sl<ProductDetailsRepository>(),
+            context.read<CartCubit>(),
+          )..add(ProductDetailsLoaded(productId)),
+        ),
+        BlocProvider(create: (_) => sl<QuantitySelectorBloc>()),
+      ],
       child: _ProductDetailsView(productId: productId),
     );
   }
@@ -79,167 +87,163 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-      builder: (context, state) {
-        if (state.loading) {
-          return Scaffold(
-            backgroundColor: context.appTheme.background,
-            body: const Center(child: CircularProgressIndicator()),
+    return BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+      listenWhen: (previous, current) =>
+          previous.isLoading &&
+          !current.isLoading &&
+          current.errorMessage == null,
+      listener: (context, quantityState) {
+        if (quantityState.productId == widget.productId) {
+          context.read<ProductDetailsBloc>().add(
+            ProductDetailsLoaded(widget.productId),
           );
         }
+      },
+      child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+        builder: (context, state) {
+          if (state.loading) {
+            return Scaffold(
+              backgroundColor: context.appTheme.background,
+              body: const Center(child: CircularProgressIndicator()),
+            );
+          }
 
-        if (state.product == null) {
+          if (state.product == null) {
+            return Scaffold(
+              backgroundColor: context.appTheme.background,
+              body: SafeArea(
+                child: Center(
+                  child: AppLottie(asset: AppLottieAssets.notFound),
+                ),
+              ),
+            );
+          }
+
           return Scaffold(
-            backgroundColor: context.appTheme.background,
-            body: SafeArea(
-              child: Center(child: AppLottie(asset: AppLottieAssets.notFound)),
+            backgroundColor: context.appTheme.black,
+            bottomNavigationBar: SizedBox(
+              height: MediaQuery.sizeOf(context).height * 0.08,
+              child: BottomActionBar(
+                cartKey: cartKey,
+                productId: widget.productId,
+              ),
             ),
-          );
-        }
-
-        return Scaffold(
-          backgroundColor: context.appTheme.black,
-
-          bottomNavigationBar: SizedBox(
-            height: MediaQuery.sizeOf(context).height * 0.08,
-            child: BottomActionBar(
-              cartKey: cartKey,
-              productId: widget.productId,
-            ),
-          ),
-
-          body: ClipRRect(
-            borderRadius: BorderRadius.only(
-              bottomLeft: Radius.circular(context.radius(40)),
-              bottomRight: Radius.circular(context.radius(40)),
-            ),
-
-            child: Container(
-              color: context.appTheme.white,
-              child: Stack(
-                children: [
-                  CustomScrollView(
-                    controller: _scrollController,
-                    slivers: [
-                      SliverToBoxAdapter(
-                        child: ProductImageSection(
-                          thumbnail: state.product?.product.thumbnail ?? '',
-                          images: state.product?.product.images ?? [],
+            body: ClipRRect(
+              borderRadius: BorderRadius.only(
+                bottomLeft: Radius.circular(context.radius(40)),
+                bottomRight: Radius.circular(context.radius(40)),
+              ),
+              child: Container(
+                color: context.appTheme.white,
+                child: Stack(
+                  children: [
+                    CustomScrollView(
+                      controller: _scrollController,
+                      slivers: [
+                        SliverToBoxAdapter(
+                          child: ProductImageSection(
+                            thumbnail: state.product?.product.thumbnail ?? '',
+                            images: state.product?.product.images ?? [],
+                          ),
                         ),
-                      ),
-
-                      SliverList(
-                        delegate: SliverChildListDelegate([
-                          SizedBox(height: context.hp(2)),
-
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4),
-                            ),
-                            child: ProductInfoSection(
-                              productId: widget.productId,
-                            ),
-                          ),
-
-                          SizedBox(height: context.hp(1.5)),
-
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4),
-                            ),
-                            child: const PricingSection(),
-                          ),
-
-                          SizedBox(height: context.hp(1)),
-
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4),
-                            ),
-                            child: const BulkPricingSection(),
-                          ),
-
-                          SizedBox(height: context.hp(1)),
-
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4),
-                            ),
-                            child: const SpecsTabSection(),
-                          ),
-
-                          SizedBox(height: context.hp(1.5)),
-
-                          SimilarProductsSection(
-                            products: state.product?.similarProducts ?? [],
-                          ),
-
-                          SizedBox(height: context.hp(5)),
-                        ]),
-                      ),
-                    ],
-                  ),
-
-                  Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    child: SafeArea(
-                      top: false,
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 220),
-                        curve: Curves.easeOut,
-
-                        width: double.infinity,
-
-                        height:
-                            MediaQuery.paddingOf(context).top + context.hp(7),
-
-                        decoration: BoxDecoration(
-                          color: _showSolidAppBar
-                              ? context.appTheme.white
-                              : Colors.transparent,
-
-                          boxShadow: _showSolidAppBar
-                              ? [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.06),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 3),
-                                  ),
-                                ]
-                              : null,
-                        ),
-
-                        child: Padding(
-                          padding: EdgeInsets.only(
-                            top: MediaQuery.paddingOf(context).top + 5,
-                            left: context.wp(4),
-                            right: context.wp(5),
-                          ),
-
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.center,
-                            children: [
-                              _FloatingActionButton(
-                                child: AppBackButton(
-                                  backgroundColor: context.appTheme.white
-                                      .withValues(alpha: 0.38),
-                                ),
+                        SliverList(
+                          delegate: SliverChildListDelegate([
+                            SizedBox(height: context.hp(2)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
                               ),
-                            ],
+                              child: ProductInfoSection(
+                                productId: widget.productId,
+                              ),
+                            ),
+                            SizedBox(height: context.hp(1.5)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
+                              ),
+                              child: const PricingSection(),
+                            ),
+                            SizedBox(height: context.hp(1)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
+                              ),
+                              child: const BulkPricingSection(),
+                            ),
+                            SizedBox(height: context.hp(1)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(4),
+                              ),
+                              child: const SpecsTabSection(),
+                            ),
+                            SizedBox(height: context.hp(1.5)),
+                            SimilarProductsSection(
+                              products: state.product?.similarProducts ?? [],
+                            ),
+                            SizedBox(height: context.hp(5)),
+                          ]),
+                        ),
+                      ],
+                    ),
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: SafeArea(
+                        top: false,
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 220),
+                          curve: Curves.easeOut,
+                          width: double.infinity,
+                          height:
+                              MediaQuery.paddingOf(context).top + context.hp(7),
+                          decoration: BoxDecoration(
+                            color: _showSolidAppBar
+                                ? context.appTheme.white
+                                : Colors.transparent,
+                            boxShadow: _showSolidAppBar
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.06,
+                                      ),
+                                      blurRadius: 10,
+                                      offset: const Offset(0, 3),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Padding(
+                            padding: EdgeInsets.only(
+                              top: MediaQuery.paddingOf(context).top + 5,
+                              left: context.wp(4),
+                              right: context.wp(5),
+                            ),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                _FloatingActionButton(
+                                  child: AppBackButton(
+                                    backgroundColor: context.appTheme.white
+                                        .withValues(alpha: 0.38),
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

@@ -70,7 +70,7 @@ class _CartView extends StatelessWidget {
           body: SafeArea(
             child: Padding(
               padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
+                horizontal: context.wp(3),
                 vertical: context.hp(1),
               ),
               child: Column(

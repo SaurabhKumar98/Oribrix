@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:equatable/equatable.dart';
 
 abstract class SignupEvent extends Equatable {
@@ -10,45 +9,36 @@ abstract class SignupEvent extends Equatable {
 }
 
 class SignupFullNameChanged extends SignupEvent {
-  final String fullName;
-
   const SignupFullNameChanged(this.fullName);
+
+  final String fullName;
 
   @override
   List<Object?> get props => [fullName];
 }
 
 class SignupPhoneChanged extends SignupEvent {
-  final String phone;
-
   const SignupPhoneChanged(this.phone);
+
+  final String phone;
 
   @override
   List<Object?> get props => [phone];
 }
 
 class SignupEmailChanged extends SignupEvent {
-  final String email;
-
   const SignupEmailChanged(this.email);
+
+  final String email;
 
   @override
   List<Object?> get props => [email];
 }
 
-class SignupPasswordChanged extends SignupEvent {
-  final String password;
-
-  const SignupPasswordChanged(this.password);
-
-  @override
-  List<Object?> get props => [password];
-}
-
 class SignupPincodeChanged extends SignupEvent {
-  final String pincode;
-
   const SignupPincodeChanged(this.pincode);
+
+  final String pincode;
 
   @override
   List<Object?> get props => [pincode];
@@ -59,18 +49,18 @@ class SignupTermsToggled extends SignupEvent {
 }
 
 class SignupProfileImageChanged extends SignupEvent {
-  final File image;
-
   const SignupProfileImageChanged(this.image);
+
+  final File image;
 
   @override
   List<Object?> get props => [image];
 }
 
 class SignupReferralCodeChanged extends SignupEvent {
-  final String referralCode;
-
   const SignupReferralCodeChanged(this.referralCode);
+
+  final String referralCode;
 
   @override
   List<Object?> get props => [referralCode];

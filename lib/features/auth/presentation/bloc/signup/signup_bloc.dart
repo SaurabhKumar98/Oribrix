@@ -1,46 +1,31 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
-import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_state.dart';
 
 class SignupBloc extends Bloc<SignupEvent, SignupState> {
-  final AuthRepository authRepository;
-
   SignupBloc(this.authRepository) : super(const SignupState()) {
     on<SignupFullNameChanged>(_onFullNameChanged);
-
     on<SignupPhoneChanged>(_onPhoneChanged);
-
     on<SignupEmailChanged>(_onEmailChanged);
-
-    on<SignupPasswordChanged>(_onPasswordChanged);
-
     on<SignupPincodeChanged>(_onPincodeChanged);
-
     on<SignupTermsToggled>(_onTermsToggled);
-
     on<SignupProfileImageChanged>(_onProfileImageChanged);
-
     on<SignupReferralCodeChanged>(_onReferralCodeChanged);
-
     on<SignupSubmitted>(_onSignupSubmitted);
-
     on<SignupMessagesCleared>(_onMessagesCleared);
   }
+
+  final AuthRepository authRepository;
 
   void _onFullNameChanged(
     SignupFullNameChanged event,
     Emitter<SignupState> emit,
   ) {
-    emit(
-      state.copyWith(
-        fullName: event.fullName,
-        clearError: true,
-        clearSuccess: true,
-      ),
-    );
+    final value = event.fullName;
+
+    emit(state.copyWith(fullName: value, clearError: true));
   }
 
   void _onPhoneChanged(SignupPhoneChanged event, Emitter<SignupState> emit) {
@@ -53,19 +38,6 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     emit(
       state.copyWith(
         email: event.email.trim(),
-        clearError: true,
-        clearSuccess: true,
-      ),
-    );
-  }
-
-  void _onPasswordChanged(
-    SignupPasswordChanged event,
-    Emitter<SignupState> emit,
-  ) {
-    emit(
-      state.copyWith(
-        password: event.password,
         clearError: true,
         clearSuccess: true,
       ),
@@ -119,48 +91,56 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
   ) async {
     if (state.isLoading) return;
 
-    // if (state.profileImage == null) {
-    //   emit(state.copyWith(errorMessage: 'Please upload image.'));
-    //   return;
-    // }
-    final fullNameError = AppValidator.fullName(state.fullName);
-
-    if (fullNameError != null) {
-      emit(state.copyWith(errorMessage: fullNameError));
+    if (state.fullName.trim().isEmpty) {
+      emit(state.copyWith(errorMessage: 'Please enter your full name.'));
       return;
     }
 
-    final phoneError = AppValidator.mobile(state.phone);
-
-    if (phoneError != null) {
-      emit(state.copyWith(errorMessage: phoneError));
+    if (!state.isFullNameValid) {
+      emit(
+        state.copyWith(
+          errorMessage: state.fullNameError ?? 'Enter a valid name.',
+        ),
+      );
       return;
     }
 
-    final emailError = AppValidator.email(state.email);
-
-    if (emailError != null) {
-      emit(state.copyWith(errorMessage: emailError));
+    if (state.phone.trim().isEmpty) {
+      emit(state.copyWith(errorMessage: 'Please enter your mobile number.'));
       return;
     }
 
-    final passwordError = AppValidator.password(state.password);
-
-    if (passwordError != null) {
-      emit(state.copyWith(errorMessage: passwordError));
+    if (!state.isPhoneValid) {
+      emit(state.copyWith(errorMessage: 'Enter a valid mobile number.'));
       return;
     }
 
-    final pincodeError = AppValidator.pincode(state.pincode);
+    if (state.email.trim().isEmpty) {
+      emit(state.copyWith(errorMessage: 'Please enter your email address.'));
+      return;
+    }
 
-    if (pincodeError != null) {
-      emit(state.copyWith(errorMessage: pincodeError));
+    if (!state.isEmailValid) {
+      emit(state.copyWith(errorMessage: 'Enter a valid email address.'));
+      return;
+    }
+
+    if (state.pincode.trim().isEmpty) {
+      emit(state.copyWith(errorMessage: 'Please enter your pincode.'));
+      return;
+    }
+
+    if (!state.isPincodeValid) {
+      emit(state.copyWith(errorMessage: 'Enter a valid 6-digit pincode.'));
       return;
     }
 
     if (!state.acceptTerms) {
       emit(
-        state.copyWith(errorMessage: 'Please accept Terms & Privacy Policy.'),
+        state.copyWith(
+          errorMessage:
+              'Please accept the Terms & Conditions and Privacy Policy.',
+        ),
       );
       return;
     }
@@ -170,12 +150,14 @@ class SignupBloc extends Bloc<SignupEvent, SignupState> {
     try {
       final result = await authRepository.signup(
         profileImage: state.profileImage,
-        fullName: state.fullName,
-        phone: state.phone,
-        email: state.email,
-        password: state.password,
-        pincode: state.pincode,
-        referralCode: state.referralCode,
+        fullName: state.fullName.trim(),
+        phone: state.phone.trim(),
+        email: state.email.trim(),
+        password: '',
+        pincode: state.pincode.trim(),
+        referralCode: state.referralCode.trim().isEmpty
+            ? null
+            : state.referralCode.trim(),
       );
 
       await AppPreferences.saveUserMobile(state.phone);

@@ -1,5 +1,6 @@
 import 'package:housizy/features/home/domain/datasource/home/home_remote_datasource.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 
@@ -21,5 +22,10 @@ class HomeRepositoryImpl implements HomeRepository {
   @override
   Future<HomeResponseModel> updateAddress({required String addressId}) {
     return remoteDatasource.updateAddress(addressId: addressId);
+  }
+
+  @override
+  Future<HomeBroadCastResponseModel> getBroadCastData() {
+    return remoteDatasource.getBroadCastData();
   }
 }

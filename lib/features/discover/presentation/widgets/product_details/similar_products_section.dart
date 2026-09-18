@@ -1,10 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_add_button.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_details_response_model.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
 
 class SimilarProductsSection extends StatelessWidget {
   final List<SimilarProductModel> products;
@@ -24,34 +31,78 @@ class SimilarProductsSection extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
           child: _buildHeader(context),
         ),
-
-        SizedBox(
-          height: context.hp(30),
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: EdgeInsets.only(top: context.hp(1)),
-            itemCount: products.length,
-            separatorBuilder: (_, __) {
-              return SizedBox(width: context.wp(3));
-            },
-            itemBuilder: (context, index) {
-              final isFirst = index == 0;
-              final isLast = index == products.length - 1;
-
-              return Padding(
-                padding: EdgeInsets.only(
-                  left: isFirst ? context.wp(4) : 0,
-                  right: isLast ? context.wp(4) : 0,
-                ),
-                child: AspectRatio(
-                  aspectRatio: 0.59,
-                  child: _SimilarProductCard(product: products[index]),
-                ),
-              );
-            },
-          ),
-        ),
+        SizedBox(height: context.hp(1.5)),
+        _buildProducts(context),
       ],
+    );
+  }
+
+  Widget _buildProducts(BuildContext context) {
+    return SizedBox(
+      height: context.hp(22.5),
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+        itemCount: products.length,
+        separatorBuilder: (_, __) {
+          return SizedBox(width: context.wp(3));
+        },
+        itemBuilder: (context, index) {
+          final product = products[index];
+
+          return AspectRatio(
+            aspectRatio: 0.56,
+            child: BlocProvider<QuantitySelectorBloc>(
+              create: (_) => sl<QuantitySelectorBloc>()
+                ..add(
+                  QuantityInitialized(
+                    productId: product.productId,
+                    quantity: product.itemCount,
+                  ),
+                ),
+              child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+                listenWhen: (previous, current) =>
+                    previous.isLoading &&
+                    !current.isLoading &&
+                    current.errorMessage == null,
+                listener: (context, state) {
+                  sl<CartSummaryCubit>().refresh();
+                },
+                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+                  builder: (quantityContext, quantityState) {
+                    return SimilarProductCard(
+                      product: product,
+                      itemCount: quantityState.itemCount,
+                      isQuantityLoading: quantityState.isLoading,
+                      onTap: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityAddPressed(productId: product.productId),
+                        );
+                      },
+                      onIncrement: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityIncrementPressed(
+                            productId: product.productId,
+                            currentQuantity: quantityState.itemCount,
+                          ),
+                        );
+                      },
+                      onDecrement: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityDecrementPressed(
+                            productId: product.productId,
+                            currentQuantity: quantityState.itemCount,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -62,16 +113,16 @@ class SimilarProductsSection extends StatelessWidget {
         Text(
           'Similar Products',
           style: TextStyle(
-            fontSize: context.sp(16),
+            fontSize: context.sp(15),
             color: context.appTheme.textPrimary.withValues(alpha: .85),
-            fontWeight: FontWeight.w700,
+            fontWeight: FontWeight.w600,
           ),
         ),
         SizedBox(height: context.hp(0.3)),
         Text(
           'You may also like these products',
           style: TextStyle(
-            fontSize: context.sp(12),
+            fontSize: context.sp(11),
             fontWeight: FontWeight.w500,
             color: context.appTheme.textSecondary.withValues(alpha: 0.8),
           ),
@@ -81,18 +132,32 @@ class SimilarProductsSection extends StatelessWidget {
   }
 }
 
-class _SimilarProductCard extends StatelessWidget {
+class SimilarProductCard extends StatelessWidget {
   final SimilarProductModel product;
+  final int? itemCount;
+  final bool isQuantityLoading;
+  final VoidCallback? onTap;
+  final VoidCallback? onIncrement;
+  final VoidCallback? onDecrement;
 
-  const _SimilarProductCard({required this.product});
+  const SimilarProductCard({
+    super.key,
+    required this.product,
+    required this.itemCount,
+    required this.isQuantityLoading,
+    required this.onTap,
+    required this.onIncrement,
+    required this.onDecrement,
+  });
 
   @override
   Widget build(BuildContext context) {
     final rating = double.tryParse(product.rating) ?? 0;
 
     return InkWell(
-      onTap: () {
-        context.push(
+      borderRadius: BorderRadius.circular(context.radius(18)),
+      onTap: () async {
+        await context.push(
           AppRoutes.productDetails,
           extra: {'productId': product.productId},
         );
@@ -100,171 +165,127 @@ class _SimilarProductCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: _buildImageCard(context, rating)),
-
-          SizedBox(height: context.hp(1)),
-
-          Text(
-            product.name,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: context.sp(14),
-              fontWeight: FontWeight.w600,
-              height: 1.25,
-              color: context.appTheme.textPrimary.withValues(alpha: 0.85),
-            ),
-          ),
-
-          Row(
+          Stack(
+            clipBehavior: Clip.none,
             children: [
-              Text(
-                '₹${product.sellingPrice.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: context.sp(14),
-                  fontWeight: FontWeight.w800,
-                  color: context.appTheme.primary,
+              Container(
+                width: double.infinity,
+                height: context.hp(11.5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(context.radius(10)),
+                  boxShadow: [
+                    BoxShadow(
+                      color: context.appTheme.black.withValues(alpha: 0.08),
+                      blurRadius: 8,
+                      spreadRadius: 1,
+                      offset: const Offset(0, 2),
+                    ),
+                  ],
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: AppCachedImage(
+                  imageUrl: product.thumbnail,
+                  width: double.infinity,
+                  height: double.infinity,
+                  fit: BoxFit.cover,
                 ),
               ),
-
-              SizedBox(width: context.wp(2)),
-
-              Text(
-                '₹${product.mrp.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: context.sp(10.5),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.textSecondary,
-                  decoration: TextDecoration.lineThrough,
+              Positioned(
+                right: context.wp(1),
+                bottom: context.hp(0.5),
+                child: AppAddButton(
+                  itemCount: itemCount ?? 0,
+                  onTap: onTap,
+                  onIncrement: onIncrement,
+                  onDecrement: onDecrement,
                 ),
               ),
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildImageCard(BuildContext context, double rating) {
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(20)),
-        boxShadow: [
-          BoxShadow(
-            offset: Offset(0, 0),
-            color: context.appTheme.shadow,
-            blurRadius: 10,
-          ),
-        ],
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          AppCachedImage(
-            imageUrl: product.thumbnail,
-            width: double.infinity,
-            height: double.infinity,
-            fit: BoxFit.cover,
-          ),
-
-          Positioned(
-            left: 0,
-            right: 0,
-            bottom: 0,
-            child: Container(
-              height: context.hp(7),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  colors: [
-                    Colors.transparent,
-                    context.appTheme.black.withValues(alpha: 0.55),
-                  ],
+          SizedBox(height: context.hp(1)),
+          Row(
+            children: [
+              if (rating > 0) ...[
+                Icon(
+                  Icons.star_rounded,
+                  size: context.sp(14),
+                  color: context.appTheme.warning,
+                ),
+                SizedBox(width: context.wp(0.8)),
+                Text(
+                  rating.toStringAsFixed(1),
+                  style: TextStyle(
+                    fontSize: context.sp(10.5),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+                SizedBox(width: context.wp(2)),
+              ],
+              Icon(
+                Icons.verified_rounded,
+                size: context.sp(14),
+                color: context.appTheme.primary,
+              ),
+              SizedBox(width: context.wp(0.8)),
+              Expanded(
+                child: Text(
+                  product.brandName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(10),
+                    fontWeight: FontWeight.w600,
+                    color: context.appTheme.textSecondary,
+                  ),
                 ),
               ),
+            ],
+          ),
+          SizedBox(height: context.hp(0.7)),
+          Text(
+            product.name,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: context.sp(10),
+              height: 1.2,
+              fontWeight: FontWeight.w600,
+              color: context.appTheme.textPrimary,
             ),
           ),
-
-          Positioned(
-            bottom: context.hp(1),
-            left: context.wp(2.5),
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(2.3),
-                vertical: context.hp(0.55),
-              ),
-              decoration: BoxDecoration(
-                color: context.appTheme.black.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(context.radius(20)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.verified,
-                    size: context.sp(11),
-                    color: context.appTheme.white,
+          SizedBox(height: context.hp(0.4)),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  '₹${product.sellingPrice.toStringAsFixed(0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(15.5),
+                    fontWeight: FontWeight.bold,
+                    color: context.appTheme.primary,
                   ),
-
-                  SizedBox(width: context.wp(1)),
-
-                  ConstrainedBox(
-                    constraints: BoxConstraints(maxWidth: context.wp(22)),
-                    child: Text(
-                      product.brandName,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.sp(9),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.white,
-                      ),
-                    ),
+                ),
+              ),
+              SizedBox(width: context.wp(2)),
+              Flexible(
+                child: Text(
+                  '₹${product.mrp.toStringAsFixed(0)}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(11.5),
+                    fontWeight: FontWeight.w500,
+                    color: context.appTheme.textSecondary,
+                    decoration: TextDecoration.lineThrough,
+                    decorationColor: context.appTheme.textSecondary,
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-
-          Positioned(
-            top: context.hp(1),
-            right: context.wp(2.5),
-
-            child: Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(2.2),
-                vertical: context.hp(0.5),
-              ),
-              decoration: BoxDecoration(
-                color: context.appTheme.black.withValues(alpha: 0.72),
-                borderRadius: BorderRadius.circular(context.radius(20)),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.star_rounded,
-                    size: context.sp(12),
-                    color: context.appTheme.warning,
-                  ),
-
-                  SizedBox(width: context.wp(0.8)),
-
-                  Text(
-                    rating.toStringAsFixed(1),
-                    style: TextStyle(
-                      fontSize: context.sp(9),
-                      fontWeight: FontWeight.w800,
-                      color: context.appTheme.white,
-                    ),
-                  ),
-                ],
-              ),
-            ),
+            ],
           ),
         ],
       ),

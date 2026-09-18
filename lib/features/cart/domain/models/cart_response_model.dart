@@ -176,6 +176,7 @@ class CartItemModel {
   final String vendorId;
   final int stockQuantity;
   final bool isCodAvailable;
+  final bool isAvailable;
   final bool isExpressEligible;
 
   const CartItemModel({
@@ -193,6 +194,7 @@ class CartItemModel {
     required this.vendorId,
     required this.stockQuantity,
     required this.isCodAvailable,
+    required this.isAvailable,
     required this.isExpressEligible,
   });
 
@@ -212,6 +214,7 @@ class CartItemModel {
       vendorId: json['vendorId']?.toString() ?? '',
       stockQuantity: json['stockQuantity'] ?? 0,
       isCodAvailable: json['isCodAvailable'] ?? false,
+      isAvailable: json['isAvailable'] ?? false,
       isExpressEligible: json['isExpressEligible'] ?? false,
     );
   }
@@ -231,6 +234,7 @@ class CartItemModel {
     'vendorId': vendorId,
     'stockQuantity': stockQuantity,
     'isCodAvailable': isCodAvailable,
+    'isAvailable': isAvailable,
     'isExpressEligible': isExpressEligible,
   };
 
@@ -249,6 +253,7 @@ class CartItemModel {
     String? vendorId,
     int? stockQuantity,
     bool? isCodAvailable,
+    bool? isAvailable,
     bool? isExpressEligible,
   }) {
     return CartItemModel(
@@ -266,6 +271,7 @@ class CartItemModel {
       vendorId: vendorId ?? this.vendorId,
       stockQuantity: stockQuantity ?? this.stockQuantity,
       isCodAvailable: isCodAvailable ?? this.isCodAvailable,
+      isAvailable: isAvailable ?? this.isAvailable,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
     );
   }

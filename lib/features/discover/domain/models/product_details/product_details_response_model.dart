@@ -232,6 +232,7 @@ class SimilarProductModel {
   final String priceType;
   final double sellingPrice;
   final int gstPercentage;
+  final int itemCount;
 
   const SimilarProductModel({
     required this.productId,
@@ -246,6 +247,7 @@ class SimilarProductModel {
     required this.priceType,
     required this.sellingPrice,
     required this.gstPercentage,
+    required this.itemCount,
   });
 
   factory SimilarProductModel.fromJson(Map<String, dynamic> json) {
@@ -276,6 +278,8 @@ class SimilarProductModel {
           double.tryParse(json["sellingPrice"]?.toString() ?? "") ?? 0,
 
       gstPercentage: (json["gstPercentage"] as num?)?.toInt() ?? 0,
+
+      itemCount: (json["itemCount"] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -292,6 +296,7 @@ class SimilarProductModel {
     String? priceType,
     double? sellingPrice,
     int? gstPercentage,
+    int? itemcount,
   }) {
     return SimilarProductModel(
       productId: productId ?? this.productId,
@@ -306,6 +311,7 @@ class SimilarProductModel {
       priceType: priceType ?? this.priceType,
       sellingPrice: sellingPrice ?? this.sellingPrice,
       gstPercentage: gstPercentage ?? this.gstPercentage,
+      itemCount: itemcount ?? this.itemCount,
     );
   }
 }

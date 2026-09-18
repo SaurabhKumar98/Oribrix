@@ -5,6 +5,8 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
+import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
@@ -21,80 +23,92 @@ class BottomActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-      builder: (context, state) {
-        final itemCount = state.product?.itemCount ?? 0;
+    return BlocListener<ProductDetailsBloc, ProductDetailsState>(
+      listenWhen: (previous, current) =>
+          previous.cartLoading &&
+          !current.cartLoading &&
+          current.errorMessage == null,
+      listener: (context, state) {
+        sl<CartSummaryCubit>().refresh();
+      },
+      child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+        builder: (context, state) {
+          final itemCount = state.product?.itemCount ?? 0;
 
-        return Container(
-          padding: EdgeInsets.fromLTRB(
-            context.wp(2),
-            context.hp(1),
-            context.wp(2),
-            context.hp(1),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: context.hp(5.5),
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(3)),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Total Price',
-                        style: TextStyle(
-                          fontSize: context.sp(10),
-                          fontWeight: FontWeight.bold,
-                          color: context.appTheme.white.withValues(alpha: 0.75),
+          return Container(
+            padding: EdgeInsets.fromLTRB(
+              context.wp(2),
+              context.hp(1),
+              context.wp(2),
+              context.hp(1),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: context.hp(5.5),
+                    padding: EdgeInsets.symmetric(horizontal: context.wp(3)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Total Price',
+                          style: TextStyle(
+                            fontSize: context.sp(10),
+                            fontWeight: FontWeight.bold,
+                            color: context.appTheme.white.withValues(
+                              alpha: 0.75,
+                            ),
+                          ),
                         ),
-                      ),
-                      SizedBox(height: context.hp(0.5)),
-                      Text(
-                        '₹ ${state.product?.itemTotalCount}',
-                        style: TextStyle(
-                          fontSize: context.sp(18),
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                          color: context.appTheme.white,
+                        SizedBox(height: context.hp(0.5)),
+                        Text(
+                          '₹ ${state.product?.itemTotalCount}',
+                          style: TextStyle(
+                            fontSize: context.sp(18),
+                            height: 1,
+                            fontWeight: FontWeight.w800,
+                            color: context.appTheme.white,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              SizedBox(width: context.wp(2)),
+                SizedBox(width: context.wp(2)),
 
-              Expanded(
-                child: itemCount > 0
-                    ? _buildQuantityStepper(context, state)
-                    : _buildAddToCartButton(context, state),
-              ),
-
-              SizedBox(width: context.wp(3)),
-
-              InkWell(
-                borderRadius: BorderRadius.circular(50),
-                onTap: () async {
-                  // context.push(AppRoutes.cart, extra: true);
-
-                  await context.push(AppRoutes.cart, extra: true);
-
-                  context.read<ProductDetailsBloc>().add(
-                    ProductDetailsLoaded(productId),
-                  );
-                },
-                child: _FloatingActionButton(
-                  child: AppCartButton(key: cartKey),
+                Expanded(
+                  child: itemCount > 0
+                      ? _buildQuantityStepper(context, state)
+                      : _buildAddToCartButton(context, state),
                 ),
-              ),
-              SizedBox(width: context.wp(3)),
-            ],
-          ),
-        );
-      },
+
+                SizedBox(width: context.wp(3)),
+
+                InkWell(
+                  borderRadius: BorderRadius.circular(50),
+                  onTap: () async {
+                    await context.push(AppRoutes.cart, extra: true);
+
+                    if (context.mounted) {
+                      context.read<ProductDetailsBloc>().add(
+                        ProductDetailsLoaded(productId),
+                      );
+                    }
+                  },
+                  child: _FloatingActionButton(
+                    child: AppCartButton(key: cartKey),
+                  ),
+                ),
+
+                SizedBox(width: context.wp(3)),
+              ],
+            ),
+          );
+        },
+      ),
     );
   }
 

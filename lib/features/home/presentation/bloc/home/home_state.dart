@@ -1,14 +1,17 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
 class HomeState extends Equatable {
   final bool isLoading;
   final bool isBestSellersLoading;
   final bool isUpdatingAddress;
+  final bool isBroadCastLoading;
 
   final HomeResponseModel? homeResponse;
   final List<BestSellerProduct>? bestSellers;
+  final List<BroadCast>? broadCastData;
 
   final String? errorMessage;
   final String? successMessage;
@@ -21,8 +24,10 @@ class HomeState extends Equatable {
     this.isLoading = false,
     this.isBestSellersLoading = false,
     this.isUpdatingAddress = false,
+    this.isBroadCastLoading = false,
     this.homeResponse,
     this.bestSellers,
+    this.broadCastData,
     this.errorMessage,
     this.successMessage,
 
@@ -39,8 +44,10 @@ class HomeState extends Equatable {
     bool? isLoading,
     bool? isBestSellersLoading,
     bool? isUpdatingAddress,
+    bool? isBroadCastLoading,
     HomeResponseModel? homeResponse,
     List<BestSellerProduct>? bestSellers,
+    List<BroadCast>? broadCastData,
     String? errorMessage,
     String? successMessage,
     bool clearError = false,
@@ -54,8 +61,10 @@ class HomeState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       isBestSellersLoading: isBestSellersLoading ?? this.isBestSellersLoading,
       isUpdatingAddress: isUpdatingAddress ?? this.isUpdatingAddress,
+      isBroadCastLoading: isBroadCastLoading ?? this.isBroadCastLoading,
       homeResponse: homeResponse ?? this.homeResponse,
       bestSellers: bestSellers ?? this.bestSellers,
+      broadCastData: broadCastData ?? this.broadCastData,
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       successMessage: clearSuccess
           ? null
@@ -72,8 +81,10 @@ class HomeState extends Equatable {
     isLoading,
     isBestSellersLoading,
     isUpdatingAddress,
+    isBroadCastLoading,
     bestSellers,
     homeResponse,
+    broadCastData,
     errorMessage,
     successMessage,
 
