@@ -80,4 +80,6 @@ class ApiConstants {
   static const String searchProducts = "/api/v1/vendor-product/search-products";
   static const String clearSearchHistory =
       "/api/v1/vendor-product/clear-search-history";
+  //Live location
+  static const String userLiveLocation = "/api/customer/v1/add-liv-address";
 }

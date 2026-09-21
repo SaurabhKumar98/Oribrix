@@ -9,14 +9,17 @@ Widget header(BuildContext context, bool isTrue) {
   return Row(
     children: [
       isTrue
-          ? AppBackButton(
-              onTap: () {
-                context.pop(true);
-              },
-            )
+          ? Padding(
+            padding:  EdgeInsets.symmetric(horizontal: context.wp(1)),
+            child: AppBackButton(
+                onTap: () {
+                  context.pop(true);
+                },
+              ),
+          )
           : AppLogo(),
 
-      SizedBox(width: context.wp(3)),
+      SizedBox(width: context.wp(4)),
 
       Expanded(
         child: Column(
@@ -25,8 +28,8 @@ Widget header(BuildContext context, bool isTrue) {
             Text(
               'My Cart',
               style: TextStyle(
-                fontSize: context.sp(24),
-                fontWeight: FontWeight.w700,
+                fontSize: context.sp(20),
+                fontWeight: FontWeight.bold,
                 color: context.appTheme.black,
               ),
             ),

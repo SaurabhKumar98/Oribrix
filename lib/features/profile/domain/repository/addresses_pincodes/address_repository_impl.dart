@@ -1,3 +1,4 @@
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
@@ -40,5 +41,21 @@ class AddressRepositoryImpl implements AddressRepository {
   @override
   Future<void> deleteAddress({required String addressId}) {
     return datasource.deleteAddress(addressId: addressId);
+  }
+
+  @override
+  Future<GeneralModel> updateHomeSelectedAddress({required String addressId}) {
+    return datasource.updateHomeSelectedAddress(addressId: addressId);
+  }
+
+  @override
+  Future<GeneralModel> updateUserLiveLocation({
+    required double lattitude,
+    required double longitude,
+  }) {
+    return datasource.updateUserLiveLocation(
+      lattitude: lattitude,
+      longitude: longitude,
+    );
   }
 }

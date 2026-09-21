@@ -111,4 +111,35 @@ class NetworkErrorHandler {
         return NetworkException(message: message, statusCode: statusCode);
     }
   }
+
+  static String getUserFriendlyError(String error) {
+    final message = error.toLowerCase();
+
+    if (message.contains('404')) {
+      return 'Not Found .Please try again.';
+    }
+
+    if (message.contains('401') || message.contains('403')) {
+      return 'Your session has expired. Please login again.';
+    }
+
+    if (message.contains('400')) {
+      return 'Unable to process this request. Please try again.';
+    }
+
+    if (message.contains('500') ||
+        message.contains('502') ||
+        message.contains('503') ||
+        message.contains('504')) {
+      return 'Something went wrong. Please try again later.';
+    }
+
+    if (message.contains('timeout') ||
+        message.contains('connection') ||
+        message.contains('network')) {
+      return 'Please check your internet connection and try again.';
+    }
+
+    return 'Something went wrong';
+  }
 }

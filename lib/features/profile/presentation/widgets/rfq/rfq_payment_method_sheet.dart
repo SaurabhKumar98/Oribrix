@@ -27,9 +27,9 @@ void rfqPaymentMethodSheet(
           return Container(
             padding: EdgeInsets.fromLTRB(
               sheetContext.wp(5),
-              sheetContext.hp(2),
+              sheetContext.hp(1.5),
               sheetContext.wp(5),
-              sheetContext.hp(3),
+              sheetContext.hp(1.5),
             ),
             decoration: BoxDecoration(
               color: sheetContext.appTheme.white,
@@ -57,8 +57,8 @@ void rfqPaymentMethodSheet(
                 Text(
                   'Select Payment Method',
                   style: TextStyle(
-                    fontSize: sheetContext.sp(20),
-                    fontWeight: FontWeight.w700,
+                    fontSize: sheetContext.sp(15),
+                    fontWeight: FontWeight.bold,
                     color: sheetContext.appTheme.textPrimary,
                   ),
                 ),
@@ -99,7 +99,7 @@ void rfqPaymentMethodSheet(
 
                 SizedBox(
                   width: double.infinity,
-                  height: sheetContext.hp(6.5),
+                  height: sheetContext.hp(6),
                   child: ElevatedButton(
                     onPressed: () {
                       final paymentMethod = selectedPaymentMethod;
@@ -125,7 +125,7 @@ void rfqPaymentMethodSheet(
                           ? 'Place Order'
                           : 'Proceed to Pay',
                       style: TextStyle(
-                        fontSize: sheetContext.sp(16),
+                        fontSize: sheetContext.sp(15),
                         fontWeight: FontWeight.w700,
                         color: sheetContext.appTheme.white,
                       ),
@@ -157,7 +157,10 @@ Widget _rfqPaymentOption({
     onTap: enabled ? onTap : null,
     borderRadius: BorderRadius.circular(context.radius(16)),
     child: Container(
-      padding: EdgeInsets.all(context.wp(4)),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(4),
+        vertical: context.hp(1),
+      ),
       decoration: BoxDecoration(
         color: isSelected
             ? context.appTheme.primary.withValues(alpha: .08)
@@ -173,8 +176,8 @@ Widget _rfqPaymentOption({
       child: Row(
         children: [
           Container(
-            height: context.wp(12),
-            width: context.wp(12),
+            height: context.wp(11),
+            width: context.wp(11),
             decoration: BoxDecoration(
               color: isSelected
                   ? context.appTheme.primary.withValues(alpha: .12)
@@ -184,7 +187,7 @@ Widget _rfqPaymentOption({
             child: Icon(
               icon,
               color: context.appTheme.primary,
-              size: context.sp(22),
+              size: context.sp(18),
             ),
           ),
 
@@ -197,7 +200,7 @@ Widget _rfqPaymentOption({
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: context.sp(15),
+                    fontSize: context.sp(13),
                     fontWeight: FontWeight.w700,
                     color: context.appTheme.textPrimary,
                   ),
@@ -206,7 +209,7 @@ Widget _rfqPaymentOption({
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: context.sp(12),
+                    fontSize: context.sp(11),
                     color: context.appTheme.textSecondary,
                   ),
                 ),

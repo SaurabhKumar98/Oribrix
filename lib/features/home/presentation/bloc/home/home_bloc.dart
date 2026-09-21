@@ -12,7 +12,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeMessagesCleared>(_onMessagesCleared);
     on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
     on<BestSellersLoadMore>(_onBestSellersLoadMore);
-    on<HomeAddressUpdated>(_onHomeAddressUpdated);
     on<BroadCastInitialLoaded>(_onbroadCastLoaded);
   }
 
@@ -120,31 +119,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     } catch (e) {
       emit(
         state.copyWith(isPaginationLoading: false, errorMessage: e.toString()),
-      );
-    }
-  }
-
-  Future<void> _onHomeAddressUpdated(
-    HomeAddressUpdated event,
-    Emitter<HomeState> emit,
-  ) async {
-    emit(state.copyWith(isUpdatingAddress: true, clearError: true));
-
-    try {
-      final result = await homeRepository.updateAddress(
-        addressId: event.addressId,
-      );
-
-      emit(
-        state.copyWith(
-          isUpdatingAddress: false,
-          homeResponse: result,
-          clearError: true,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(isUpdatingAddress: false, errorMessage: e.toString()),
       );
     }
   }

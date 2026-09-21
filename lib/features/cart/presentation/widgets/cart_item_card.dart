@@ -43,17 +43,17 @@ Widget cartItemCard(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
-                  width: context.wp(19),
-                  height: context.wp(19),
+                  width: context.wp(15),
+                  height: context.wp(15),
                   decoration: BoxDecoration(
                     border: Border.all(
                       color: context.appTheme.border,
                       width: 0.5,
                     ),
-                    borderRadius: BorderRadius.circular(radius),
+                    borderRadius: BorderRadius.circular(context.radius(15)),
                   ),
                   child: ClipRRect(
-                    borderRadius: BorderRadius.circular(radius),
+                    borderRadius: BorderRadius.circular(context.radius(15)),
                     child: AppCachedImage(imageUrl: item.image),
                   ),
                 ),
@@ -126,9 +126,9 @@ Widget cartItemCard(
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: context.sp(12.5),
+                                  fontSize: context.sp(11),
                                   fontWeight: FontWeight.w600,
-                                  color: context.appTheme.black,
+                                  color: context.appTheme.textPrimary,
                                 ),
                               ),
                             ),
@@ -159,8 +159,8 @@ Widget cartItemCard(
                                     Text(
                                       item.priceType,
                                       style: TextStyle(
-                                        fontSize: context.sp(11),
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: context.sp(10),
+                                        fontWeight: FontWeight.w600,
                                         color: context.appTheme.success,
                                       ),
                                     ),
@@ -168,7 +168,7 @@ Widget cartItemCard(
                                     Icon(
                                       Icons.info_outline,
                                       color: context.appTheme.success,
-                                      size: context.sp(13),
+                                      size: context.sp(12),
                                     ),
                                   ],
                                 ),
@@ -241,8 +241,8 @@ Widget cartItemCard(
                                           Text(
                                             '${item.quantity}',
                                             style: TextStyle(
-                                              fontSize: context.sp(15),
-                                              fontWeight: FontWeight.w700,
+                                              fontSize: context.sp(13),
+                                              fontWeight: FontWeight.bold,
                                             ),
                                           ),
 

@@ -6,7 +6,6 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 class HomeState extends Equatable {
   final bool isLoading;
   final bool isBestSellersLoading;
-  final bool isUpdatingAddress;
   final bool isBroadCastLoading;
 
   final HomeResponseModel? homeResponse;
@@ -23,7 +22,6 @@ class HomeState extends Equatable {
   const HomeState({
     this.isLoading = false,
     this.isBestSellersLoading = false,
-    this.isUpdatingAddress = false,
     this.isBroadCastLoading = false,
     this.homeResponse,
     this.bestSellers,
@@ -43,7 +41,6 @@ class HomeState extends Equatable {
   HomeState copyWith({
     bool? isLoading,
     bool? isBestSellersLoading,
-    bool? isUpdatingAddress,
     bool? isBroadCastLoading,
     HomeResponseModel? homeResponse,
     List<BestSellerProduct>? bestSellers,
@@ -60,7 +57,6 @@ class HomeState extends Equatable {
     return HomeState(
       isLoading: isLoading ?? this.isLoading,
       isBestSellersLoading: isBestSellersLoading ?? this.isBestSellersLoading,
-      isUpdatingAddress: isUpdatingAddress ?? this.isUpdatingAddress,
       isBroadCastLoading: isBroadCastLoading ?? this.isBroadCastLoading,
       homeResponse: homeResponse ?? this.homeResponse,
       bestSellers: bestSellers ?? this.bestSellers,
@@ -80,7 +76,6 @@ class HomeState extends Equatable {
   List<Object?> get props => [
     isLoading,
     isBestSellersLoading,
-    isUpdatingAddress,
     isBroadCastLoading,
     bestSellers,
     homeResponse,

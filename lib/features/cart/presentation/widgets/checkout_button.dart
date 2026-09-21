@@ -12,38 +12,87 @@ import 'package:housizy/features/payment/presentation/widgets/razorpay_payment_h
 Widget checkoutButton(BuildContext context, CartState state) {
   final cartBloc = context.read<CartBloc>();
 
-  return InkWell(
-    borderRadius: BorderRadius.circular(context.radius(40)),
-    onTap: state.placingOrder
-        ? null
-        : () {
-            _showPaymentMethodSheet(context, state, cartBloc);
-          },
-    child: Container(
-      height: context.hp(7),
-      decoration: BoxDecoration(
-        color: context.appTheme.primary,
-        borderRadius: BorderRadius.circular(context.radius(15)),
-      ),
-      child: Center(
-        child: state.placingOrder
-            ? SizedBox(
-                height: 22,
-                width: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: context.appTheme.white,
-                ),
-              )
-            : Text(
-                "Proceed to Checkout",
+  final payableAmount = state.cart?.cartTotal ?? 0;
+
+  return Container(
+    padding: EdgeInsets.symmetric(
+      horizontal: context.wp(3),
+      vertical: context.hp(0.5),
+    ),
+    decoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(context.radius(15)),
+      color: context.appTheme.white,
+    ),
+    child: Row(
+      children: [
+        Expanded(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                "Payable Amount",
                 style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.white,
+                  fontSize: context.sp(11),
+                  color: context.appTheme.textSecondary,
+                  fontWeight: FontWeight.w500,
                 ),
               ),
-      ),
+              SizedBox(height: context.hp(0.2)),
+              Text(
+                "₹${payableAmount.toStringAsFixed(2)}",
+                style: TextStyle(
+                  fontSize: context.sp(16),
+                  fontWeight: FontWeight.bold,
+                  color: context.appTheme.textPrimary,
+                ),
+              ),
+            ],
+          ),
+        ),
+
+        SizedBox(
+          height: context.hp(4.5),
+          child: ElevatedButton(
+            onPressed: state.placingOrder
+                ? null
+                : () {
+                    _showPaymentMethodSheet(context, state, cartBloc);
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.teal,
+              disabledBackgroundColor: context.appTheme.primary.withValues(
+                alpha: 0.6,
+              ),
+              foregroundColor: context.appTheme.white,
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(5),
+                vertical: context.hp(0.5),
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(context.radius(14)),
+              ),
+              elevation: 0,
+            ),
+            child: state.placingOrder
+                ? SizedBox(
+                    height: context.wp(4.5),
+                    width: context.wp(4.5),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.appTheme.white,
+                    ),
+                  )
+                : Text(
+                    "Place Order",
+                    style: TextStyle(
+                      fontSize: context.sp(14),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -71,9 +120,9 @@ void _showPaymentMethodSheet(
             return Container(
               padding: EdgeInsets.fromLTRB(
                 context.wp(5),
-                context.hp(2),
+                context.hp(1.5),
                 context.wp(5),
-                context.hp(3),
+                context.hp(1.5),
               ),
               decoration: BoxDecoration(
                 color: context.appTheme.white,
@@ -101,7 +150,7 @@ void _showPaymentMethodSheet(
                   Text(
                     "Select Payment Method",
                     style: TextStyle(
-                      fontSize: context.sp(20),
+                      fontSize: context.sp(15),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -121,7 +170,7 @@ void _showPaymentMethodSheet(
                     },
                   ),
 
-                  SizedBox(height: context.hp(1.5)),
+                  SizedBox(height: context.hp(1)),
                   isCODAvailable
                       ? _paymentOption(
                           context: sheetContext,
@@ -138,11 +187,11 @@ void _showPaymentMethodSheet(
                         )
                       : SizedBox(),
 
-                  SizedBox(height: context.hp(2.5)),
+                  SizedBox(height: context.hp(2)),
 
                   SizedBox(
                     width: double.infinity,
-                    height: context.hp(6.5),
+                    height: context.hp(6),
                     child: ElevatedButton(
                       onPressed: () {
                         Navigator.of(sheetContext).pop();
@@ -159,7 +208,7 @@ void _showPaymentMethodSheet(
                         foregroundColor: context.appTheme.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(
-                            context.radius(40),
+                            context.radius(15),
                           ),
                         ),
                       ),
@@ -168,7 +217,7 @@ void _showPaymentMethodSheet(
                             ? "Proceed to Pay"
                             : "Place Order",
                         style: TextStyle(
-                          fontSize: context.sp(16),
+                          fontSize: context.sp(15),
                           fontWeight: FontWeight.w700,
                         ),
                       ),
@@ -197,9 +246,12 @@ Widget _paymentOption({
 
   return InkWell(
     onTap: onTap,
-    borderRadius: BorderRadius.circular(context.radius(16)),
+    borderRadius: BorderRadius.circular(context.radius(15)),
     child: Container(
-      padding: EdgeInsets.all(context.wp(4)),
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(4),
+        vertical: context.hp(1),
+      ),
       decoration: BoxDecoration(
         color: isSelected
             ? context.appTheme.primary.withValues(alpha: 0.08)
@@ -215,8 +267,8 @@ Widget _paymentOption({
       child: Row(
         children: [
           Container(
-            height: context.wp(11),
-            width: context.wp(11),
+            height: context.wp(10),
+            width: context.wp(10),
             decoration: BoxDecoration(
               color: isSelected
                   ? context.appTheme.primary.withValues(alpha: 0.15)
@@ -240,15 +292,15 @@ Widget _paymentOption({
                 Text(
                   title,
                   style: TextStyle(
-                    fontSize: context.sp(15),
-                    fontWeight: FontWeight.w700,
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
                 SizedBox(height: context.hp(0.4)),
                 Text(
                   subtitle,
                   style: TextStyle(
-                    fontSize: context.sp(12),
+                    fontSize: context.sp(11),
                     color: context.appTheme.textSecondary,
                   ),
                 ),

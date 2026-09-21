@@ -41,8 +41,8 @@ class RfqHistoryCard extends StatelessWidget {
             Text(
               rfq.rfqId,
               style: TextStyle(
-                fontSize: context.sp(18),
-                fontWeight: FontWeight.w700,
+                fontSize: context.sp(15),
+                fontWeight: FontWeight.bold,
                 color: context.appTheme.primary,
               ),
             ),
@@ -97,7 +97,7 @@ class RfqHistoryCard extends StatelessWidget {
                         Text(
                           'Quoted Amount',
                           style: TextStyle(
-                            fontSize: context.sp(11),
+                            fontSize: context.sp(10),
                             fontWeight: FontWeight.w500,
                             color: context.appTheme.white,
                           ),
@@ -106,8 +106,8 @@ class RfqHistoryCard extends StatelessWidget {
                         Text(
                           '₹${rfq.quotedAmount}',
                           style: TextStyle(
-                            fontSize: context.sp(18),
-                            fontWeight: FontWeight.w800,
+                            fontSize: context.sp(15),
+                            fontWeight: FontWeight.bold,
                             color: context.appTheme.white,
                           ),
                         ),
@@ -162,7 +162,7 @@ class RfqHistoryCard extends StatelessWidget {
                                 : Text(
                                     'Place Order',
                                     style: TextStyle(
-                                      fontSize: context.sp(13),
+                                      fontSize: context.sp(12),
                                       color: context.appTheme.white,
                                       fontWeight: FontWeight.w600,
                                     ),
@@ -186,7 +186,7 @@ class RfqHistoryCard extends StatelessWidget {
           'Need By :',
           style: TextStyle(
             fontWeight: FontWeight.w600,
-            fontSize: context.sp(13),
+            fontSize: context.sp(12),
             color: context.appTheme.textSecondary,
           ),
         ),
@@ -200,7 +200,7 @@ class RfqHistoryCard extends StatelessWidget {
                 : 'Not specified',
             style: TextStyle(
               fontWeight: FontWeight.w600,
-              fontSize: context.sp(14),
+              fontSize: context.sp(12),
               color: context.appTheme.textPrimary,
             ),
           ),
@@ -224,8 +224,8 @@ class RfqHistoryCard extends StatelessWidget {
       child: Text(
         rfq.status,
         style: TextStyle(
-          fontSize: context.sp(12),
-          fontWeight: FontWeight.bold,
+          fontSize: context.sp(11),
+          fontWeight: FontWeight.w600,
           color: _statusColor(context),
         ),
       ),
@@ -241,14 +241,14 @@ class RfqHistoryCard extends StatelessWidget {
         children: [
           Icon(
             Icons.location_off_outlined,
-            size: context.sp(20),
+            size: context.sp(16),
             color: context.appTheme.textSecondary,
           ),
           SizedBox(width: context.wp(2)),
           Text(
             'No delivery address',
             style: TextStyle(
-              fontSize: context.sp(15),
+              fontSize: context.sp(13),
               fontWeight: FontWeight.w600,
               color: context.appTheme.textSecondary,
             ),
@@ -316,7 +316,7 @@ class RfqHistoryCard extends StatelessWidget {
         Text(
           '${rfq.products.length} item${rfq.products.length == 1 ? '' : 's'}',
           style: TextStyle(
-            fontSize: context.sp(13),
+            fontSize: context.sp(12),
             fontWeight: FontWeight.bold,
             color: context.appTheme.primary,
           ),
@@ -338,7 +338,7 @@ class RfqHistoryCard extends StatelessWidget {
         children: [
           Icon(
             Icons.notes_outlined,
-            size: context.sp(20),
+            size: context.sp(16),
             color: context.appTheme.textSecondary,
           ),
 
@@ -348,7 +348,7 @@ class RfqHistoryCard extends StatelessWidget {
             child: Text(
               rfq.adminRemarks,
               style: TextStyle(
-                fontSize: context.sp(14),
+                fontSize: context.sp(12),
                 fontWeight: FontWeight.w500,
                 color: context.appTheme.textSecondary,
               ),
@@ -385,7 +385,7 @@ class RfqHistoryCard extends StatelessWidget {
             ),
             child: Icon(
               Icons.description_outlined,
-              size: context.sp(21),
+              size: context.sp(16),
               color: hasDocument
                   ? context.appTheme.primary
                   : context.appTheme.textSecondary,
@@ -401,7 +401,7 @@ class RfqHistoryCard extends StatelessWidget {
                 Text(
                   'Document',
                   style: TextStyle(
-                    fontSize: context.sp(14),
+                    fontSize: context.sp(13),
                     fontWeight: FontWeight.w700,
                     color: context.appTheme.textPrimary,
                   ),
@@ -425,7 +425,7 @@ class RfqHistoryCard extends StatelessWidget {
               ),
               child: Icon(
                 hasDocument ? Icons.visibility : Icons.visibility_off,
-                size: context.sp(20),
+                size: context.sp(16),
                 color: hasDocument
                     ? context.appTheme.primary
                     : context.appTheme.textSecondary,

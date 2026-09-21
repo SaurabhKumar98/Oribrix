@@ -77,7 +77,7 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
           previous.errorMessage != current.errorMessage,
       listener: (context, state) {
         if (state.isReorderSuccess) {
-          context.push(AppRoutes.dashboard, extra: 2);
+          context.push(AppRoutes.cart, extra: true);
           return;
         }
 

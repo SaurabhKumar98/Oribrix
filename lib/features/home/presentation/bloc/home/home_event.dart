@@ -45,15 +45,6 @@ class BestSellersLoadMore extends HomeEvent {
   const BestSellersLoadMore();
 }
 
-class HomeAddressUpdated extends HomeEvent {
-  final String addressId;
-
-  const HomeAddressUpdated(this.addressId);
-
-  @override
-  List<Object?> get props => [addressId];
-}
-
 class BroadCastInitialLoaded extends HomeEvent {
   const BroadCastInitialLoaded();
 }

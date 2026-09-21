@@ -162,39 +162,6 @@ class _GstBillingView extends StatelessWidget {
             backgroundColor: context.appTheme.background,
             appBar: AppAppBar(title: 'GST & Billing'),
 
-            // bottomNavigationBar: profile.isVerified
-            //     ? Padding(
-            //         padding: EdgeInsets.symmetric(
-            //           horizontal: context.wp(4),
-            //           vertical: context.hp(1),
-            //         ),
-            //         child: SizedBox(
-            //           height: context.hp(7),
-
-            //           child: ElevatedButton(
-            //             style: ElevatedButton.styleFrom(
-            //               backgroundColor: context.appTheme.primary,
-            //               shape: RoundedRectangleBorder(
-            //                 borderRadius: BorderRadius.circular(
-            //                   context.radius(40),
-            //                 ),
-            //               ),
-            //             ),
-
-            //             onPressed: () {},
-
-            //             child: Text(
-            //               'Update GST details',
-            //               style: TextStyle(
-            //                 fontSize: context.sp(16),
-            //                 fontWeight: FontWeight.w700,
-            //                 color: context.appTheme.white,
-            //               ),
-            //             ),
-            //           ),
-            //         ),
-            //       )
-            //     : SizedBox(),
             body: SingleChildScrollView(
               padding: EdgeInsets.all(context.wp(4)),
 
@@ -206,7 +173,7 @@ class _GstBillingView extends StatelessWidget {
                   SizedBox(height: context.hp(3)),
 
                   Text(
-                    'ENTITY DETAILS',
+                    'Entity Details',
                     style: TextStyle(
                       fontSize: context.sp(15),
                       fontWeight: FontWeight.bold,
@@ -264,7 +231,7 @@ class _GstBillingView extends StatelessWidget {
                   SizedBox(height: context.hp(3)),
 
                   Text(
-                    'DOCUMENTS',
+                    'Documents',
                     style: TextStyle(
                       fontSize: context.sp(13),
                       fontWeight: FontWeight.bold,

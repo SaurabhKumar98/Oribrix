@@ -277,7 +277,7 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
         mainAxisSize: MainAxisSize.max,
         children: [
           _buildProductImages(context, imageSize),
-          SizedBox(width: context.wp(2.5)),
+          // SizedBox(width: context.wp(1)),
           Expanded(
             child: SizedBox(
               height: imageSize,
@@ -317,10 +317,17 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
             ),
           ),
           SizedBox(width: context.wp(2.5)),
-          Icon(
-            Icons.arrow_forward_ios_rounded,
-            size: context.sp(14),
-            color: context.appTheme.white,
+          Container(
+            padding: EdgeInsets.all(context.radius(5)),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: context.appTheme.white.withValues(alpha: 0.2)
+            ),
+            child: Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: context.sp(14),
+              color: context.appTheme.white,
+            ),
           ),
         ],
       ),
@@ -346,14 +353,14 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
                 errorBuilder: (_, __, ___) {
                   return Icon(
                     Icons.shopping_cart_rounded,
-                    size: context.sp(18),
+                    size: context.sp(15),
                     color: context.appTheme.black,
                   );
                 },
               )
             : Icon(
                 Icons.shopping_cart_rounded,
-                size: context.sp(18),
+                size: context.sp(15),
                 color: context.appTheme.black,
               ),
       ),

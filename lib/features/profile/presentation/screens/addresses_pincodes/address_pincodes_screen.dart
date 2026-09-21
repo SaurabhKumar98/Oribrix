@@ -78,185 +78,183 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
           backgroundColor: context.appTheme.background,
           appBar: const AppAppBar(title: "My Addresses"),
 
-          body: SafeArea(
-            child: state.loading
-                ? const Center(child: CircularProgressIndicator())
-                : Padding(
-                    padding: EdgeInsets.all(context.radius(16)),
-                    child: Column(
-                      children: [
-                        InkWell(
-                          onTap: () async {
-                            final result = await context.push(
-                              AppRoutes.addAddressName,
+          body: state.loading
+              ? const Center(child: CircularProgressIndicator())
+              : Padding(
+                  padding: EdgeInsets.all(context.radius(16)),
+                  child: Column(
+                    children: [
+                      InkWell(
+                        onTap: () async {
+                          final result = await context.push(
+                            AppRoutes.addAddressName,
+                          );
+          
+                          if (result == true && context.mounted) {
+                            context.read<AddressBloc>().add(
+                              const AddressInitialLoaded(),
                             );
-
-                            if (result == true && context.mounted) {
-                              context.read<AddressBloc>().add(
-                                const AddressInitialLoaded(),
-                              );
-                            }
-                          },
-                          child: Container(
-                            padding: EdgeInsets.all(context.hp(2)),
-                            decoration: BoxDecoration(
-                              color: context.appTheme.white,
-                              borderRadius: BorderRadius.circular(
-                                context.radius(20),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: context.appTheme.shadow,
-                                  blurRadius: 1,
-                                  offset: const Offset(0, 2),
-                                ),
-                              ],
+                          }
+                        },
+                        child: Container(
+                          padding: EdgeInsets.all(context.hp(2)),
+                          decoration: BoxDecoration(
+                            color: context.appTheme.white,
+                            borderRadius: BorderRadius.circular(
+                              context.radius(20),
                             ),
-                            child: Row(
-                              children: [
-                                Icon(
-                                  Icons.add,
+                            boxShadow: [
+                              BoxShadow(
+                                color: context.appTheme.shadow,
+                                blurRadius: 1,
+                                offset: const Offset(0, 2),
+                              ),
+                            ],
+                          ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.add,
+                                color: context.appTheme.primary,
+                              ),
+                              SizedBox(width: context.wp(3)),
+                              Text(
+                                "Add Address",
+                                style: TextStyle(
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w600,
                                   color: context.appTheme.primary,
                                 ),
-                                SizedBox(width: context.wp(3)),
-                                Text(
-                                  "Add Address",
-                                  style: TextStyle(
-                                    fontSize: context.sp(15),
-                                    fontWeight: FontWeight.w600,
-                                    color: context.appTheme.primary,
-                                  ),
-                                ),
-                                Spacer(),
-                                Icon(
-                                  Icons.chevron_right,
-                                  color: context.appTheme.icon,
-                                ),
-                              ],
-                            ),
+                              ),
+                              Spacer(),
+                              Icon(
+                                Icons.chevron_right,
+                                color: context.appTheme.icon,
+                              ),
+                            ],
                           ),
                         ),
-                        SizedBox(height: context.hp(2)),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: Text(
-                            "Saved Addresses",
-                            style: TextStyle(
-                              fontSize: context.sp(13),
-                              fontWeight: FontWeight.w600,
-                              color: context.appTheme.textSecondary,
-                            ),
+                      ),
+                      SizedBox(height: context.hp(2)),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: Text(
+                          "Saved Addresses",
+                          style: TextStyle(
+                            fontSize: context.sp(13),
+                            fontWeight: FontWeight.w600,
+                            color: context.appTheme.textSecondary,
                           ),
                         ),
-                        SizedBox(height: context.hp(1)),
-                        Expanded(
-                          child: state.addresses.isEmpty
-                              ? Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.start,
-                                    children: [
-                                      AppLottie(
-                                        asset: AppLottieAssets.notFound,
-                                        width: context.wp(55),
-                                        height: context.wp(55),
+                      ),
+                      SizedBox(height: context.hp(1)),
+                      Expanded(
+                        child: state.addresses.isEmpty
+                            ? Center(
+                                child: Column(
+                                  mainAxisAlignment: MainAxisAlignment.start,
+                                  children: [
+                                    AppLottie(
+                                      asset: AppLottieAssets.notFound,
+                                      width: context.wp(55),
+                                      height: context.wp(55),
+                                    ),
+                                    SizedBox(height: context.hp(2)),
+          
+                                    Text(
+                                      "No Saved Addresses",
+                                      style: TextStyle(
+                                        fontSize: context.sp(18),
+                                        fontWeight: FontWeight.w700,
+                                        color: context.appTheme.black,
                                       ),
-                                      SizedBox(height: context.hp(2)),
-
-                                      Text(
-                                        "No Saved Addresses",
-                                        style: TextStyle(
-                                          fontSize: context.sp(18),
-                                          fontWeight: FontWeight.w700,
-                                          color: context.appTheme.black,
-                                        ),
+                                    ),
+          
+                                    SizedBox(height: context.hp(0.8)),
+          
+                                    Text(
+                                      "Add your first address to continue.",
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: context.sp(14),
+                                        color: context.appTheme.textSecondary,
                                       ),
-
-                                      SizedBox(height: context.hp(0.8)),
-
-                                      Text(
-                                        "Add your first address to continue.",
-                                        textAlign: TextAlign.center,
-                                        style: TextStyle(
-                                          fontSize: context.sp(14),
-                                          color: context.appTheme.textSecondary,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                )
-                              : ListView.builder(
-                                  controller: _scrollController,
-                                  itemCount: state.addresses.length,
-                                  itemBuilder: (context, index) {
-                                    final address = state.addresses[index];
-
-                                    return addressCard(
-                                      context,
-                                      address,
-                                      onDefaultTap: () {
-                                        debugPrint("On DeFault Tapped");
-                                        context.read<AddressBloc>().add(
-                                          SetDefaultAddress(
-                                            id: address.addressId,
-                                          ),
-                                        );
-                                      },
-                                      onEdit: () {
-                                        showEditAddressBottomSheet(
-                                          context,
-                                          address: address.address,
-                                          landmark: address.landmark,
-                                          city: address.city,
-                                          state: address.state,
-                                          pinCode: address.pinCode.toString(),
-                                          addressType: address.addressType,
-                                          siteId: address.siteId,
-                                          siteName: address.siteName,
-                                          sites: state.sites,
-                                          onUpdate:
-                                              ({
-                                                required address,
-                                                required landmark,
-                                                required city,
-                                                required stateName,
-                                                required pinCode,
-                                                required addressType,
-                                                String? siteId,
-                                              }) async {
-                                                context.read<AddressBloc>().add(
-                                                  UpdateAddressEvent(
-                                                    addressId: state
-                                                        .addresses[index]
-                                                        .addressId,
-                                                    siteId: siteId,
-                                                    mobileNo: state
-                                                        .addresses[index]
-                                                        .mobileNo,
-                                                    address: address,
-                                                    landmark: landmark,
-                                                    city: city,
-                                                    state: stateName,
-                                                    pinCode: pinCode,
-                                                    addressType: addressType,
-                                                  ),
-                                                );
-                                              },
-                                        );
-                                      },
-                                      onDelete: () {
-                                        debugPrint("On Delete Tapped");
-                                        context.read<AddressBloc>().add(
-                                          DeleteAddress(address.addressId),
-                                        );
-                                      },
-                                    );
-                                  },
+                                    ),
+                                  ],
                                 ),
-                        ),
-                      ],
-                    ),
+                              )
+                            : ListView.builder(
+                                controller: _scrollController,
+                                itemCount: state.addresses.length,
+                                itemBuilder: (context, index) {
+                                  final address = state.addresses[index];
+          
+                                  return addressCard(
+                                    context,
+                                    address,
+                                    onDefaultTap: () {
+                                      debugPrint("On DeFault Tapped");
+                                      context.read<AddressBloc>().add(
+                                        SetDefaultAddress(
+                                          id: address.addressId,
+                                        ),
+                                      );
+                                    },
+                                    onEdit: () {
+                                      showEditAddressBottomSheet(
+                                        context,
+                                        address: address.address,
+                                        landmark: address.landmark,
+                                        city: address.city,
+                                        state: address.state,
+                                        pinCode: address.pinCode.toString(),
+                                        addressType: address.addressType,
+                                        siteId: address.siteId,
+                                        siteName: address.siteName,
+                                        sites: state.sites,
+                                        onUpdate:
+                                            ({
+                                              required address,
+                                              required landmark,
+                                              required city,
+                                              required stateName,
+                                              required pinCode,
+                                              required addressType,
+                                              String? siteId,
+                                            }) async {
+                                              context.read<AddressBloc>().add(
+                                                UpdateAddressEvent(
+                                                  addressId: state
+                                                      .addresses[index]
+                                                      .addressId,
+                                                  siteId: siteId,
+                                                  mobileNo: state
+                                                      .addresses[index]
+                                                      .mobileNo,
+                                                  address: address,
+                                                  landmark: landmark,
+                                                  city: city,
+                                                  state: stateName,
+                                                  pinCode: pinCode,
+                                                  addressType: addressType,
+                                                ),
+                                              );
+                                            },
+                                      );
+                                    },
+                                    onDelete: () {
+                                      debugPrint("On Delete Tapped");
+                                      context.read<AddressBloc>().add(
+                                        DeleteAddress(address.addressId),
+                                      );
+                                    },
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
                   ),
-          ),
+                ),
         );
       },
     );

@@ -6,9 +6,12 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/widget/app_cart_summary.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
@@ -92,27 +95,52 @@ class _SearchViewState extends State<_SearchView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.appTheme.background,
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            _buildSearchHeader(context),
+      body: Stack(
+        children: [
+          Column(
+            children: [
+              _buildSearchHeader(context),
 
-            Expanded(
-              child: BlocBuilder<SearchBloc, SearchState>(
-                builder: (context, state) {
-                  final hasQuery = _searchController.text.trim().isNotEmpty;
+              Expanded(
+                child: BlocBuilder<SearchBloc, SearchState>(
+                  builder: (context, state) {
+                    final hasQuery = _searchController.text.trim().isNotEmpty;
 
-                  if (hasQuery) {
-                    return _buildSearchingContent(context, state);
-                  }
+                    if (hasQuery) {
+                      return _buildSearchingContent(context, state);
+                    }
 
-                  return _buildInitialContent(context, state);
-                },
+                    return _buildInitialContent(context, state);
+                  },
+                ),
               ),
+            ],
+          ),
+          Positioned(
+            left: context.wp(5),
+            right: context.wp(1),
+            bottom: context.hp(1),
+            child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+              builder: (context, cartState) {
+                print(
+                  'CART UI => count: ${cartState.productCount}, '
+                  'subtotal: ${cartState.subTotal}',
+                );
+
+                if (cartState.productCount <= 0) {
+                  return const SizedBox.shrink();
+                }
+
+                return AppCartSummary(
+                  images: AppPreferences.getCartProductImages(),
+                  onTap: () {
+                    context.push(AppRoutes.cart, extra: true);
+                  },
+                );
+              },
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

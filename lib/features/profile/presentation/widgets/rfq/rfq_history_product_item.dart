@@ -34,7 +34,7 @@ class RfqHistoryProductItem extends StatelessWidget {
             ),
             child: Icon(
               Icons.inventory_2_outlined,
-              size: context.sp(20),
+              size: context.sp(16),
               color: context.appTheme.primary,
             ),
           ),
@@ -50,7 +50,7 @@ class RfqHistoryProductItem extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: context.sp(16),
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w600,
                     color: context.appTheme.textPrimary,
                   ),
@@ -61,7 +61,7 @@ class RfqHistoryProductItem extends StatelessWidget {
                 Text(
                   'Unit: ${product.unit}',
                   style: TextStyle(
-                    fontSize: context.sp(13),
+                    fontSize: context.sp(11),
                     fontWeight: FontWeight.w500,
                     color: context.appTheme.textSecondary,
                   ),
@@ -78,7 +78,7 @@ class RfqHistoryProductItem extends StatelessWidget {
               Text(
                 '${product.quantity}',
                 style: TextStyle(
-                  fontSize: context.sp(15),
+                  fontSize: context.sp(13),
                   fontWeight: FontWeight.bold,
                   color: context.appTheme.textPrimary,
                 ),
@@ -87,7 +87,7 @@ class RfqHistoryProductItem extends StatelessWidget {
               Text(
                 product.unit,
                 style: TextStyle(
-                  fontSize: context.sp(12),
+                  fontSize: context.sp(11),
                   fontWeight: FontWeight.w500,
                   color: context.appTheme.textSecondary,
                 ),

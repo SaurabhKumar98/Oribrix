@@ -1,5 +1,6 @@
 import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
+import 'package:housizy/core/shared/models/general_model.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/profile/domain/datasource/address_pincodes/address_remote_datasource.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
@@ -74,6 +75,24 @@ class AddressRemoteDatasourceImpl extends BaseRemoteDatasource
     await apiClient.delete(
       url: "${ApiConstants.deleteAddress}/$addressId",
       parser: (json) => json,
+    );
+  }
+
+  @override
+  Future<GeneralModel> updateHomeSelectedAddress({required String addressId}) {
+    final url = "${ApiConstants.updateHomeAddress}/$addressId";
+    return apiClient.patch(url: url, parser: GeneralModel.fromJson);
+  }
+
+  @override
+  Future<GeneralModel> updateUserLiveLocation({
+    required double lattitude,
+    required double longitude,
+  }) {
+    return apiClient.post(
+      url: ApiConstants.userLiveLocation,
+      data: {"latitude": lattitude, "longitude": longitude},
+      parser: GeneralModel.fromJson,
     );
   }
 }

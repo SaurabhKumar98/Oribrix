@@ -383,6 +383,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                     extra: {'productId': product.productId},
                   );
                   if (!context.mounted) return;
+                  await context.read<CartSummaryCubit>().refresh();
                   context.read<DiscoverProductsBloc>().add(
                     DiscoverProductsLoaded(
                       categoryId: widget.categoryId,

@@ -68,6 +68,10 @@ class _AppDeliveryLocationBottomSheetState
   bool _isAddingAddress = false;
 
   String? _locationError;
+  String? _savedAddressError;
+
+  String? _selectedAddressId;
+  String? _failedAddressId;
 
   bool _isLocationServiceEnabled = true;
 
@@ -305,11 +309,6 @@ class _AppDeliveryLocationBottomSheetState
         locationAddress = 'Current location';
       }
 
-      await _updateCurrentLocationIfChanged(
-        position: position,
-        fullAddress: locationAddress,
-      );
-
       if (!mounted) {
         return;
       }
@@ -344,37 +343,35 @@ class _AppDeliveryLocationBottomSheetState
     }
   }
 
-  Future<void> _updateCurrentLocationIfChanged({
-    required Position position,
-    required String fullAddress,
-  }) async {
-    if (!AppPreferences.isUsingCurrentLocation()) {
-      return;
+  String _getUserFriendlyError(String error) {
+    final message = error.toLowerCase();
+
+    if (message.contains('404')) {
+      return 'Unable to select this address. Please try again.';
     }
 
-    final savedLatitude = AppPreferences.getSelectedLatitude();
-    final savedLongitude = AppPreferences.getSelectedLongitude();
-
-    if (savedLatitude == null || savedLongitude == null) {
-      return;
+    if (message.contains('401') || message.contains('403')) {
+      return 'Your session has expired. Please login again.';
     }
 
-    final hasCoordinatesChanged =
-        savedLatitude != position.latitude ||
-        savedLongitude != position.longitude;
-
-    if (!hasCoordinatesChanged) {
-      return;
+    if (message.contains('400')) {
+      return 'Unable to process this address. Please try again.';
     }
 
-    await AppPreferences.saveLocation(
-      addressId: 'current_location',
-      fullAddress: fullAddress,
-      stage: _extractStage(fullAddress),
-      area: _extractArea(fullAddress),
-      latitude: position.latitude,
-      longitude: position.longitude,
-    );
+    if (message.contains('500') ||
+        message.contains('502') ||
+        message.contains('503') ||
+        message.contains('504')) {
+      return 'Something went wrong. Please try again later.';
+    }
+
+    if (message.contains('timeout') ||
+        message.contains('connection') ||
+        message.contains('network')) {
+      return 'Please check your internet connection and try again.';
+    }
+
+    return 'Unable to select the location. Please try again.';
   }
 
   Future<void> _selectCurrentLocation() async {
@@ -385,68 +382,165 @@ class _AppDeliveryLocationBottomSheetState
 
     final position = _currentPosition!;
 
-    final fullAddress = _currentLocationAddress.isEmpty
-        ? 'Current location'
-        : _currentLocationAddress;
-
-    await AppPreferences.saveLocation(
-      addressId: 'current_location',
-      fullAddress: fullAddress,
-      stage: _extractStage(fullAddress),
-      area: _extractArea(fullAddress),
-      latitude: position.latitude,
-      longitude: position.longitude,
-    );
-
     if (!mounted) {
       return;
     }
 
-    final currentAddress = AddressModel(
-      addressId: 'current_location',
-      siteId: '',
-      siteName: 'Current location',
-      fullName: '',
-      mobileNo: '',
-      address: fullAddress,
-      landmark: '',
-      city: '',
-      state: '',
-      pinCode: 0,
-      addressType: 'Current',
-      isSelect: true,
-    );
+    final bloc = context.read<AddressBloc>();
 
-    setState(() {
-      _selectedAddress = currentAddress;
-    });
+    try {
+      setState(() {
+        _isFetchingLocation = true;
+        _locationError = null;
+        _savedAddressError = null;
+        _selectedAddressId = null;
+        _failedAddressId = null;
+      });
 
-    widget.onAddressSelected?.call(currentAddress);
+      bloc.add(
+        HomeLiveLocationUpdated(
+          lattitude: position.latitude,
+          longitude: position.longitude,
+        ),
+      );
 
-    Navigator.of(context).pop(currentAddress);
+      final state = await bloc.stream.firstWhere(
+        (state) => !state.isLiveLocationUpdating,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+        setState(() {
+          _isFetchingLocation = false;
+          _locationError = _getUserFriendlyError(state.errorMessage!);
+        });
+
+        return;
+      }
+
+      final fullAddress = _currentLocationAddress.isEmpty
+          ? 'Current location'
+          : _currentLocationAddress;
+
+      await AppPreferences.saveLocation(
+        addressId: 'current_location',
+        fullAddress: fullAddress,
+        stage: _extractStage(fullAddress),
+        area: _extractArea(fullAddress),
+        latitude: position.latitude,
+        longitude: position.longitude,
+      );
+
+      final currentAddress = AddressModel(
+        addressId: 'current_location',
+        siteId: '',
+        siteName: 'Current location',
+        fullName: '',
+        mobileNo: '',
+        address: fullAddress,
+        landmark: '',
+        city: '',
+        state: '',
+        pinCode: 0,
+        addressType: 'Current',
+        isSelect: true,
+      );
+
+      setState(() {
+        _selectedAddress = currentAddress;
+        _isFetchingLocation = false;
+        _locationError = null;
+      });
+
+      widget.onAddressSelected?.call(currentAddress);
+
+      if (mounted) {
+        Navigator.of(context).pop(currentAddress);
+      }
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _isFetchingLocation = false;
+        _locationError = _getUserFriendlyError(e.toString());
+      });
+    }
   }
 
   Future<void> _selectAddress(AddressModel address) async {
-    await AppPreferences.saveLocation(
-      addressId: address.addressId,
-      fullAddress: address.address,
-      stage: address.siteName,
-      area: address.city,
-      latitude: AppPreferences.getSelectedLatitude() ?? 0.0,
-      longitude: AppPreferences.getSelectedLongitude() ?? 0.0,
-    );
-
-    if (!mounted) {
+    if (!mounted || _selectedAddressId != null) {
       return;
     }
 
-    setState(() {
-      _selectedAddress = address;
-    });
+    final bloc = context.read<AddressBloc>();
 
-    widget.onAddressSelected?.call(address);
+    try {
+      setState(() {
+        _savedAddressError = null;
+        _failedAddressId = null;
+        _selectedAddressId = address.addressId;
+      });
 
-    Navigator.of(context).pop(address);
+      bloc.add(HomeAddressUpdated(address.addressId));
+
+      final state = await bloc.stream.firstWhere(
+        (state) => !state.isUpdatingAddress,
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+        setState(() {
+          _selectedAddressId = null;
+          _failedAddressId = address.addressId;
+          _savedAddressError = _getUserFriendlyError(state.errorMessage!);
+        });
+
+        return;
+      }
+
+      final latitude = AppPreferences.getSelectedLatitude() ?? 0.0;
+      final longitude = AppPreferences.getSelectedLongitude() ?? 0.0;
+
+      await AppPreferences.saveLocation(
+        addressId: address.addressId,
+        fullAddress: address.address,
+        stage: address.siteName,
+        area: address.city,
+        latitude: latitude,
+        longitude: longitude,
+      );
+
+      setState(() {
+        _selectedAddress = address;
+        _selectedAddressId = address.addressId;
+        _failedAddressId = null;
+        _savedAddressError = null;
+      });
+
+      widget.onAddressSelected?.call(address);
+
+      if (mounted) {
+        Navigator.of(context).pop(address);
+      }
+    } catch (e) {
+      if (!mounted) {
+        return;
+      }
+
+      setState(() {
+        _selectedAddressId = null;
+        _failedAddressId = address.addressId;
+        _savedAddressError = _getUserFriendlyError(e.toString());
+      });
+    }
   }
 
   Future<void> _addNewAddress() async {
@@ -456,6 +550,8 @@ class _AppDeliveryLocationBottomSheetState
 
     setState(() {
       _isAddingAddress = true;
+      _savedAddressError = null;
+      _failedAddressId = null;
     });
 
     try {
@@ -466,18 +562,7 @@ class _AppDeliveryLocationBottomSheetState
       }
 
       if (newAddress != null) {
-        await AppPreferences.saveLocation(
-          addressId: newAddress.addressId,
-          fullAddress: newAddress.address,
-          stage: newAddress.siteName,
-          area: newAddress.city,
-          latitude: AppPreferences.getSelectedLatitude() ?? 0.0,
-          longitude: AppPreferences.getSelectedLongitude() ?? 0.0,
-        );
-
-        widget.onAddressSelected?.call(newAddress);
-
-        Navigator.of(context).pop(newAddress);
+        context.read<AddressBloc>().add(const AddressInitialLoaded());
       }
     } finally {
       if (mounted) {
@@ -523,109 +608,111 @@ class _AppDeliveryLocationBottomSheetState
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
     final hasSavedLocation = AppPreferences.hasSelectedLocation();
 
-    return Padding(
-      padding: EdgeInsets.only(bottom: bottomInset),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Container(
-            margin: EdgeInsets.only(top: context.hp(4.2)),
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.sizeOf(context).height * 0.75,
-            ),
-            decoration: BoxDecoration(
-              color: const Color(0xFFF2F2F2),
-              borderRadius: BorderRadius.only(
-                topLeft: Radius.circular(context.radius(24)),
-                topRight: Radius.circular(context.radius(24)),
+    return PopScope(
+      canPop: hasSavedLocation,
+      onPopInvokedWithResult: (didPop, result) {},
+      child: Padding(
+        padding: EdgeInsets.only(bottom: bottomInset),
+        child: Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Container(
+              margin: EdgeInsets.only(top: context.hp(4.2)),
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.75,
               ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: context.hp(1.5)),
+              decoration: BoxDecoration(
+                color: const Color(0xFFF2F2F2),
+                borderRadius: BorderRadius.only(
+                  topLeft: Radius.circular(context.radius(24)),
+                  topRight: Radius.circular(context.radius(24)),
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: context.hp(1.5)),
+                  _buildHeader(context),
+                  SizedBox(height: context.hp(1)),
+                  Expanded(
+                    child: BlocBuilder<AddressBloc, AddressState>(
+                      builder: (context, state) {
+                        final addresses = state.addresses;
 
-                _buildHeader(context),
+                        _selectedAddress ??= _getSelectedAddress(addresses);
 
-                SizedBox(height: context.hp(1)),
+                        return SingleChildScrollView(
+                          physics: const BouncingScrollPhysics(),
+                          padding: EdgeInsets.fromLTRB(
+                            context.wp(5),
+                            context.hp(0.5),
+                            context.wp(5),
+                            context.hp(3),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildLocationActionCard(context),
 
-                Expanded(
-                  child: BlocBuilder<AddressBloc, AddressState>(
-                    builder: (context, state) {
-                      final addresses = state.addresses;
-
-                      _selectedAddress ??= _getSelectedAddress(addresses);
-
-                      return SingleChildScrollView(
-                        physics: const BouncingScrollPhysics(),
-                        padding: EdgeInsets.fromLTRB(
-                          context.wp(5),
-                          context.hp(0.5),
-                          context.wp(5),
-                          context.hp(3),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            _buildLocationActionCard(context),
-
-                            if (addresses.isNotEmpty) ...[
-                              SizedBox(height: context.hp(2.8)),
-                              _buildSavedAddressTitle(context),
-                              SizedBox(height: context.hp(1)),
-                              ...addresses.map(
-                                (address) => Padding(
-                                  padding: EdgeInsets.only(
-                                    bottom: context.hp(1),
+                              if (addresses.isNotEmpty) ...[
+                                SizedBox(height: context.hp(2.8)),
+                                _buildSavedAddressTitle(context),
+                                SizedBox(height: context.hp(1)),
+                                ...addresses.map(
+                                  (address) => Padding(
+                                    padding: EdgeInsets.only(
+                                      bottom: context.hp(1),
+                                    ),
+                                    child: _buildAddressCard(context, address),
                                   ),
-                                  child: _buildAddressCard(context, address),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          if (hasSavedLocation)
-            Positioned(
-              top: -context.hp(2),
-              left: 0,
-              right: 0,
-              child: Center(
-                child: GestureDetector(
-                  onTap: () {
-                    Navigator.of(context).pop();
-                  },
-                  child: Container(
-                    width: context.wp(11.5),
-                    height: context.wp(11.5),
-                    decoration: BoxDecoration(
-                      color: context.appTheme.black.withValues(alpha: 0.9),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.appTheme.black.withValues(alpha: 0.12),
-                          blurRadius: 12,
-                          offset: const Offset(0, 4),
-                        ),
-                      ],
+                          ),
+                        );
+                      },
                     ),
-                    child: Icon(
-                      Icons.close_rounded,
-                      size: context.sp(21),
-                      color: context.appTheme.white,
+                  ),
+                ],
+              ),
+            ),
+            if (hasSavedLocation)
+              Positioned(
+                top: -context.hp(2),
+                left: 0,
+                right: 0,
+                child: Center(
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Container(
+                      width: context.wp(11.5),
+                      height: context.wp(11.5),
+                      decoration: BoxDecoration(
+                        color: context.appTheme.black.withValues(alpha: 0.9),
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: context.appTheme.black.withValues(
+                              alpha: 0.12,
+                            ),
+                            blurRadius: 12,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: context.sp(21),
+                        color: context.appTheme.white,
+                      ),
                     ),
                   ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -662,12 +749,10 @@ class _AppDeliveryLocationBottomSheetState
       child: Column(
         children: [
           _buildCurrentLocationTile(context),
-
           Container(
             height: 1,
             color: context.appTheme.border.withValues(alpha: 0.5),
           ),
-
           _buildAddAddressTile(context),
         ],
       ),
@@ -702,9 +787,7 @@ class _AppDeliveryLocationBottomSheetState
               size: context.sp(20),
               color: context.appTheme.darkGreen,
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -725,9 +808,7 @@ class _AppDeliveryLocationBottomSheetState
                         _buildEnableButton(context),
                     ],
                   ),
-
                   SizedBox(height: context.hp(0.25)),
-
                   Text(
                     hasLocation
                         ? _currentLocationAddress.isEmpty
@@ -743,7 +824,6 @@ class _AppDeliveryLocationBottomSheetState
                       color: context.appTheme.textSecondary,
                     ),
                   ),
-
                   if (_isFetchingLocation)
                     Padding(
                       padding: EdgeInsets.only(top: context.hp(1)),
@@ -757,9 +837,7 @@ class _AppDeliveryLocationBottomSheetState
                               color: context.appTheme.primary,
                             ),
                           ),
-
                           SizedBox(width: context.wp(2)),
-
                           Text(
                             'Fetching your location...',
                             style: TextStyle(
@@ -770,7 +848,6 @@ class _AppDeliveryLocationBottomSheetState
                         ],
                       ),
                     ),
-
                   if (_locationError != null)
                     Padding(
                       padding: EdgeInsets.only(top: context.hp(0.8)),
@@ -778,6 +855,7 @@ class _AppDeliveryLocationBottomSheetState
                         _locationError!,
                         style: TextStyle(
                           fontSize: context.sp(9.5),
+                          fontWeight: FontWeight.w500,
                           color: context.appTheme.error,
                           height: 1.3,
                         ),
@@ -837,9 +915,7 @@ class _AppDeliveryLocationBottomSheetState
               size: context.sp(21),
               color: context.appTheme.darkGreen,
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Text(
                 'Add new address',
@@ -850,7 +926,6 @@ class _AppDeliveryLocationBottomSheetState
                 ),
               ),
             ),
-
             if (_isAddingAddress)
               SizedBox(
                 width: context.wp(4),
@@ -884,10 +959,16 @@ class _AppDeliveryLocationBottomSheetState
   }
 
   Widget _buildAddressCard(BuildContext context, AddressModel address) {
-    final isSelected = _selectedAddress?.addressId == address.addressId;
+    final isLoading = _selectedAddressId == address.addressId;
+
+    final isSelected =
+        isLoading || _selectedAddress?.addressId == address.addressId;
+
+    final showError =
+        _failedAddressId == address.addressId && _savedAddressError != null;
 
     return InkWell(
-      onTap: () => _selectAddress(address),
+      onTap: _selectedAddressId != null ? null : () => _selectAddress(address),
       borderRadius: BorderRadius.circular(context.radius(14)),
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 180),
@@ -923,9 +1004,7 @@ class _AppDeliveryLocationBottomSheetState
                     : context.appTheme.textSecondary,
               ),
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -942,9 +1021,7 @@ class _AppDeliveryLocationBottomSheetState
                       color: context.appTheme.textPrimary,
                     ),
                   ),
-
                   SizedBox(height: context.hp(0.25)),
-
                   Text(
                     address.address,
                     maxLines: 2,
@@ -955,7 +1032,6 @@ class _AppDeliveryLocationBottomSheetState
                       color: context.appTheme.textSecondary,
                     ),
                   ),
-
                   if (address.landmark.trim().isNotEmpty) ...[
                     SizedBox(height: context.hp(0.3)),
                     Text(
@@ -968,9 +1044,7 @@ class _AppDeliveryLocationBottomSheetState
                       ),
                     ),
                   ],
-
                   SizedBox(height: context.hp(0.5)),
-
                   Text(
                     '${address.city}, ${address.state} - ${address.pinCode}',
                     maxLines: 1,
@@ -981,10 +1055,48 @@ class _AppDeliveryLocationBottomSheetState
                       color: context.appTheme.textSecondary,
                     ),
                   ),
+
+                  if (isLoading)
+                    Padding(
+                      padding: EdgeInsets.only(top: context.hp(0.8)),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: context.wp(3.5),
+                            height: context.wp(3.5),
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2,
+                              color: context.appTheme.primary,
+                            ),
+                          ),
+                          SizedBox(width: context.wp(2)),
+                          Text(
+                            'Selecting address...',
+                            style: TextStyle(
+                              fontSize: context.sp(9.5),
+                              color: context.appTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                  if (showError)
+                    Padding(
+                      padding: EdgeInsets.only(top: context.hp(0.8)),
+                      child: Text(
+                        _savedAddressError!,
+                        style: TextStyle(
+                          fontSize: context.sp(9.5),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.error,
+                          height: 1.3,
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
-
             if (isSelected) ...[
               SizedBox(width: context.wp(2)),
               Icon(

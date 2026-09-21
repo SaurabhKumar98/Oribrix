@@ -7,7 +7,7 @@ abstract class HomeRepository {
 
   Future<BestSellersResponseModel> getBestSellers({required int page});
 
-  Future<HomeResponseModel> updateAddress({required String addressId});
+  // Future<HomeResponseModel> updateAddress({required String addressId});
 
   Future<HomeBroadCastResponseModel> getBroadCastData();
 }

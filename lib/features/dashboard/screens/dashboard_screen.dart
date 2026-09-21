@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/features/cart/presentation/screeens/cart_screen.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/presentation/screens/discover/discover_screen.dart';
 import 'package:housizy/features/home/presentation/screens/home/home_screen.dart';
@@ -123,16 +122,9 @@ class _DashboardView extends StatelessWidget {
                 body: _screens[currentIndex],
                 bottomNavigationBar: Container(
                   height: context.hp(7.5),
-                  // margin: EdgeInsets.only(
-                  //   left: context.wp(3),
-                  //   right: context.wp(3),
-                  //   bottom: context.hp(1),
-                  //   top: context.hp(0.5),
-                  // ),
                   padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                   decoration: BoxDecoration(
                     color: context.appTheme.white,
-                    // borderRadius: BorderRadius.circular(context.radius(20)),
                     boxShadow: [
                       BoxShadow(
                         color: context.appTheme.black.withValues(alpha: 0.06),
@@ -148,8 +140,8 @@ class _DashboardView extends StatelessWidget {
                         context,
                         currentIndex: currentIndex,
                         index: 0,
-                        icon: Icons.home_outlined,
-                        selectedIcon: Icons.home,
+                        icon: 'assets/icons/home.png',
+                        selectedIcon: 'assets/icons/home_selected.png',
                         label: 'Home',
                       ),
 
@@ -157,67 +149,26 @@ class _DashboardView extends StatelessWidget {
                         context,
                         currentIndex: currentIndex,
                         index: 1,
-                        icon: Icons.explore_outlined,
-                        selectedIcon: Icons.explore,
-                        label: 'Discover',
+                        icon: 'assets/icons/categories.png',
+                        selectedIcon: 'assets/icons/categories_selected.png',
+                        label: 'Categories',
                       ),
 
                       _navItem(
                         context,
                         currentIndex: currentIndex,
                         index: 2,
-                        icon: Icons.shopping_cart_outlined,
-                        selectedIcon: Icons.shopping_cart,
-                        label: 'Cart',
+                        icon: 'assets/icons/orders.png',
+                        selectedIcon: 'assets/icons/orders_selected.png',
+                        label: 'Order History',
                       ),
 
-                      // Transform.translate(
-                      //   offset: Offset(0, -context.hp(3)),
-                      //   child: GestureDetector(
-                      //     onTap: () {
-                      //       context.read<DashboardCubit>().changeTab(2);
-                      //     },
-                      //     child: AnimatedContainer(
-                      //       duration: const Duration(milliseconds: 250),
-                      //       width: context.wp(17),
-                      //       height: context.wp(17),
-                      //       decoration: BoxDecoration(
-                      //         shape: BoxShape.circle,
-                      //         color: context.appTheme.primary,
-                      //         border: Border.all(color: Colors.white, width: 4),
-                      //         boxShadow: [
-                      //           BoxShadow(
-                      //             color: context.appTheme.primary.withValues(
-                      //               alpha: 0.28,
-                      //             ),
-                      //             blurRadius: 18,
-                      //             offset: const Offset(0, 8),
-                      //           ),
-                      //         ],
-                      //       ),
-                      //       child: Icon(
-                      //         Icons.shopping_cart_outlined,
-                      //         color: context.appTheme.white,
-                      //         size: context.sp(24),
-                      //       ),
-                      //     ),
-                      //   ),
-                      // ),
                       _navItem(
                         context,
                         currentIndex: currentIndex,
                         index: 3,
-                        icon: Icons.inventory_2_outlined,
-                        selectedIcon: Icons.inventory_2,
-                        label: 'Orders',
-                      ),
-
-                      _navItem(
-                        context,
-                        currentIndex: currentIndex,
-                        index: 4,
-                        icon: Icons.person_outline,
-                        selectedIcon: Icons.person,
+                        icon: 'assets/icons/profile.png',
+                        selectedIcon: 'assets/icons/profile_selected.png',
                         label: 'Profile',
                       ),
                     ],
@@ -235,8 +186,8 @@ class _DashboardView extends StatelessWidget {
     BuildContext context, {
     required int currentIndex,
     required int index,
-    required IconData icon,
-    required IconData selectedIcon,
+    required String icon,
+    required String selectedIcon,
     required String label,
   }) {
     final isSelected = currentIndex == index;
@@ -247,49 +198,57 @@ class _DashboardView extends StatelessWidget {
         context.read<DashboardCubit>().changeTab(index);
       },
       child: SizedBox(
-        width: context.wp(16),
+        width: context.wp(18),
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AnimatedSwitcher(
-              duration: const Duration(milliseconds: 220),
-              transitionBuilder: (child, animation) {
-                return ScaleTransition(scale: animation, child: child);
-              },
-              child: Icon(
-                isSelected ? selectedIcon : icon,
-                key: ValueKey(isSelected),
-                size: context.sp(22),
-                color: isSelected
-                    ? context.appTheme.primary
-                    : context.appTheme.textSecondary,
-              ),
-            ),
-
-            SizedBox(height: context.hp(0.35)),
-
-            AnimatedDefaultTextStyle(
-              duration: const Duration(milliseconds: 220),
-              style: TextStyle(
-                fontSize: context.sp(11),
-                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                color: isSelected
-                    ? context.appTheme.primary
-                    : context.appTheme.textSecondary,
-              ),
-              child: Text(label),
-            ),
-
-            SizedBox(height: context.hp(0.45)),
-
             AnimatedContainer(
               duration: const Duration(milliseconds: 220),
               curve: Curves.easeInOut,
-              width: isSelected ? context.wp(5) : 0,
+              width: isSelected ? context.wp(10) : 0,
               height: context.hp(0.35),
               decoration: BoxDecoration(
                 color: context.appTheme.primary,
-                borderRadius: BorderRadius.circular(context.radius(20)),
+                borderRadius: BorderRadius.only(
+                  bottomLeft: Radius.circular(context.radius(20)),
+                  bottomRight: Radius.circular(context.radius(20)),
+                ),
+              ),
+            ),
+
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  AnimatedSwitcher(
+                    duration: const Duration(milliseconds: 220),
+                    transitionBuilder: (child, animation) {
+                      return ScaleTransition(scale: animation, child: child);
+                    },
+                    child: Image.asset(
+                      isSelected ? selectedIcon : icon,
+                      key: ValueKey(isSelected),
+                      width: context.wp(6),
+                      height: context.wp(6),
+                      fit: BoxFit.contain,
+                    ),
+                  ),
+
+                  SizedBox(height: context.hp(0.5)),
+
+                  AnimatedDefaultTextStyle(
+                    duration: const Duration(milliseconds: 220),
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
+                      color: isSelected
+                          ? context.appTheme.black
+                          : context.appTheme.textSecondary,
+                    ),
+                    child: Text(label),
+                  ),
+                ],
               ),
             ),
           ],
@@ -302,7 +261,6 @@ class _DashboardView extends StatelessWidget {
 final List<Widget> _screens = [
   const HomeScreen(),
   const DiscoverScreen(),
-  const CartScreen(isBackButton: false),
   const OrdersScreen(),
   const ProfileScreen(),
 ];

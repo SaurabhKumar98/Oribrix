@@ -45,8 +45,8 @@ Widget menuContainer(
             child: Row(
               children: [
                 Container(
-                  width: context.wp(11),
-                  height: context.wp(11),
+                  width: context.wp(10),
+                  height: context.wp(10),
 
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
@@ -56,7 +56,7 @@ Widget menuContainer(
                   child: Icon(
                     menu.icon,
                     color: context.appTheme.primary,
-                    size: context.sp(20),
+                    size: context.sp(18),
                   ),
                 ),
 
@@ -69,8 +69,8 @@ Widget menuContainer(
                       Text(
                         menu.title,
                         style: TextStyle(
-                          fontSize: context.sp(14),
-                          fontWeight: FontWeight.w700,
+                          fontSize: context.sp(13),
+                          fontWeight: FontWeight.w600,
                           color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                         ),
                       ),

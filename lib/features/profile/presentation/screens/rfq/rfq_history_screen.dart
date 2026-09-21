@@ -5,7 +5,7 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/widget/app_backbutton.dart';
+import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_event.dart';
@@ -33,24 +33,7 @@ class _RfqHistoryView extends StatelessWidget {
     return Scaffold(
       backgroundColor: context.appTheme.background,
 
-      appBar: AppBar(
-        backgroundColor: context.appTheme.white,
-        surfaceTintColor: context.appTheme.white,
-        elevation: 0,
-        leading: Padding(
-          padding: EdgeInsets.all(context.radius(10)),
-          child: const AppBackButton(),
-        ),
-        centerTitle: true,
-        title: Text(
-          'RFQ History',
-          style: TextStyle(
-            fontSize: context.sp(20),
-            fontWeight: FontWeight.w700,
-            color: context.appTheme.textPrimary,
-          ),
-        ),
-      ),
+      appBar: AppAppBar(title: "RFQ History"),
 
       body: const RfqHistoryBody(),
     );

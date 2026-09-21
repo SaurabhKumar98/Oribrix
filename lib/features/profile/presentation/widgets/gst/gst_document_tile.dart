@@ -24,8 +24,8 @@ Widget gstDocumentTile(
     child: Row(
       children: [
         Container(
-          width: context.wp(12),
-          height: context.wp(12),
+          width: context.wp(11),
+          height: context.wp(11),
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: hasDocument
@@ -51,7 +51,7 @@ Widget gstDocumentTile(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(15),
+                  fontSize: context.sp(13),
                   fontWeight: FontWeight.w600,
                   color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                 ),
@@ -62,7 +62,7 @@ Widget gstDocumentTile(
               Text(
                 hasDocument ? 'Document uploaded' : 'Document not uploaded',
                 style: TextStyle(
-                  fontSize: context.sp(12),
+                  fontSize: context.sp(11),
                   fontWeight: FontWeight.w500,
                   color: hasDocument
                       ? context.appTheme.success

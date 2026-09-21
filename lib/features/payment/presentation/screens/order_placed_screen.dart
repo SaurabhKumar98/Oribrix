@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
@@ -51,7 +50,7 @@ class _OrderPlacedScreenState extends State<OrderPlacedScreen> {
 
     _timer?.cancel();
 
-    context.go(AppRoutes.dashboard, extra: 3);
+    context.go(AppRoutes.dashboard, extra: 2);
   }
 
   @override

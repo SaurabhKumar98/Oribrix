@@ -11,6 +11,7 @@ class GstBloc extends Bloc<GstEvent, GstState> {
   GstBloc(this.repository) : super(const GstState()) {
     on<GstInitialLoaded>(_onInitialLoaded);
     on<AddGstDetails>(_onAddGstDetails);
+    on<GstFieldChanged>(_onFieldChanged);
   }
 
   Future<void> _onInitialLoaded(
@@ -85,6 +86,34 @@ class GstBloc extends Bloc<GstEvent, GstState> {
           errorMessage: e.toString(),
         ),
       );
+    }
+  }
+
+  void _onFieldChanged(GstFieldChanged event, Emitter<GstState> emit) {
+    final error = state.validateField(field: event.field, value: event.value);
+
+    switch (event.field) {
+      case 'legalName':
+        emit(state.copyWith(legalName: event.value, legalNameError: error));
+        break;
+
+      case 'gstin':
+        emit(
+          state.copyWith(gstin: event.value.toUpperCase(), gstinError: error),
+        );
+        break;
+
+      case 'pan':
+        emit(state.copyWith(pan: event.value.toUpperCase(), panError: error));
+        break;
+
+      case 'state':
+        emit(state.copyWith(state: event.value, stateError: error));
+        break;
+
+      case 'address':
+        emit(state.copyWith(address: event.value, addressError: error));
+        break;
     }
   }
 }

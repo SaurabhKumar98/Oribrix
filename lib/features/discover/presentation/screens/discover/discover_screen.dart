@@ -479,7 +479,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
     return GridView.builder(
       controller: _productScrollController,
       padding: EdgeInsets.only(
-        bottom: context.hp(4),
+        bottom: context.hp(8),
         left: context.wp(3),
         right: context.wp(3),
         top: context.hp(1),
