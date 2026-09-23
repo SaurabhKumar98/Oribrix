@@ -22,82 +22,127 @@ class _HomeHeader extends StatefulWidget {
   State<_HomeHeader> createState() => _HomeHeaderState();
 }
 
-class _HomeHeaderState extends State<_HomeHeader> {
+class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
   String _selectedLocation = 'Select address';
+
+  bool _hasCheckedLocation = false;
+  bool _isOpeningLocationSheet = false;
 
   @override
   void initState() {
     super.initState();
 
+    WidgetsBinding.instance.addObserver(this);
+
     _loadSavedLocation();
-    // _checkLocalLocation();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkLocalLocation();
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
   }
 
   void _loadSavedLocation() {
     final String? localAddress = AppPreferences.getSelectedFullAddress();
 
+    if (!mounted) {
+      return;
+    }
+
     if (localAddress != null && localAddress.trim().isNotEmpty) {
-      _selectedLocation = localAddress.trim();
+      setState(() {
+        _selectedLocation = localAddress.trim();
+      });
     } else {
-      _selectedLocation = 'Select address';
+      setState(() {
+        _selectedLocation = 'Select address';
+      });
     }
   }
 
-  // Future<void> _checkLocalLocation() async {
-  //   final String? localAddress = AppPreferences.getSelectedFullAddress();
+  Future<void> _checkLocalLocation() async {
+    if (!mounted || _hasCheckedLocation || _isOpeningLocationSheet) {
+      return;
+    }
 
-  //   if (localAddress != null && localAddress.trim().isNotEmpty) {
-  //     return;
-  //   }
+    _hasCheckedLocation = true;
 
-  //   if (!mounted) return;
-
-  //   await Future<void>.delayed(const Duration(milliseconds: 300));
-
-  //   if (!mounted) return;
-
-  //   final result = await AppDeliveryLocationBottomSheet.show(
-  //     context,
-  //     onAddAddress: () => context.push(AppRoutes.addAddress),
-  //   );
-
-  //   if (!mounted) return;
-
-  //   _refreshSavedLocation(result);
-  // }
-
-  void _refreshSavedLocation(dynamic address) {
     final String? localAddress = AppPreferences.getSelectedFullAddress();
 
-    setState(() {
-      if (localAddress != null && localAddress.trim().isNotEmpty) {
-        _selectedLocation = localAddress.trim();
-      } else if (address != null && address.address.trim().isNotEmpty) {
-        _selectedLocation = address.address.trim();
-      } else {
-        _selectedLocation = 'Select address';
+    if (localAddress != null && localAddress.trim().isNotEmpty) {
+      return;
+    }
+
+    await _openLocationSheet();
+  }
+
+  Future<void> _openLocationSheet() async {
+    if (!mounted || _isOpeningLocationSheet) {
+      return;
+    }
+
+    _isOpeningLocationSheet = true;
+
+    try {
+      final result = await AppDeliveryLocationBottomSheet.show(
+        context,
+        onAddAddress: () async {
+          await context.push(AppRoutes.addAddress);
+        },
+        onAddressSelected: (address) {
+          if (address == null || !context.mounted) {
+            return;
+          }
+
+          context.read<HomeBloc>().add(const HomeRefreshed());
+        },
+      );
+
+      if (!mounted) {
+        return;
       }
-    });
+
+      _refreshSavedLocation(result);
+    } finally {
+      _isOpeningLocationSheet = false;
+    }
   }
 
   Future<void> _handleLocationTap() async {
-    if (!mounted) return;
+    await _openLocationSheet();
+  }
 
-    final result = await AppDeliveryLocationBottomSheet.show(
-      context,
-      onAddAddress: () => context.push(AppRoutes.addAddress),
-      onAddressSelected: (address) {
-        if (address == null || !context.mounted) {
-          return;
-        }
+  void _refreshSavedLocation(dynamic address) {
+    if (!mounted) {
+      return;
+    }
 
-        context.read<HomeBloc>().add(const HomeRefreshed());
-      },
-    );
+    final String? localAddress = AppPreferences.getSelectedFullAddress();
 
-    if (!mounted) return;
+    String location = 'Select address';
 
-    _refreshSavedLocation(result);
+    if (localAddress != null && localAddress.trim().isNotEmpty) {
+      location = localAddress.trim();
+    } else if (address != null) {
+      final dynamic selectedAddress = address.address;
+
+      if (selectedAddress is String && selectedAddress.trim().isNotEmpty) {
+        location = selectedAddress.trim();
+      }
+    }
+
+    if (_selectedLocation == location) {
+      return;
+    }
+
+    setState(() {
+      _selectedLocation = location;
+    });
   }
 
   String _getLocationText() {
@@ -108,6 +153,13 @@ class _HomeHeaderState extends State<_HomeHeader> {
     }
 
     return _selectedLocation;
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _loadSavedLocation();
+    }
   }
 
   @override

@@ -6,6 +6,7 @@ import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_add_button.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
@@ -35,13 +36,32 @@ class BestSellerCard extends StatelessWidget {
     return InkWell(
       borderRadius: BorderRadius.circular(context.radius(18)),
       onTap: () async {
-        await context.push(
+        final result = await context.push(
           AppRoutes.productDetails,
           extra: {'productId': product.productId},
         );
 
-        if (context.mounted) {
-          context.read<HomeBloc>().add(BestSellersInitialLoaded());
+        if (!context.mounted) {
+          return;
+        }
+
+        if (result is Map) {
+          final productId = result['productId']?.toString();
+          final itemCountValue = result['itemCount'];
+
+          final itemCount = itemCountValue is num
+              ? itemCountValue.toInt()
+              : null;
+
+          if (productId != null && itemCount != null) {
+            context.read<HomeBloc>().add(
+              BestSellerItemCountUpdated(
+                productId: productId,
+                itemCount: itemCount,
+              ),
+            );
+          }
+          await context.read<CartSummaryCubit>().refresh();
         }
       },
       child: Column(
@@ -52,7 +72,7 @@ class BestSellerCard extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                height: context.hp(11.5),
+                height: context.hp(13),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(context.radius(10)),
                   boxShadow: [
@@ -127,7 +147,7 @@ class BestSellerCard extends StatelessWidget {
             ],
           ),
 
-          SizedBox(height: context.hp(0.7)),
+          SizedBox(height: context.hp(0.25)),
 
           Text(
             product.name,
@@ -141,7 +161,7 @@ class BestSellerCard extends StatelessWidget {
             ),
           ),
 
-          SizedBox(height: context.hp(0.4)),
+          SizedBox(height: context.hp(0.25)),
 
           Row(
             crossAxisAlignment: CrossAxisAlignment.center,

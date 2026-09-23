@@ -19,34 +19,50 @@ class AppDeliveryLocationBottomSheet extends StatefulWidget {
     this.onAddressSelected,
   });
 
-  final Future<AddressModel?> Function()? onAddAddress;
+  final Future<void> Function()? onAddAddress;
   final ValueChanged<AddressModel?>? onAddressSelected;
+
+  static bool _isShowing = false;
 
   static Future<AddressModel?> show(
     BuildContext context, {
-    Future<AddressModel?> Function()? onAddAddress,
+    Future<void> Function()? onAddAddress,
     ValueChanged<AddressModel?>? onAddressSelected,
-  }) {
+  }) async {
+    if (_isShowing) {
+      return null;
+    }
+
+    if (!context.mounted) {
+      return null;
+    }
+
+    _isShowing = true;
+
     final hasSavedLocation = AppPreferences.hasSelectedLocation();
 
-    return showModalBottomSheet<AddressModel?>(
-      context: context,
-      isScrollControlled: true,
-      isDismissible: hasSavedLocation,
-      enableDrag: hasSavedLocation,
-      backgroundColor: Colors.transparent,
-      barrierColor: Colors.black.withValues(alpha: 0.55),
-      useSafeArea: false,
-      builder: (_) {
-        return BlocProvider(
-          create: (_) => sl<AddressBloc>()..add(const AddressInitialLoaded()),
-          child: AppDeliveryLocationBottomSheet(
-            onAddAddress: onAddAddress,
-            onAddressSelected: onAddressSelected,
-          ),
-        );
-      },
-    );
+    try {
+      return await showModalBottomSheet<AddressModel?>(
+        context: context,
+        isScrollControlled: true,
+        isDismissible: hasSavedLocation,
+        enableDrag: hasSavedLocation,
+        backgroundColor: Colors.transparent,
+        barrierColor: Colors.black.withValues(alpha: 0.55),
+        useSafeArea: false,
+        builder: (_) {
+          return BlocProvider(
+            create: (_) => sl<AddressBloc>()..add(const AddressInitialLoaded()),
+            child: AppDeliveryLocationBottomSheet(
+              onAddAddress: onAddAddress,
+              onAddressSelected: onAddressSelected,
+            ),
+          );
+        },
+      );
+    } finally {
+      _isShowing = false;
+    }
   }
 
   @override
@@ -177,14 +193,8 @@ class _AppDeliveryLocationBottomSheetState
     await _fetchCurrentLocation();
   }
 
-  AddressModel? _getSelectedAddress(List<AddressModel> addresses) {
-    for (final address in addresses) {
-      if (address.isSelect) {
-        return address;
-      }
-    }
-
-    return null;
+  bool _hasSelectedLocation() {
+    return AppPreferences.hasSelectedLocation();
   }
 
   Future<void> _enableCurrentLocation() async {
@@ -544,32 +554,38 @@ class _AppDeliveryLocationBottomSheetState
   }
 
   Future<void> _addNewAddress() async {
-    if (widget.onAddAddress == null || _isAddingAddress) {
+    if (!mounted || _isAddingAddress) {
+      return;
+    }
+
+    final callback = widget.onAddAddress;
+
+    if (callback == null) {
       return;
     }
 
     setState(() {
       _isAddingAddress = true;
-      _savedAddressError = null;
-      _failedAddressId = null;
     });
 
     try {
-      final newAddress = await widget.onAddAddress!();
+      await callback();
 
       if (!mounted) {
         return;
       }
 
-      if (newAddress != null) {
-        context.read<AddressBloc>().add(const AddressInitialLoaded());
-      }
+      context.read<AddressBloc>().add(const AddressInitialLoaded());
+    } catch (_) {
+      // Keep the bottom sheet open if navigation fails.
     } finally {
-      if (mounted) {
-        setState(() {
-          _isAddingAddress = false;
-        });
+      if (!mounted) {
+        return;
       }
+
+      setState(() {
+        _isAddingAddress = false;
+      });
     }
   }
 
@@ -606,10 +622,10 @@ class _AppDeliveryLocationBottomSheetState
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
-    final hasSavedLocation = AppPreferences.hasSelectedLocation();
+    final hasSelectedLocation = _hasSelectedLocation();
 
     return PopScope(
-      canPop: hasSavedLocation,
+      canPop: hasSelectedLocation,
       onPopInvokedWithResult: (didPop, result) {},
       child: Padding(
         padding: EdgeInsets.only(bottom: bottomInset),
@@ -639,8 +655,6 @@ class _AppDeliveryLocationBottomSheetState
                       builder: (context, state) {
                         final addresses = state.addresses;
 
-                        _selectedAddress ??= _getSelectedAddress(addresses);
-
                         return SingleChildScrollView(
                           physics: const BouncingScrollPhysics(),
                           padding: EdgeInsets.fromLTRB(
@@ -653,7 +667,6 @@ class _AppDeliveryLocationBottomSheetState
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildLocationActionCard(context),
-
                               if (addresses.isNotEmpty) ...[
                                 SizedBox(height: context.hp(2.8)),
                                 _buildSavedAddressTitle(context),
@@ -676,7 +689,7 @@ class _AppDeliveryLocationBottomSheetState
                 ],
               ),
             ),
-            if (hasSavedLocation)
+            if (hasSelectedLocation)
               Positioned(
                 top: -context.hp(2),
                 left: 0,
@@ -895,53 +908,48 @@ class _AppDeliveryLocationBottomSheetState
   }
 
   Widget _buildAddAddressTile(BuildContext context) {
-    return InkWell(
-      onTap: _isAddingAddress ? null : _addNewAddress,
-      borderRadius: BorderRadius.only(
-        bottomLeft: Radius.circular(context.radius(16)),
-        bottomRight: Radius.circular(context.radius(16)),
-      ),
-      child: Padding(
-        padding: EdgeInsets.only(
-          left: context.wp(4),
-          right: context.wp(4),
-          bottom: context.hp(1.5),
-          top: context.hp(1),
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: () {
+          _addNewAddress();
+        },
+        borderRadius: BorderRadius.only(
+          bottomLeft: Radius.circular(context.radius(16)),
+          bottomRight: Radius.circular(context.radius(16)),
         ),
-        child: Row(
-          children: [
-            Icon(
-              Icons.add_rounded,
-              size: context.sp(21),
-              color: context.appTheme.darkGreen,
-            ),
-            SizedBox(width: context.wp(3)),
-            Expanded(
-              child: Text(
-                'Add new address',
-                style: TextStyle(
-                  fontSize: context.sp(15),
-                  fontWeight: FontWeight.w600,
-                  color: context.appTheme.darkGreen,
+        child: Padding(
+          padding: EdgeInsets.only(
+            left: context.wp(4),
+            right: context.wp(4),
+            bottom: context.hp(1.5),
+            top: context.hp(1),
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.add_rounded,
+                size: context.sp(21),
+                color: context.appTheme.darkGreen,
+              ),
+              SizedBox(width: context.wp(3)),
+              Expanded(
+                child: Text(
+                  'Add new address',
+                  style: TextStyle(
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.w600,
+                    color: context.appTheme.darkGreen,
+                  ),
                 ),
               ),
-            ),
-            if (_isAddingAddress)
-              SizedBox(
-                width: context.wp(4),
-                height: context.wp(4),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2,
-                  color: context.appTheme.primary,
-                ),
-              )
-            else
               Icon(
                 Icons.arrow_forward_ios,
                 size: context.sp(15),
                 color: context.appTheme.textSecondary,
               ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -1055,7 +1063,6 @@ class _AppDeliveryLocationBottomSheetState
                       color: context.appTheme.textSecondary,
                     ),
                   ),
-
                   if (isLoading)
                     Padding(
                       padding: EdgeInsets.only(top: context.hp(0.8)),
@@ -1080,7 +1087,6 @@ class _AppDeliveryLocationBottomSheetState
                         ],
                       ),
                     ),
-
                   if (showError)
                     Padding(
                       padding: EdgeInsets.only(top: context.hp(0.8)),

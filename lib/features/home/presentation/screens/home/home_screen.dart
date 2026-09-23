@@ -148,6 +148,33 @@ class _HomeViewState extends State<_HomeView> {
     super.dispose();
   }
 
+  Future<void> _openProductDetails(String productId) async {
+    final result = await context.push(
+      AppRoutes.productDetails,
+      extra: {'productId': productId},
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result is Map) {
+      final updatedProductId = result['productId']?.toString();
+      final updatedItemCount = result['itemCount'];
+
+      if (updatedProductId != null && updatedItemCount is int) {
+        context.read<HomeBloc>().add(
+          HomeProductItemCountUpdated(
+            productId: updatedProductId,
+            itemCount: updatedItemCount,
+          ),
+        );
+      }
+    }
+
+    await context.read<CartSummaryCubit>().refresh();
+  }
+
   Widget _buildCategoryWiseProducts(BuildContext context, HomeState state) {
     final categories = state.categoryWiseData;
 
@@ -158,7 +185,7 @@ class _HomeViewState extends State<_HomeView> {
       );
     }
 
-    if ((categories?.isEmpty ?? true)) {
+    if (categories?.isEmpty ?? true) {
       return const SizedBox.shrink();
     }
 
@@ -169,7 +196,6 @@ class _HomeViewState extends State<_HomeView> {
           _buildCategorySection(context, category),
           SizedBox(height: context.hp(2.5)),
         ],
-
         if (state.isCategoriesPaginationLoading)
           Padding(
             padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
@@ -207,9 +233,7 @@ class _HomeViewState extends State<_HomeView> {
             '${category.totalProducts} products available',
           ),
         ),
-
         SizedBox(height: context.hp(1)),
-
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
           child: GridView.builder(
@@ -227,6 +251,7 @@ class _HomeViewState extends State<_HomeView> {
               final product = category.products[index];
 
               return BlocProvider<QuantitySelectorBloc>(
+                key: ValueKey('${product.productId}_${product.itemCount}'),
                 create: (_) => sl<QuantitySelectorBloc>()
                   ..add(
                     QuantityInitialized(
@@ -239,18 +264,7 @@ class _HomeViewState extends State<_HomeView> {
                     return GestureDetector(
                       behavior: HitTestBehavior.opaque,
                       onTap: () async {
-                        await context.push(
-                          AppRoutes.productDetails,
-                          extra: {'productId': product.productId},
-                        );
-
-                        if (!context.mounted) {
-                          return;
-                        }
-
-                        await context.read<CartSummaryCubit>().refresh();
-                        await context.read<HomeBloc>()
-                          ..add(HomeCategoryWiseProductsLoaded());
+                        await _openProductDetails(product.productId);
                       },
                       child: discoverProductCard(
                         quantityContext,
@@ -286,15 +300,13 @@ class _HomeViewState extends State<_HomeView> {
             },
           ),
         ),
-
         SizedBox(height: context.hp(0.25)),
-
         category.products.length >= 6
             ? Padding(
                 padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
                 child: AppSeeAllButton(
                   onTap: () async {
-                    await context.push(
+                    final result = await context.push(
                       AppRoutes.discoverProducts,
                       extra: {
                         'categoryId': category.categoryId,
@@ -303,15 +315,43 @@ class _HomeViewState extends State<_HomeView> {
                       },
                     );
 
-                    if (context.mounted) {
-                      await context.read<CartSummaryCubit>().refresh();
-                      await context.read<HomeBloc>()
-                        ..add(HomeCategoryWiseProductsLoaded());
+                    if (!context.mounted) {
+                      return;
                     }
+
+                    if (result is Map && result['products'] is List) {
+                      final products = result['products'] as List;
+
+                      for (final item in products) {
+                        if (item is! Map) {
+                          continue;
+                        }
+
+                        final productId = item['productId']?.toString();
+                        final itemCountValue = item['itemCount'];
+
+                        final itemCount = itemCountValue is num
+                            ? itemCountValue.toInt()
+                            : null;
+
+                        if (productId == null || itemCount == null) {
+                          continue;
+                        }
+
+                        context.read<HomeBloc>().add(
+                          HomeProductItemCountUpdated(
+                            productId: productId,
+                            itemCount: itemCount,
+                          ),
+                        );
+                      }
+                    }
+
+                    await context.read<CartSummaryCubit>().refresh();
                   },
                 ),
               )
-            : SizedBox(),
+            : const SizedBox.shrink(),
       ],
     );
   }
@@ -369,7 +409,6 @@ class _HomeViewState extends State<_HomeView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(height: context.hp(2)),
-
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3),
@@ -378,10 +417,7 @@ class _HomeViewState extends State<_HomeView> {
                                 broadCastData: state.broadCastData ?? [],
                               ),
                             ),
-
                             SizedBox(height: context.hp(2)),
-
-                            // CATEGORIES
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3.5),
@@ -398,7 +434,6 @@ class _HomeViewState extends State<_HomeView> {
                                 ],
                               ),
                             ),
-
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3.5),
@@ -444,7 +479,6 @@ class _HomeViewState extends State<_HomeView> {
                                 ),
                               ),
                             ),
-
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3.5),
@@ -455,10 +489,7 @@ class _HomeViewState extends State<_HomeView> {
                                 },
                               ),
                             ),
-
                             SizedBox(height: context.hp(2)),
-
-                            // LATEST ORDER
                             if (state.data?.latestOrder != null &&
                                 (state.data?.latestOrder.id ?? '')
                                     .isNotEmpty) ...[
@@ -467,35 +498,19 @@ class _HomeViewState extends State<_HomeView> {
                                 state.data?.latestOrder,
                               ),
                             ],
-
                             SizedBox(height: context.hp(2)),
-
-                            // BEST SELLERS
                             Skeletonizer(
                               enabled: state.isBestSellersLoading,
                               child: BestSellersSection(),
                             ),
-
                             SizedBox(height: context.hp(1)),
-
-                            // TRENDING
                             if (state.data?.trending != null) ...[
                               SizedBox(height: context.hp(1)),
                               InkWell(
                                 onTap: () async {
-                                  await context.push(
-                                    AppRoutes.productDetails,
-                                    extra: {
-                                      'productId':
-                                          state.data?.trending.productId,
-                                    },
+                                  await _openProductDetails(
+                                    state.data!.trending.productId,
                                   );
-
-                                  if (context.mounted) {
-                                    await context
-                                        .read<CartSummaryCubit>()
-                                        .refresh();
-                                  }
                                 },
                                 child: Padding(
                                   padding: EdgeInsets.symmetric(
@@ -511,7 +526,6 @@ class _HomeViewState extends State<_HomeView> {
                             ],
                             SizedBox(height: context.hp(1)),
                             _buildCategoryWiseProducts(context, state),
-
                             SizedBox(height: context.hp(8)),
                           ],
                         ),
@@ -520,28 +534,64 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                 ],
               ),
-
-              // CART SUMMARY
               Positioned(
                 left: context.wp(5),
                 right: context.wp(5),
                 bottom: context.hp(1.5),
                 child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
                   builder: (context, cartState) {
-                    print(
-                      'CART UI => count: '
-                      '${cartState.productCount}, '
-                      'subtotal: ${cartState.subTotal}',
-                    );
-
                     if (cartState.productCount <= 0) {
                       return const SizedBox.shrink();
                     }
 
                     return AppCartSummary(
                       images: AppPreferences.getCartProductImages(),
-                      onTap: () {
-                        context.push(AppRoutes.cart, extra: true);
+                      onTap: () async {
+                        final result = await context.push(
+                          AppRoutes.cart,
+                          extra: true,
+                        );
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        if (result is Map && result['products'] is List) {
+                          final products = result['products'] as List;
+
+                          for (final item in products) {
+                            if (item is! Map) {
+                              continue;
+                            }
+
+                            final productId = item['productId']?.toString();
+                            final itemCountValue = item['itemCount'];
+
+                            final itemCount = itemCountValue is num
+                                ? itemCountValue.toInt()
+                                : null;
+
+                            if (productId == null || itemCount == null) {
+                              continue;
+                            }
+
+                            context.read<HomeBloc>().add(
+                              HomeProductItemCountUpdated(
+                                productId: productId,
+                                itemCount: itemCount,
+                              ),
+                            );
+
+                            context.read<HomeBloc>().add(
+                              BestSellerItemCountUpdated(
+                                productId: productId,
+                                itemCount: itemCount,
+                              ),
+                            );
+                          }
+                        }
+
+                        await context.read<CartSummaryCubit>().refresh();
                       },
                     );
                   },

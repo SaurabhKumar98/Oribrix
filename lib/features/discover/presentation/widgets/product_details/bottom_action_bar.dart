@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
-import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
@@ -64,7 +64,7 @@ class BottomActionBar extends StatelessWidget {
                         ),
                         SizedBox(height: context.hp(0.5)),
                         Text(
-                          '₹ ${state.product?.itemTotalCount}',
+                          '₹ ${state.product?.itemTotalCount ?? 0}',
                           style: TextStyle(
                             fontSize: context.sp(18),
                             height: 1,
@@ -149,9 +149,7 @@ class BottomActionBar extends StatelessWidget {
               color: context.appTheme.primary,
               size: context.sp(20),
             ),
-
             SizedBox(width: context.wp(2)),
-
             state.cartLoading
                 ? SizedBox(
                     width: context.wp(5),

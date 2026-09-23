@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -46,11 +45,95 @@ class _SearchViewState extends State<_SearchView> {
 
   Timer? _debounce;
 
+  final Map<String, int> _updatedProductCounts = {};
+
+  bool _isPopping = false;
+
   @override
   void dispose() {
     _debounce?.cancel();
     _searchController.dispose();
     super.dispose();
+  }
+
+  void _updateProductCount({
+    required String productId,
+    required int itemCount,
+  }) {
+    if (productId.isEmpty) {
+      return;
+    }
+
+    _updatedProductCounts[productId] = itemCount;
+  }
+
+  void _popWithResult() {
+    if (_isPopping || !mounted) {
+      return;
+    }
+
+    _isPopping = true;
+
+    final products = _updatedProductCounts.entries
+        .map((entry) => {'productId': entry.key, 'itemCount': entry.value})
+        .toList();
+
+    context.pop({'products': products});
+  }
+
+  Future<void> _openProductDetails(dynamic product) async {
+    final result = await context.push(
+      AppRoutes.productDetails,
+      extra: {'productId': product.productId},
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result is Map) {
+      final productId = result['productId']?.toString();
+      final itemCountValue = result['itemCount'];
+
+      final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
+
+      if (productId != null && itemCount != null) {
+        _updateProductCount(productId: productId, itemCount: itemCount);
+      }
+    }
+
+    await context.read<CartSummaryCubit>().refresh();
+  }
+
+  Future<void> _openCart() async {
+    final result = await context.push(AppRoutes.cart, extra: true);
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result is Map && result['products'] is List) {
+      final products = result['products'] as List;
+
+      for (final item in products) {
+        if (item is! Map) {
+          continue;
+        }
+
+        final productId = item['productId']?.toString();
+        final itemCountValue = item['itemCount'];
+
+        final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
+
+        if (productId == null || itemCount == null) {
+          continue;
+        }
+
+        _updateProductCount(productId: productId, itemCount: itemCount);
+      }
+    }
+
+    await context.read<CartSummaryCubit>().refresh();
   }
 
   void _onSearchChanged(String value) {
@@ -66,7 +149,9 @@ class _SearchViewState extends State<_SearchView> {
     }
 
     _debounce = Timer(const Duration(milliseconds: 500), () {
-      if (!mounted) return;
+      if (!mounted) {
+        return;
+      }
 
       context.read<SearchBloc>().add(SearchProductsRequested(query));
     });
@@ -93,54 +178,56 @@ class _SearchViewState extends State<_SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.appTheme.background,
-      body: Stack(
-        children: [
-          Column(
-            children: [
-              _buildSearchHeader(context),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          return;
+        }
 
-              Expanded(
-                child: BlocBuilder<SearchBloc, SearchState>(
-                  builder: (context, state) {
-                    final hasQuery = _searchController.text.trim().isNotEmpty;
+        _popWithResult();
+      },
+      child: Scaffold(
+        backgroundColor: context.appTheme.background,
+        body: Stack(
+          children: [
+            Column(
+              children: [
+                _buildSearchHeader(context),
+                Expanded(
+                  child: BlocBuilder<SearchBloc, SearchState>(
+                    builder: (context, state) {
+                      final hasQuery = _searchController.text.trim().isNotEmpty;
 
-                    if (hasQuery) {
-                      return _buildSearchingContent(context, state);
-                    }
+                      if (hasQuery) {
+                        return _buildSearchingContent(context, state);
+                      }
 
-                    return _buildInitialContent(context, state);
-                  },
+                      return _buildInitialContent(context, state);
+                    },
+                  ),
                 ),
-              ),
-            ],
-          ),
-          Positioned(
-            left: context.wp(5),
-            right: context.wp(1),
-            bottom: context.hp(1),
-            child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
-              builder: (context, cartState) {
-                print(
-                  'CART UI => count: ${cartState.productCount}, '
-                  'subtotal: ${cartState.subTotal}',
-                );
-
-                if (cartState.productCount <= 0) {
-                  return const SizedBox.shrink();
-                }
-
-                return AppCartSummary(
-                  images: AppPreferences.getCartProductImages(),
-                  onTap: () {
-                    context.push(AppRoutes.cart, extra: true);
-                  },
-                );
-              },
+              ],
             ),
-          ),
-        ],
+            Positioned(
+              left: context.wp(5),
+              right: context.wp(1),
+              bottom: context.hp(1),
+              child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                builder: (context, cartState) {
+                  if (cartState.productCount <= 0) {
+                    return const SizedBox.shrink();
+                  }
+
+                  return AppCartSummary(
+                    images: AppPreferences.getCartProductImages(),
+                    onTap: _openCart,
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -168,7 +255,7 @@ class _SearchViewState extends State<_SearchView> {
         child: Row(
           children: [
             GestureDetector(
-              onTap: () => context.pop(),
+              onTap: _popWithResult,
               behavior: HitTestBehavior.opaque,
               child: SizedBox(
                 width: context.wp(12),
@@ -180,7 +267,6 @@ class _SearchViewState extends State<_SearchView> {
                 ),
               ),
             ),
-
             Expanded(
               child: TextField(
                 controller: _searchController,
@@ -261,10 +347,8 @@ class _SearchViewState extends State<_SearchView> {
       children: [
         if (state.recentSearches.isNotEmpty)
           _buildRecentSearches(context, state),
-
         if (state.recentSearches.isNotEmpty && hasContinueBrowsing)
           SizedBox(height: context.hp(2.5)),
-
         if (hasContinueBrowsing) _buildContinueBrowsing(context, state),
       ],
     );
@@ -297,9 +381,7 @@ class _SearchViewState extends State<_SearchView> {
               color: context.appTheme.textPrimary,
             ),
           ),
-
           SizedBox(height: context.hp(1.2)),
-
           if (products.isEmpty)
             Expanded(
               child: Center(
@@ -367,7 +449,6 @@ class _SearchViewState extends State<_SearchView> {
                   ),
                 ),
               ),
-
               GestureDetector(
                 onTap: state.clearingHistory
                     ? null
@@ -387,9 +468,7 @@ class _SearchViewState extends State<_SearchView> {
               ),
             ],
           ),
-
           SizedBox(height: context.hp(1.2)),
-
           SizedBox(
             height: context.hp(5.2),
             child: ListView.separated(
@@ -426,9 +505,7 @@ class _SearchViewState extends State<_SearchView> {
                           size: context.sp(17),
                           color: context.appTheme.textSecondary,
                         ),
-
                         SizedBox(width: context.wp(2)),
-
                         Flexible(
                           child: Text(
                             search,
@@ -472,31 +549,14 @@ class _SearchViewState extends State<_SearchView> {
                   color: context.appTheme.textPrimary,
                 ),
               ),
-
-              // SizedBox(width: context.wp(1.5)),
-
-              // Expanded(
-              //   child: Text(
-              //     ' for ${state.lastSearch}',
-              //     maxLines: 1,
-              //     overflow: TextOverflow.ellipsis,
-              //     style: TextStyle(
-              //       fontSize: context.sp(12),
-              //       fontWeight: FontWeight.w600,
-              //       color: context.appTheme.primary,
-              //     ),
-              //   ),
-              // ),
             ],
           ),
         ),
-
         SizedBox(height: context.hp(1.2)),
-
         SizedBox(
           height: context.hp(24),
           child: ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+            padding: EdgeInsets.symmetric(horizontal: context.wp(2)),
             scrollDirection: Axis.horizontal,
             itemCount: products.length,
             separatorBuilder: (_, __) {
@@ -506,7 +566,7 @@ class _SearchViewState extends State<_SearchView> {
               final product = products[index];
 
               return SizedBox(
-                width: context.wp(30),
+                width: context.wp(28),
                 child: _buildProductCard(context, product),
               );
             },
@@ -522,48 +582,61 @@ class _SearchViewState extends State<_SearchView> {
         ..add(
           QuantityInitialized(
             productId: product.productId,
-            quantity: product.itemCount,
+            quantity:
+                _updatedProductCounts[product.productId] ?? product.itemCount,
           ),
         ),
-      child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-        builder: (quantityContext, quantityState) {
-          return GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              context.push(
-                AppRoutes.productDetails,
-                extra: {'productId': product.productId},
-              );
-            },
-            child: discoverProductCard(
-              quantityContext,
-              product,
-              itemCount: quantityState.itemCount,
-              isQuantityLoading: quantityState.isLoading,
-              onTap: () {
-                quantityContext.read<QuantitySelectorBloc>().add(
-                  QuantityAddPressed(productId: product.productId),
-                );
-              },
-              onIncrement: () {
-                quantityContext.read<QuantitySelectorBloc>().add(
-                  QuantityIncrementPressed(
-                    productId: product.productId,
-                    currentQuantity: quantityState.itemCount,
-                  ),
-                );
-              },
-              onDecrement: () {
-                quantityContext.read<QuantitySelectorBloc>().add(
-                  QuantityDecrementPressed(
-                    productId: product.productId,
-                    currentQuantity: quantityState.itemCount,
-                  ),
-                );
-              },
-            ),
+      child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+        listenWhen: (previous, current) {
+          return previous.itemCount != current.itemCount;
+        },
+        listener: (quantityContext, quantityState) {
+          final productId = quantityState.productId;
+
+          if (productId == null || productId.isEmpty) {
+            return;
+          }
+
+          _updateProductCount(
+            productId: productId,
+            itemCount: quantityState.itemCount,
           );
         },
+        child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+          builder: (quantityContext, quantityState) {
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () => _openProductDetails(product),
+              child: discoverProductCard(
+                quantityContext,
+                product,
+                itemCount: quantityState.itemCount,
+                isQuantityLoading: quantityState.isLoading,
+                onTap: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityAddPressed(productId: product.productId),
+                  );
+                },
+                onIncrement: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityIncrementPressed(
+                      productId: product.productId,
+                      currentQuantity: quantityState.itemCount,
+                    ),
+                  );
+                },
+                onDecrement: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityDecrementPressed(
+                      productId: product.productId,
+                      currentQuantity: quantityState.itemCount,
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
       ),
     );
   }

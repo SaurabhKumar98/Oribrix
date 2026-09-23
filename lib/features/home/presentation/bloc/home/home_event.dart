@@ -56,3 +56,29 @@ class HomeCategoryWiseProductsLoaded extends HomeEvent {
 class HomeCategoryWiseProductsLoadMore extends HomeEvent {
   const HomeCategoryWiseProductsLoadMore();
 }
+
+class HomeProductItemCountUpdated extends HomeEvent {
+  final String productId;
+  final int itemCount;
+
+  const HomeProductItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
+
+  @override
+  List<Object?> get props => [productId, itemCount];
+}
+
+class BestSellerItemCountUpdated extends HomeEvent {
+  final String productId;
+  final int itemCount;
+
+  const BestSellerItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
+
+  @override
+  List<Object?> get props => [productId, itemCount];
+}

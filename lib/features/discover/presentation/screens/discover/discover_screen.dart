@@ -221,8 +221,46 @@ class _DiscoverViewState extends State<_DiscoverView> {
 
                       return AppCartSummary(
                         images: AppPreferences.getCartProductImages(),
-                        onTap: () {
-                          context.push(AppRoutes.cart, extra: true);
+                        onTap: () async {
+                          final result = await context.push(
+                            AppRoutes.cart,
+                            extra: true,
+                          );
+
+                          if (!context.mounted) {
+                            return;
+                          }
+
+                          if (result is Map && result['products'] is List) {
+                            final products = result['products'] as List;
+
+                            for (final item in products) {
+                              if (item is! Map) {
+                                continue;
+                              }
+
+                              final productId = item['productId']?.toString();
+
+                              final itemCountValue = item['itemCount'];
+
+                              final itemCount = itemCountValue is num
+                                  ? itemCountValue.toInt()
+                                  : null;
+
+                              if (productId == null || itemCount == null) {
+                                continue;
+                              }
+
+                              context.read<DiscoverBloc>().add(
+                                DiscoverRightItemCountUpdated(
+                                  productId: productId,
+                                  itemCount: itemCount,
+                                ),
+                              );
+                            }
+                          }
+
+                          await context.read<CartSummaryCubit>().refresh();
                         },
                       );
                     },
@@ -500,6 +538,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
         final product = state.rightItems[index];
 
         return BlocProvider<QuantitySelectorBloc>(
+          key: ValueKey('${product.productId}_${product.itemCount}'),
           create: (_) => sl<QuantitySelectorBloc>()
             ..add(
               QuantityInitialized(
@@ -512,20 +551,43 @@ class _DiscoverViewState extends State<_DiscoverView> {
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () async {
-                  await context.push(
+                  final result = await context.push(
                     AppRoutes.productDetails,
                     extra: {'productId': product.productId},
                   );
 
-                  if (!context.mounted) return;
+                  if (!context.mounted) {
+                    return;
+                  }
 
-                  final categoryId = _selectedCategoryId;
+                  if (result is Map) {
+                    final productId = result['productId']?.toString();
+                    final itemCountValue = result['itemCount'];
 
-                  if (categoryId == null || categoryId.isEmpty) return;
+                    final itemCount = itemCountValue is num
+                        ? itemCountValue.toInt()
+                        : null;
 
-                  context.read<DiscoverBloc>().add(
-                    DiscoverRightLoaded(categoryId: categoryId),
-                  );
+                    if (productId != null && itemCount != null) {
+                      if (productId == product.productId) {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityInitialized(
+                            productId: product.productId,
+                            quantity: itemCount,
+                          ),
+                        );
+                      }
+
+                      context.read<DiscoverBloc>().add(
+                        DiscoverRightItemCountUpdated(
+                          productId: productId,
+                          itemCount: itemCount,
+                        ),
+                      );
+                    }
+                  }
+
+                  await context.read<CartSummaryCubit>().refresh();
                 },
                 child: discoverProductCard(
                   quantityContext,

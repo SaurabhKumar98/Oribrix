@@ -20,11 +20,14 @@ class DiscoverHeader extends StatefulWidget {
 class _DiscoverHeaderState extends State<DiscoverHeader>
     with WidgetsBindingObserver {
   String? _location;
+  bool _isOpeningLocationSheet = false;
 
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addObserver(this);
+
     _loadLocation();
   }
 
@@ -35,32 +38,55 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
   }
 
   void _loadLocation() {
-    final location = AppPreferences.getSelectedFullAddress();
-
-    if (mounted && location != _location) {
-      setState(() {
-        _location = location;
-      });
+    if (!mounted) {
+      return;
     }
+
+    final String? location = AppPreferences.getSelectedFullAddress();
+
+    final String? normalizedLocation = location?.trim().isNotEmpty == true
+        ? location!.trim()
+        : null;
+
+    if (_location == normalizedLocation) {
+      return;
+    }
+
+    setState(() {
+      _location = normalizedLocation;
+    });
   }
 
   Future<void> _openLocationSheet() async {
-    await AppDeliveryLocationBottomSheet.show(
-      context,
-      onAddAddress: () async {
-        return context.push(AppRoutes.addAddress);
-      },
-      onAddressSelected: (address) {
-        if (address == null || !context.mounted) {
-          return;
-        }
-        context.read<DiscoverBloc>().add(const DiscoverInitialLoaded());
-      },
-    );
+    if (!mounted || _isOpeningLocationSheet) {
+      return;
+    }
 
-    if (!mounted) return;
+    _isOpeningLocationSheet = true;
 
-    _loadLocation();
+    try {
+      await AppDeliveryLocationBottomSheet.show(
+        context,
+        onAddAddress: () async {
+          await context.push<void>(AppRoutes.addAddress);
+        },
+        onAddressSelected: (address) {
+          if (address == null || !context.mounted) {
+            return;
+          }
+
+          context.read<DiscoverBloc>().add(const DiscoverInitialLoaded());
+        },
+      );
+
+      if (!mounted) {
+        return;
+      }
+
+      _loadLocation();
+    } finally {
+      _isOpeningLocationSheet = false;
+    }
   }
 
   @override
@@ -72,6 +98,10 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
 
   @override
   Widget build(BuildContext context) {
+    final String locationText = _location?.isNotEmpty == true
+        ? _location!
+        : 'Select your location';
+
     return GestureDetector(
       onTap: _openLocationSheet,
       behavior: HitTestBehavior.opaque,
@@ -79,9 +109,7 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const AppLogo(),
-
           SizedBox(width: context.wp(3)),
-
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -94,7 +122,6 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
                     color: context.appTheme.textPrimary,
                   ),
                 ),
-
                 Row(
                   children: [
                     Icon(
@@ -102,14 +129,10 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
                       size: context.sp(14),
                       color: context.appTheme.error,
                     ),
-
                     SizedBox(width: context.wp(1)),
-
                     Expanded(
                       child: Text(
-                        _location?.isNotEmpty == true
-                            ? _location!
-                            : 'Select your location',
+                        locationText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
@@ -119,9 +142,7 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
                         ),
                       ),
                     ),
-
                     SizedBox(width: context.wp(1)),
-
                     Icon(
                       Icons.keyboard_arrow_down_rounded,
                       size: context.sp(20),

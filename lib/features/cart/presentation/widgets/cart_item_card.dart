@@ -16,12 +16,15 @@ Widget cartItemCard(
   required bool isExpressDelivery,
   required CartItemModel item,
   required CartBloc bloc,
+  required VoidCallback onItemRemoved,
 }) {
   final radius = context.radius(20);
 
   return SwipeToDeleteCard(
     radius: radius,
     onDelete: () {
+      onItemRemoved();
+
       bloc.add(CartItemRemoved(item.cartItemId));
     },
     child: Container(
@@ -57,9 +60,7 @@ Widget cartItemCard(
                     child: AppCachedImage(imageUrl: item.image),
                   ),
                 ),
-
                 SizedBox(height: context.hp(0.6)),
-
                 if (isExpressDelivery && item.isExpressEligible)
                   Container(
                     padding: EdgeInsets.symmetric(
@@ -96,9 +97,7 @@ Widget cartItemCard(
                   ),
               ],
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Padding(
                 padding: EdgeInsets.only(left: context.wp(0.5)),
@@ -117,8 +116,13 @@ Widget cartItemCard(
                                   AppRoutes.productDetails,
                                   extra: {'productId': item.productId},
                                 );
+
+                                if (!context.mounted) {
+                                  return;
+                                }
+
                                 context.read<CartBloc>().add(
-                                  CartInitialLoaded(),
+                                  const CartInitialLoaded(),
                                 );
                               },
                               child: Text(
@@ -132,9 +136,7 @@ Widget cartItemCard(
                                 ),
                               ),
                             ),
-
                             SizedBox(height: context.hp(1)),
-
                             InkWell(
                               borderRadius: BorderRadius.circular(
                                 context.radius(30),
@@ -178,13 +180,10 @@ Widget cartItemCard(
                         ),
                       ),
                     ),
-
                     SizedBox(width: context.wp(2)),
-
                     Column(
                       children: [
                         SizedBox(height: context.hp(1)),
-
                         SizedBox(
                           width: context.wp(24),
                           child: BlocBuilder<CartBloc, CartState>(
@@ -237,7 +236,6 @@ Widget cartItemCard(
                                               size: context.sp(15),
                                             ),
                                           ),
-
                                           Text(
                                             '${item.quantity}',
                                             style: TextStyle(
@@ -245,7 +243,6 @@ Widget cartItemCard(
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-
                                           GestureDetector(
                                             onTap: () {
                                               bloc.add(
@@ -265,9 +262,7 @@ Widget cartItemCard(
                             },
                           ),
                         ),
-
                         SizedBox(height: context.hp(1)),
-
                         SizedBox(
                           width: context.wp(24),
                           child: Center(
@@ -361,7 +356,6 @@ class _SwipeToDeleteCardState extends State<SwipeToDeleteCard> {
               ),
             ),
           ),
-
           AnimatedContainer(
             duration: const Duration(milliseconds: 220),
             curve: Curves.easeOut,

@@ -63,6 +63,22 @@ class CategoryWiseProductModel {
           [],
     );
   }
+
+  CategoryWiseProductModel copyWith({
+    String? categoryId,
+    String? categoryName,
+    String? categoryImage,
+    int? totalProducts,
+    List<DiscoverProductModel>? products,
+  }) {
+    return CategoryWiseProductModel(
+      categoryId: categoryId ?? this.categoryId,
+      categoryName: categoryName ?? this.categoryName,
+      categoryImage: categoryImage ?? this.categoryImage,
+      totalProducts: totalProducts ?? this.totalProducts,
+      products: products ?? this.products,
+    );
+  }
 }
 
 class CategoryWiseMetaModel {

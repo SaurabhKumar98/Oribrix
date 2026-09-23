@@ -57,6 +57,42 @@ class DiscoverProductModel extends Equatable {
     );
   }
 
+  DiscoverProductModel copyWith({
+    String? productId,
+    String? name,
+    String? thumbnail,
+    String? brandName,
+    String? brandId,
+    String? categoryName,
+    String? subCategoryName,
+    String? rating,
+    String? mrp,
+    String? sellingPrice,
+    String? priceType,
+    List<BulkPricingModel>? bulkPricing,
+    bool? isExpressDelivery,
+    bool? isBestSeller,
+    int? itemCount,
+  }) {
+    return DiscoverProductModel(
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      thumbnail: thumbnail ?? this.thumbnail,
+      brandName: brandName ?? this.brandName,
+      brandId: brandId ?? this.brandId,
+      categoryName: categoryName ?? this.categoryName,
+      subCategoryName: subCategoryName ?? this.subCategoryName,
+      rating: rating ?? this.rating,
+      mrp: mrp ?? this.mrp,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      priceType: priceType ?? this.priceType,
+      bulkPricing: bulkPricing ?? this.bulkPricing,
+      isExpressDelivery: isExpressDelivery ?? this.isExpressDelivery,
+      isBestSeller: isBestSeller ?? this.isBestSeller,
+      itemCount: itemCount ?? this.itemCount,
+    );
+  }
+
   @override
   List<Object?> get props => [
     productId,

@@ -84,6 +84,10 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
   int? _rating;
   bool? _expressDelivery;
 
+  bool _isPopping = false;
+
+  final Map<String, int> _updatedProductCounts = {};
+
   @override
   void initState() {
     super.initState();
@@ -100,8 +104,31 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
     );
   }
 
+  void _updateProductCount({
+    required String productId,
+    required int itemCount,
+  }) {
+    _updatedProductCounts[productId] = itemCount;
+  }
+
+  void _popWithResult() {
+    if (_isPopping || !mounted) {
+      return;
+    }
+
+    _isPopping = true;
+
+    final products = _updatedProductCounts.entries
+        .map((entry) => {'productId': entry.key, 'itemCount': entry.value})
+        .toList();
+
+    context.pop({'products': products});
+  }
+
   void _onScroll() {
-    if (!_scrollController.hasClients) return;
+    if (!_scrollController.hasClients) {
+      return;
+    }
 
     final position = _scrollController.position;
 
@@ -366,6 +393,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         final product = state.products[index];
 
         return BlocProvider<QuantitySelectorBloc>(
+          key: ValueKey('${product.productId}_${product.itemCount}'),
           create: (_) => sl<QuantitySelectorBloc>()
             ..add(
               QuantityInitialized(
@@ -373,53 +401,98 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                 quantity: product.itemCount,
               ),
             ),
-          child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-            builder: (quantityContext, quantityState) {
-              return GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () async {
-                  await context.push(
-                    AppRoutes.productDetails,
-                    extra: {'productId': product.productId},
-                  );
-                  if (!context.mounted) return;
-                  await context.read<CartSummaryCubit>().refresh();
-                  context.read<DiscoverProductsBloc>().add(
-                    DiscoverProductsLoaded(
-                      categoryId: widget.categoryId,
-                      subCategoryId: _getSelectedSubCategoryId(),
-                    ),
-                  );
-                },
-                child: discoverProductCard(
-                  quantityContext,
-                  product,
-                  itemCount: quantityState.itemCount,
-                  isQuantityLoading: quantityState.isLoading,
-                  onTap: () {
-                    quantityContext.read<QuantitySelectorBloc>().add(
-                      QuantityAddPressed(productId: product.productId),
-                    );
-                  },
-                  onIncrement: () {
-                    quantityContext.read<QuantitySelectorBloc>().add(
-                      QuantityIncrementPressed(
-                        productId: product.productId,
-                        currentQuantity: quantityState.itemCount,
-                      ),
-                    );
-                  },
-                  onDecrement: () {
-                    quantityContext.read<QuantitySelectorBloc>().add(
-                      QuantityDecrementPressed(
-                        productId: product.productId,
-                        currentQuantity: quantityState.itemCount,
-                      ),
-                    );
-                  },
-                ),
-              );
+          child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+            listenWhen: (previous, current) {
+              return previous.itemCount != current.itemCount;
             },
+            listener: (quantityContext, quantityState) {
+              if (quantityState.productId == null) {
+                return;
+              }
+
+              _updateProductCount(
+                productId: quantityState.productId ?? '',
+                itemCount: quantityState.itemCount,
+              );
+
+              // context.read<DiscoverProductsBloc>().add(
+              //   DiscoverProductItemCountUpdated(
+              //     productId: quantityState.productId!,
+              //     itemCount: quantityState.itemCount,
+              //   ),
+              // );
+            },
+            child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+              builder: (quantityContext, quantityState) {
+                return GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () async {
+                    final result = await context.push(
+                      AppRoutes.productDetails,
+                      extra: {'productId': product.productId},
+                    );
+
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    await context.read<CartSummaryCubit>().refresh();
+
+                    if (result is Map) {
+                      final updatedProductId = result['productId']?.toString();
+
+                      final updatedItemCountValue = result['itemCount'];
+
+                      final updatedItemCount = updatedItemCountValue is num
+                          ? updatedItemCountValue.toInt()
+                          : null;
+
+                      if (updatedProductId != null &&
+                          updatedItemCount != null) {
+                        _updateProductCount(
+                          productId: updatedProductId,
+                          itemCount: updatedItemCount,
+                        );
+
+                        context.read<DiscoverProductsBloc>().add(
+                          DiscoverProductItemCountUpdated(
+                            productId: updatedProductId,
+                            itemCount: updatedItemCount,
+                          ),
+                        );
+                      }
+                    }
+                  },
+                  child: discoverProductCard(
+                    quantityContext,
+                    product,
+                    itemCount: quantityState.itemCount,
+                    isQuantityLoading: quantityState.isLoading,
+                    onTap: () {
+                      quantityContext.read<QuantitySelectorBloc>().add(
+                        QuantityAddPressed(productId: product.productId),
+                      );
+                    },
+                    onIncrement: () {
+                      quantityContext.read<QuantitySelectorBloc>().add(
+                        QuantityIncrementPressed(
+                          productId: product.productId,
+                          currentQuantity: quantityState.itemCount,
+                        ),
+                      );
+                    },
+                    onDecrement: () {
+                      quantityContext.read<QuantitySelectorBloc>().add(
+                        QuantityDecrementPressed(
+                          productId: product.productId,
+                          currentQuantity: quantityState.itemCount,
+                        ),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
           ),
         );
       },
@@ -444,82 +517,144 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<DiscoverProductsBloc, DiscoverProductsState>(
-      listener: (context, state) {
-        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
-          AppToast.error(context, state.errorMessage!);
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, result) {
+        if (didPop) {
+          return;
         }
+
+        _popWithResult();
       },
-      builder: (context, state) {
-        return SafeArea(
-          top: false,
-          child: Scaffold(
-            backgroundColor: context.appTheme.background,
-            appBar: AppAppBar(
-              title: widget.category,
-              actions: [
-                if (!state.loadingProducts)
-                  Padding(
-                    padding: EdgeInsets.only(right: context.wp(3)),
-                    child: IconButton(
-                      onPressed: () {
-                        showFilterBottomSheet(context, state);
-                      },
-                      icon: const Icon(Icons.tune_rounded),
+      child: BlocConsumer<DiscoverProductsBloc, DiscoverProductsState>(
+        listener: (context, state) {
+          if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
+            AppToast.error(context, state.errorMessage!);
+          }
+        },
+        builder: (context, state) {
+          return SafeArea(
+            top: false,
+            child: Scaffold(
+              backgroundColor: context.appTheme.background,
+              appBar: AppAppBar(
+                onBackTap: _popWithResult,
+                title: widget.category,
+                actions: [
+                  if (!state.loadingProducts)
+                    Padding(
+                      padding: EdgeInsets.only(right: context.wp(3)),
+                      child: IconButton(
+                        onPressed: () {
+                          showFilterBottomSheet(context, state);
+                        },
+                        icon: const Icon(Icons.tune_rounded),
+                      ),
                     ),
-                  ),
-              ],
+                ],
+              ),
+              body: state.loadingSubCategories
+                  ? const Center(child: CircularProgressIndicator())
+                  : Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        Positioned.fill(
+                          child: SingleChildScrollView(
+                            controller: _scrollController,
+                            padding: EdgeInsets.fromLTRB(
+                              context.wp(2.5),
+                              context.hp(1.5),
+                              context.wp(2.5),
+                              context.hp(12),
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                _buildSubCategories(context, state),
+                                SizedBox(height: context.hp(2)),
+                                _buildProducts(context, state),
+                                if (state.productsPaginationLoading)
+                                  _buildProductPaginationLoader(context),
+                                SizedBox(height: context.hp(2)),
+                              ],
+                            ),
+                          ),
+                        ),
+                        Positioned(
+                          left: context.wp(5),
+                          right: context.wp(5),
+                          bottom: context.hp(1.5),
+                          child:
+                              BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                                builder: (context, cartState) {
+                                  if (cartState.productCount <= 0) {
+                                    return const SizedBox.shrink();
+                                  }
+
+                                  return AppCartSummary(
+                                    images:
+                                        AppPreferences.getCartProductImages(),
+                                    onTap: () async {
+                                      final result = await context.push(
+                                        AppRoutes.cart,
+                                        extra: true,
+                                      );
+
+                                      if (!context.mounted) {
+                                        return;
+                                      }
+
+                                      if (result is Map &&
+                                          result['products'] is List) {
+                                        final products =
+                                            result['products'] as List;
+
+                                        for (final item in products) {
+                                          if (item is! Map) {
+                                            continue;
+                                          }
+
+                                          final productId = item['productId']
+                                              ?.toString();
+
+                                          final itemCountValue =
+                                              item['itemCount'];
+
+                                          final itemCount =
+                                              itemCountValue is num
+                                              ? itemCountValue.toInt()
+                                              : null;
+
+                                          if (productId == null ||
+                                              itemCount == null) {
+                                            continue;
+                                          }
+
+                                          context
+                                              .read<DiscoverProductsBloc>()
+                                              .add(
+                                                DiscoverProductItemCountUpdated(
+                                                  productId: productId,
+                                                  itemCount: itemCount,
+                                                ),
+                                              );
+                                        }
+                                      }
+
+                                      await context
+                                          .read<CartSummaryCubit>()
+                                          .refresh();
+                                    },
+                                  );
+                                },
+                              ),
+                        ),
+                      ],
+                    ),
             ),
-            body: state.loadingSubCategories
-                ? const Center(child: CircularProgressIndicator())
-                : Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      Positioned.fill(
-                        child: SingleChildScrollView(
-                          controller: _scrollController,
-                          padding: EdgeInsets.fromLTRB(
-                            context.wp(2.5),
-                            context.hp(1.5),
-                            context.wp(2.5),
-                            context.hp(12),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildSubCategories(context, state),
-                              SizedBox(height: context.hp(2)),
-                              _buildProducts(context, state),
-                              if (state.productsPaginationLoading)
-                                _buildProductPaginationLoader(context),
-                              SizedBox(height: context.hp(2)),
-                            ],
-                          ),
-                        ),
-                      ),
-                      Positioned(
-                        left: context.wp(5),
-                        right: context.wp(5),
-                        bottom: context.hp(1.5),
-                        child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
-                          builder: (context, cartState) {
-                            if (cartState.productCount <= 0) {
-                              return const SizedBox.shrink();
-                            }
-                            return AppCartSummary(
-                              images: AppPreferences.getCartProductImages(),
-                              onTap: () {
-                                context.push(AppRoutes.cart, extra: true);
-                              },
-                            );
-                          },
-                        ),
-                      ),
-                    ],
-                  ),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 }

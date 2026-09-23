@@ -59,3 +59,16 @@ class DiscoverLoadMoreRight extends DiscoverEvent {
   @override
   List<Object?> get props => [categoryId];
 }
+
+class DiscoverRightItemCountUpdated extends DiscoverEvent {
+  final String productId;
+  final int itemCount;
+
+  const DiscoverRightItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
+
+  @override
+  List<Object?> get props => [productId, itemCount];
+}

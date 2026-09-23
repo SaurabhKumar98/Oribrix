@@ -120,3 +120,16 @@ class DiscoverProductsLoadMore extends DiscoverProductsEvent {
     expressDelivery,
   ];
 }
+
+class DiscoverProductItemCountUpdated extends DiscoverProductsEvent {
+  final String productId;
+  final int itemCount;
+
+  const DiscoverProductItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
+
+  @override
+  List<Object?> get props => [productId, itemCount];
+}

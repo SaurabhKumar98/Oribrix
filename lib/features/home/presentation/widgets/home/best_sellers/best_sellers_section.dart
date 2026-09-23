@@ -75,11 +75,11 @@ class _BestSellersSectionState extends State<BestSellersSection> {
 
   Widget _buildProducts(BuildContext context, HomeState state, List products) {
     return SizedBox(
-      height: context.hp(22.5),
+      height: context.hp(24),
       child: ListView.separated(
         controller: _pagination.controller,
         scrollDirection: Axis.horizontal,
-        padding: EdgeInsets.only(top: context.hp(1),),
+        padding: EdgeInsets.only(top: context.hp(1)),
         itemCount: products.length + (state.isPaginationLoading ? 1 : 0),
         separatorBuilder: (_, __) {
           return SizedBox(width: context.wp(3));
@@ -100,8 +100,9 @@ class _BestSellersSectionState extends State<BestSellersSection> {
               right: isLast ? context.wp(3.5) : 0,
             ),
             child: AspectRatio(
-              aspectRatio: 0.56,
+              aspectRatio: 0.5,
               child: BlocProvider<QuantitySelectorBloc>(
+                key: ValueKey('${product.productId}_${product.itemCount}'),
                 create: (_) => sl<QuantitySelectorBloc>()
                   ..add(
                     QuantityInitialized(

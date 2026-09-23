@@ -14,6 +14,7 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     on<DiscoverSearchChanged>(_onSearchChanged);
     on<DiscoverLoadMoreLeft>(_onLoadMoreLeft);
     on<DiscoverLoadMoreRight>(_onLoadMoreRight);
+    on<DiscoverRightItemCountUpdated>(_onRightItemCountUpdated);
   }
 
   Future<void> _onInitialLoaded(
@@ -320,5 +321,20 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
         ),
       );
     }
+  }
+
+  void _onRightItemCountUpdated(
+    DiscoverRightItemCountUpdated event,
+    Emitter<DiscoverState> emit,
+  ) {
+    final updatedItems = state.rightItems.map((product) {
+      if (product.productId != event.productId) {
+        return product;
+      }
+
+      return product.copyWith(itemCount: event.itemCount);
+    }).toList();
+
+    emit(state.copyWith(rightItems: updatedItems));
   }
 }

@@ -17,6 +17,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeCategoryWiseProductsLoaded>(_onCategoryWiseProductsLoaded);
 
     on<HomeCategoryWiseProductsLoadMore>(_onCategoryWiseProductsLoadMore);
+
+    on<HomeProductItemCountUpdated>(_onProductItemCountUpdated);
+
+    on<BestSellerItemCountUpdated>(_onBestSellerItemCountUpdated);
   }
 
   Future<void> _onInitialLoaded(
@@ -243,5 +247,51 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         ),
       );
     }
+  }
+
+  void _onProductItemCountUpdated(
+    HomeProductItemCountUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    final categories = state.categoryWiseData;
+
+    if (categories == null || categories.isEmpty) {
+      return;
+    }
+
+    final updatedCategories = categories.map((category) {
+      final updatedProducts = category.products.map((product) {
+        if (product.productId != event.productId) {
+          return product;
+        }
+
+        return product.copyWith(itemCount: event.itemCount);
+      }).toList();
+
+      return category.copyWith(products: updatedProducts);
+    }).toList();
+
+    emit(state.copyWith(categoryWiseData: updatedCategories));
+  }
+
+  void _onBestSellerItemCountUpdated(
+    BestSellerItemCountUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    final bestSellers = state.bestSellers;
+
+    if (bestSellers == null || bestSellers.isEmpty) {
+      return;
+    }
+
+    final updatedBestSellers = bestSellers.map((product) {
+      if (product.productId != event.productId) {
+        return product;
+      }
+
+      return product.copyWith(itemCount: event.itemCount);
+    }).toList();
+
+    emit(state.copyWith(bestSellers: updatedBestSellers));
   }
 }
