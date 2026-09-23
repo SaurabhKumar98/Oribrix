@@ -7,7 +7,6 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 
 class BrandWiseProductsScreen extends StatefulWidget {
   final String brandId;

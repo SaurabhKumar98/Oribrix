@@ -48,3 +48,11 @@ class BestSellersLoadMore extends HomeEvent {
 class BroadCastInitialLoaded extends HomeEvent {
   const BroadCastInitialLoaded();
 }
+
+class HomeCategoryWiseProductsLoaded extends HomeEvent {
+  const HomeCategoryWiseProductsLoaded();
+}
+
+class HomeCategoryWiseProductsLoadMore extends HomeEvent {
+  const HomeCategoryWiseProductsLoadMore();
+}

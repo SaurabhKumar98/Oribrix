@@ -1,7 +1,7 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'http://13.206.181.182';
+  static const String baseUrl = 'http://13.207.233.116';
   // static const String baseUrl = "http://192.168.88.52:5000";
 
   //Refresh Token
@@ -43,6 +43,8 @@ class ApiConstants {
   static const String notifications = "/api/notification/v1/customer";
   static const String updateHomeAddress = "/api/customer/v1/select-address";
   static const String homebroadCast = "/api/v1/banners";
+  static const String categoryWiseProducts =
+      "/api/v1/vendor-product/category-wise";
   //Categories
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';

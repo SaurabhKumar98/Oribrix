@@ -17,6 +17,7 @@ import 'package:housizy/features/cart/presentation/widgets/cart_item_card.dart';
 import 'package:housizy/features/cart/presentation/widgets/checkout_button.dart';
 import 'package:housizy/features/cart/presentation/widgets/delivery_preferences.dart';
 import 'package:housizy/features/cart/presentation/widgets/delivery_tile.dart';
+import 'package:housizy/features/cart/presentation/widgets/gstSelectioncard.dart';
 import 'package:housizy/features/cart/presentation/widgets/summary_card.dart';
 
 class CartScreen extends StatelessWidget {
@@ -252,108 +253,10 @@ class _CartView extends StatelessWidget {
                             summaryCard(context, state),
 
                             SizedBox(height: context.hp(2.2)),
+                            
+                            gstSelectionCard(context),
 
-                            // if (state.updatingAddress)
-                            //   Center(
-                            //     child: CircularProgressIndicator(
-                            //       color: context.appTheme.primary,
-                            //     ),
-                            //   )
-                            // else if (selectedAddress != null)
-                            //   DeliveryTile(
-                            //     address: selectedAddress,
-                            //     onChange: () {
-                            //       showAddressBottomSheet(
-                            //         context,
-                            //         addresses: addresses,
-                            //         onSelect: (address) {
-                            //           context.read<CartBloc>().add(
-                            //             UpdateCartInstructions(
-                            //               addressId: address.addressId,
-                            //             ),
-                            //           );
-                            //         },
-                            //         onAddAddress: () async {
-                            //           final result = await context.push(
-                            //             AppRoutes.addAddress,
-                            //           );
-
-                            //           if (!context.mounted) return;
-
-                            //           if (result == true) {
-                            //             context.read<CartBloc>().add(
-                            //               const CartInitialLoaded(),
-                            //             );
-                            //           }
-                            //         },
-                            //       );
-                            //     },
-                            //   )
-                            // else
-                            //   Container(
-                            //     padding: EdgeInsets.all(context.wp(4)),
-                            //     decoration: BoxDecoration(
-                            //       color: context.appTheme.white,
-                            //       borderRadius: BorderRadius.circular(
-                            //         context.radius(16),
-                            //       ),
-                            //       border: Border.all(
-                            //         color: context.appTheme.border,
-                            //       ),
-                            //     ),
-                            //     child: Row(
-                            //       children: [
-                            //         Icon(
-                            //           Icons.location_off_outlined,
-                            //           color: context.appTheme.error,
-                            //         ),
-                            //         SizedBox(width: context.wp(3)),
-                            //         Expanded(
-                            //           child: Text(
-                            //             "No addresses or sites available.",
-                            //             style: TextStyle(
-                            //               fontSize: context.sp(15),
-                            //               fontWeight: FontWeight.w500,
-                            //             ),
-                            //           ),
-                            //         ),
-                            //         SizedBox(width: context.wp(3)),
-                            //         ElevatedButton(
-                            //           onPressed: () async {
-                            //             final result = await context.push(
-                            //               AppRoutes.addAddress,
-                            //             );
-                            //             if (result == true && context.mounted) {
-                            //               context.read<CartBloc>().add(
-                            //                 const CartInitialLoaded(),
-                            //               );
-                            //             }
-                            //           },
-                            //           style: ElevatedButton.styleFrom(
-                            //             backgroundColor:
-                            //                 context.appTheme.primary,
-                            //             shape: RoundedRectangleBorder(
-                            //               borderRadius: BorderRadius.circular(
-                            //                 context.radius(8),
-                            //               ),
-                            //             ),
-                            //           ),
-                            //           child: Text(
-                            //             "Add",
-                            //             style: TextStyle(
-                            //               color: context.appTheme.white,
-                            //               fontSize: context.sp(14),
-                            //               fontWeight: FontWeight.w500,
-                            //             ),
-                            //           ),
-                            //         ),
-                            //       ],
-                            //     ),
-                            //   ),
-
-                            // SizedBox(height: context.hp(3)),
-
-                            // checkoutButton(context, state),
+                            SizedBox(height: context.hp(2.2)),
                           ],
 
                           SizedBox(height: context.hp(12)),

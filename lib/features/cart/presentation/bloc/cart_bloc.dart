@@ -143,6 +143,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         body["isReferralApplied"] = event.isReferralApplied;
       }
 
+      if (event.isGSTSelected != null) {
+        body["gstSelected"] = event.isGSTSelected;
+      }
+
       final result = await repository.updateCartInstructions(body);
 
       emit(

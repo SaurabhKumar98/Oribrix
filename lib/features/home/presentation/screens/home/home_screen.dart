@@ -12,6 +12,8 @@ import 'package:housizy/core/utils/app_see_all_button.dart';
 import 'package:housizy/core/widget/app_cart_summary.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
+import 'package:housizy/features/home/domain/models/home/home_category_wise_response_model.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
@@ -23,6 +25,9 @@ import 'package:housizy/features/home/presentation/widgets/home/home_title_subti
 import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
 import 'package:housizy/features/home/presentation/widgets/home/site_starter_deal_card.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
 import 'package:skeletonizer/skeletonizer.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -35,9 +40,12 @@ class HomeScreen extends StatelessWidget {
         BlocProvider<HomeBloc>(
           create: (_) {
             final bloc = HomeBloc(sl<HomeRepository>());
+
             bloc.add(const HomeInitialLoaded());
             bloc.add(const BestSellersInitialLoaded());
             bloc.add(const BroadCastInitialLoaded());
+            bloc.add(const HomeCategoryWiseProductsLoaded());
+
             return bloc;
           },
         ),
@@ -93,7 +101,9 @@ class _HomeViewState extends State<_HomeView> {
     await AppDeliveryLocationBottomSheet.show(
       context,
       onAddressSelected: (_) {
-        if (!mounted) return;
+        if (!mounted) {
+          return;
+        }
 
         context.push(AppRoutes.addAddress);
       },
@@ -101,15 +111,30 @@ class _HomeViewState extends State<_HomeView> {
   }
 
   void _onScroll() {
-    final shouldShowLabel = _scrollController.offset <= 10;
-
-    if (_showHelpLabel == shouldShowLabel) {
+    if (!_scrollController.hasClients) {
       return;
     }
 
-    setState(() {
-      _showHelpLabel = shouldShowLabel;
-    });
+    final position = _scrollController.position;
+
+    final shouldShowLabel = position.pixels <= 10;
+
+    if (_showHelpLabel != shouldShowLabel) {
+      setState(() {
+        _showHelpLabel = shouldShowLabel;
+      });
+    }
+
+    if (position.pixels >= position.maxScrollExtent - 500) {
+      final homeBloc = context.read<HomeBloc>();
+      final state = homeBloc.state;
+
+      if (state.hasMoreCategories &&
+          !state.isCategoriesPaginationLoading &&
+          !state.isCategoryWiseLoading) {
+        homeBloc.add(const HomeCategoryWiseProductsLoadMore());
+      }
+    }
   }
 
   @override
@@ -119,7 +144,176 @@ class _HomeViewState extends State<_HomeView> {
       ..dispose();
 
     NotificationNavigation.instance.markHomeNotReady();
+
     super.dispose();
+  }
+
+  Widget _buildCategoryWiseProducts(BuildContext context, HomeState state) {
+    final categories = state.categoryWiseData;
+
+    if (state.isCategoryWiseLoading) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: context.hp(4)),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if ((categories?.isEmpty ?? true)) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final category in categories ?? []) ...[
+          _buildCategorySection(context, category),
+          SizedBox(height: context.hp(2.5)),
+        ],
+
+        if (state.isCategoriesPaginationLoading)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
+            child: Center(
+              child: SizedBox(
+                width: context.wp(6),
+                height: context.wp(6),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: context.appTheme.primary,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCategorySection(
+    BuildContext context,
+    CategoryWiseProductModel category,
+  ) {
+    if (category.products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+          child: homeSectionTitlewithSubtitle(
+            context,
+            category.categoryName,
+            '${category.totalProducts} products available',
+          ),
+        ),
+
+        SizedBox(height: context.hp(1)),
+
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: category.products.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: context.hp(1),
+              crossAxisSpacing: context.wp(3),
+              mainAxisExtent: context.hp(23),
+            ),
+            itemBuilder: (context, index) {
+              final product = category.products[index];
+
+              return BlocProvider<QuantitySelectorBloc>(
+                create: (_) => sl<QuantitySelectorBloc>()
+                  ..add(
+                    QuantityInitialized(
+                      productId: product.productId,
+                      quantity: product.itemCount,
+                    ),
+                  ),
+                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+                  builder: (quantityContext, quantityState) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () async {
+                        await context.push(
+                          AppRoutes.productDetails,
+                          extra: {'productId': product.productId},
+                        );
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        await context.read<CartSummaryCubit>().refresh();
+                        await context.read<HomeBloc>()
+                          ..add(HomeCategoryWiseProductsLoaded());
+                      },
+                      child: discoverProductCard(
+                        quantityContext,
+                        product,
+                        itemCount: quantityState.itemCount,
+                        isQuantityLoading: quantityState.isLoading,
+                        onTap: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityAddPressed(productId: product.productId),
+                          );
+                        },
+                        onIncrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityIncrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                        onDecrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityDecrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+
+        SizedBox(height: context.hp(0.25)),
+
+        category.products.length >= 6
+            ? Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+                child: AppSeeAllButton(
+                  onTap: () async {
+                    await context.push(
+                      AppRoutes.discoverProducts,
+                      extra: {
+                        'categoryId': category.categoryId,
+                        'title': category.categoryName,
+                        'image': category.categoryImage,
+                      },
+                    );
+
+                    if (context.mounted) {
+                      await context.read<CartSummaryCubit>().refresh();
+                      await context.read<HomeBloc>()
+                        ..add(HomeCategoryWiseProductsLoaded());
+                    }
+                  },
+                ),
+              )
+            : SizedBox(),
+      ],
+    );
   }
 
   @override
@@ -129,9 +323,9 @@ class _HomeViewState extends State<_HomeView> {
         if (state.isLoading || state.isBroadCastLoading || state.data == null) {
           return const Center(child: CircularProgressIndicator());
         }
+
         return Scaffold(
           backgroundColor: context.appTheme.background,
-
           floatingActionButton: Container(
             width: context.wp(11),
             height: context.wp(11),
@@ -157,7 +351,6 @@ class _HomeViewState extends State<_HomeView> {
               ),
             ),
           ),
-
           body: Stack(
             children: [
               Column(
@@ -176,6 +369,7 @@ class _HomeViewState extends State<_HomeView> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             SizedBox(height: context.hp(2)),
+
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3),
@@ -187,6 +381,7 @@ class _HomeViewState extends State<_HomeView> {
 
                             SizedBox(height: context.hp(2)),
 
+                            // CATEGORIES
                             Padding(
                               padding: EdgeInsets.symmetric(
                                 horizontal: context.wp(3.5),
@@ -209,7 +404,7 @@ class _HomeViewState extends State<_HomeView> {
                                 horizontal: context.wp(3.5),
                                 vertical: context.hp(1.25),
                               ),
-                              child: Container(
+                              child: SizedBox(
                                 width: double.infinity,
                                 child: GridView.builder(
                                   shrinkWrap: true,
@@ -263,16 +458,19 @@ class _HomeViewState extends State<_HomeView> {
 
                             SizedBox(height: context.hp(2)),
 
+                            // LATEST ORDER
                             if (state.data?.latestOrder != null &&
                                 (state.data?.latestOrder.id ?? '')
                                     .isNotEmpty) ...[
                               orderDeliveryCard(
                                 context,
-                                (state.data?.latestOrder),
+                                state.data?.latestOrder,
                               ),
                             ],
+
                             SizedBox(height: context.hp(2)),
 
+                            // BEST SELLERS
                             Skeletonizer(
                               enabled: state.isBestSellersLoading,
                               child: BestSellersSection(),
@@ -280,9 +478,9 @@ class _HomeViewState extends State<_HomeView> {
 
                             SizedBox(height: context.hp(1)),
 
+                            // TRENDING
                             if (state.data?.trending != null) ...[
                               SizedBox(height: context.hp(1)),
-
                               InkWell(
                                 onTap: () async {
                                   await context.push(
@@ -309,9 +507,10 @@ class _HomeViewState extends State<_HomeView> {
                                   ),
                                 ),
                               ),
-
                               SizedBox(height: context.hp(2)),
                             ],
+                            SizedBox(height: context.hp(1)),
+                            _buildCategoryWiseProducts(context, state),
 
                             SizedBox(height: context.hp(8)),
                           ],
@@ -321,6 +520,8 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                 ],
               ),
+
+              // CART SUMMARY
               Positioned(
                 left: context.wp(5),
                 right: context.wp(5),
@@ -328,7 +529,8 @@ class _HomeViewState extends State<_HomeView> {
                 child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
                   builder: (context, cartState) {
                     print(
-                      'CART UI => count: ${cartState.productCount}, '
+                      'CART UI => count: '
+                      '${cartState.productCount}, '
                       'subtotal: ${cartState.subTotal}',
                     );
 

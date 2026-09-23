@@ -3,6 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_category_wise_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 import 'home_remote_datasource.dart';
 
@@ -39,6 +40,17 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
     return apiClient.get(
       url: ApiConstants.homebroadCast,
       parser: HomeBroadCastResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<HomeCategoryWiseResponseModel> getCategoryWiseProducts({
+    required int page,
+  }) {
+    return apiClient.get(
+      url: ApiConstants.categoryWiseProducts,
+      queryParameters: {'page': page, 'limit': 5},
+      parser: HomeCategoryWiseResponseModel.fromJson,
     );
   }
 }

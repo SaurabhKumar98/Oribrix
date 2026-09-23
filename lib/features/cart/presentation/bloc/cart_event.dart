@@ -45,15 +45,22 @@ class UpdateCartInstructions extends CartEvent {
   final String? addressId;
   final bool? isExpressOpted;
   final bool? isReferralApplied;
+  final bool? isGSTSelected;
 
   const UpdateCartInstructions({
     this.addressId,
     this.isExpressOpted,
     this.isReferralApplied,
+    this.isGSTSelected,
   });
 
   @override
-  List<Object?> get props => [addressId, isExpressOpted, isReferralApplied];
+  List<Object?> get props => [
+    addressId,
+    isExpressOpted,
+    isReferralApplied,
+    isGSTSelected,
+  ];
 }
 
 class SelectExpressDelivery extends CartEvent {}

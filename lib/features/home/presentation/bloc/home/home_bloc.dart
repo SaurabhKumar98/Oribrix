@@ -13,6 +13,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
     on<BestSellersLoadMore>(_onBestSellersLoadMore);
     on<BroadCastInitialLoaded>(_onbroadCastLoaded);
+
+    on<HomeCategoryWiseProductsLoaded>(_onCategoryWiseProductsLoaded);
+
+    on<HomeCategoryWiseProductsLoadMore>(_onCategoryWiseProductsLoadMore);
   }
 
   Future<void> _onInitialLoaded(
@@ -41,6 +45,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     add(const BroadCastInitialLoaded());
     add(const HomeInitialLoaded());
     add(const BestSellersInitialLoaded());
+    add(const HomeCategoryWiseProductsLoaded());
   }
 
   void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
@@ -153,6 +158,89 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     } catch (e) {
       emit(
         state.copyWith(isBroadCastLoading: false, errorMessage: e.toString()),
+      );
+    }
+  }
+
+  Future<void> _onCategoryWiseProductsLoaded(
+    HomeCategoryWiseProductsLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isCategoryWiseLoading: true,
+        categoriesPage: 1,
+        hasMoreCategories: true,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+
+    try {
+      final response = await homeRepository.getCategoryWiseProducts(page: 1);
+
+      final pagination = response.meta;
+
+      print('Category Wise Length : ${response.data.length}');
+
+      emit(
+        state.copyWith(
+          categoryWiseData: response.data,
+          categoriesPage: pagination.page,
+          hasMoreCategories: pagination.page < pagination.totalPages,
+          isCategoryWiseLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isCategoryWiseLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onCategoryWiseProductsLoadMore(
+    HomeCategoryWiseProductsLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (state.isCategoriesPaginationLoading) {
+      return;
+    }
+
+    if (!state.hasMoreCategories) {
+      return;
+    }
+
+    final nextPage = state.categoriesPage + 1;
+
+    emit(state.copyWith(isCategoriesPaginationLoading: true));
+
+    try {
+      final response = await homeRepository.getCategoryWiseProducts(
+        page: nextPage,
+      );
+
+      final newData = response.data;
+      final pagination = response.meta;
+
+      emit(
+        state.copyWith(
+          categoryWiseData: [...state.categoryWiseData ?? [], ...newData],
+          categoriesPage: pagination.page,
+          hasMoreCategories: pagination.page < pagination.totalPages,
+          isCategoriesPaginationLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
   }
