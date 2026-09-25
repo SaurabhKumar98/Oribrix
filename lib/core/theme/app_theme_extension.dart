@@ -25,6 +25,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
 
   // Status
   final Color success;
+  final Color darkGreen;
   final Color warning;
   final Color error;
   final Color info;
@@ -50,6 +51,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     required this.hintText,
     required this.disabledText,
     required this.success,
+    required this.darkGreen,
     required this.warning,
     required this.error,
     required this.info,
@@ -75,6 +77,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
     Color? hintText,
     Color? disabledText,
     Color? success,
+    Color? darkGreen,
     Color? warning,
     Color? error,
     Color? info,
@@ -98,6 +101,7 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
       hintText: hintText ?? this.hintText,
       disabledText: disabledText ?? this.disabledText,
       success: success ?? this.success,
+      darkGreen: darkGreen ?? this.darkGreen,
       warning: warning ?? this.warning,
       error: error ?? this.error,
       info: info ?? this.info,
@@ -109,35 +113,35 @@ class AppThemeExtension extends ThemeExtension<AppThemeExtension> {
   }
 
   @override
-  AppThemeExtension lerp(
-    ThemeExtension<AppThemeExtension>? other,
-    double t,
-  ) {
+  AppThemeExtension lerp(ThemeExtension<AppThemeExtension>? other, double t) {
     if (other is! AppThemeExtension) {
       return this;
     }
 
     return AppThemeExtension(
       primary: Color.lerp(primary, other.primary, t)!,
-      primaryContainer:
-          Color.lerp(primaryContainer, other.primaryContainer, t)!,
+      primaryContainer: Color.lerp(
+        primaryContainer,
+        other.primaryContainer,
+        t,
+      )!,
       secondary: Color.lerp(secondary, other.secondary, t)!,
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
-      surfaceSecondary:
-          Color.lerp(surfaceSecondary, other.surfaceSecondary, t)!,
-      cardBackground:
-          Color.lerp(cardBackground, other.cardBackground, t)!,
+      surfaceSecondary: Color.lerp(
+        surfaceSecondary,
+        other.surfaceSecondary,
+        t,
+      )!,
+      cardBackground: Color.lerp(cardBackground, other.cardBackground, t)!,
       border: Color.lerp(border, other.border, t)!,
       divider: Color.lerp(divider, other.divider, t)!,
-      textPrimary:
-          Color.lerp(textPrimary, other.textPrimary, t)!,
-      textSecondary:
-          Color.lerp(textSecondary, other.textSecondary, t)!,
+      textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
+      textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       hintText: Color.lerp(hintText, other.hintText, t)!,
-      disabledText:
-          Color.lerp(disabledText, other.disabledText, t)!,
+      disabledText: Color.lerp(disabledText, other.disabledText, t)!,
       success: Color.lerp(success, other.success, t)!,
+      darkGreen: Color.lerp(darkGreen, other.darkGreen, t)!,
       warning: Color.lerp(warning, other.warning, t)!,
       error: Color.lerp(error, other.error, t)!,
       info: Color.lerp(info, other.info, t)!,

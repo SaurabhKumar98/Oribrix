@@ -13,6 +13,7 @@ class DiscoverProductsBloc
     on<DiscoverProductsLoaded>(_onProductsLoaded);
     on<DiscoverSubCategorySelected>(_onSubCategorySelected);
     on<DiscoverProductsLoadMore>(_onProductsLoadMore);
+    on<DiscoverProductItemCountUpdated>(_onProductItemCountUpdated);
   }
 
   Future<void> _onSubCategoriesLoaded(
@@ -219,5 +220,20 @@ class DiscoverProductsBloc
         ),
       );
     }
+  }
+
+  void _onProductItemCountUpdated(
+    DiscoverProductItemCountUpdated event,
+    Emitter<DiscoverProductsState> emit,
+  ) {
+    final updatedProducts = state.products.map((product) {
+      if (product.productId != event.productId) {
+        return product;
+      }
+
+      return product.copyWith(itemCount: event.itemCount);
+    }).toList();
+
+    emit(state.copyWith(products: updatedProducts));
   }
 }

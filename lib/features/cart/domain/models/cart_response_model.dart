@@ -47,6 +47,8 @@ class CartDataModel {
 
   final bool isExpressOpted;
   final bool isReferralApplied;
+  final String gstNumber;
+  final bool gstSelected;
 
   final List<ApplicableOfferModel> applicableOffers;
 
@@ -66,6 +68,8 @@ class CartDataModel {
     this.deliveryDetails,
     required this.isExpressOpted,
     required this.isReferralApplied,
+    required this.gstNumber,
+    required this.gstSelected,
     required this.applicableOffers,
     required this.cartDiscount,
     this.appliedCouponId,
@@ -91,6 +95,8 @@ class CartDataModel {
           : null,
       isExpressOpted: json['isExpressOpted'] ?? false,
       isReferralApplied: json['isReferralApplied'] ?? false,
+      gstNumber: json['gstNumber']?.toString() ?? '',
+      gstSelected: json['gstSelected'] ?? false,
       applicableOffers: (json['applicableOffers'] as List? ?? [])
           .map((e) => ApplicableOfferModel.fromJson(e))
           .toList(),
@@ -113,6 +119,8 @@ class CartDataModel {
       'deliveryDetails': deliveryDetails?.toJson(),
       'isExpressOpted': isExpressOpted,
       'isReferralApplied': isReferralApplied,
+      'gstNumber': gstNumber,
+      'gstSelected': gstSelected,
       'applicableOffers': applicableOffers.map((e) => e.toJson()).toList(),
       'cartDiscount': cartDiscount,
       'appliedCouponId': appliedCouponId,
@@ -132,6 +140,8 @@ class CartDataModel {
     DeliveryDetailsModel? deliveryDetails,
     bool? isExpressOpted,
     bool? isReferralApplied,
+    String? gstNumber,
+    bool? gstSelected,
     List<ApplicableOfferModel>? applicableOffers,
     double? cartDiscount,
     String? appliedCouponId,
@@ -149,6 +159,8 @@ class CartDataModel {
       deliveryDetails: deliveryDetails ?? this.deliveryDetails,
       isExpressOpted: isExpressOpted ?? this.isExpressOpted,
       isReferralApplied: isReferralApplied ?? this.isReferralApplied,
+      gstNumber: gstNumber ?? this.gstNumber,
+      gstSelected: gstSelected ?? this.gstSelected,
       applicableOffers: applicableOffers ?? this.applicableOffers,
       cartDiscount: cartDiscount ?? this.cartDiscount,
       appliedCouponId: appliedCouponId ?? this.appliedCouponId,
@@ -176,6 +188,7 @@ class CartItemModel {
   final String vendorId;
   final int stockQuantity;
   final bool isCodAvailable;
+  final bool isAvailable;
   final bool isExpressEligible;
 
   const CartItemModel({
@@ -193,6 +206,7 @@ class CartItemModel {
     required this.vendorId,
     required this.stockQuantity,
     required this.isCodAvailable,
+    required this.isAvailable,
     required this.isExpressEligible,
   });
 
@@ -212,6 +226,7 @@ class CartItemModel {
       vendorId: json['vendorId']?.toString() ?? '',
       stockQuantity: json['stockQuantity'] ?? 0,
       isCodAvailable: json['isCodAvailable'] ?? false,
+      isAvailable: json['isAvailable'] ?? false,
       isExpressEligible: json['isExpressEligible'] ?? false,
     );
   }
@@ -231,6 +246,7 @@ class CartItemModel {
     'vendorId': vendorId,
     'stockQuantity': stockQuantity,
     'isCodAvailable': isCodAvailable,
+    'isAvailable': isAvailable,
     'isExpressEligible': isExpressEligible,
   };
 
@@ -249,6 +265,7 @@ class CartItemModel {
     String? vendorId,
     int? stockQuantity,
     bool? isCodAvailable,
+    bool? isAvailable,
     bool? isExpressEligible,
   }) {
     return CartItemModel(
@@ -266,6 +283,7 @@ class CartItemModel {
       vendorId: vendorId ?? this.vendorId,
       stockQuantity: stockQuantity ?? this.stockQuantity,
       isCodAvailable: isCodAvailable ?? this.isCodAvailable,
+      isAvailable: isAvailable ?? this.isAvailable,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
     );
   }

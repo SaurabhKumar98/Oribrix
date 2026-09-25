@@ -46,7 +46,7 @@ class _OrderDetailsView extends StatelessWidget {
           title: Text(
             "Order Details",
             style: TextStyle(
-              fontSize: context.sp(20),
+              fontSize: context.sp(18),
               fontWeight: FontWeight.w600,
               color: context.appTheme.black,
             ),

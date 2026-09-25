@@ -28,8 +28,8 @@ class ProductItemCard extends StatelessWidget {
           Column(
             children: [
               Container(
-                width: context.wp(19),
-                height: context.wp(19),
+                width: context.wp(17),
+                height: context.wp(17),
                 decoration: BoxDecoration(
                   color: context.appTheme.background,
                   borderRadius: BorderRadius.circular(context.radius(14)),
@@ -48,7 +48,7 @@ class ProductItemCard extends StatelessWidget {
                 SizedBox(height: context.hp(2)),
 
                 SizedBox(
-                  width: context.wp(18),
+                  width: context.wp(17),
                   height: context.hp(4),
                   child: ElevatedButton(
                     onPressed: () {
@@ -115,8 +115,8 @@ class ProductItemCard extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: context.sp(15),
-                          fontWeight: FontWeight.w500,
+                          fontSize: context.sp(12),
+                          fontWeight: FontWeight.w600,
                           color: context.appTheme.textPrimary,
                         ),
                       ),
@@ -179,7 +179,7 @@ class ProductItemCard extends StatelessWidget {
           child: Text(
             title,
             style: TextStyle(
-              fontSize: context.sp(isTotal ? 14 : 13),
+              fontSize: context.sp(isTotal ? 12 : 11),
               fontWeight: isTotal ? FontWeight.w600 : FontWeight.w500,
               color: isTotal
                   ? context.appTheme.textPrimary
@@ -190,7 +190,7 @@ class ProductItemCard extends StatelessWidget {
         Text(
           value,
           style: TextStyle(
-            fontSize: context.sp(isTotal ? 16 : 13),
+            fontSize: context.sp(isTotal ? 14 : 11),
             fontWeight: FontWeight.w600,
             color: isTotal
                 ? context.appTheme.primary

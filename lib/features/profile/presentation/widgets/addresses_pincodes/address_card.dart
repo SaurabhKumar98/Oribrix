@@ -52,22 +52,22 @@ Widget addressCard(
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: context.sp(18),
-                  fontWeight: FontWeight.bold,
+                  fontSize: context.sp(15),
+                  fontWeight: FontWeight.w600,
                   color: context.appTheme.black.withValues(alpha: 0.9),
                 ),
               ),
             ),
           ],
         ),
-        SizedBox(height: context.hp(0.5)),
+        SizedBox(height: context.hp(0.25)),
         Padding(
           padding: EdgeInsets.only(left: context.wp(8)),
           child: Text(
             "${address.address}, ${address.landmark}, "
             "${address.city}, ${address.state} - ${address.pinCode}",
             style: TextStyle(
-              fontSize: context.sp(15),
+              fontSize: context.sp(13),
               fontWeight: FontWeight.w500,
               color: context.appTheme.black.withValues(alpha: 0.7),
             ),
@@ -83,7 +83,7 @@ Widget addressCard(
               Text(
                 "Alternate Number :",
                 style: TextStyle(
-                  fontSize: context.sp(13),
+                  fontSize: context.sp(12),
                   fontWeight: FontWeight.w500,
                   color: context.appTheme.black.withValues(alpha: 0.6),
                 ),
@@ -92,7 +92,7 @@ Widget addressCard(
               Text(
                 address.mobileNo,
                 style: TextStyle(
-                  fontSize: context.sp(14),
+                  fontSize: context.sp(12),
                   fontWeight: FontWeight.w600,
                   color: context.appTheme.black.withValues(alpha: 0.7),
                 ),

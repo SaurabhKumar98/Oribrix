@@ -24,7 +24,7 @@ class ProductInfoSection extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(20),
+                fontSize: context.sp(18),
                 height: 1.1,
                 fontWeight: FontWeight.bold,
                 color: context.appTheme.textPrimary,
@@ -38,38 +38,51 @@ class ProductInfoSection extends StatelessWidget {
               decoration: BoxDecoration(),
               child: Row(
                 children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(3),
-                      vertical: context.hp(0.8),
-                    ),
-                    decoration: BoxDecoration(
-                      color: context.appTheme.primary.withValues(alpha: 0.06),
-                      borderRadius: BorderRadius.circular(context.radius(13)),
-                      border: Border.all(
-                        color: context.appTheme.primary.withValues(alpha: 0.12),
+                  InkWell(
+                    onTap: () {
+                      // context.push(
+                      //   AppRoutes.brandWiseProducts,
+                      //   extra: {
+                      //     'brandId': product.brandId,
+                      //     'brandName': product.brand,
+                      //   },
+                      // );
+                    },
+                    child: Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(3),
+                        vertical: context.hp(0.8),
                       ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          product.brand.toUpperCase(),
-                          style: TextStyle(
-                            fontSize: context.sp(12),
-                            fontWeight: FontWeight.bold,
-                            color: context.appTheme.textPrimary,
+                      decoration: BoxDecoration(
+                        color: context.appTheme.primary.withValues(alpha: 0.06),
+                        borderRadius: BorderRadius.circular(context.radius(13)),
+                        border: Border.all(
+                          color: context.appTheme.primary.withValues(
+                            alpha: 0.12,
                           ),
                         ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            product.brand.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: context.sp(12),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.textPrimary,
+                            ),
+                          ),
 
-                        SizedBox(width: context.wp(1.5)),
+                          SizedBox(width: context.wp(1.5)),
 
-                        Icon(
-                          Icons.verified_rounded,
-                          color: context.appTheme.primary,
-                          size: context.sp(17),
-                        ),
-                      ],
+                          Icon(
+                            Icons.verified_rounded,
+                            color: context.appTheme.primary,
+                            size: context.sp(17),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
 

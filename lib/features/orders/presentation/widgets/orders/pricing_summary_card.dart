@@ -30,7 +30,7 @@ class PricingSummaryCard extends StatelessWidget {
                   child: Icon(
                     Icons.receipt_long_outlined,
                     color: context.appTheme.textSecondary,
-                    size: context.sp(20),
+                    size: context.sp(15),
                   ),
                 ),
                 SizedBox(width: context.wp(2)),
@@ -38,7 +38,7 @@ class PricingSummaryCard extends StatelessWidget {
                   "Bill Summary",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: context.sp(16),
+                    fontSize: context.sp(14),
                   ),
                 ),
               ],
@@ -67,8 +67,11 @@ class PricingSummaryCard extends StatelessWidget {
                   child: Text(
                     "Grand Total",
                     style: TextStyle(
-                      fontSize: context.sp(18),
-                      fontWeight: FontWeight.bold,
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w600,
+                      color: context.appTheme.textPrimary.withValues(
+                        alpha: 0.87,
+                      ),
                     ),
                   ),
                 ),
@@ -76,7 +79,7 @@ class PricingSummaryCard extends StatelessWidget {
                 Text(
                   "₹${pricing.payableAmount.toStringAsFixed(2)}",
                   style: TextStyle(
-                    fontSize: context.sp(18),
+                    fontSize: context.sp(14),
                     fontWeight: FontWeight.bold,
                     color: context.appTheme.primary,
                   ),
@@ -102,7 +105,8 @@ class PricingSummaryCard extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
-                fontSize: context.sp(13),
+                fontSize: context.sp(11),
+                fontWeight: FontWeight.w500,
                 color: context.appTheme.textSecondary,
               ),
             ),
@@ -110,7 +114,7 @@ class PricingSummaryCard extends StatelessWidget {
           Text(
             "₹$value",
             style: TextStyle(
-              fontSize: context.sp(14),
+              fontSize: context.sp(12),
               color: context.appTheme.textPrimary.withValues(alpha: 0.85),
               fontWeight: FontWeight.w600,
             ),

@@ -307,9 +307,9 @@ class _ProfileView extends StatelessWidget {
                           SizedBox(height: context.hp(2)),
 
                           Text(
-                            'WORKSPACE',
+                            'Work Space',
                             style: TextStyle(
-                              fontSize: context.sp(14),
+                              fontSize: context.sp(13),
                               fontWeight: FontWeight.bold,
                               color: context.appTheme.black,
                             ),
@@ -339,9 +339,9 @@ class _ProfileView extends StatelessWidget {
                           SizedBox(height: context.hp(2)),
 
                           Text(
-                            'ACCOUNT',
+                            'Account',
                             style: TextStyle(
-                              fontSize: context.sp(14),
+                              fontSize: context.sp(13),
                               fontWeight: FontWeight.bold,
                               color: context.appTheme.black,
                             ),
@@ -373,9 +373,9 @@ class _ProfileView extends StatelessWidget {
                           SizedBox(height: context.hp(2)),
 
                           Text(
-                            'POLICIES',
+                            'Policies',
                             style: TextStyle(
-                              fontSize: context.sp(14),
+                              fontSize: context.sp(13),
                               fontWeight: FontWeight.bold,
                               color: context.appTheme.black,
                             ),
@@ -396,9 +396,9 @@ class _ProfileView extends StatelessWidget {
                           SizedBox(height: context.hp(2)),
 
                           Text(
-                            'SUPPORT',
+                            'Support',
                             style: TextStyle(
-                              fontSize: context.sp(14),
+                              fontSize: context.sp(13),
                               fontWeight: FontWeight.bold,
                               color: context.appTheme.black,
                             ),
@@ -436,7 +436,7 @@ class _ProfileView extends StatelessWidget {
                             child: Text(
                               'ORIBRIX v1.0.0',
                               style: TextStyle(
-                                fontSize: context.sp(14),
+                                fontSize: context.sp(12),
                                 fontWeight: FontWeight.bold,
                                 color: Colors.grey,
                               ),

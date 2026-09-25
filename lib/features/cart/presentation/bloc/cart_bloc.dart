@@ -9,6 +9,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
   CartBloc(this.repository) : super(CartState()) {
     on<CartInitialLoaded>(_onInitialLoaded);
+    on<CartSummaryRequested>(_onCartSummaryRequested);
     on<CartQuantityIncreased>(_onQuantityIncreased);
     on<CartQuantityDecreased>(_onQuantityDecreased);
     on<CartItemRemoved>(_onItemRemoved);
@@ -142,6 +143,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         body["isReferralApplied"] = event.isReferralApplied;
       }
 
+      if (event.isGSTSelected != null) {
+        body["gstSelected"] = event.isGSTSelected;
+      }
+
       final result = await repository.updateCartInstructions(body);
 
       emit(
@@ -216,5 +221,16 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         ),
       );
     }
+  }
+
+  Future<void> _onCartSummaryRequested(
+    CartSummaryRequested event,
+    Emitter<CartState> emit,
+  ) async {
+    try {
+      final summary = await repository.getCartSummary();
+
+      emit(state.copyWith(cartSummary: summary));
+    } catch (e) {}
   }
 }

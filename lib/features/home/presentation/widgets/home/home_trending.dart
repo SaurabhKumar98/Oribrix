@@ -6,124 +6,151 @@ import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
 
 Widget trending(BuildContext context, TrendingProduct? trending) {
+  final imageUrl = trending?.image ?? '';
+  final name = trending?.name ?? 'Trending Product';
+
   return Container(
     width: double.infinity,
-    height: context.hp(15),
-
+    height: context.hp(21),
+    clipBehavior: Clip.antiAlias,
     decoration: BoxDecoration(
-      borderRadius: BorderRadius.circular(context.radius(24)),
+      color: context.appTheme.white,
+      borderRadius: BorderRadius.circular(context.radius(16)),
     ),
-
     child: Stack(
+      fit: StackFit.expand,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(context.radius(24)),
+        AppCachedImage(
+          imageUrl: imageUrl,
+          width: double.infinity,
+          height: double.infinity,
+          fit: BoxFit.cover,
+        ),
 
-          child: AppCachedImage(
-            imageUrl: trending?.image ?? '',
-            width: double.infinity,
-            height: double.infinity,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [
+                Colors.black.withValues(alpha: 0.08),
+                Colors.transparent,
+                Colors.black.withValues(alpha: 0.20),
+              ],
+              stops: const [0.0, 0.55, 1.0],
+            ),
           ),
         ),
 
-        ClipRRect(
-          borderRadius: BorderRadius.circular(context.radius(24)),
-
-          child: BackdropFilter(
-            filter: ImageFilter.blur(sigmaX: 3, sigmaY: 3),
-
-            child: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-
-                  colors: [
-                    context.appTheme.black.withValues(alpha: 0.15),
-                    context.appTheme.black.withValues(alpha: 0.15),
-                  ],
+        Positioned(
+          top: context.hp(1.3),
+          right: context.wp(3),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(context.radius(12)),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 1, sigmaY: 1),
+              child: Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(3),
+                  vertical: context.hp(1),
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(context.radius(12)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    width: 0.8,
+                  ),
+                ),
+                child: Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontSize: context.sp(15),
+                    fontWeight: FontWeight.w800,
+                    height: 1.15,
+                    color: context.appTheme.white,
+                    shadows: [
+                      Shadow(
+                        blurRadius: 6,
+                        offset: const Offset(0, 1),
+                        color: Colors.black.withValues(alpha: 0.8),
+                      ),
+                      Shadow(
+                        blurRadius: 12,
+                        offset: const Offset(0, 2),
+                        color: Colors.black.withValues(alpha: 0.6),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
 
-        Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.wp(4),
-            vertical: context.hp(1.5),
-          ),
-
-          child: Row(
-            children: [
-              Container(
-                width: context.wp(22),
-                height: context.hp(11),
-
-                decoration: BoxDecoration(
-                  color: context.appTheme.white.withValues(alpha: 0.15),
-
-                  borderRadius: BorderRadius.circular(context.radius(18)),
-                ),
-
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(context.radius(15)),
-
-                  child: AppCachedImage(imageUrl: trending?.image ?? ''),
+        // Shop Now button
+        Positioned(
+          left: context.wp(3.5),
+          bottom: context.hp(1),
+          child: Material(
+            color: Colors.transparent,
+            child: Ink(
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(3),
+                vertical: context.hp(0.5),
+              ),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.90),
+                borderRadius: BorderRadius.circular(context.radius(10)),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  width: 0.8,
                 ),
               ),
-
-              SizedBox(width: context.wp(3.5)),
-
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text(
-                      trending?.name ?? " -------",
-                      maxLines: 4,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.sp(16),
-                        height: 1.15,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.2,
-                        color: context.appTheme.white,
-                        shadows: [
-                          Shadow(
-                            color: context.appTheme.black.withValues(
-                              alpha: 0.54,
-                            ),
-                            blurRadius: 5,
-                            offset: Offset(0, 2),
-                          ),
-                        ],
-                      ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    'Shop Now',
+                    style: TextStyle(
+                      fontSize: context.sp(10),
+                      fontWeight: FontWeight.bold,
+                      color: context.appTheme.black,
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
+            ),
+          ),
+        ),
 
-              SizedBox(width: context.wp(2)),
-
-              Container(
-                width: context.wp(11),
-                height: context.wp(11),
-
-                decoration: BoxDecoration(
-                  color: context.appTheme.primary,
-                  borderRadius: BorderRadius.circular(context.radius(15)),
+        Positioned(
+          right: context.wp(3.5),
+          bottom: context.hp(1),
+          child: ClipOval(
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+              child: Container(
+                width: context.wp(8),
+                height: context.wp(8),
+                 decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.42),
+                  borderRadius: BorderRadius.circular(context.radius(12)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.16),
+                    width: 0.8,
+                  ),
                 ),
-
                 child: Icon(
                   Icons.trending_up_rounded,
+                  size: context.sp(18),
                   color: context.appTheme.white,
-                  size: context.sp(22),
                 ),
               ),
-            ],
+            ),
           ),
         ),
       ],

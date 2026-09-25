@@ -38,6 +38,56 @@ class _LoginView extends StatefulWidget {
 class _LoginViewState extends State<_LoginView> {
   final TextEditingController otpController = TextEditingController();
 
+  void _sendOtp(BuildContext context, LoginState state) {
+    FocusScope.of(context).unfocus();
+
+    if (!state.canRequestOtp) {
+      return;
+    }
+
+    context.read<LoginBloc>().add(const LoginWithOtpSubmitted());
+
+    context.read<LoginUiCubit>().startResendTimer();
+  }
+
+  void _resendOtp(BuildContext context, LoginState state) {
+    FocusScope.of(context).unfocus();
+
+    final uiState = context.read<LoginUiCubit>().state;
+
+    if (state.isLoading || !state.isValidIdentifier || !uiState.canResend) {
+      return;
+    }
+
+    otpController.clear();
+
+    context.read<LoginBloc>().add(const LoginOtpChanged(''));
+
+    context.read<LoginBloc>().add(const LoginWithOtpSubmitted());
+
+    context.read<LoginUiCubit>().startResendTimer();
+  }
+
+  void _signIn(BuildContext context, LoginState state) {
+    FocusScope.of(context).unfocus();
+
+    if (!state.canVerifyOtp) {
+      return;
+    }
+
+    context.read<LoginBloc>().add(const VerifyLoginOtpSubmitted());
+  }
+
+  void _changeAuthMode(BuildContext context, bool isPhoneSelected) {
+    otpController.clear();
+
+    context.read<LoginUiCubit>().toggleAuthMode(isPhoneSelected);
+
+    context.read<LoginBloc>().add(
+      LoginAuthModeChanged(isPhone: isPhoneSelected),
+    );
+  }
+
   @override
   void dispose() {
     otpController.dispose();
@@ -48,507 +98,314 @@ class _LoginViewState extends State<_LoginView> {
   Widget build(BuildContext context) {
     return AppPageScaffold(
       backgroundColor: context.appTheme.background,
+      child: SafeArea(
+        child: BlocConsumer<LoginBloc, LoginState>(
+          listener: (context, state) {
+            if (state.errorMessage != null) {
+              AppToast.error(context, state.errorMessage!);
 
-      child: BlocConsumer<LoginBloc, LoginState>(
-        listener: (context, state) {
-          if (state.errorMessage != null) {
-            AppToast.error(context, state.errorMessage!);
+              context.read<LoginBloc>().add(const LoginMessagesCleared());
+            }
 
-            context.read<LoginBloc>().add(const LoginMessagesCleared());
-          }
+            if (state.successMessage != null) {
+              AppToast.success(context, state.successMessage!);
 
-          if (state.successMessage != null) {
-            AppToast.success(context, state.successMessage!);
+              context.read<LoginBloc>().add(const LoginMessagesCleared());
+            }
 
-            context.read<LoginBloc>().add(const LoginMessagesCleared());
-          }
-
-          if (state.isOtpSent) {}
-
-          if (state.isAuthenticated) {
-            context.goNamed(AppRoutes.dashboardName, extra: 0);
-          }
-        },
-        builder: (context, state) {
-          return SafeArea(
-            child: SingleChildScrollView(
+            if (state.isAuthenticated) {
+              context.goNamed(AppRoutes.dashboardName, extra: 0);
+            }
+          },
+          builder: (context, state) {
+            return SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-
               padding: EdgeInsets.symmetric(
                 horizontal: context.wp(6),
                 vertical: context.hp(2.5),
               ),
-
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  SizedBox(height: context.hp(2)),
+                  SizedBox(height: context.hp(1)),
 
                   Text(
                     'Welcome Back',
-
                     textAlign: TextAlign.center,
-
                     style: TextStyle(
-                      fontSize: context.sp(30),
-                      fontWeight: FontWeight.w700,
-                      height: 1,
+                      fontSize: context.sp(25),
+                      fontWeight: FontWeight.w600,
+                      height: 1.15,
+                      letterSpacing: -0.5,
                       color: context.appTheme.textPrimary,
                     ),
                   ),
 
-                  SizedBox(height: context.hp(0.8)),
+                  SizedBox(height: context.hp(0.9)),
 
                   Text(
                     'Sign in to your ORIBRIX account',
-
+                    textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: context.sp(14),
+                      fontSize: context.sp(12),
                       fontWeight: FontWeight.w500,
                       color: context.appTheme.textSecondary,
                     ),
-                  ),
-
-                  SizedBox(height: context.hp(2.8)),
-
-                  BlocBuilder<LoginUiCubit, LoginUiState>(
-                    buildWhen: (previous, current) =>
-                        previous.isPhoneSelected != current.isPhoneSelected,
-
-                    builder: (context, uiState) {
-                      return AuthTabSwitcher(
-                        isPhoneSelected: uiState.isPhoneSelected,
-
-                        onChanged: (value) {
-                          context.read<LoginUiCubit>().toggleAuthMode(value);
-                        },
-                      );
-                    },
                   ),
 
                   SizedBox(height: context.hp(3)),
 
                   BlocBuilder<LoginUiCubit, LoginUiState>(
                     buildWhen: (previous, current) =>
-                        previous.isPhoneSelected != current.isPhoneSelected ||
-                        previous.isOtpMode != current.isOtpMode,
-
+                        previous.isPhoneSelected != current.isPhoneSelected,
                     builder: (context, uiState) {
-                      return Column(
-                        children: [
-                          Align(
-                            alignment: Alignment.centerLeft,
-
-                            child: Text(
-                              uiState.isPhoneSelected
-                                  ? 'MOBILE NUMBER'
-                                  : 'EMAIL ADDRESS',
-
-                              style: TextStyle(
-                                fontSize: context.sp(13),
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.8,
-                                color: context.appTheme.textPrimary,
-                              ),
-                            ),
-                          ),
-
-                          SizedBox(height: context.hp(1.1)),
-
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 250),
-
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
-
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0.05, 0),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-
-                                  child: child,
-                                ),
-                              );
-                            },
-
-                            child: uiState.isPhoneSelected
-                                ? loginPhoneField(
-                                    context,
-                                    key: ValueKey("phone_${uiState.isOtpMode}"),
-                                    showSendOtp: uiState.isOtpMode,
-                                  )
-                                : loginEmailField(
-                                    context,
-                                    key: ValueKey("email_${uiState.isOtpMode}"),
-                                    showSendOtp: uiState.isOtpMode,
-                                  ),
-                          ),
-                        ],
+                      return AuthTabSwitcher(
+                        isPhoneSelected: uiState.isPhoneSelected,
+                        onChanged: (value) {
+                          _changeAuthMode(context, value);
+                        },
                       );
                     },
                   ),
 
                   SizedBox(height: context.hp(2.2)),
 
-                  BlocBuilder<LoginUiCubit, LoginUiState>(
-                    buildWhen: (previous, current) =>
-                        previous.isOtpMode != current.isOtpMode,
+                  Container(
+                    padding: EdgeInsets.all(context.wp(4.5)),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.white,
+                      borderRadius: BorderRadius.circular(context.radius(24)),
+                      border: Border.all(color: context.appTheme.border),
+                      boxShadow: [
+                        BoxShadow(
+                          color: context.appTheme.black.withValues(
+                            alpha: 0.035,
+                          ),
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        BlocBuilder<LoginUiCubit, LoginUiState>(
+                          buildWhen: (previous, current) =>
+                              previous.isPhoneSelected !=
+                              current.isPhoneSelected,
+                          builder: (context, uiState) {
+                            final isPhone = uiState.isPhoneSelected;
 
-                    builder: (context, uiState) {
-                      return Column(
-                        children: [
-                          if (!uiState.isOtpMode || state.isOtpSent) ...[
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text(
-                                uiState.isOtpMode ? 'ENTER OTP' : 'PASSWORD',
-                                style: TextStyle(
-                                  fontSize: context.sp(13),
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: 0.8,
-                                  color: context.appTheme.textPrimary,
+                            return Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  isPhone ? 'Mobile Number' : 'Email Address',
+                                  style: TextStyle(
+                                    fontSize: context.sp(13),
+                                    fontWeight: FontWeight.w600,
+                                    color: context.appTheme.textSecondary,
+                                  ),
                                 ),
-                              ),
+
+                                SizedBox(height: context.hp(0.9)),
+
+                                AnimatedSwitcher(
+                                  duration: const Duration(milliseconds: 220),
+                                  child: isPhone
+                                      ? loginPhoneField(
+                                          context,
+                                          key: const ValueKey('phone_field'),
+                                        )
+                                      : loginEmailField(
+                                          context,
+                                          key: const ValueKey('email_field'),
+                                        ),
+                                ),
+
+                                if (state.identifierError != null) ...[
+                                  SizedBox(height: context.hp(0.7)),
+                                  Text(
+                                    state.identifierError!,
+                                    style: TextStyle(
+                                      fontSize: context.sp(12),
+                                      fontWeight: FontWeight.w500,
+                                      color: Colors.red.shade600,
+                                    ),
+                                  ),
+                                ],
+                              ],
+                            );
+                          },
+                        ),
+
+                        if (state.isOtpSent) ...[
+                          SizedBox(height: context.hp(2.2)),
+
+                          Divider(height: 1, color: context.appTheme.border),
+
+                          SizedBox(height: context.hp(2.2)),
+
+                          Text(
+                            'Enter OTP',
+                            style: TextStyle(
+                              fontSize: context.sp(13),
+                              fontWeight: FontWeight.w600,
+                              color: context.appTheme.textPrimary,
                             ),
+                          ),
 
-                            SizedBox(height: context.hp(1.1)),
-                          ],
+                          SizedBox(height: context.hp(0.9)),
 
-                          AnimatedSwitcher(
-                            duration: const Duration(milliseconds: 300),
+                          _buildOtpField(context),
 
-                            switchInCurve: Curves.easeInOut,
-                            switchOutCurve: Curves.easeInOut,
+                          SizedBox(height: context.hp(1.1)),
 
-                            transitionBuilder: (child, animation) {
-                              return FadeTransition(
-                                opacity: animation,
+                          BlocBuilder<LoginUiCubit, LoginUiState>(
+                            builder: (context, uiState) {
+                              final seconds = uiState.resendSeconds;
 
-                                child: SlideTransition(
-                                  position: Tween<Offset>(
-                                    begin: const Offset(0, 0.08),
-                                    end: Offset.zero,
-                                  ).animate(animation),
-
-                                  child: child,
+                              return Align(
+                                alignment: Alignment.centerRight,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: seconds == 0 && !state.isLoading
+                                      ? () => _resendOtp(context, state)
+                                      : null,
+                                  child: Padding(
+                                    padding: EdgeInsets.symmetric(
+                                      vertical: context.hp(0.6),
+                                      horizontal: context.wp(1),
+                                    ),
+                                    child: Text(
+                                      seconds > 0
+                                          ? 'Resend OTP in ${seconds}s'
+                                          : 'Resend OTP',
+                                      style: TextStyle(
+                                        fontSize: context.sp(13),
+                                        fontWeight: FontWeight.w600,
+                                        color: seconds > 0 || state.isLoading
+                                            ? context.appTheme.textSecondary
+                                            : context.appTheme.primary,
+                                      ),
+                                    ),
+                                  ),
                                 ),
                               );
                             },
-
-                            child: uiState.isOtpMode
-                                ? (state.isOtpSent
-                                      ? _buildOtpField(context)
-                                      : const SizedBox())
-                                : _buildPasswordField(context),
                           ),
                         ],
-                      );
-                    },
+                      ],
+                    ),
                   ),
 
                   SizedBox(height: context.hp(1.8)),
 
-                  BlocBuilder<LoginUiCubit, LoginUiState>(
-                    buildWhen: (previous, current) =>
-                        previous.isOtpMode != current.isOtpMode,
+                  if (!state.isOtpSent)
+                    AppButton(
+                      text: 'Send OTP',
+                      height: context.hp(6.4),
+                      borderRadius: context.radius(40),
+                      isLoading: state.isLoading,
+                      onTap: state.canRequestOtp
+                          ? () => _sendOtp(context, state)
+                          : null,
+                    ),
 
-                    builder: (context, uiState) {
-                      if (uiState.isOtpMode) {
-                        return const SizedBox();
-                      }
-
-                      return Align(
-                        alignment: Alignment.centerRight,
-
-                        child: GestureDetector(
-                          onTap: () {
-                            context.push(AppRoutes.forgotPassword);
-                          },
-
-                          child: Text(
-                            'Forgot Password?',
-
-                            style: TextStyle(
-                              fontSize: context.sp(14),
-                              fontWeight: FontWeight.w600,
-                              color: context.appTheme.primary,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(2)),
-
-                  AppButton(
-                    text: 'Sign In',
-
-                    height: context.hp(6.6),
-
-                    borderRadius: context.radius(40),
-
-                    isLoading: state.isLoading,
-
-                    onTap: () {
-                      final uiState = context.read<LoginUiCubit>().state;
-
-                      if (uiState.isOtpMode) {
-                        if (state.isOtpSent) {
-                          context.read<LoginBloc>().add(
-                            const VerifyLoginOtpSubmitted(),
-                          );
-                        } else {
-                          context.read<LoginBloc>().add(
-                            const LoginWithOtpSubmitted(),
-                          );
-                        }
-                      } else {
-                        context.read<LoginBloc>().add(const LoginSubmitted());
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: context.hp(2.8)),
-
-                  BlocBuilder<LoginUiCubit, LoginUiState>(
-                    buildWhen: (previous, current) =>
-                        previous.isOtpMode != current.isOtpMode,
-
-                    builder: (context, uiState) {
-                      return GestureDetector(
-                        onTap: () {
-                          context.read<LoginUiCubit>().toggleOtpMode();
-
-                          context.read<LoginBloc>().add(
-                            const LoginMessagesCleared(),
-                          );
-
-                          otpController.clear();
-                        },
-
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(3.5),
-                            vertical: context.hp(1),
-                          ),
-
-                          decoration: BoxDecoration(
-                            color: context.appTheme.white,
-                            borderRadius: BorderRadius.circular(20),
-                            boxShadow: [
-                              BoxShadow(
-                                offset: const Offset(0, 4),
-                                color: context.appTheme.primary.withValues(
-                                  alpha: 0.2,
-                                ),
-                                blurRadius: 10,
-                              ),
-                            ],
-                          ),
-
-                          child: Text(
-                            uiState.isOtpMode
-                                ? 'Continue with Password'
-                                : 'Continue with OTP',
-
-                            style: TextStyle(
-                              fontSize: context.sp(14),
-                              fontWeight: FontWeight.w700,
-                              color: context.appTheme.primary,
-                            ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                  if (state.isOtpSent)
+                    AppButton(
+                      text: 'Sign In',
+                      height: context.hp(6.4),
+                      borderRadius: context.radius(40),
+                      isLoading: state.isLoading,
+                      onTap: state.canVerifyOtp
+                          ? () => _signIn(context, state)
+                          : null,
+                    ),
 
                   SizedBox(height: context.hp(2.8)),
 
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
-
                     children: [
                       Text(
                         'New to ORIBRIX? ',
-
                         style: TextStyle(
-                          fontSize: context.sp(15),
-                          fontWeight: FontWeight.w500,
-                          color: const Color(0xFF8A8A8A),
+                          fontSize: context.sp(13),
+                          fontWeight: FontWeight.w400,
+                          color: context.appTheme.textSecondary,
                         ),
                       ),
-
                       GestureDetector(
                         onTap: () {
                           context.pushNamed(AppRoutes.signupName);
                         },
-
                         child: Text(
                           'Create Account',
-
                           style: TextStyle(
-                            fontSize: context.sp(15),
-                            fontWeight: FontWeight.w700,
+                            fontSize: context.sp(13),
+                            fontWeight: FontWeight.w600,
                             color: context.appTheme.primary,
                           ),
                         ),
                       ),
                     ],
                   ),
+
+                  SizedBox(height: context.hp(2)),
                 ],
               ),
-            ),
-          );
-        },
+            );
+          },
+        ),
       ),
-    );
-  }
-
-  Widget _buildPasswordField(BuildContext context) {
-    return BlocBuilder<LoginUiCubit, LoginUiState>(
-      buildWhen: (previous, current) =>
-          previous.obscurePassword != current.obscurePassword,
-
-      builder: (context, uiState) {
-        return Container(
-          key: const ValueKey("password"),
-
-          height: context.hp(6.6),
-
-          padding: EdgeInsets.symmetric(horizontal: context.wp(5)),
-
-          decoration: BoxDecoration(
-            color: context.appTheme.white,
-
-            borderRadius: BorderRadius.circular(context.radius(40)),
-
-            border: Border.all(color: context.appTheme.border),
-          ),
-
-          child: Row(
-            children: [
-              Expanded(
-                child: TextField(
-                  obscureText: uiState.obscurePassword,
-                  cursorColor: context.appTheme.primary,
-                  style: TextStyle(
-                    fontSize: context.sp(16),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textPrimary,
-                  ),
-                  decoration: InputDecoration(
-                    hintText: 'Enter your password',
-                    hintStyle: TextStyle(color: context.appTheme.hintText),
-                    border: InputBorder.none,
-                    enabledBorder: InputBorder.none,
-                    focusedBorder: InputBorder.none,
-                    disabledBorder: InputBorder.none,
-                    errorBorder: InputBorder.none,
-                    focusedErrorBorder: InputBorder.none,
-                    isCollapsed: true,
-                    contentPadding: EdgeInsets.zero,
-                  ),
-
-                  onChanged: (value) {
-                    context.read<LoginBloc>().add(LoginPasswordChanged(value));
-                  },
-                ),
-              ),
-
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-
-                onTap: () {
-                  context.read<LoginUiCubit>().togglePasswordVisibility();
-                },
-
-                child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-
-                  transitionBuilder: (child, animation) {
-                    return ScaleTransition(scale: animation, child: child);
-                  },
-
-                  child: Icon(
-                    uiState.obscurePassword
-                        ? Icons.visibility_off_outlined
-                        : Icons.visibility_outlined,
-
-                    key: ValueKey(uiState.obscurePassword),
-
-                    size: context.sp(21),
-
-                    color: const Color(0xFFA3A3A3),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        );
-      },
     );
   }
 
   Widget _buildOtpField(BuildContext context) {
     final defaultPinTheme = PinTheme(
-      width: context.wp(12),
-      height: context.wp(14),
-
+      width: context.wp(11.5),
+      height: context.wp(13),
       textStyle: TextStyle(
-        fontSize: context.sp(20),
-        fontWeight: FontWeight.w700,
+        fontSize: context.sp(19),
+        fontWeight: FontWeight.w600,
         color: context.appTheme.textPrimary,
       ),
-
       decoration: BoxDecoration(
-        color: context.appTheme.white,
-
-        borderRadius: BorderRadius.circular(context.radius(18)),
-
+        color: context.appTheme.background,
+        borderRadius: BorderRadius.circular(context.radius(15)),
         border: Border.all(color: context.appTheme.border),
       ),
     );
 
-    return Container(
-      key: const ValueKey("otp"),
-
-      alignment: Alignment.centerLeft,
-
-      child: Pinput(
-        controller: otpController,
-
-        length: 6,
-
-        defaultPinTheme: defaultPinTheme,
-
-        focusedPinTheme: defaultPinTheme.copyWith(
-          decoration: BoxDecoration(
-            color: context.appTheme.white,
-
-            borderRadius: BorderRadius.circular(context.radius(18)),
-
-            border: Border.all(color: context.appTheme.primary, width: 1.5),
-          ),
+    return Pinput(
+      controller: otpController,
+      length: 6,
+      defaultPinTheme: defaultPinTheme,
+      focusedPinTheme: defaultPinTheme.copyWith(
+        decoration: BoxDecoration(
+          color: context.appTheme.white,
+          borderRadius: BorderRadius.circular(context.radius(15)),
+          border: Border.all(color: context.appTheme.primary, width: 1.5),
         ),
-
-        submittedPinTheme: defaultPinTheme,
-
-        separatorBuilder: (index) => SizedBox(width: context.wp(2)),
-
-        keyboardType: TextInputType.number,
-
-        cursor: Container(
-          width: 2,
-          height: context.hp(2.5),
-          color: context.appTheme.primary,
-        ),
-
-        onChanged: (value) {
-          context.read<LoginBloc>().add(LoginOtpChanged(value));
-        },
       ),
+      submittedPinTheme: defaultPinTheme.copyWith(
+        decoration: BoxDecoration(
+          color: context.appTheme.white,
+          borderRadius: BorderRadius.circular(context.radius(15)),
+          border: Border.all(color: context.appTheme.primary),
+        ),
+      ),
+      separatorBuilder: (index) => SizedBox(width: context.wp(1.5)),
+      keyboardType: TextInputType.number,
+      cursor: Container(
+        width: 2,
+        height: context.hp(2.5),
+        color: context.appTheme.primary,
+      ),
+      onChanged: (value) {
+        context.read<LoginBloc>().add(LoginOtpChanged(value));
+      },
     );
   }
 }

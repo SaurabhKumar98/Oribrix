@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -34,8 +35,6 @@ class _AddGstDetailsView extends StatefulWidget {
 }
 
 class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
-  final _formKey = GlobalKey<FormState>();
-
   final _legalNameController = TextEditingController();
   final _gstinController = TextEditingController();
   final _panController = TextEditingController();
@@ -72,13 +71,52 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+
+    _legalNameController.addListener(_onLegalNameChanged);
+    _gstinController.addListener(_onGstinChanged);
+    _panController.addListener(_onPanChanged);
+    _addressController.addListener(_onAddressChanged);
+  }
+
+  @override
   void dispose() {
+    _legalNameController.removeListener(_onLegalNameChanged);
+    _gstinController.removeListener(_onGstinChanged);
+    _panController.removeListener(_onPanChanged);
+    _addressController.removeListener(_onAddressChanged);
+
     _legalNameController.dispose();
     _gstinController.dispose();
     _panController.dispose();
     _addressController.dispose();
 
     super.dispose();
+  }
+
+  void _onLegalNameChanged() {
+    context.read<GstBloc>().add(
+      GstFieldChanged(field: 'legalName', value: _legalNameController.text),
+    );
+  }
+
+  void _onGstinChanged() {
+    context.read<GstBloc>().add(
+      GstFieldChanged(field: 'gstin', value: _gstinController.text),
+    );
+  }
+
+  void _onPanChanged() {
+    context.read<GstBloc>().add(
+      GstFieldChanged(field: 'pan', value: _panController.text),
+    );
+  }
+
+  void _onAddressChanged() {
+    context.read<GstBloc>().add(
+      GstFieldChanged(field: 'address', value: _addressController.text),
+    );
   }
 
   Future<void> _pickDocument({required int documentType}) async {
@@ -110,28 +148,37 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
     });
   }
 
+  bool _isFormValid(GstState state) {
+    return state.legalName.isNotEmpty &&
+        state.gstin.isNotEmpty &&
+        state.pan.isNotEmpty &&
+        state.state.isNotEmpty &&
+        state.address.isNotEmpty &&
+        state.legalNameError.isEmpty &&
+        state.gstinError.isEmpty &&
+        state.panError.isEmpty &&
+        state.stateError.isEmpty &&
+        state.addressError.isEmpty &&
+        _gstDocumentPath != null &&
+        _gstDocumentPath!.trim().isNotEmpty &&
+        _panDocumentPath != null &&
+        _panDocumentPath!.trim().isNotEmpty;
+  }
+
   void _submit() {
-    if (!_formKey.currentState!.validate()) {
-      return;
-    }
+    final state = context.read<GstBloc>().state;
 
-    if (_gstDocumentPath == null || _gstDocumentPath!.trim().isEmpty) {
-      _showMessage('Please upload GST certificate');
-      return;
-    }
-
-    if (_panDocumentPath == null || _panDocumentPath!.trim().isEmpty) {
-      _showMessage('Please upload PAN card');
+    if (!_isFormValid(state)) {
       return;
     }
 
     context.read<GstBloc>().add(
       AddGstDetails(
-        legalName: _legalNameController.text.trim(),
-        gstin: _gstinController.text.trim().toUpperCase(),
-        pan: _panController.text.trim().toUpperCase(),
-        state: _selectedState!,
-        billingAddress: _addressController.text.trim(),
+        legalName: state.legalName.trim(),
+        gstin: state.gstin.trim().toUpperCase(),
+        pan: state.pan.trim().toUpperCase(),
+        state: state.state,
+        billingAddress: state.address.trim(),
         gstDocument: _gstDocumentPath!,
         panDocument: _panDocumentPath!,
         tradeDocument: _tradeLicenseDocumentPath,
@@ -149,6 +196,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
       listener: (context, state) {
         if (state.isSuccess) {
           context.pop(true);
+          return;
         }
 
         if (state.errorMessage.isNotEmpty) {
@@ -157,38 +205,22 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
       },
       child: Scaffold(
         backgroundColor: context.appTheme.background,
-
         appBar: const AppAppBar(title: 'Add GST Details'),
-
         bottomNavigationBar: _buildSubmitButton(context),
-
-        body: SafeArea(
-          top: false,
-          child: SingleChildScrollView(
-            padding: EdgeInsets.all(context.wp(4)),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  sectionTitle(context, 'BUSINESS DETAILS'),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  _buildBusinessCard(context),
-
-                  SizedBox(height: context.hp(3)),
-
-                  sectionTitle(context, 'DOCUMENTS'),
-
-                  SizedBox(height: context.hp(1.5)),
-
-                  _buildDocumentsCard(context),
-
-                  SizedBox(height: context.hp(3)),
-                ],
-              ),
-            ),
+        body: SingleChildScrollView(
+          padding: EdgeInsets.all(context.wp(4)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              sectionTitle(context, 'Business Details'),
+              SizedBox(height: context.hp(1.5)),
+              _buildBusinessCard(context),
+              SizedBox(height: context.hp(3)),
+              sectionTitle(context, 'Documents'),
+              SizedBox(height: context.hp(1.5)),
+              _buildDocumentsCard(context),
+              SizedBox(height: context.hp(3)),
+            ],
           ),
         ),
       ),
@@ -196,200 +228,157 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
   }
 
   Widget _buildBusinessCard(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(context.wp(4)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(24)),
-        boxShadow: [
-          BoxShadow(
-            offset: Offset(0, 2),
-            blurRadius: 10,
-            color: context.appTheme.shadow,
+    return BlocBuilder<GstBloc, GstState>(
+      builder: (context, state) {
+        return Container(
+          padding: EdgeInsets.all(context.wp(4)),
+          decoration: BoxDecoration(
+            color: context.appTheme.white,
+            borderRadius: BorderRadius.circular(context.radius(24)),
+            boxShadow: [
+              BoxShadow(
+                offset: const Offset(0, 2),
+                blurRadius: 10,
+                color: context.appTheme.shadow,
+              ),
+            ],
           ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          fieldTitle(context, "Legal Name", required: true),
-
-          SizedBox(height: context.hp(1)),
-
-          gstTextField(
-            context,
-            controller: _legalNameController,
-            label: 'Legal Name',
-            hint: 'Enter legal business name',
-            validator: (value) {
-              final text = value?.trim() ?? '';
-
-              if (text.isEmpty) {
-                return 'Legal name is required';
-              }
-
-              if (text.length < 2) {
-                return 'Enter a valid legal name';
-              }
-
-              return null;
-            },
-          ),
-
-          SizedBox(height: context.hp(1.8)),
-
-          fieldTitle(context, "GSTIN", required: true),
-
-          SizedBox(height: context.hp(1)),
-
-          gstTextField(
-            context,
-            controller: _gstinController,
-            label: 'GSTIN',
-            hint: 'Enter GSTIN',
-            textCapitalization: TextCapitalization.characters,
-            validator: (value) {
-              final gstin = value?.trim().toUpperCase() ?? '';
-
-              if (gstin.isEmpty) {
-                return 'GSTIN is required';
-              }
-
-              if (gstin.length != 15) {
-                return 'GSTIN must be 15 characters';
-              }
-
-              // final gstinRegex = RegExp(
-              //   r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$',
-              // );
-
-              // if (!gstinRegex.hasMatch(gstin)) {
-              //   return 'Enter a valid GSTIN';
-              // }
-
-              return null;
-            },
-          ),
-          SizedBox(height: context.hp(1.8)),
-
-          fieldTitle(context, "PAN", required: true),
-
-          SizedBox(height: context.hp(1)),
-
-          gstTextField(
-            context,
-            controller: _panController,
-            label: 'PAN',
-            hint: 'Enter PAN',
-            textCapitalization: TextCapitalization.characters,
-            validator: (value) {
-              final pan = value?.trim().toUpperCase() ?? '';
-
-              if (pan.isEmpty) {
-                return 'PAN is required';
-              }
-
-              if (pan.length != 10) {
-                return 'PAN must be 10 characters';
-              }
-
-              final panRegex = RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$');
-
-              if (!panRegex.hasMatch(pan)) {
-                return 'Enter a valid PAN';
-              }
-
-              return null;
-            },
-          ),
-
-          SizedBox(height: context.hp(1.8)),
-          fieldTitle(context, "State", required: true),
-
-          SizedBox(height: context.hp(1)),
-
-          DropdownButtonFormField<String>(
-            initialValue: _selectedState,
-
-            decoration: InputDecoration(
-              hintText: 'Select state',
-              hintStyle: TextStyle(color: context.appTheme.textSecondary),
-              filled: true,
-              fillColor: context.appTheme.background,
-
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(context.radius(15)),
-                borderSide: BorderSide.none,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              fieldTitle(context, 'Legal Name', required: true),
+              SizedBox(height: context.hp(1)),
+              gstTextField(
+                context,
+                controller: _legalNameController,
+                hint: 'Enter legal business name',
+                errorText: state.legalNameError,
               ),
 
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(context.radius(15)),
-                borderSide: BorderSide(color: context.appTheme.border),
+              SizedBox(height: context.hp(1.8)),
+
+              fieldTitle(context, 'GSTIN', required: true),
+              SizedBox(height: context.hp(1)),
+              gstTextField(
+                context,
+                controller: _gstinController,
+                hint: 'Enter GSTIN',
+                textCapitalization: TextCapitalization.characters,
+                errorText: state.gstinError,
               ),
 
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(context.radius(15)),
-                borderSide: BorderSide(color: context.appTheme.primary),
+              SizedBox(height: context.hp(1.8)),
+
+              fieldTitle(context, 'PAN', required: true),
+              SizedBox(height: context.hp(1)),
+              gstTextField(
+                context,
+                controller: _panController,
+                hint: 'Enter PAN',
+                textCapitalization: TextCapitalization.characters,
+                errorText: state.panError,
               ),
 
-              errorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(context.radius(15)),
-                borderSide: BorderSide(color: context.appTheme.error),
-              ),
+              SizedBox(height: context.hp(1.8)),
 
-              focusedErrorBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(context.radius(15)),
-                borderSide: BorderSide(color: context.appTheme.error),
+              fieldTitle(context, 'State', required: true),
+              SizedBox(height: context.hp(1)),
+              _buildStateDropdown(context, state),
+
+              SizedBox(height: context.hp(1.8)),
+
+              fieldTitle(context, 'Address', required: true),
+              SizedBox(height: context.hp(1)),
+              gstTextField(
+                context,
+                controller: _addressController,
+                hint: 'Enter billing address',
+                maxLines: 4,
+                textCapitalization: TextCapitalization.sentences,
+                errorText: state.addressError,
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildStateDropdown(BuildContext context, GstState state) {
+    final hasError = state.stateError.trim().isNotEmpty;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        DropdownButtonFormField<String>(
+          initialValue: _selectedState,
+          decoration: InputDecoration(
+            hintText: 'Select state',
+            hintStyle: TextStyle(
+              color: context.appTheme.textSecondary,
+              fontSize: context.sp(12),
+              fontWeight: FontWeight.w500,
+            ),
+            filled: true,
+            fillColor: context.appTheme.background,
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radius(15)),
+              borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radius(15)),
+              borderSide: BorderSide(
+                color: hasError
+                    ? context.appTheme.error
+                    : context.appTheme.border,
               ),
             ),
-
-            items: _states.map((state) {
-              return DropdownMenuItem<String>(value: state, child: Text(state));
-            }).toList(),
-
-            onChanged: (value) {
-              setState(() {
-                _selectedState = value;
-              });
-            },
-
-            validator: (value) {
-              if (value == null || value.trim().isEmpty) {
-                return 'Please select state';
-              }
-
-              return null;
-            },
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radius(15)),
+              borderSide: BorderSide(
+                color: hasError
+                    ? context.appTheme.error
+                    : context.appTheme.primary,
+              ),
+            ),
           ),
+          items: _states.map((state) {
+            return DropdownMenuItem<String>(
+              value: state,
+              child: Text(
+                state,
+                style: TextStyle(
+                  fontSize: context.sp(13),
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            );
+          }).toList(),
+          onChanged: (value) {
+            setState(() {
+              _selectedState = value;
+            });
 
-          SizedBox(height: context.hp(1.8)),
-
-          fieldTitle(context, "Address", required: true),
-
-          SizedBox(height: context.hp(1)),
-
-          gstTextField(
-            context,
-            controller: _addressController,
-            label: 'Billing Address',
-            hint: 'Enter billing address',
-            maxLines: 4,
-            validator: (value) {
-              final address = value?.trim() ?? '';
-
-              if (address.isEmpty) {
-                return 'Billing address is required';
-              }
-
-              if (address.length < 5) {
-                return 'Enter a valid billing address';
-              }
-
-              return null;
-            },
+            context.read<GstBloc>().add(
+              GstFieldChanged(field: 'state', value: value ?? ''),
+            );
+          },
+        ),
+        if (hasError) ...[
+          SizedBox(height: context.hp(0.7)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
+            child: Text(
+              state.stateError,
+              style: TextStyle(
+                fontSize: context.sp(11),
+                fontWeight: FontWeight.w500,
+                color: context.appTheme.error,
+              ),
+            ),
           ),
         ],
-      ),
+      ],
     );
   }
 
@@ -401,7 +390,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
         borderRadius: BorderRadius.circular(context.radius(24)),
         boxShadow: [
           BoxShadow(
-            offset: Offset(0, 2),
+            offset: const Offset(0, 2),
             blurRadius: 10,
             color: context.appTheme.shadow,
           ),
@@ -419,9 +408,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
               _pickDocument(documentType: 0);
             },
           ),
-
           SizedBox(height: context.hp(1.5)),
-
           _documentTile(
             context,
             title: 'PAN Card',
@@ -432,9 +419,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
               _pickDocument(documentType: 1);
             },
           ),
-
           SizedBox(height: context.hp(1.5)),
-
           _documentTile(
             context,
             title: 'Trade License',
@@ -458,7 +443,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
     required VoidCallback onTap,
     required bool required,
   }) {
-    final hasFile = path != null;
+    final hasFile = path != null && path.trim().isNotEmpty;
 
     return InkWell(
       onTap: onTap,
@@ -490,17 +475,13 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
                     : context.appTheme.primary,
               ),
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   fieldTitle(context, title, required: required),
-
                   SizedBox(height: context.hp(0.4)),
-
                   Text(
                     hasFile ? File(path).path.split('/').last : subtitle,
                     maxLines: 1,
@@ -514,9 +495,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
                 ],
               ),
             ),
-
             SizedBox(width: context.wp(2)),
-
             Icon(
               hasFile ? Icons.edit_outlined : Icons.arrow_forward_ios_rounded,
               size: context.sp(18),
@@ -531,6 +510,8 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
   Widget _buildSubmitButton(BuildContext context) {
     return BlocBuilder<GstBloc, GstState>(
       builder: (context, state) {
+        final canSubmit = _isFormValid(state) && !state.isGSTAdding;
+
         return SafeArea(
           top: false,
           child: Padding(
@@ -539,16 +520,19 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
               vertical: context.hp(1),
             ),
             child: SizedBox(
-              height: context.hp(7),
+              height: context.hp(6),
               child: ElevatedButton(
-                onPressed: state.isGSTAdding ? null : _submit,
+                onPressed: canSubmit ? _submit : null,
                 style: ElevatedButton.styleFrom(
                   backgroundColor: context.appTheme.primary,
                   disabledBackgroundColor: context.appTheme.primary.withValues(
-                    alpha: 0.5,
+                    alpha: 0.35,
+                  ),
+                  disabledForegroundColor: context.appTheme.white.withValues(
+                    alpha: 0.7,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radius(40)),
+                    borderRadius: BorderRadius.circular(context.radius(15)),
                   ),
                 ),
                 child: state.isGSTAdding

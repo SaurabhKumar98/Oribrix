@@ -147,7 +147,7 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                       context.hp(1),
                     ),
                     child: SizedBox(
-                      height: context.hp(7),
+                      height: context.hp(6),
                       child: ElevatedButton.icon(
                         icon: state.isSubmitting
                             ? SizedBox(
@@ -166,8 +166,8 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                         label: Text(
                           state.isSubmitting ? "Adding..." : "Add New Site",
                           style: TextStyle(
-                            fontSize: context.sp(16),
-                            fontWeight: FontWeight.w700,
+                            fontSize: context.sp(15),
+                            fontWeight: FontWeight.bold,
                             color: context.appTheme.white,
                           ),
                         ),

@@ -33,7 +33,7 @@ class DeliveryAddressCard extends StatelessWidget {
                   child: Icon(
                     Icons.location_on_outlined,
                     color: context.appTheme.error,
-                    size: context.sp(20),
+                    size: context.sp(15),
                   ),
                 ),
                 SizedBox(width: context.wp(2)),
@@ -41,7 +41,7 @@ class DeliveryAddressCard extends StatelessWidget {
                   "Delivery Address",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: context.sp(16),
+                    fontSize: context.sp(14),
                   ),
                 ),
               ],
@@ -58,8 +58,8 @@ class DeliveryAddressCard extends StatelessWidget {
                 Text(
                   address.fullName,
                   style: TextStyle(
-                    fontSize: context.sp(14),
-                    fontWeight: FontWeight.bold,
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w600,
                     color: context.appTheme.textPrimary.withValues(alpha: 0.85),
                   ),
                 ),
@@ -69,7 +69,8 @@ class DeliveryAddressCard extends StatelessWidget {
                 Text(
                   "${address.landmark}, ${address.address}",
                   style: TextStyle(
-                    fontSize: context.sp(14),
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w500,
                     color: context.appTheme.textSecondary,
                   ),
                 ),
@@ -77,7 +78,7 @@ class DeliveryAddressCard extends StatelessWidget {
                 Text(
                   "${address.city}, ${address.state}",
                   style: TextStyle(
-                    fontSize: context.sp(13),
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w500,
                     color: context.appTheme.textSecondary,
                   ),
@@ -86,7 +87,7 @@ class DeliveryAddressCard extends StatelessWidget {
                 Text(
                   address.pinCode.toString(),
                   style: TextStyle(
-                    fontSize: context.sp(13),
+                    fontSize: context.sp(12),
                     fontWeight: FontWeight.w500,
                     color: context.appTheme.textSecondary,
                   ),

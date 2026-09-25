@@ -45,11 +45,40 @@ class BestSellersLoadMore extends HomeEvent {
   const BestSellersLoadMore();
 }
 
-class HomeAddressUpdated extends HomeEvent {
-  final String addressId;
+class BroadCastInitialLoaded extends HomeEvent {
+  const BroadCastInitialLoaded();
+}
 
-  const HomeAddressUpdated(this.addressId);
+class HomeCategoryWiseProductsLoaded extends HomeEvent {
+  const HomeCategoryWiseProductsLoaded();
+}
+
+class HomeCategoryWiseProductsLoadMore extends HomeEvent {
+  const HomeCategoryWiseProductsLoadMore();
+}
+
+class HomeProductItemCountUpdated extends HomeEvent {
+  final String productId;
+  final int itemCount;
+
+  const HomeProductItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
 
   @override
-  List<Object?> get props => [addressId];
+  List<Object?> get props => [productId, itemCount];
+}
+
+class BestSellerItemCountUpdated extends HomeEvent {
+  final String productId;
+  final int itemCount;
+
+  const BestSellerItemCountUpdated({
+    required this.productId,
+    required this.itemCount,
+  });
+
+  @override
+  List<Object?> get props => [productId, itemCount];
 }

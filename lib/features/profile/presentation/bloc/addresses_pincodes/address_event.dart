@@ -165,3 +165,34 @@ class DeleteAddress extends AddressEvent {
 class AddressesLoadMore extends AddressEvent {
   const AddressesLoadMore();
 }
+
+class HouseNumberChanged extends AddressEvent {
+  final String value;
+
+  const HouseNumberChanged(this.value);
+
+  @override
+  List<Object?> get props => [value];
+}
+
+class HomeAddressUpdated extends AddressEvent {
+  final String addressId;
+
+  const HomeAddressUpdated(this.addressId);
+
+  @override
+  List<Object?> get props => [addressId];
+}
+
+class HomeLiveLocationUpdated extends AddressEvent {
+  final double lattitude;
+  final double longitude;
+
+  const HomeLiveLocationUpdated({
+    required this.lattitude,
+    required this.longitude,
+  });
+
+  @override
+  List<Object?> get props => [lattitude, longitude];
+}

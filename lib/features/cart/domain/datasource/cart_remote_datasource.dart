@@ -1,4 +1,5 @@
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
+import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
 abstract class CartRemoteDatasource {
@@ -15,4 +16,6 @@ abstract class CartRemoteDatasource {
   });
 
   Future<String> placeOrder({required Map<String, dynamic> body});
+
+  Future<CartSummaryModel> getCartSummary();
 }

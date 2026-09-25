@@ -12,7 +12,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<HomeMessagesCleared>(_onMessagesCleared);
     on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
     on<BestSellersLoadMore>(_onBestSellersLoadMore);
-    on<HomeAddressUpdated>(_onHomeAddressUpdated);
+    on<BroadCastInitialLoaded>(_onbroadCastLoaded);
+
+    on<HomeCategoryWiseProductsLoaded>(_onCategoryWiseProductsLoaded);
+
+    on<HomeCategoryWiseProductsLoadMore>(_onCategoryWiseProductsLoadMore);
+
+    on<HomeProductItemCountUpdated>(_onProductItemCountUpdated);
+
+    on<BestSellerItemCountUpdated>(_onBestSellerItemCountUpdated);
   }
 
   Future<void> _onInitialLoaded(
@@ -38,8 +46,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     HomeRefreshed event,
     Emitter<HomeState> emit,
   ) async {
+    add(const BroadCastInitialLoaded());
     add(const HomeInitialLoaded());
     add(const BestSellersInitialLoaded());
+    add(const HomeCategoryWiseProductsLoaded());
   }
 
   void _onMessagesCleared(HomeMessagesCleared event, Emitter<HomeState> emit) {
@@ -122,28 +132,166 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<void> _onHomeAddressUpdated(
-    HomeAddressUpdated event,
+  Future<void> _onbroadCastLoaded(
+    BroadCastInitialLoaded event,
     Emitter<HomeState> emit,
   ) async {
-    emit(state.copyWith(isUpdatingAddress: true, clearError: true));
+    emit(
+      state.copyWith(
+        isBroadCastLoading: true,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
 
     try {
-      final result = await homeRepository.updateAddress(
-        addressId: event.addressId,
+      final result = await homeRepository.getBroadCastData();
+
+      if (result.success) {
+        emit(
+          state.copyWith(isBroadCastLoading: false, broadCastData: result.data),
+        );
+      } else {
+        emit(
+          state.copyWith(
+            isBroadCastLoading: false,
+            errorMessage: result.message,
+          ),
+        );
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(isBroadCastLoading: false, errorMessage: e.toString()),
       );
+    }
+  }
+
+  Future<void> _onCategoryWiseProductsLoaded(
+    HomeCategoryWiseProductsLoaded event,
+    Emitter<HomeState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isCategoryWiseLoading: true,
+        categoriesPage: 1,
+        hasMoreCategories: true,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
+
+    try {
+      final response = await homeRepository.getCategoryWiseProducts(page: 1);
+
+      final pagination = response.meta;
+
+      print('Category Wise Length : ${response.data.length}');
 
       emit(
         state.copyWith(
-          isUpdatingAddress: false,
-          homeResponse: result,
-          clearError: true,
+          categoryWiseData: response.data,
+          categoriesPage: pagination.page,
+          hasMoreCategories: pagination.page < pagination.totalPages,
+          isCategoryWiseLoading: false,
+          errorMessage: '',
         ),
       );
     } catch (e) {
       emit(
-        state.copyWith(isUpdatingAddress: false, errorMessage: e.toString()),
+        state.copyWith(
+          isCategoryWiseLoading: false,
+          errorMessage: e.toString(),
+        ),
       );
     }
+  }
+
+  Future<void> _onCategoryWiseProductsLoadMore(
+    HomeCategoryWiseProductsLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (state.isCategoriesPaginationLoading) {
+      return;
+    }
+
+    if (!state.hasMoreCategories) {
+      return;
+    }
+
+    final nextPage = state.categoriesPage + 1;
+
+    emit(state.copyWith(isCategoriesPaginationLoading: true));
+
+    try {
+      final response = await homeRepository.getCategoryWiseProducts(
+        page: nextPage,
+      );
+
+      final newData = response.data;
+      final pagination = response.meta;
+
+      emit(
+        state.copyWith(
+          categoryWiseData: [...state.categoryWiseData ?? [], ...newData],
+          categoriesPage: pagination.page,
+          hasMoreCategories: pagination.page < pagination.totalPages,
+          isCategoriesPaginationLoading: false,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isCategoriesPaginationLoading: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  void _onProductItemCountUpdated(
+    HomeProductItemCountUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    final categories = state.categoryWiseData;
+
+    if (categories == null || categories.isEmpty) {
+      return;
+    }
+
+    final updatedCategories = categories.map((category) {
+      final updatedProducts = category.products.map((product) {
+        if (product.productId != event.productId) {
+          return product;
+        }
+
+        return product.copyWith(itemCount: event.itemCount);
+      }).toList();
+
+      return category.copyWith(products: updatedProducts);
+    }).toList();
+
+    emit(state.copyWith(categoryWiseData: updatedCategories));
+  }
+
+  void _onBestSellerItemCountUpdated(
+    BestSellerItemCountUpdated event,
+    Emitter<HomeState> emit,
+  ) {
+    final bestSellers = state.bestSellers;
+
+    if (bestSellers == null || bestSellers.isEmpty) {
+      return;
+    }
+
+    final updatedBestSellers = bestSellers.map((product) {
+      if (product.productId != event.productId) {
+        return product;
+      }
+
+      return product.copyWith(itemCount: event.itemCount);
+    }).toList();
+
+    emit(state.copyWith(bestSellers: updatedBestSellers));
   }
 }

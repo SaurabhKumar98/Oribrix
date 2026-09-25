@@ -3,6 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/features/discover/domain/datasource/product_details/product_details_remote_datasource.dart';
 import 'package:housizy/features/discover/domain/models/cart/cart_change_response_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
+import 'package:housizy/features/discover/domain/models/product_details/brand_wise_products_response_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_details_response_model.dart';
 import 'package:housizy/features/discover/domain/models/product_details/product_ratings_response_model.dart';
 
@@ -41,6 +42,24 @@ class ProductDetailsRemoteDatasourceImpl
       url: ApiConstants.getProductReviews,
       queryParameters: {'productId': productId, 'page': page, 'limit': 15},
       parser: ProductRatingsResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<BrandWiseProductsResponseModel> getproductsByBrand({
+    required String brandId,
+    required int page,
+    String? search,
+  }) {
+    final url = "${ApiConstants.getProductsByBrand}/$brandId/products";
+    return apiClient.get(
+      url: url,
+      queryParameters: {
+        'page': page,
+        'limit': 15,
+        if (search != null) 'name': search,
+      },
+      parser: BrandWiseProductsResponseModel.fromJson,
     );
   }
 }

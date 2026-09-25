@@ -1,29 +1,11 @@
 import 'package:equatable/equatable.dart';
 
 class LoginState extends Equatable {
-  final String identifier;
-  final String password;
-  final String otp;
-
-  final bool isValidIdentifier;
-  final bool isValidPassword;
-  final bool isValidOtp;
-
-  final bool isLoading;
-
-  final bool isAuthenticated;
-
-  final bool isOtpSent;
-
-  final String? errorMessage;
-  final String? successMessage;
-
   const LoginState({
     this.identifier = '',
-    this.password = '',
     this.otp = '',
+    this.isPhoneLogin = true,
     this.isValidIdentifier = false,
-    this.isValidPassword = false,
     this.isValidOtp = false,
     this.isLoading = false,
     this.isAuthenticated = false,
@@ -32,51 +14,85 @@ class LoginState extends Equatable {
     this.successMessage,
   });
 
-  bool get canLogin => isValidIdentifier && isValidPassword && !isLoading;
+  final String identifier;
+  final String otp;
 
-  bool get canRequestOtp => isValidIdentifier && !isLoading;
+  final bool isPhoneLogin;
 
-  bool get canVerifyOtp => isValidIdentifier && isValidOtp && !isLoading;
+  final bool isValidIdentifier;
+  final bool isValidOtp;
+
+  final bool isLoading;
+  final bool isAuthenticated;
+  final bool isOtpSent;
+
+  final String? errorMessage;
+  final String? successMessage;
+
+  bool get canRequestOtp => isValidIdentifier && !isLoading && !isOtpSent;
+
+  bool get canVerifyOtp =>
+      isValidIdentifier && isValidOtp && !isLoading && isOtpSent;
+
+  String? get identifierError {
+    if (identifier.trim().isEmpty) {
+      return null;
+    }
+
+    if (isPhoneLogin) {
+      if (!_isValidMobile(identifier.trim())) {
+        return 'Enter a valid mobile number';
+      }
+    } else {
+      if (!_isValidEmail(identifier.trim())) {
+        return 'Enter a valid email address';
+      }
+    }
+
+    return null;
+  }
+
+  static bool _isValidMobile(String value) {
+    return RegExp(r'^[6-9][0-9]{9}$').hasMatch(value);
+  }
+
+  static bool _isValidEmail(String value) {
+    return RegExp(
+      r'^[a-zA-Z0-9.!#$%&*+/=?^_`{|}~-]+@'
+      r'[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}'
+      r'[a-zA-Z0-9])?'
+      r'(?:\.[a-zA-Z0-9](?:[a-zA-Z0-9-]{0,61}'
+      r'[a-zA-Z0-9])?)+$',
+    ).hasMatch(value);
+  }
 
   LoginState copyWith({
     String? identifier,
-    String? password,
     String? otp,
-
+    bool? isPhoneLogin,
     bool? isValidIdentifier,
-    bool? isValidPassword,
     bool? isValidOtp,
-
     bool? isLoading,
     bool? isAuthenticated,
     bool? isOtpSent,
-
     String? errorMessage,
     String? successMessage,
-
-    bool clearError = false,
-    bool clearSuccess = false,
+    bool clearErrorMessage = false,
+    bool clearSuccessMessage = false,
   }) {
     return LoginState(
       identifier: identifier ?? this.identifier,
-      password: password ?? this.password,
       otp: otp ?? this.otp,
-
+      isPhoneLogin: isPhoneLogin ?? this.isPhoneLogin,
       isValidIdentifier: isValidIdentifier ?? this.isValidIdentifier,
-
-      isValidPassword: isValidPassword ?? this.isValidPassword,
-
       isValidOtp: isValidOtp ?? this.isValidOtp,
-
       isLoading: isLoading ?? this.isLoading,
-
       isAuthenticated: isAuthenticated ?? this.isAuthenticated,
-
       isOtpSent: isOtpSent ?? this.isOtpSent,
-
-      errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-
-      successMessage: clearSuccess
+      errorMessage: clearErrorMessage
+          ? null
+          : errorMessage ?? this.errorMessage,
+      successMessage: clearSuccessMessage
           ? null
           : successMessage ?? this.successMessage,
     );
@@ -85,10 +101,9 @@ class LoginState extends Equatable {
   @override
   List<Object?> get props => [
     identifier,
-    password,
     otp,
+    isPhoneLogin,
     isValidIdentifier,
-    isValidPassword,
     isValidOtp,
     isLoading,
     isAuthenticated,

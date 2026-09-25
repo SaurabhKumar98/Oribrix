@@ -14,6 +14,25 @@ Widget deliveryPreference(BuildContext context) {
           state.cart?.items.any((item) => item.isExpressEligible == true) ??
           false;
 
+      Future<void> selectScheduledDelivery() async {
+        final now = DateTime.now();
+
+        final picked = await showDatePicker(
+          context: context,
+          initialDate: state.selectedDeliveryDate ?? now,
+          firstDate: now,
+          lastDate: now.add(const Duration(days: 7)),
+        );
+
+        if (picked != null && context.mounted) {
+          context.read<CartBloc>().add(SelectScheduledDelivery(picked));
+
+          context.read<CartBloc>().add(
+            UpdateCartInstructions(isExpressOpted: false),
+          );
+        }
+      }
+
       return Container(
         decoration: BoxDecoration(
           color: context.appTheme.white,
@@ -41,9 +60,7 @@ Widget deliveryPreference(BuildContext context) {
                       color: context.appTheme.textSecondary,
                     ),
                   ),
-
                   SizedBox(width: context.wp(3)),
-
                   Expanded(
                     child: Text(
                       "Delivery Preference",
@@ -58,19 +75,18 @@ Widget deliveryPreference(BuildContext context) {
               ),
             ),
             SizedBox(height: context.hp(1)),
-
             Divider(
               height: 0.5,
               thickness: 0.75,
               color: context.appTheme.border,
             ),
-
             Padding(
               padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(height: context.hp(1.5)),
+
                   if (hasExpressDelivery) ...[
                     InkWell(
                       borderRadius: BorderRadius.circular(18),
@@ -98,9 +114,7 @@ Widget deliveryPreference(BuildContext context) {
                               Icons.flash_on_rounded,
                               color: Colors.orange,
                             ),
-
                             SizedBox(width: context.wp(3)),
-
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -114,9 +128,7 @@ Widget deliveryPreference(BuildContext context) {
                                           .withValues(alpha: 0.85),
                                     ),
                                   ),
-
                                   SizedBox(height: context.hp(.3)),
-
                                   Text(
                                     "Get it within 2-4 hours",
                                     style: TextStyle(
@@ -133,7 +145,7 @@ Widget deliveryPreference(BuildContext context) {
                               groupValue: state.cart?.isExpressOpted ?? false,
                               onChanged: (_) {
                                 context.read<CartBloc>().add(
-                                  SelectExpressDelivery(),
+                                  UpdateCartInstructions(isExpressOpted: true),
                                 );
                               },
                             ),
@@ -147,26 +159,7 @@ Widget deliveryPreference(BuildContext context) {
 
                   InkWell(
                     borderRadius: BorderRadius.circular(context.radius(18)),
-                    onTap: () async {
-                      final now = DateTime.now();
-
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: state.selectedDeliveryDate ?? now,
-                        firstDate: now,
-                        lastDate: now.add(const Duration(days: 7)),
-                      );
-
-                      if (picked != null) {
-                        context.read<CartBloc>().add(
-                          SelectScheduledDelivery(picked),
-                        );
-
-                        context.read<CartBloc>().add(
-                          UpdateCartInstructions(isExpressOpted: false),
-                        );
-                      }
-                    },
+                    onTap: selectScheduledDelivery,
                     child: Container(
                       padding: EdgeInsets.all(context.wp(4)),
                       decoration: BoxDecoration(
@@ -186,9 +179,7 @@ Widget deliveryPreference(BuildContext context) {
                             Icons.calendar_month_rounded,
                             color: context.appTheme.primary,
                           ),
-
                           SizedBox(width: context.wp(3)),
-
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -202,9 +193,7 @@ Widget deliveryPreference(BuildContext context) {
                                         .withValues(alpha: 0.85),
                                   ),
                                 ),
-
                                 SizedBox(height: context.hp(.3)),
-
                                 Text(
                                   DateFormat("dd MMM yyyy").format(
                                     state.selectedDeliveryDate ??
@@ -222,27 +211,15 @@ Widget deliveryPreference(BuildContext context) {
                           Radio<bool>(
                             value: true,
                             groupValue: !(state.cart?.isExpressOpted ?? false),
-                            onChanged: (_) async {
-                              final now = DateTime.now();
-
-                              final picked = await showDatePicker(
-                                context: context,
-                                initialDate: state.selectedDeliveryDate ?? now,
-                                firstDate: now,
-                                lastDate: now.add(const Duration(days: 7)),
-                              );
-
-                              if (picked != null) {
-                                context.read<CartBloc>().add(
-                                  SelectScheduledDelivery(picked),
-                                );
-                              }
+                            onChanged: (_) {
+                              selectScheduledDelivery();
                             },
                           ),
                         ],
                       ),
                     ),
                   ),
+
                   SizedBox(height: context.hp(1.5)),
                 ],
               ),

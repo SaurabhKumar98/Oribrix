@@ -52,6 +52,7 @@ class BestSellerProduct {
   final String priceType;
   final String sellingPrice;
   final int gstPercentage;
+  final int itemCount;
 
   const BestSellerProduct({
     required this.productId,
@@ -67,18 +68,19 @@ class BestSellerProduct {
     required this.priceType,
     required this.sellingPrice,
     required this.gstPercentage,
+    required this.itemCount,
   });
 
   factory BestSellerProduct.fromJson(Map<String, dynamic> json) {
     return BestSellerProduct(
-      productId: json['productId'] ?? '',
-      name: json['name'] ?? '',
-      thumbnail: json['thumbnail'] ?? '',
-      brandName: json['brandName'] ?? '',
-      categoryName: json['categoryName'] ?? '',
-      subCategoryName: json['subCategoryName'] ?? '',
+      productId: json['productId']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      thumbnail: json['thumbnail']?.toString() ?? '',
+      brandName: json['brandName']?.toString() ?? '',
+      categoryName: json['categoryName']?.toString() ?? '',
+      subCategoryName: json['subCategoryName']?.toString() ?? '',
       rating: json['rating']?.toString() ?? '0',
-      type: json['type'] ?? '',
+      type: json['type']?.toString() ?? '',
       bulkPricing:
           (json['bulkPricing'] as List<dynamic>?)
               ?.map(
@@ -89,9 +91,44 @@ class BestSellerProduct {
               .toList() ??
           [],
       mrp: json['mrp']?.toString() ?? '0',
-      priceType: json['priceType'] ?? '',
+      priceType: json['priceType']?.toString() ?? '',
       sellingPrice: json['sellingPrice']?.toString() ?? '0',
-      gstPercentage: json['gstPercentage'] ?? 0,
+      gstPercentage: (json['gstPercentage'] as num?)?.toInt() ?? 0,
+      itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+    );
+  }
+
+  BestSellerProduct copyWith({
+    String? productId,
+    String? name,
+    String? thumbnail,
+    String? brandName,
+    String? categoryName,
+    String? subCategoryName,
+    String? rating,
+    String? type,
+    List<BestSellerBulkPricingModel>? bulkPricing,
+    String? mrp,
+    String? priceType,
+    String? sellingPrice,
+    int? gstPercentage,
+    int? itemCount,
+  }) {
+    return BestSellerProduct(
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      thumbnail: thumbnail ?? this.thumbnail,
+      brandName: brandName ?? this.brandName,
+      categoryName: categoryName ?? this.categoryName,
+      subCategoryName: subCategoryName ?? this.subCategoryName,
+      rating: rating ?? this.rating,
+      type: type ?? this.type,
+      bulkPricing: bulkPricing ?? this.bulkPricing,
+      mrp: mrp ?? this.mrp,
+      priceType: priceType ?? this.priceType,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      gstPercentage: gstPercentage ?? this.gstPercentage,
+      itemCount: itemCount ?? this.itemCount,
     );
   }
 
@@ -110,6 +147,7 @@ class BestSellerProduct {
       'priceType': priceType,
       'sellingPrice': sellingPrice,
       'gstPercentage': gstPercentage,
+      'itemCount': itemCount,
     };
   }
 }
@@ -122,7 +160,7 @@ class BestSellerBulkPricingModel {
 
   factory BestSellerBulkPricingModel.fromJson(Map<String, dynamic> json) {
     return BestSellerBulkPricingModel(
-      minQty: json['minQty'] ?? 0,
+      minQty: (json['minQty'] as num?)?.toInt() ?? 0,
       price: (json['price'] as num?)?.toDouble() ?? 0,
     );
   }
@@ -147,10 +185,10 @@ class BestSellersMetaModel {
 
   factory BestSellersMetaModel.fromJson(Map<String, dynamic> json) {
     return BestSellersMetaModel(
-      page: json['page'] ?? 1,
-      limit: json['limit'] ?? 0,
-      total: json['total'] ?? 0,
-      totalPages: json['totalPages'] ?? 0,
+      page: (json['page'] as num?)?.toInt() ?? 1,
+      limit: (json['limit'] as num?)?.toInt() ?? 0,
+      total: (json['total'] as num?)?.toInt() ?? 0,
+      totalPages: (json['totalPages'] as num?)?.toInt() ?? 0,
     );
   }
 

@@ -74,3 +74,33 @@ class ProductReviewsLoadMore extends ProductDetailsEvent {
   @override
   List<Object?> get props => [productId];
 }
+
+class BrandWiseProductsInitialLoaded extends ProductDetailsEvent {
+  final String brandId;
+
+  const BrandWiseProductsInitialLoaded({required this.brandId});
+
+  @override
+  List<Object?> get props => [brandId];
+}
+
+class BrandWiseProductsLoadMore extends ProductDetailsEvent {
+  final String brandId;
+  const BrandWiseProductsLoadMore({required this.brandId});
+
+  @override
+  List<Object?> get props => [brandId];
+}
+
+class ProductBrandWiseSearchChanged extends ProductDetailsEvent {
+  final String query;
+  final String brandId;
+
+  const ProductBrandWiseSearchChanged({
+    required this.brandId,
+    required this.query,
+  });
+
+  @override
+  List<Object?> get props => [query, brandId];
+}

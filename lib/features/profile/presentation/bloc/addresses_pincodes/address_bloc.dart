@@ -1,5 +1,5 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/network/network_error_handler.dart';
 import 'package:housizy/core/utils/app_validator.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_model.dart';
 import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
@@ -13,6 +13,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
   AddressBloc(this.repository) : super(const AddressState()) {
     on<AddressInitialLoaded>(_onInitialLoaded);
     on<LoadSiteNames>(_onLoadSiteNames);
+    on<HomeAddressUpdated>(_onHomeAddressUpdated);
+    on<HomeLiveLocationUpdated>(_onHomeLiveLocationUpdated);
 
     on<SiteChanged>((event, emit) {
       emit(state.copyWith(selectedSite: event.site));
@@ -25,31 +27,54 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     });
 
     on<MobileChanged>((event, emit) {
-      emit(state.copyWith(mobile: event.value));
+      final error = state.validateField(field: 'mobile', value: event.value);
+
+      emit(state.copyWith(mobile: event.value, mobileError: error));
+    });
+
+    on<HouseNumberChanged>((event, emit) {
+      final error = state.validateField(
+        field: 'houseNumber',
+        value: event.value,
+      );
+
+      emit(state.copyWith(houseNumber: event.value, houseNumberError: error));
     });
 
     on<AddressChanged>((event, emit) {
-      emit(state.copyWith(address: event.value));
+      final error = state.validateField(field: 'address', value: event.value);
+
+      emit(state.copyWith(address: event.value, addressError: error));
     });
 
     on<LandmarkChanged>((event, emit) {
-      emit(state.copyWith(landmark: event.value));
+      final error = state.validateField(field: 'landmark', value: event.value);
+
+      emit(state.copyWith(landmark: event.value, landmarkError: error));
     });
 
     on<CityChanged>((event, emit) {
-      emit(state.copyWith(city: event.value));
+      final error = state.validateField(field: 'city', value: event.value);
+
+      emit(state.copyWith(city: event.value, cityError: error));
     });
 
     on<StateChanged>((event, emit) {
-      emit(state.copyWith(stateName: event.value));
+      final error = state.validateField(field: 'state', value: event.value);
+
+      emit(state.copyWith(stateName: event.value, stateError: error));
     });
 
     on<PincodeChanged>((event, emit) {
-      emit(state.copyWith(pincode: event.value));
+      final error = state.validateField(field: 'pincode', value: event.value);
+
+      emit(state.copyWith(pincode: event.value, pincodeError: error));
     });
 
     on<AddressTypeChanged>((event, emit) {
-      emit(state.copyWith(type: event.value));
+      final error = state.validateField(field: 'type', value: event.value);
+
+      emit(state.copyWith(type: event.value, typeError: error));
     });
 
     on<SaveAddressPressed>(_onSaveAddressPressed);
@@ -59,7 +84,6 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
     on<AddressesLoadMore>(_onLoadMore);
   }
-
   Future<void> _onInitialLoaded(
     AddressInitialLoaded event,
     Emitter<AddressState> emit,
@@ -182,50 +206,85 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     SaveAddressPressed event,
     Emitter<AddressState> emit,
   ) async {
+    final mobileError = state.validateField(
+      field: 'mobile',
+      value: state.mobile,
+    );
+
+    final houseNumberError = state.validateField(
+      field: 'houseNumber',
+      value: state.houseNumber,
+    );
+
+    final addressError = state.validateField(
+      field: 'address',
+      value: state.address,
+    );
+
+    final landmarkError = state.validateField(
+      field: 'landmark',
+      value: state.landmark,
+    );
+
+    final cityError = state.validateField(field: 'city', value: state.city);
+
+    final stateError = state.validateField(
+      field: 'state',
+      value: state.stateName,
+    );
+
+    final pincodeError = state.validateField(
+      field: 'pincode',
+      value: state.pincode,
+    );
+
+    final typeError = state.validateField(field: 'type', value: state.type);
+
+    emit(
+      state.copyWith(
+        mobileError: mobileError,
+        houseNumberError: houseNumberError,
+        addressError: addressError,
+        landmarkError: landmarkError,
+        cityError: cityError,
+        stateError: stateError,
+        pincodeError: pincodeError,
+        typeError: typeError,
+      ),
+    );
+
+    final hasValidationError =
+        mobileError.isNotEmpty ||
+        houseNumberError.isNotEmpty ||
+        addressError.isNotEmpty ||
+        landmarkError.isNotEmpty ||
+        cityError.isNotEmpty ||
+        stateError.isNotEmpty ||
+        pincodeError.isNotEmpty ||
+        typeError.isNotEmpty;
+
+    if (hasValidationError) {
+      return;
+    }
+
     emit(state.copyWith(loading: true, success: false, clearError: true));
 
     try {
+      final completeAddress =
+          '${state.houseNumber.trim()}, ${state.address.trim()}';
+
       final latLng = await GeoCodingHelper.getLatLng(
-        address: state.address,
+        address: completeAddress,
         landmark: state.landmark,
         city: state.city,
         state: state.stateName,
-        pinCode: state.pincode.toString(),
+        pinCode: state.pincode,
       );
-
-      debugPrint("Latitude : ${latLng?.latitude}");
-      debugPrint("Longitude: ${latLng?.longitude}");
-
-      final mobileError = AppValidator.mobile(state.mobile);
-
-      if (mobileError != null) {
-        emit(
-          state.copyWith(
-            errorMessage: mobileError,
-            success: false,
-            loading: false,
-          ),
-        );
-        return;
-      }
-
-      final pincodeError = AppValidator.pincode(state.pincode);
-
-      if (pincodeError != null) {
-        emit(
-          state.copyWith(
-            errorMessage: pincodeError,
-            success: false,
-            loading: false,
-          ),
-        );
-        return;
-      }
 
       final model = AddAddressModel(
         siteId: state.selectedSite?.id,
         mobileNo: state.mobile,
-        address: state.address,
+        address: completeAddress,
         landmark: state.landmark,
         city: state.city,
         state: state.stateName,
@@ -238,6 +297,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       await repository.saveAddress(model);
 
       await _loadAddresses(emit, page: 1, isInitialLoad: true);
+
       emit(state.copyWith(loading: false, success: true));
     } catch (e) {
       emit(
@@ -321,6 +381,49 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
           loading: false,
           success: false,
           errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onHomeAddressUpdated(
+    HomeAddressUpdated event,
+    Emitter<AddressState> emit,
+  ) async {
+    emit(state.copyWith(isUpdatingAddress: true, clearError: true));
+
+    try {
+      await repository.updateHomeSelectedAddress(addressId: event.addressId);
+
+      emit(state.copyWith(isUpdatingAddress: false, clearError: true));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isUpdatingAddress: false,
+          errorMessage: NetworkErrorHandler.getUserFriendlyError(e.toString()),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onHomeLiveLocationUpdated(
+    HomeLiveLocationUpdated event,
+    Emitter<AddressState> emit,
+  ) async {
+    emit(state.copyWith(isLiveLocationUpdating: true, clearError: true));
+
+    try {
+      await repository.updateUserLiveLocation(
+        lattitude: event.lattitude,
+        longitude: event.longitude,
+      );
+
+      emit(state.copyWith(isLiveLocationUpdating: false, clearError: true));
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isLiveLocationUpdating: false,
+          errorMessage: NetworkErrorHandler.getUserFriendlyError(e.toString()),
         ),
       );
     }

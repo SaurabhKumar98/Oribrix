@@ -5,30 +5,54 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/services/notifications/notification_navigation.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
+import 'package:housizy/core/utils/app_see_all_button.dart';
+import 'package:housizy/core/widget/app_cart_summary.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
+import 'package:housizy/features/home/domain/models/home/home_category_wise_response_model.dart';
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 import 'package:housizy/features/home/presentation/widgets/home/best_sellers/best_sellers_section.dart';
 import 'package:housizy/features/home/presentation/widgets/home/category_grid_item.dart';
-import 'package:housizy/features/home/presentation/widgets/home/home_banner.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
-import 'package:housizy/features/home/presentation/widgets/home/recent_chip.dart';
+import 'package:housizy/features/home/presentation/widgets/home/site_starter_deal_card.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
+import 'package:skeletonizer/skeletonizer.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => HomeBloc(sl<HomeRepository>())
-        ..add(const HomeInitialLoaded())
-        ..add(const BestSellersInitialLoaded()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<HomeBloc>(
+          create: (_) {
+            final bloc = HomeBloc(sl<HomeRepository>());
+
+            bloc.add(const HomeInitialLoaded());
+            bloc.add(const BestSellersInitialLoaded());
+            bloc.add(const BroadCastInitialLoaded());
+            bloc.add(const HomeCategoryWiseProductsLoaded());
+
+            return bloc;
+          },
+        ),
+        BlocProvider<CartSummaryCubit>(
+          create: (_) => sl<CartSummaryCubit>()..getCartSummary(),
+        ),
+      ],
       child: const _HomeView(),
     );
   }
@@ -42,285 +66,535 @@ class _HomeView extends StatefulWidget {
 }
 
 class _HomeViewState extends State<_HomeView> {
+  late final ScrollController _scrollController;
+
+  bool _showHelpLabel = true;
+  static bool _locationSheetHandled = false;
+
   @override
   void initState() {
     super.initState();
 
+    _scrollController = ScrollController();
+    _scrollController.addListener(_onScroll);
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NotificationNavigation.instance.markHomeReady();
+      _checkInitialLocation();
     });
+  }
+
+  Future<void> _checkInitialLocation() async {
+    if (!mounted || _locationSheetHandled) {
+      return;
+    }
+
+    final bool hasLocation = AppPreferences.hasSelectedLocation();
+
+    if (hasLocation) {
+      _locationSheetHandled = true;
+      return;
+    }
+
+    _locationSheetHandled = true;
+
+    await AppDeliveryLocationBottomSheet.show(
+      context,
+      onAddressSelected: (_) {
+        if (!mounted) {
+          return;
+        }
+
+        context.push(AppRoutes.addAddress);
+      },
+    );
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) {
+      return;
+    }
+
+    final position = _scrollController.position;
+
+    final shouldShowLabel = position.pixels <= 10;
+
+    if (_showHelpLabel != shouldShowLabel) {
+      setState(() {
+        _showHelpLabel = shouldShowLabel;
+      });
+    }
+
+    if (position.pixels >= position.maxScrollExtent - 500) {
+      final homeBloc = context.read<HomeBloc>();
+      final state = homeBloc.state;
+
+      if (state.hasMoreCategories &&
+          !state.isCategoriesPaginationLoading &&
+          !state.isCategoryWiseLoading) {
+        homeBloc.add(const HomeCategoryWiseProductsLoadMore());
+      }
+    }
   }
 
   @override
   void dispose() {
+    _scrollController
+      ..removeListener(_onScroll)
+      ..dispose();
+
     NotificationNavigation.instance.markHomeNotReady();
+
     super.dispose();
+  }
+
+  Future<void> _openProductDetails(String productId) async {
+    final result = await context.push(
+      AppRoutes.productDetails,
+      extra: {'productId': productId},
+    );
+
+    if (!mounted) {
+      return;
+    }
+
+    if (result is Map) {
+      final updatedProductId = result['productId']?.toString();
+      final updatedItemCount = result['itemCount'];
+
+      if (updatedProductId != null && updatedItemCount is int) {
+        context.read<HomeBloc>().add(
+          HomeProductItemCountUpdated(
+            productId: updatedProductId,
+            itemCount: updatedItemCount,
+          ),
+        );
+      }
+    }
+
+    await context.read<CartSummaryCubit>().refresh();
+  }
+
+  Widget _buildCategoryWiseProducts(BuildContext context, HomeState state) {
+    final categories = state.categoryWiseData;
+
+    if (state.isCategoryWiseLoading) {
+      return Padding(
+        padding: EdgeInsets.symmetric(vertical: context.hp(4)),
+        child: const Center(child: CircularProgressIndicator()),
+      );
+    }
+
+    if (categories?.isEmpty ?? true) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final category in categories ?? []) ...[
+          _buildCategorySection(context, category),
+          SizedBox(height: context.hp(2.5)),
+        ],
+        if (state.isCategoriesPaginationLoading)
+          Padding(
+            padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
+            child: Center(
+              child: SizedBox(
+                width: context.wp(6),
+                height: context.wp(6),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: context.appTheme.primary,
+                ),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
+  Widget _buildCategorySection(
+    BuildContext context,
+    CategoryWiseProductModel category,
+  ) {
+    if (category.products.isEmpty) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+          child: homeSectionTitlewithSubtitle(
+            context,
+            category.categoryName,
+            '${category.totalProducts} products available',
+          ),
+        ),
+        SizedBox(height: context.hp(1)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+          child: GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            padding: EdgeInsets.zero,
+            itemCount: category.products.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: 3,
+              mainAxisSpacing: context.hp(1),
+              crossAxisSpacing: context.wp(3),
+              mainAxisExtent: context.hp(23),
+            ),
+            itemBuilder: (context, index) {
+              final product = category.products[index];
+
+              return BlocProvider<QuantitySelectorBloc>(
+                key: ValueKey('${product.productId}_${product.itemCount}'),
+                create: (_) => sl<QuantitySelectorBloc>()
+                  ..add(
+                    QuantityInitialized(
+                      productId: product.productId,
+                      quantity: product.itemCount,
+                    ),
+                  ),
+                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+                  builder: (quantityContext, quantityState) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () async {
+                        await _openProductDetails(product.productId);
+                      },
+                      child: discoverProductCard(
+                        quantityContext,
+                        product,
+                        itemCount: quantityState.itemCount,
+                        isQuantityLoading: quantityState.isLoading,
+                        onTap: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityAddPressed(productId: product.productId),
+                          );
+                        },
+                        onIncrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityIncrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                        onDecrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityDecrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              );
+            },
+          ),
+        ),
+        SizedBox(height: context.hp(0.25)),
+        category.products.length >= 6
+            ? Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+                child: AppSeeAllButton(
+                  onTap: () async {
+                    final result = await context.push(
+                      AppRoutes.discoverProducts,
+                      extra: {
+                        'categoryId': category.categoryId,
+                        'title': category.categoryName,
+                        'image': category.categoryImage,
+                      },
+                    );
+
+                    if (!context.mounted) {
+                      return;
+                    }
+
+                    if (result is Map && result['products'] is List) {
+                      final products = result['products'] as List;
+
+                      for (final item in products) {
+                        if (item is! Map) {
+                          continue;
+                        }
+
+                        final productId = item['productId']?.toString();
+                        final itemCountValue = item['itemCount'];
+
+                        final itemCount = itemCountValue is num
+                            ? itemCountValue.toInt()
+                            : null;
+
+                        if (productId == null || itemCount == null) {
+                          continue;
+                        }
+
+                        context.read<HomeBloc>().add(
+                          HomeProductItemCountUpdated(
+                            productId: productId,
+                            itemCount: itemCount,
+                          ),
+                        );
+                      }
+                    }
+
+                    await context.read<CartSummaryCubit>().refresh();
+                  },
+                ),
+              )
+            : const SizedBox.shrink(),
+      ],
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<HomeBloc, HomeState>(
       builder: (context, state) {
-        if (state.isLoading ||
-            state.isBestSellersLoading ||
-            state.data == null) {
+        if (state.isLoading || state.isBroadCastLoading || state.data == null) {
           return const Center(child: CircularProgressIndicator());
         }
 
-        final recentItems = state.data?.recentlyBought ?? [];
         return Scaffold(
           backgroundColor: context.appTheme.background,
-          floatingActionButton: Column(
-            mainAxisAlignment: MainAxisAlignment.end,
-            children: [
-              Container(
-                width: context.wp(13),
-                height: context.wp(13),
-                decoration: BoxDecoration(
-                  color: context.appTheme.success,
-                  shape: BoxShape.circle,
-                  border: Border.all(color: context.appTheme.white, width: 2),
-                  boxShadow: [
-                    BoxShadow(
-                      color: context.appTheme.primary.withValues(alpha: 0.25),
-                      blurRadius: 12,
-                      offset: const Offset(0, 4),
-                    ),
-                  ],
+          floatingActionButton: Container(
+            width: context.wp(11),
+            height: context.wp(11),
+            decoration: BoxDecoration(
+              color: context.appTheme.success,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: context.appTheme.black.withValues(alpha: 0.16),
+                  blurRadius: 14,
+                  offset: const Offset(0, 5),
                 ),
-                child: Image.asset("assets/images/social.png"),
+              ],
+            ),
+            child: Center(
+              child: SizedBox(
+                width: context.wp(8),
+                height: context.wp(8),
+                child: Image.asset(
+                  'assets/images/social.png',
+                  fit: BoxFit.contain,
+                ),
               ),
-            ],
+            ),
           ),
-
-          body: Column(
+          body: Stack(
             children: [
-              homeHeader(
-                context,
-                addresses: state.data?.siteAddress ?? [],
-                notificationCount: "0",
-              ),
-              Expanded(
-                child: RefreshIndicator(
-                  color: context.appTheme.primary,
-                  backgroundColor: context.appTheme.background,
-                  onRefresh: () async {
-                    context.read<HomeBloc>().add(const HomeRefreshed());
-                  },
-                  child: SingleChildScrollView(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        if (state.data?.latestOrder != null &&
-                            (state.data?.latestOrder.id ?? '').isNotEmpty) ...[
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4.5),
-                              vertical: context.hp(1),
-                            ),
-                            child: orderDeliveryCard(
-                              context,
-                              (state.data?.latestOrder),
-                            ),
-                          ),
-                        ],
-
-                        if (state.data?.banner != null &&
-                            (state.data?.banner.title ?? '').isNotEmpty) ...[
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4.5),
-                              vertical: context.hp(1),
-                            ),
-                            child: homeBanner(context, state.data?.banner),
-                          ),
-                        ],
-
-                        SizedBox(height: context.hp(1)),
-
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(4.5),
-                          ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              homeSectionTitlewithSubtitle(
-                                context,
-                                "Categories",
-                                'Explore products by category',
+              Column(
+                children: [
+                  homeHeader(context, notificationCount: "0"),
+                  Expanded(
+                    child: RefreshIndicator(
+                      color: context.appTheme.primary,
+                      backgroundColor: context.appTheme.background,
+                      onRefresh: () async {
+                        context.read<HomeBloc>().add(const HomeRefreshed());
+                      },
+                      child: SingleChildScrollView(
+                        controller: _scrollController,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(height: context.hp(2)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(3),
                               ),
-                              InkWell(
-                                onTap: () {
-                                  context.read<DashboardCubit>().changeTab(1);
-                                },
-                                child: Container(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: context.wp(3),
-                                    vertical: context.hp(0.4),
-                                  ),
-                                  child: Text(
-                                    "See All",
-                                    style: TextStyle(
-                                      fontSize: context.sp(12),
-                                      fontWeight: FontWeight.w700,
-                                      color: context.appTheme.primary,
-                                    ),
-                                  ),
-                                ),
+                              child: SiteStarterDealCard(
+                                broadCastData: state.broadCastData ?? [],
                               ),
-                            ],
-                          ),
-                        ),
-
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(4.5),
-                            vertical: context.hp(1.25),
-                          ),
-                          child: Container(
-                            width: double.infinity,
-                            child: GridView.builder(
-                              shrinkWrap: true,
-                              physics: const NeverScrollableScrollPhysics(),
-                              padding: EdgeInsets.zero,
-                              itemCount: state.categories.length,
-                              gridDelegate:
-                                  SliverGridDelegateWithFixedCrossAxisCount(
-                                    crossAxisCount: 3,
-                                    mainAxisSpacing: context.hp(1.5),
-                                    crossAxisSpacing: context.wp(3),
-                                    childAspectRatio: 0.9,
+                            ),
+                            SizedBox(height: context.hp(2)),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(3.5),
+                              ),
+                              child: Row(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
+                                  homeSectionTitlewithSubtitle(
+                                    context,
+                                    "Categories",
+                                    'Explore products by category',
                                   ),
-                              itemBuilder: (context, index) {
-                                final category = state.categories[index];
+                                ],
+                              ),
+                            ),
+                            Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(3.5),
+                                vertical: context.hp(1.25),
+                              ),
+                              child: SizedBox(
+                                width: double.infinity,
+                                child: GridView.builder(
+                                  shrinkWrap: true,
+                                  physics: const NeverScrollableScrollPhysics(),
+                                  padding: EdgeInsets.zero,
+                                  itemCount: state.categories.length,
+                                  gridDelegate:
+                                      SliverGridDelegateWithFixedCrossAxisCount(
+                                        crossAxisCount: 4,
+                                        mainAxisSpacing: context.hp(0),
+                                        crossAxisSpacing: context.wp(2),
+                                        childAspectRatio: 0.68,
+                                      ),
+                                  itemBuilder: (context, index) {
+                                    final category = state.categories[index];
 
-                                return CategoryGridItem(
-                                  category: category,
-                                  onTap: () {
-                                    context.push(
-                                      AppRoutes.discoverProducts,
-                                      extra: {
-                                        'categoryId': category.categoryId,
-                                        'title': category.name,
-                                        'image': category.image,
+                                    return CategoryGridItem(
+                                      category: category,
+                                      onTap: () async {
+                                        await context.push(
+                                          AppRoutes.discoverProducts,
+                                          extra: {
+                                            'categoryId': category.categoryId,
+                                            'title': category.name,
+                                            'image': category.image,
+                                          },
+                                        );
+
+                                        if (context.mounted) {
+                                          await context
+                                              .read<CartSummaryCubit>()
+                                              .refresh();
+                                        }
                                       },
                                     );
                                   },
-                                );
-                              },
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-
-                        SizedBox(height: context.hp(1)),
-
-                        if (state.data?.trending != null) ...[
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: context.wp(4.5),
-                            ),
-                            child: homeSectionTitlewithSubtitle(
-                              context,
-                              "Trending",
-                              "What’s popular right now",
-                            ),
-                          ),
-
-                          SizedBox(height: context.hp(1)),
-
-                          InkWell(
-                            onTap: () {
-                              context.push(
-                                AppRoutes.productDetails,
-                                extra: {
-                                  'productId': state.data?.trending.productId,
-                                },
-                              );
-                            },
-                            child: Padding(
+                            Padding(
                               padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(4.5),
+                                horizontal: context.wp(3.5),
                               ),
-                              child: trending(context, state.data?.trending),
+                              child: AppSeeAllButton(
+                                onTap: () {
+                                  context.read<DashboardCubit>().changeTab(1);
+                                },
+                              ),
                             ),
-                          ),
-
-                          SizedBox(height: context.hp(2)),
-                        ],
-
-                        if ((state.bestSellers ?? []).isNotEmpty) ...[
-                          BestSellersSection(),
-
-                          SizedBox(height: context.hp(2)),
-                        ],
-
-                        Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(4.5),
-                          ),
-                          child: homeSectionTitlewithSubtitle(
-                            context,
-                            "Recently Bought",
-                            "Your recently purchased products",
-                          ),
-                        ),
-
-                        SizedBox(height: context.hp(1.2)),
-
-                        recentItems.isEmpty
-                            ? Center(
-                                child: Column(
-                                  children: [
-                                    SizedBox(height: context.hp(1)),
-                                    Container(
-                                      padding: EdgeInsets.all(6),
-                                      decoration: BoxDecoration(
-                                        color: context.appTheme.white,
-                                        borderRadius: BorderRadius.circular(
-                                          context.radius(10),
-                                        ),
-                                        border: Border.all(
-                                          color: context.appTheme.border,
-                                        ),
-                                      ),
-                                      child: Text(
-                                        "No recent purchases",
-                                        style: TextStyle(
-                                          fontSize: context.sp(14),
-                                          fontWeight: FontWeight.w500,
-                                          color: context.appTheme.textSecondary,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              )
-                            : Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4.5),
-                                ),
-                                child: Wrap(
-                                  spacing: context.wp(2.5),
-                                  runSpacing: context.hp(1),
-                                  children: recentItems.map((item) {
-                                    return InkWell(
-                                      onTap: () {
-                                        context.push(
-                                          AppRoutes.productDetails,
-                                          extra: {'productId': item.productId},
-                                        );
-                                      },
-                                      child: recentChip(context, item.name),
-                                    );
-                                  }).toList(),
+                            SizedBox(height: context.hp(2)),
+                            if (state.data?.latestOrder != null &&
+                                (state.data?.latestOrder.id ?? '')
+                                    .isNotEmpty) ...[
+                              orderDeliveryCard(
+                                context,
+                                state.data?.latestOrder,
+                              ),
+                            ],
+                            SizedBox(height: context.hp(2)),
+                            Skeletonizer(
+                              enabled: state.isBestSellersLoading,
+                              child: BestSellersSection(),
+                            ),
+                            SizedBox(height: context.hp(1)),
+                            if (state.data?.trending != null) ...[
+                              SizedBox(height: context.hp(1)),
+                              InkWell(
+                                onTap: () async {
+                                  await _openProductDetails(
+                                    state.data!.trending.productId,
+                                  );
+                                },
+                                child: Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: context.wp(3.5),
+                                  ),
+                                  child: trending(
+                                    context,
+                                    state.data?.trending,
+                                  ),
                                 ),
                               ),
-
-                        SizedBox(height: context.hp(8)),
-                      ],
+                              SizedBox(height: context.hp(2)),
+                            ],
+                            SizedBox(height: context.hp(1)),
+                            _buildCategoryWiseProducts(context, state),
+                            SizedBox(height: context.hp(8)),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
+                ],
+              ),
+              Positioned(
+                left: context.wp(5),
+                right: context.wp(5),
+                bottom: context.hp(1.5),
+                child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                  builder: (context, cartState) {
+                    if (cartState.productCount <= 0) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return AppCartSummary(
+                      images: AppPreferences.getCartProductImages(),
+                      onTap: () async {
+                        final result = await context.push(
+                          AppRoutes.cart,
+                          extra: true,
+                        );
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        if (result is Map && result['products'] is List) {
+                          final products = result['products'] as List;
+
+                          for (final item in products) {
+                            if (item is! Map) {
+                              continue;
+                            }
+
+                            final productId = item['productId']?.toString();
+                            final itemCountValue = item['itemCount'];
+
+                            final itemCount = itemCountValue is num
+                                ? itemCountValue.toInt()
+                                : null;
+
+                            if (productId == null || itemCount == null) {
+                              continue;
+                            }
+
+                            context.read<HomeBloc>().add(
+                              HomeProductItemCountUpdated(
+                                productId: productId,
+                                itemCount: itemCount,
+                              ),
+                            );
+
+                            context.read<HomeBloc>().add(
+                              BestSellerItemCountUpdated(
+                                productId: productId,
+                                itemCount: itemCount,
+                              ),
+                            );
+                          }
+                        }
+
+                        await context.read<CartSummaryCubit>().refresh();
+                      },
+                    );
+                  },
                 ),
               ),
             ],

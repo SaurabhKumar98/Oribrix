@@ -1,7 +1,7 @@
 class ApiConstants {
   ApiConstants._();
 
-  static const String baseUrl = 'http://13.206.181.182';
+  static const String baseUrl = 'http://13.207.233.116';
   // static const String baseUrl = "http://192.168.88.52:5000";
 
   //Refresh Token
@@ -42,17 +42,22 @@ class ApiConstants {
   static const String bestSellers = "/api/v1/vendor-product/bestsellers";
   static const String notifications = "/api/notification/v1/customer";
   static const String updateHomeAddress = "/api/customer/v1/select-address";
+  static const String homebroadCast = "/api/v1/banners";
+  static const String categoryWiseProducts =
+      "/api/v1/vendor-product/category-wise";
   //Categories
   static const String discover = '/api/product/v1/categories';
   static const String getSubCategories = '/api/v1/sub-category';
   static const String getProducts = '/api/v1/vendor-product/search';
   static const String getProductDetails = '/api/v1/vendor-product/details';
   static const String getProductReviews = '/api/v1/vendor-product/reviews';
+  static const String getProductsByBrand = "/api/v1/brands";
   //Cart
   static const String updateCart = '/api/v1/cart/item';
   static const String getCart = '/api/v1/cart';
   static const String removeItemFromCart = "/api/v1/cart/remove";
   static const String updateCartCheckOut = "/api/v1/cart/checkout-options";
+  static const String cartSummary = "/api/v1/cart/summary";
   //orders
   static const String orders = "/api/v1/order";
   static const String verifyPayment = "/api/v1/order/verify-payment";
@@ -73,4 +78,10 @@ class ApiConstants {
   static const String termsAndConditions = "/api/v1/policies/terms";
   static const String shippingPolicy = "/api/v1/policies/shipping-delivery";
   static const String cancellationPolicy = "/api/v1/policies/cancellation";
+  //Search
+  static const String searchProducts = "/api/v1/vendor-product/search-products";
+  static const String clearSearchHistory =
+      "/api/v1/vendor-product/clear-search-history";
+  //Live location
+  static const String userLiveLocation = "/api/customer/v1/add-liv-address";
 }

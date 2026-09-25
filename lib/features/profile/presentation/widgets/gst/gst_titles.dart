@@ -19,8 +19,8 @@ Widget fieldTitle(BuildContext context, String title, {bool required = false}) {
       Text(
         title,
         style: TextStyle(
-          fontSize: context.sp(14),
-          fontWeight: FontWeight.bold,
+          fontSize: context.sp(13),
+          fontWeight: FontWeight.w600,
           color: context.appTheme.textPrimary,
         ),
       ),

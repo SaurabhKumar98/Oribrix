@@ -75,11 +75,11 @@ class _ProductImageSectionState extends State<ProductImageSection> {
 
     return SizedBox(
       width: double.infinity,
-      height: context.hp(40),
+      height: context.hp(38),
       child: ClipRRect(
         borderRadius: BorderRadius.only(
-          bottomLeft: Radius.circular(context.radius(40)),
-          bottomRight: Radius.circular(context.radius(40)),
+          bottomLeft: Radius.circular(context.radius(30)),
+          bottomRight: Radius.circular(context.radius(30)),
         ),
         child: Stack(
           fit: StackFit.expand,

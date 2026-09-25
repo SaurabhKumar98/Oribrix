@@ -44,14 +44,14 @@ class _ReturnHistoryView extends StatelessWidget {
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) return;
 
-        context.go(AppRoutes.dashboard, extra: 4);
+        context.go(AppRoutes.dashboard, extra: 3);
       },
       child: Scaffold(
         backgroundColor: context.appTheme.background,
         appBar: AppAppBar(
           title: 'Return History',
           onBackTap: () {
-            context.go(AppRoutes.dashboard, extra: 4);
+            context.go(AppRoutes.dashboard, extra: 3);
           },
         ),
         body: BlocBuilder<ReturnClaimBloc, ReturnClaimState>(

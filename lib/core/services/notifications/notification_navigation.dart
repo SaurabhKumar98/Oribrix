@@ -77,15 +77,9 @@ class NotificationNavigation {
     final router = _router;
 
     if (router == null) {
-      debugPrint('[NotificationNavigation] Router not initialized');
-
-      return;
-    }
-
-    if (!_isHomeReady) {
       debugPrint(
         '[NotificationNavigation] '
-        'Home is not ready. Waiting...',
+        'Router not initialized',
       );
 
       return;
@@ -96,19 +90,33 @@ class NotificationNavigation {
     _isNavigating = true;
 
     try {
-      router.go(AppRoutes.dashboard, extra: 0);
+      if (!_isHomeReady) {
+        debugPrint(
+          '[NotificationNavigation] '
+          'Home is not ready. Waiting...',
+        );
 
-      await Future<void>.delayed(Duration.zero);
+        return;
+      }
 
-      if (target.extra != null) {
-        router.push(target.location, extra: target.extra);
+      if (target.location == AppRoutes.dashboard) {
+        if (target.extra != null) {
+          router.push(target.location, extra: target.extra);
+        } else {
+          router.push(target.location);
+        }
       } else {
-        router.push(target.location);
+        router.push(target.location, extra: target.extra);
       }
 
       _markHandled(notification);
 
       _pendingNotification = null;
+
+      debugPrint(
+        '[NotificationNavigation] '
+        'Navigated to: ${target.location}',
+      );
     } catch (e) {
       debugPrint(
         '[NotificationNavigation] '
@@ -121,9 +129,6 @@ class NotificationNavigation {
 
   NotificationTarget _getTarget(AppNotificationModel notification) {
     switch (notification.type) {
-      // -------------------------------------------------------------------------
-      // ORDER TRACKING
-      // -------------------------------------------------------------------------
       case NotificationConstants.orderPlaced:
       case NotificationConstants.orderAccepted:
       case NotificationConstants.orderPacked:
@@ -141,10 +146,6 @@ class NotificationNavigation {
           extra: notification.orderId,
         );
 
-      // -------------------------------------------------------------------------
-      // ORDER DELIVERED
-      // -------------------------------------------------------------------------
-
       case NotificationConstants.orderDelivered:
         if (!notification.hasValidOrderId) {
           return const NotificationTarget(location: AppRoutes.dashboard);
@@ -154,10 +155,6 @@ class NotificationNavigation {
           location: AppRoutes.deliveredOrder,
           extra: notification.orderId,
         );
-
-      // -------------------------------------------------------------------------
-      // ORDER CANCELLED
-      // -------------------------------------------------------------------------
 
       case NotificationConstants.orderCancelled:
         if (!notification.hasValidOrderId) {
@@ -169,32 +166,16 @@ class NotificationNavigation {
           extra: notification.orderId,
         );
 
-      // -------------------------------------------------------------------------
-      // REFERRAL
-      // -------------------------------------------------------------------------
-
       case NotificationConstants.referralUsed:
         return const NotificationTarget(location: AppRoutes.referEarn);
-
-      // -------------------------------------------------------------------------
-      // COUPON
-      // -------------------------------------------------------------------------
 
       case NotificationConstants.couponApproved:
       case NotificationConstants.couponRejected:
         return const NotificationTarget(location: AppRoutes.claimVoucher);
 
-      // -------------------------------------------------------------------------
-      // RFQ
-      // -------------------------------------------------------------------------
-
       case NotificationConstants.rfqApproved:
       case NotificationConstants.rfqRejected:
         return const NotificationTarget(location: AppRoutes.rfqHistory);
-
-      // -------------------------------------------------------------------------
-      // ALL OTHER NOTIFICATIONS
-      // -------------------------------------------------------------------------
 
       case NotificationConstants.offer:
       case NotificationConstants.info:
@@ -204,10 +185,6 @@ class NotificationNavigation {
           location: AppRoutes.dashboard,
           extra: 0,
         );
-
-      // -------------------------------------------------------------------------
-      // UNKNOWN NOTIFICATION TYPE
-      // -------------------------------------------------------------------------
 
       default:
         return const NotificationTarget(

@@ -35,7 +35,7 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
               child: Icon(
                 Icons.apartment_rounded,
                 color: context.appTheme.primary,
-                size: context.sp(22),
+                size: context.sp(20),
               ),
             ),
 
@@ -50,18 +50,18 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: context.sp(18),
+                      fontSize: context.sp(15),
                       fontWeight: FontWeight.bold,
                       color: context.appTheme.black.withValues(alpha: .85),
                     ),
                   ),
 
-                  SizedBox(height: context.hp(.8)),
+                  SizedBox(height: context.hp(.5)),
 
                   Text(
                     project.siteAddress,
                     style: TextStyle(
-                      fontSize: context.sp(14),
+                      fontSize: context.sp(12),
                       fontWeight: FontWeight.w500,
                       color: context.appTheme.textSecondary,
                     ),
@@ -92,7 +92,7 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
                             Text(
                               project.pincode,
                               style: TextStyle(
-                                fontSize: context.sp(12),
+                                fontSize: context.sp(11),
                                 fontWeight: FontWeight.w600,
                                 color: Colors.orange.shade800,
                               ),
@@ -124,7 +124,7 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
                             Text(
                               "${project.members} Members",
                               style: TextStyle(
-                                fontSize: context.sp(12),
+                                fontSize: context.sp(11),
                                 fontWeight: FontWeight.w700,
                                 color: context.appTheme.primary,
                               ),

@@ -35,3 +35,13 @@ class AddGstDetails extends GstEvent {
   @override
   List<Object?> get props => [legalName, gstin, pan, state, billingAddress];
 }
+
+class GstFieldChanged extends GstEvent {
+  final String field;
+  final String value;
+
+  const GstFieldChanged({required this.field, required this.value});
+
+  @override
+  List<Object?> get props => [field, value];
+}

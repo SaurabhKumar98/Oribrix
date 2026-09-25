@@ -1,9 +1,10 @@
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
 
 class AppCartButton extends StatefulWidget {
   const AppCartButton({super.key});
@@ -21,6 +22,8 @@ class AppCartButtonState extends State<AppCartButton>
   bool _isReceiving = false;
 
   void animateCart() async {
+    if (!mounted) return;
+
     setState(() {
       _isReceiving = true;
     });
@@ -66,6 +69,7 @@ class AppCartButtonState extends State<AppCartButton>
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CartCubit, int>(
+      bloc: sl<CartCubit>(),
       builder: (context, count) {
         return ScaleTransition(
           scale: _scaleAnimation,
@@ -124,7 +128,6 @@ class AppCartButtonState extends State<AppCartButton>
                   ),
                 ),
               ),
-
               if (count > 0)
                 Positioned(
                   right: context.wp(-1.0),
@@ -176,27 +179,5 @@ class AppCartButtonState extends State<AppCartButton>
         );
       },
     );
-  }
-}
-
-class CartCubit extends Cubit<int> {
-  CartCubit() : super(0);
-
-  void setCartCount(int count) {
-    emit(count);
-  }
-
-  void addToCart() {
-    emit(state + 1);
-  }
-
-  void removeFromCart() {
-    if (state > 0) {
-      emit(state - 1);
-    }
-  }
-
-  void clearCart() {
-    emit(0);
   }
 }

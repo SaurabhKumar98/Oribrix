@@ -46,7 +46,11 @@ class StatusChip extends StatelessWidget {
       ),
       child: Text(
         status,
-        style: TextStyle(color: text, fontWeight: FontWeight.w600),
+        style: TextStyle(
+          color: text,
+          fontSize: context.sp(10),
+          fontWeight: FontWeight.bold,
+        ),
       ),
     );
   }

@@ -40,7 +40,7 @@ class ProductsSection extends StatelessWidget {
                   child: Icon(
                     Icons.inventory_2_outlined,
                     color: context.appTheme.textSecondary,
-                    size: context.sp(20),
+                    size: context.sp(15),
                   ),
                 ),
 
@@ -49,7 +49,7 @@ class ProductsSection extends StatelessWidget {
                   "Products",
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
-                    fontSize: context.sp(16),
+                    fontSize: context.sp(14),
                   ),
                 ),
               ],

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/horizontal_pagination.dart';
@@ -8,6 +9,9 @@ import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 import 'package:housizy/features/home/presentation/widgets/home/best_sellers/best_seller_card.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
+import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
 
 class BestSellersSection extends StatefulWidget {
   const BestSellersSection({super.key});
@@ -54,7 +58,7 @@ class _BestSellersSectionState extends State<BestSellersSection> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.wp(4.5)),
+              padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
               child: homeSectionTitlewithSubtitle(
                 context,
                 "Best Sellers",
@@ -71,7 +75,7 @@ class _BestSellersSectionState extends State<BestSellersSection> {
 
   Widget _buildProducts(BuildContext context, HomeState state, List products) {
     return SizedBox(
-      height: context.hp(30),
+      height: context.hp(24),
       child: ListView.separated(
         controller: _pagination.controller,
         scrollDirection: Axis.horizontal,
@@ -92,12 +96,51 @@ class _BestSellersSectionState extends State<BestSellersSection> {
 
           return Padding(
             padding: EdgeInsets.only(
-              left: isFirst ? context.wp(4.5) : 0,
-              right: isLast ? context.wp(4.5) : 0,
+              left: isFirst ? context.wp(3.5) : 0,
+              right: isLast ? context.wp(3.5) : 0,
             ),
             child: AspectRatio(
-              aspectRatio: 0.59,
-              child: BestSellerCard(product: product),
+              aspectRatio: 0.5,
+              child: BlocProvider<QuantitySelectorBloc>(
+                key: ValueKey('${product.productId}_${product.itemCount}'),
+                create: (_) => sl<QuantitySelectorBloc>()
+                  ..add(
+                    QuantityInitialized(
+                      productId: product.productId,
+                      quantity: product.itemCount,
+                    ),
+                  ),
+                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+                  builder: (quantityContext, quantityState) {
+                    return BestSellerCard(
+                      product: product,
+                      itemCount: quantityState.itemCount,
+                      isQuantityLoading: quantityState.isLoading,
+                      onTap: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityAddPressed(productId: product.productId),
+                        );
+                      },
+                      onIncrement: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityIncrementPressed(
+                            productId: product.productId,
+                            currentQuantity: quantityState.itemCount,
+                          ),
+                        );
+                      },
+                      onDecrement: () {
+                        quantityContext.read<QuantitySelectorBloc>().add(
+                          QuantityDecrementPressed(
+                            productId: product.productId,
+                            currentQuantity: quantityState.itemCount,
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
             ),
           );
         },

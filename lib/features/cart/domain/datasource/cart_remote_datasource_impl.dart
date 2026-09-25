@@ -2,6 +2,7 @@ import 'package:housizy/core/constants/api_constants.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
+import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
 class CartRemoteDatasourceImpl implements CartRemoteDatasource {
@@ -52,6 +53,18 @@ class CartRemoteDatasourceImpl implements CartRemoteDatasource {
       url: ApiConstants.orders,
       data: body,
       parser: (json) => json['message'] as String,
+    );
+  }
+
+  @override
+  Future<CartSummaryModel> getCartSummary() async {
+    return apiClient.get(
+      url: ApiConstants.cartSummary,
+      parser: (json) {
+        final data = json['data'] as Map<String, dynamic>;
+
+        return CartSummaryModel.fromJson(data);
+      },
     );
   }
 }

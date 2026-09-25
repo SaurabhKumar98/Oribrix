@@ -29,7 +29,7 @@ class OrderInfoCard extends StatelessWidget {
                     order.orderId,
                     style: TextStyle(
                       color: context.appTheme.primary,
-                      fontSize: context.sp(16),
+                      fontSize: context.sp(15),
                       fontWeight: FontWeight.bold,
                     ),
                   ),
@@ -61,6 +61,7 @@ class OrderInfoCard extends StatelessWidget {
             child: Text(
               title,
               style: TextStyle(
+                fontSize: context.sp(12),
                 fontWeight: FontWeight.w500,
                 color: context.appTheme.textSecondary,
               ),
@@ -72,6 +73,7 @@ class OrderInfoCard extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: TextStyle(
+                fontSize: context.sp(12),
                 fontWeight: FontWeight.w600,
                 color: context.appTheme.textPrimary.withValues(alpha: 0.85),
               ),

@@ -5,50 +5,65 @@ import 'package:housizy/core/theme/theme_extension.dart';
 Widget gstTextField(
   BuildContext context, {
   required TextEditingController controller,
-  required String label,
   required String hint,
   int maxLines = 1,
-  String? Function(String?)? validator,
+  String? errorText,
   TextCapitalization textCapitalization = TextCapitalization.words,
 }) {
-  return TextFormField(
-    controller: controller,
-    maxLines: maxLines,
-    textCapitalization: textCapitalization,
-    decoration: InputDecoration(
-      hintText: hint,
-      hintStyle: TextStyle(
-        fontWeight: FontWeight.w400,
-        color: context.appTheme.textSecondary,
-      ),
-      filled: true,
-      fillColor: context.appTheme.background,
+  final hasError = errorText != null && errorText.trim().isNotEmpty;
 
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(15)),
-        borderSide: BorderSide.none,
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      TextFormField(
+        controller: controller,
+        maxLines: maxLines,
+        textCapitalization: textCapitalization,
+        decoration: InputDecoration(
+          hintText: hint,
+          hintStyle: TextStyle(
+            fontSize: context.sp(12),
+            fontWeight: FontWeight.w500,
+            color: context.appTheme.textSecondary,
+          ),
+          filled: true,
+          fillColor: context.appTheme.background,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(15)),
+            borderSide: BorderSide.none,
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(15)),
+            borderSide: BorderSide(
+              color: hasError
+                  ? context.appTheme.error
+                  : context.appTheme.border,
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(context.radius(15)),
+            borderSide: BorderSide(
+              color: hasError
+                  ? context.appTheme.error
+                  : context.appTheme.primary,
+            ),
+          ),
+        ),
       ),
-
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(15)),
-        borderSide: BorderSide(color: context.appTheme.border),
-      ),
-
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(15)),
-        borderSide: BorderSide(color: context.appTheme.primary),
-      ),
-
-      errorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(15)),
-        borderSide: BorderSide(color: context.appTheme.error),
-      ),
-
-      focusedErrorBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(context.radius(15)),
-        borderSide: BorderSide.none,
-      ),
-    ),
-    validator: validator,
+      if (hasError) ...[
+        SizedBox(height: context.hp(0.7)),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
+          child: Text(
+            errorText,
+            style: TextStyle(
+              fontSize: context.sp(11),
+              fontWeight: FontWeight.w500,
+              color: context.appTheme.error,
+            ),
+          ),
+        ),
+      ],
+    ],
   );
 }
