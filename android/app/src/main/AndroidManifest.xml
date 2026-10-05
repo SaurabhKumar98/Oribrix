@@ -24,6 +24,10 @@
             android:hardwareAccelerated="true"
             android:windowSoftInputMode="adjustResize">
             <meta-data
+              android:name="com.google.firebase.messaging.default_notification_channel_id"
+              android:value="oribrix_notifications"
+              />
+            <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />

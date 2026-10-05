@@ -13,6 +13,7 @@ class AppAddButton extends StatelessWidget {
   final String label;
   final bool icon;
   final bool enabled;
+  final bool isLoading;
   final int itemCount;
   final int stockQuantity;
 
@@ -24,6 +25,7 @@ class AppAddButton extends StatelessWidget {
     this.label = 'Add',
     this.icon = true,
     this.enabled = true,
+    this.isLoading = false,
     this.itemCount = 0,
     this.stockQuantity = 0,
   });
@@ -113,7 +115,7 @@ class AppAddButton extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: isEnabled ? () => _handleAdd(context) : null,
+        onTap: isEnabled && !isLoading ? () => _handleAdd(context) : null,
         borderRadius: BorderRadius.circular(context.radius(10)),
         child: Container(
           width: icon ? context.wp(10) : null,
@@ -163,7 +165,16 @@ class AppAddButton extends StatelessWidget {
                 : null,
           ),
           child: Center(
-            child: icon
+            child: isLoading
+                ? SizedBox(
+                    width: context.wp(4),
+                    height: context.wp(4),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.appTheme.black,
+                    ),
+                  )
+                : icon
                 ? Icon(
                     Icons.add_rounded,
                     size: context.sp(24),
@@ -212,23 +223,42 @@ class AppAddButton extends StatelessWidget {
           _counterButton(
             context,
             icon: Icons.remove_rounded,
-            onTap: enabled ? () => _handleDecrement(context) : null,
+            onTap: isLoading
+                ? null
+                : enabled
+                ? () => _handleDecrement(context)
+                : null,
           ),
+
           Padding(
             padding: EdgeInsets.symmetric(horizontal: context.wp(2)),
-            child: Text(
-              '$itemCount',
-              style: TextStyle(
-                fontSize: context.sp(11),
-                fontWeight: FontWeight.w700,
-                color: context.appTheme.white,
-              ),
-            ),
+            child: isLoading
+                ? SizedBox(
+                    width: context.wp(4),
+                    height: context.wp(4),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: context.appTheme.white,
+                    ),
+                  )
+                : Text(
+                    '$itemCount',
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w700,
+                      color: context.appTheme.white,
+                    ),
+                  ),
           ),
+
           _counterButton(
             context,
             icon: Icons.add_rounded,
-            onTap: enabled ? () => _handleIncrement(context) : null,
+            onTap: isLoading
+                ? null
+                : enabled
+                ? () => _handleIncrement(context)
+                : null,
             color: canIncrement
                 ? context.appTheme.white
                 : context.appTheme.textSecondary,

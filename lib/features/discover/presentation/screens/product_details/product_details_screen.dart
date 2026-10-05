@@ -112,10 +112,6 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
-        if (didPop) {
-          return;
-        }
-
         _popWithProductResult();
       },
 

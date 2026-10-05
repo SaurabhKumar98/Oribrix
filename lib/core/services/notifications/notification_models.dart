@@ -8,8 +8,10 @@ class AppNotificationModel {
   final String body;
 
   final String? orderId;
+  final String? orderNumber;
   final String? productId;
   final String? categoryId;
+  final String? rfqId;
 
   final Map<String, dynamic> data;
 
@@ -19,8 +21,10 @@ class AppNotificationModel {
     required this.title,
     required this.body,
     this.orderId,
+    this.orderNumber,
     this.productId,
     this.categoryId,
+    this.rfqId,
     this.data = const {},
   });
 
@@ -43,8 +47,10 @@ class AppNotificationModel {
           'Oribrix',
       body: message.notification?.body ?? _readString(data['body']) ?? '',
       orderId: _readString(data[NotificationConstants.orderIdKey]),
+      orderNumber: _readString(data['orderNumber']),
       productId: _readString(data[NotificationConstants.productIdKey]),
       categoryId: _readString(data[NotificationConstants.categoryIdKey]),
+      rfqId: _readString(data['rfqId']),
       data: data,
     );
   }
@@ -63,8 +69,10 @@ class AppNotificationModel {
       title: _readString(data['title']) ?? 'Oribrix',
       body: _readString(data['body']) ?? '',
       orderId: _readString(data[NotificationConstants.orderIdKey]),
+      orderNumber: _readString(data['orderNumber']),
       productId: _readString(data[NotificationConstants.productIdKey]),
       categoryId: _readString(data[NotificationConstants.categoryIdKey]),
+      rfqId: _readString(data['rfqId']),
       data: Map<String, dynamic>.from(data),
     );
   }
@@ -76,8 +84,10 @@ class AppNotificationModel {
       'title': title,
       'body': body,
       NotificationConstants.orderIdKey: orderId,
+      'orderNumber': orderNumber,
       NotificationConstants.productIdKey: productId,
       NotificationConstants.categoryIdKey: categoryId,
+      'rfqId': rfqId,
       ...data,
     };
   }
@@ -101,7 +111,9 @@ class AppNotificationModel {
   }
 
   static String? _readString(dynamic value) {
-    if (value == null) return null;
+    if (value == null) {
+      return null;
+    }
 
     final result = value.toString().trim();
 

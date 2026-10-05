@@ -150,7 +150,10 @@ class _HomeViewState extends State<_HomeView> {
     super.dispose();
   }
 
-  Future<void> _openProductDetails(String productId) async {
+  Future<void> _openProductDetails(
+    BuildContext quantityContext,
+    String productId,
+  ) async {
     final result = await context.push(
       AppRoutes.productDetails,
       extra: {'productId': productId},
@@ -162,15 +165,35 @@ class _HomeViewState extends State<_HomeView> {
 
     if (result is Map) {
       final updatedProductId = result['productId']?.toString();
-      final updatedItemCount = result['itemCount'];
+      final updatedItemCountValue = result['itemCount'];
 
-      if (updatedProductId != null && updatedItemCount is int) {
+      final updatedItemCount = updatedItemCountValue is num
+          ? updatedItemCountValue.toInt()
+          : null;
+
+      if (updatedProductId != null && updatedProductId.isNotEmpty) {
         context.read<HomeBloc>().add(
           HomeProductItemCountUpdated(
             productId: updatedProductId,
-            itemCount: updatedItemCount,
+            itemCount: updatedItemCount ?? 0,
           ),
         );
+
+        context.read<HomeBloc>().add(
+          BestSellerItemCountUpdated(
+            productId: updatedProductId,
+            itemCount: updatedItemCount ?? 0,
+          ),
+        );
+
+        if (updatedProductId == productId && quantityContext.mounted) {
+          quantityContext.read<QuantitySelectorBloc>().add(
+            QuantityInitialized(
+              productId: updatedProductId,
+              quantity: updatedItemCount ?? 0,
+            ),
+          );
+        }
       }
     }
 
@@ -261,43 +284,83 @@ class _HomeViewState extends State<_HomeView> {
                       quantity: product.itemCount,
                     ),
                   ),
-                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-                  builder: (quantityContext, quantityState) {
-                    return GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: () async {
-                        await _openProductDetails(product.productId);
+                child:
+                    BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+                      listenWhen: (previous, current) =>
+                          previous.itemCount != current.itemCount,
+                      listener: (quantityContext, quantityState) {
+                        if (quantityState.productId == null) {
+                          return;
+                        }
+
+                        context.read<HomeBloc>().add(
+                          BestSellerItemCountUpdated(
+                            productId: quantityState.productId!,
+                            itemCount: quantityState.itemCount,
+                          ),
+                        );
+                        context.read<HomeBloc>().add(
+                          HomeProductItemCountUpdated(
+                            productId: quantityState.productId!,
+                            itemCount: quantityState.itemCount,
+                          ),
+                        );
                       },
-                      child: discoverProductCard(
-                        quantityContext,
-                        product,
-                        itemCount: quantityState.itemCount,
-                        isQuantityLoading: quantityState.isLoading,
-                        onTap: () {
-                          quantityContext.read<QuantitySelectorBloc>().add(
-                            QuantityAddPressed(productId: product.productId),
-                          );
-                        },
-                        onIncrement: () {
-                          quantityContext.read<QuantitySelectorBloc>().add(
-                            QuantityIncrementPressed(
-                              productId: product.productId,
-                              currentQuantity: quantityState.itemCount,
-                            ),
-                          );
-                        },
-                        onDecrement: () {
-                          quantityContext.read<QuantitySelectorBloc>().add(
-                            QuantityDecrementPressed(
-                              productId: product.productId,
-                              currentQuantity: quantityState.itemCount,
-                            ),
-                          );
-                        },
-                      ),
-                    );
-                  },
-                ),
+                      child:
+                          BlocBuilder<
+                            QuantitySelectorBloc,
+                            QuantitySelectorState
+                          >(
+                            builder: (quantityContext, quantityState) {
+                              return GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () async {
+                                  await _openProductDetails(
+                                    quantityContext,
+                                    product.productId,
+                                  );
+                                },
+                                child: discoverProductCard(
+                                  quantityContext,
+                                  product,
+                                  itemCount: quantityState.itemCount,
+                                  isQuantityLoading: quantityState.isLoading,
+                                  onTap: () {
+                                    quantityContext
+                                        .read<QuantitySelectorBloc>()
+                                        .add(
+                                          QuantityAddPressed(
+                                            productId: product.productId,
+                                          ),
+                                        );
+                                  },
+                                  onIncrement: () {
+                                    quantityContext
+                                        .read<QuantitySelectorBloc>()
+                                        .add(
+                                          QuantityIncrementPressed(
+                                            productId: product.productId,
+                                            currentQuantity:
+                                                quantityState.itemCount,
+                                          ),
+                                        );
+                                  },
+                                  onDecrement: () {
+                                    quantityContext
+                                        .read<QuantitySelectorBloc>()
+                                        .add(
+                                          QuantityDecrementPressed(
+                                            productId: product.productId,
+                                            currentQuantity:
+                                                quantityState.itemCount,
+                                          ),
+                                        );
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                    ),
               );
             },
           ),
@@ -470,11 +533,17 @@ class _HomeViewState extends State<_HomeView> {
                                           },
                                         );
 
-                                        if (context.mounted) {
-                                          await context
-                                              .read<CartSummaryCubit>()
-                                              .refresh();
+                                        if (!context.mounted) {
+                                          return;
                                         }
+
+                                        await context
+                                            .read<CartSummaryCubit>()
+                                            .refresh();
+
+                                        context.read<HomeBloc>().add(
+                                          HomeRefreshed(),
+                                        );
                                       },
                                     );
                                   },
@@ -510,7 +579,9 @@ class _HomeViewState extends State<_HomeView> {
                               SizedBox(height: context.hp(1)),
                               TrendingProductsCarousel(
                                 products: state.data?.trending ?? [],
-                                onProductTap: _openProductDetails,
+                                onProductTap: (productId) async {
+                                  await _openProductDetails(context, productId);
+                                },
                               ),
                               SizedBox(height: context.hp(1)),
                             ],
@@ -561,21 +632,21 @@ class _HomeViewState extends State<_HomeView> {
                                 ? itemCountValue.toInt()
                                 : null;
 
-                            if (productId == null || itemCount == null) {
+                            if (productId == null) {
                               continue;
                             }
 
                             context.read<HomeBloc>().add(
                               HomeProductItemCountUpdated(
                                 productId: productId,
-                                itemCount: itemCount,
+                                itemCount: itemCount ?? 0,
                               ),
                             );
 
                             context.read<HomeBloc>().add(
                               BestSellerItemCountUpdated(
                                 productId: productId,
-                                itemCount: itemCount,
+                                itemCount: itemCount ?? 0,
                               ),
                             );
                           }

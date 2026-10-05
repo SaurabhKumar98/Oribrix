@@ -41,28 +41,41 @@ class BestSellerCard extends StatelessWidget {
           extra: {'productId': product.productId},
         );
 
-        if (!context.mounted) {
+        debugPrint('PRODUCT DETAILS RESULT: $result');
+
+        if (!context.mounted || result is! Map) {
           return;
         }
 
-        if (result is Map) {
-          final productId = result['productId']?.toString();
-          final itemCountValue = result['itemCount'];
+        final productId = result['productId']?.toString();
+        final itemCountValue = result['itemCount'];
 
-          final itemCount = itemCountValue is num
-              ? itemCountValue.toInt()
-              : null;
+        final itemCount = itemCountValue is num
+            ? itemCountValue.toInt()
+            : int.tryParse(itemCountValue?.toString() ?? '');
 
-          if (productId != null && itemCount != null) {
-            context.read<HomeBloc>().add(
-              BestSellerItemCountUpdated(
-                productId: productId,
-                itemCount: itemCount,
-              ),
-            );
-          }
-          await context.read<CartSummaryCubit>().refresh();
+        debugPrint('RETURNED PRODUCT ID: $productId');
+        debugPrint('RETURNED ITEM COUNT: $itemCount');
+
+        if (productId == null) {
+          return;
         }
+
+        context.read<HomeBloc>().add(
+          BestSellerItemCountUpdated(
+            productId: productId,
+            itemCount: itemCount ?? 0,
+          ),
+        );
+
+        context.read<HomeBloc>().add(
+          HomeProductItemCountUpdated(
+            productId: productId,
+            itemCount: itemCount ?? 0,
+          ),
+        );
+
+        await context.read<CartSummaryCubit>().refresh();
       },
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -96,6 +109,7 @@ class BestSellerCard extends StatelessWidget {
                 right: context.wp(1),
                 bottom: context.hp(0.5),
                 child: AppAddButton(
+                  isLoading: isQuantityLoading,
                   stockQuantity: product.stockQuantity,
                   itemCount: itemCount ?? product.itemCount,
                   onTap: onTap,

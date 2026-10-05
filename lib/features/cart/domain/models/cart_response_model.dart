@@ -187,8 +187,10 @@ class CartItemModel {
 
   final String vendorId;
   final int stockQuantity;
+  final int minOrderQuantity;
   final bool isCodAvailable;
   final bool isAvailable;
+  final String errorMessage;
   final bool isExpressEligible;
 
   const CartItemModel({
@@ -205,8 +207,10 @@ class CartItemModel {
     required this.totalAmount,
     required this.vendorId,
     required this.stockQuantity,
+    required this.minOrderQuantity,
     required this.isCodAvailable,
     required this.isAvailable,
+    required this.errorMessage,
     required this.isExpressEligible,
   });
 
@@ -225,9 +229,11 @@ class CartItemModel {
       totalAmount: (json['totalAmount'] ?? 0).toDouble(),
       vendorId: json['vendorId']?.toString() ?? '',
       stockQuantity: json['stockQuantity'] ?? 0,
+      minOrderQuantity: json['minOrderQuantity'] ?? 0,
       isCodAvailable: json['isCodAvailable'] ?? false,
       isAvailable: json['isAvailable'] ?? false,
       isExpressEligible: json['isExpressEligible'] ?? false,
+      errorMessage: json['errorMessage']?.toString() ?? '',
     );
   }
 
@@ -245,8 +251,10 @@ class CartItemModel {
     'totalAmount': totalAmount,
     'vendorId': vendorId,
     'stockQuantity': stockQuantity,
+    'minOrderQuantity': minOrderQuantity,
     'isCodAvailable': isCodAvailable,
     'isAvailable': isAvailable,
+    'errorMessage': errorMessage,
     'isExpressEligible': isExpressEligible,
   };
 
@@ -264,8 +272,10 @@ class CartItemModel {
     double? totalAmount,
     String? vendorId,
     int? stockQuantity,
+    int? minOrderQuantity,
     bool? isCodAvailable,
     bool? isAvailable,
+    String? errorMessage,
     bool? isExpressEligible,
   }) {
     return CartItemModel(
@@ -282,8 +292,10 @@ class CartItemModel {
       totalAmount: totalAmount ?? this.totalAmount,
       vendorId: vendorId ?? this.vendorId,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      minOrderQuantity: minOrderQuantity ?? this.minOrderQuantity,
       isCodAvailable: isCodAvailable ?? this.isCodAvailable,
       isAvailable: isAvailable ?? this.isAvailable,
+      errorMessage: errorMessage ?? this.errorMessage,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
     );
   }

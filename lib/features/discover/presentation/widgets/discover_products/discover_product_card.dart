@@ -122,6 +122,7 @@ Widget discoverProductCard(
                 right: context.wp(1),
                 bottom: context.hp(0.5),
                 child: AppAddButton(
+                  isLoading: isQuantityLoading,
                   icon: false,
                   itemCount: currentItemCount,
                   stockQuantity: product.stockQuantity,
