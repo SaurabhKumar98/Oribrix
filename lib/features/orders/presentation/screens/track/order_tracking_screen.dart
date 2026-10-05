@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
@@ -46,7 +47,7 @@ class _OrderTrackingView extends StatelessWidget {
       listener: (context, state) {
         if (state.successMessage != null) {
           AppToast.success(context, state.successMessage!);
-          context.pop(true);
+          context.pushReplacement(AppRoutes.dashboard, extra: 2);
           return;
         }
 

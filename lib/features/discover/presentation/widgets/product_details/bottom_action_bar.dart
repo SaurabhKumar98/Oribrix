@@ -6,6 +6,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
@@ -178,6 +179,10 @@ class BottomActionBar extends StatelessWidget {
     ProductDetailsState state,
   ) {
     final itemCount = state.product?.itemCount ?? 0;
+    final stockQuantity = state.product?.stockQuantity ?? 0;
+
+    final canIncrement = itemCount < stockQuantity;
+    final canDecrement = itemCount > 0;
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -200,14 +205,19 @@ class BottomActionBar extends StatelessWidget {
           Expanded(
             child: InkWell(
               borderRadius: BorderRadius.circular(context.radius(20)),
-              onTap: state.cartLoading
+              onTap: state.cartLoading || !canDecrement
                   ? null
                   : () {
                       context.read<ProductDetailsBloc>().add(
                         ProductQuantityChanged(quantity: itemCount - 1),
                       );
                     },
-              child: Icon(Icons.remove, color: context.appTheme.primary),
+              child: Icon(
+                Icons.remove,
+                color: state.cartLoading || !canDecrement
+                    ? context.appTheme.disabledText
+                    : context.appTheme.primary,
+              ),
             ),
           ),
 
@@ -234,11 +244,24 @@ class BottomActionBar extends StatelessWidget {
               onTap: state.cartLoading
                   ? null
                   : () {
+                      if (!canIncrement) {
+                        AppToast.info(
+                          context,
+                          'Only $stockQuantity units are available right now.',
+                        );
+                        return;
+                      }
+
                       context.read<ProductDetailsBloc>().add(
                         ProductQuantityChanged(quantity: itemCount + 1),
                       );
                     },
-              child: Icon(Icons.add, color: context.appTheme.primary),
+              child: Icon(
+                Icons.add,
+                color: state.cartLoading || !canIncrement
+                    ? context.appTheme.disabledText
+                    : context.appTheme.primary,
+              ),
             ),
           ),
         ],

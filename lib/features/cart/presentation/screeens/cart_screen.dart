@@ -74,12 +74,10 @@ class _CartViewState extends State<_CartView> {
 
     final products = <Map<String, dynamic>>[];
 
-    // Explicitly return every removed product with count 0.
     for (final productId in _removedProductIds) {
       products.add({'productId': productId, 'itemCount': 0});
     }
 
-    // Return quantity changes for products still in the cart.
     final allProductIds = <String>{
       ..._initialProductCounts.keys,
       ...currentProductCounts.keys,

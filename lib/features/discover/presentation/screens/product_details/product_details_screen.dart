@@ -87,10 +87,15 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
 
     final productState = context.read<ProductDetailsBloc>().state;
 
-    context.pop({
-      'productId': widget.productId,
-      'itemCount': productState.product?.itemCount ?? 0,
-    });
+    final product = productState.product;
+
+    int itemCount = product?.itemCount ?? 0;
+
+    if (productState.product?.itemCount == 0) {
+      itemCount = 0;
+    }
+
+    context.pop({'productId': widget.productId, 'itemCount': itemCount});
   }
 
   @override

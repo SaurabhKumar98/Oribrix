@@ -75,7 +75,7 @@ class _BestSellersSectionState extends State<BestSellersSection> {
 
   Widget _buildProducts(BuildContext context, HomeState state, List products) {
     return SizedBox(
-      height: context.hp(24),
+      height: context.hp(25),
       child: ListView.separated(
         controller: _pagination.controller,
         scrollDirection: Axis.horizontal,
