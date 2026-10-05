@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 
 class AppAddButton extends StatelessWidget {
@@ -13,6 +14,7 @@ class AppAddButton extends StatelessWidget {
   final bool icon;
   final bool enabled;
   final int itemCount;
+  final int stockQuantity;
 
   const AppAddButton({
     super.key,
@@ -23,6 +25,7 @@ class AppAddButton extends StatelessWidget {
     this.icon = true,
     this.enabled = true,
     this.itemCount = 0,
+    this.stockQuantity = 0,
   });
 
   @override
@@ -35,51 +38,75 @@ class AppAddButton extends StatelessWidget {
           return _buildCounter(context);
         }
 
-        return _buildAddButton(context, isEnabled: enabled && onTap != null);
+        return _buildAddButton(
+          context,
+          isEnabled: enabled && onTap != null && stockQuantity > 0,
+        );
       },
     );
   }
 
-  Future<void> _refreshCartSummary(BuildContext context) async {
-    if (!context.mounted) return;
+  Future<void> _refreshCartSummary(
+    BuildContext context, {
+    required int previousCount,
+  }) async {
+    for (int attempt = 0; attempt < 6; attempt++) {
+      if (!context.mounted) return;
 
-    await context.read<CartSummaryCubit>().refresh();
+      await Future<void>.delayed(
+        Duration(milliseconds: attempt == 0 ? 300 : 400),
+      );
+
+      if (!context.mounted) return;
+
+      await context.read<CartSummaryCubit>().refresh();
+
+      if (!context.mounted) return;
+
+      final currentCount = context.read<CartSummaryCubit>().state.productCount;
+
+      if (currentCount != previousCount) {
+        return;
+      }
+    }
   }
 
   Future<void> _handleAdd(BuildContext context) async {
-    if (!enabled || onTap == null) return;
+    if (!enabled || onTap == null || stockQuantity <= 0) return;
+
+    final previousCount = context.read<CartSummaryCubit>().state.productCount;
 
     onTap!.call();
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-
-    if (!context.mounted) return;
-
-    await _refreshCartSummary(context);
+    await _refreshCartSummary(context, previousCount: previousCount);
   }
 
   Future<void> _handleIncrement(BuildContext context) async {
     if (!enabled || onIncrement == null) return;
 
+    if (itemCount >= stockQuantity) {
+      AppToast.info(
+        context,
+        'Only $stockQuantity units are available right now.',
+      );
+      return;
+    }
+
+    final previousCount = context.read<CartSummaryCubit>().state.productCount;
+
     onIncrement!.call();
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-
-    if (!context.mounted) return;
-
-    await _refreshCartSummary(context);
+    await _refreshCartSummary(context, previousCount: previousCount);
   }
 
   Future<void> _handleDecrement(BuildContext context) async {
     if (!enabled || onDecrement == null) return;
 
+    final previousCount = context.read<CartSummaryCubit>().state.productCount;
+
     onDecrement!.call();
 
-    await Future<void>.delayed(const Duration(milliseconds: 300));
-
-    if (!context.mounted) return;
-
-    await _refreshCartSummary(context);
+    await _refreshCartSummary(context, previousCount: previousCount);
   }
 
   Widget _buildAddButton(BuildContext context, {required bool isEnabled}) {
@@ -162,6 +189,9 @@ class AppAddButton extends StatelessWidget {
   }
 
   Widget _buildCounter(BuildContext context) {
+    final bool canIncrement =
+        enabled && onIncrement != null && itemCount < stockQuantity;
+
     return Container(
       height: context.hp(4),
       padding: EdgeInsets.symmetric(horizontal: context.wp(2.5)),
@@ -199,6 +229,9 @@ class AppAddButton extends StatelessWidget {
             context,
             icon: Icons.add_rounded,
             onTap: enabled ? () => _handleIncrement(context) : null,
+            color: canIncrement
+                ? context.appTheme.white
+                : context.appTheme.textSecondary,
           ),
         ],
       ),
@@ -209,6 +242,7 @@ class AppAddButton extends StatelessWidget {
     BuildContext context, {
     required IconData icon,
     required VoidCallback? onTap,
+    Color? color,
   }) {
     return Material(
       color: Colors.transparent,
@@ -220,7 +254,7 @@ class AppAddButton extends StatelessWidget {
           child: Icon(
             icon,
             size: context.sp(17),
-            color: context.appTheme.white,
+            color: color ?? context.appTheme.white,
           ),
         ),
       ),

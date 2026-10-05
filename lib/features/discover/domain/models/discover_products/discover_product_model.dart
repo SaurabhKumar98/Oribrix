@@ -16,6 +16,7 @@ class DiscoverProductModel extends Equatable {
   final bool isExpressDelivery;
   final bool isBestSeller;
   final int itemCount;
+  final int stockQuantity;
 
   const DiscoverProductModel({
     required this.productId,
@@ -33,6 +34,7 @@ class DiscoverProductModel extends Equatable {
     required this.isExpressDelivery,
     required this.isBestSeller,
     required this.itemCount,
+    required this.stockQuantity,
   });
 
   factory DiscoverProductModel.fromJson(Map<String, dynamic> json) {
@@ -54,6 +56,7 @@ class DiscoverProductModel extends Equatable {
       isExpressDelivery: json['expressDelivery'] ?? false,
       isBestSeller: json['bestSeller'] ?? false,
       itemCount: json['itemCount'] ?? 0,
+      stockQuantity: json['stockQuantity'] ?? 0,
     );
   }
 
@@ -73,6 +76,7 @@ class DiscoverProductModel extends Equatable {
     bool? isExpressDelivery,
     bool? isBestSeller,
     int? itemCount,
+    int? stockQuantity,
   }) {
     return DiscoverProductModel(
       productId: productId ?? this.productId,
@@ -90,6 +94,7 @@ class DiscoverProductModel extends Equatable {
       isExpressDelivery: isExpressDelivery ?? this.isExpressDelivery,
       isBestSeller: isBestSeller ?? this.isBestSeller,
       itemCount: itemCount ?? this.itemCount,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
     );
   }
 
@@ -110,6 +115,7 @@ class DiscoverProductModel extends Equatable {
     isExpressDelivery,
     isBestSeller,
     itemCount,
+    stockQuantity,
   ];
 }
 

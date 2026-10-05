@@ -5,6 +5,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
@@ -19,6 +20,10 @@ Widget cartItemCard(
   required VoidCallback onItemRemoved,
 }) {
   final radius = context.radius(20);
+
+  final stockQuantity = item.stockQuantity;
+  final canIncrease = item.quantity < stockQuantity;
+  final canDecrease = item.quantity > 0;
 
   return SwipeToDeleteCard(
     radius: radius,
@@ -185,7 +190,7 @@ Widget cartItemCard(
                       children: [
                         SizedBox(height: context.hp(1)),
                         SizedBox(
-                          width: context.wp(24),
+                          width: context.wp(25),
                           child: BlocBuilder<CartBloc, CartState>(
                             bloc: bloc,
                             builder: (context, state) {
@@ -195,7 +200,7 @@ Widget cartItemCard(
                               return Container(
                                 padding: EdgeInsets.symmetric(
                                   horizontal: context.wp(3),
-                                  vertical: context.hp(.5),
+                                  vertical: context.hp(.8),
                                 ),
                                 decoration: BoxDecoration(
                                   color: context.appTheme.border.withValues(
@@ -225,6 +230,10 @@ Widget cartItemCard(
                                         children: [
                                           GestureDetector(
                                             onTap: () {
+                                              if (!canDecrease) {
+                                                return;
+                                              }
+
                                               bloc.add(
                                                 CartQuantityDecreased(
                                                   item.productId,
@@ -233,7 +242,12 @@ Widget cartItemCard(
                                             },
                                             child: Icon(
                                               Icons.remove,
-                                              size: context.sp(15),
+                                              size: context.sp(18),
+                                              color: canDecrease
+                                                  ? context.appTheme.textPrimary
+                                                  : context
+                                                        .appTheme
+                                                        .disabledText,
                                             ),
                                           ),
                                           Text(
@@ -245,6 +259,14 @@ Widget cartItemCard(
                                           ),
                                           GestureDetector(
                                             onTap: () {
+                                              if (!canIncrease) {
+                                                AppToast.info(
+                                                  context,
+                                                  'Only $stockQuantity units are available right now.',
+                                                );
+                                                return;
+                                              }
+
                                               bloc.add(
                                                 CartQuantityIncreased(
                                                   item.productId,
@@ -253,7 +275,12 @@ Widget cartItemCard(
                                             },
                                             child: Icon(
                                               Icons.add,
-                                              size: context.sp(15),
+                                              size: context.sp(18),
+                                              color: canIncrease
+                                                  ? context.appTheme.textPrimary
+                                                  : context
+                                                        .appTheme
+                                                        .disabledText,
                                             ),
                                           ),
                                         ],

@@ -22,9 +22,9 @@ import 'package:housizy/features/home/presentation/widgets/home/best_sellers/bes
 import 'package:housizy/features/home/presentation/widgets/home/category_grid_item.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
-import 'package:housizy/features/home/presentation/widgets/home/home_trending.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
 import 'package:housizy/features/home/presentation/widgets/home/site_starter_deal_card.dart';
+import 'package:housizy/features/home/presentation/widgets/home/trending_products_carousel.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
@@ -81,6 +81,8 @@ class _HomeViewState extends State<_HomeView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       NotificationNavigation.instance.markHomeReady();
       _checkInitialLocation();
+      final token = AppPreferences.getAccessToken();
+      debugPrint("Access Token: $token");
     });
   }
 
@@ -504,25 +506,13 @@ class _HomeViewState extends State<_HomeView> {
                               child: BestSellersSection(),
                             ),
                             SizedBox(height: context.hp(1)),
-                            if (state.data?.trending != null) ...[
+                            if (state.data?.trending.isNotEmpty == true) ...[
                               SizedBox(height: context.hp(1)),
-                              InkWell(
-                                onTap: () async {
-                                  await _openProductDetails(
-                                    state.data!.trending.productId,
-                                  );
-                                },
-                                child: Padding(
-                                  padding: EdgeInsets.symmetric(
-                                    horizontal: context.wp(3.5),
-                                  ),
-                                  child: trending(
-                                    context,
-                                    state.data?.trending,
-                                  ),
-                                ),
+                              TrendingProductsCarousel(
+                                products: state.data?.trending ?? [],
+                                onProductTap: _openProductDetails,
                               ),
-                              SizedBox(height: context.hp(2)),
+                              SizedBox(height: context.hp(1)),
                             ],
                             SizedBox(height: context.hp(1)),
                             _buildCategoryWiseProducts(context, state),

@@ -53,6 +53,7 @@ class BestSellerProduct {
   final String sellingPrice;
   final int gstPercentage;
   final int itemCount;
+  final int stockQuantity;
 
   const BestSellerProduct({
     required this.productId,
@@ -69,6 +70,7 @@ class BestSellerProduct {
     required this.sellingPrice,
     required this.gstPercentage,
     required this.itemCount,
+    required this.stockQuantity,
   });
 
   factory BestSellerProduct.fromJson(Map<String, dynamic> json) {
@@ -95,6 +97,7 @@ class BestSellerProduct {
       sellingPrice: json['sellingPrice']?.toString() ?? '0',
       gstPercentage: (json['gstPercentage'] as num?)?.toInt() ?? 0,
       itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
+      stockQuantity: (json['stockQuantity'] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -113,6 +116,7 @@ class BestSellerProduct {
     String? sellingPrice,
     int? gstPercentage,
     int? itemCount,
+    int? stockQuantity,
   }) {
     return BestSellerProduct(
       productId: productId ?? this.productId,
@@ -129,6 +133,7 @@ class BestSellerProduct {
       sellingPrice: sellingPrice ?? this.sellingPrice,
       gstPercentage: gstPercentage ?? this.gstPercentage,
       itemCount: itemCount ?? this.itemCount,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
     );
   }
 
@@ -148,6 +153,7 @@ class BestSellerProduct {
       'sellingPrice': sellingPrice,
       'gstPercentage': gstPercentage,
       'itemCount': itemCount,
+      'stockQuantity': stockQuantity,
     };
   }
 }

@@ -96,6 +96,7 @@ class BestSellerCard extends StatelessWidget {
                 right: context.wp(1),
                 bottom: context.hp(0.5),
                 child: AppAddButton(
+                  stockQuantity: product.stockQuantity,
                   itemCount: itemCount ?? product.itemCount,
                   onTap: onTap,
                   onIncrement: onIncrement,
@@ -163,38 +164,67 @@ class BestSellerCard extends StatelessWidget {
 
           SizedBox(height: context.hp(0.25)),
 
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  '₹${product.sellingPrice}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sp(15.5),
-                    fontWeight: FontWeight.bold,
-                    color: context.appTheme.primary,
-                  ),
+          product.sellingPrice.toString().length > 4
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '₹${product.sellingPrice}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(15.5),
+                        fontWeight: FontWeight.bold,
+                        color: context.appTheme.primary,
+                      ),
+                    ),
+                    if (product.mrp != product.sellingPrice)
+                      Text(
+                        '₹${product.mrp}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: context.appTheme.textSecondary,
+                        ),
+                      ),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '₹${product.sellingPrice}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(15.5),
+                          fontWeight: FontWeight.bold,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: context.wp(2)),
+                    Flexible(
+                      child: Text(
+                        '₹${product.mrp}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: context.appTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(width: context.wp(2)),
-              Flexible(
-                child: Text(
-                  '₹${product.mrp}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sp(11.5),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textSecondary,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: context.appTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );

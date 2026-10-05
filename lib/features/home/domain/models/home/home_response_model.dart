@@ -24,130 +24,32 @@ class HomeResponseModel extends Equatable {
 }
 
 class HomeData extends Equatable {
-  final List<SiteAddress> siteAddress;
   final LatestOrder latestOrder;
-  final HomeBanner banner;
   final List<HomeCategory> categories;
-  final TrendingProduct trending;
-  final List<RecentlyBoughtProduct> recentlyBought;
+  final List<TrendingProduct> trending;
 
   const HomeData({
-    required this.siteAddress,
     required this.latestOrder,
-    required this.banner,
     required this.categories,
     required this.trending,
-    required this.recentlyBought,
   });
 
   factory HomeData.fromJson(Map<String, dynamic> json) {
     return HomeData(
-      siteAddress: (json['siteAddress'] as List? ?? [])
-          .map((e) => SiteAddress.fromJson(e as Map<String, dynamic>))
-          .toList(),
-
       latestOrder: LatestOrder.fromJson(
         json['latestOrder'] as Map<String, dynamic>? ?? {},
       ),
-
-      banner: HomeBanner.fromJson(
-        json['banner'] as Map<String, dynamic>? ?? {},
-      ),
-
       categories: (json['categories'] as List? ?? [])
           .map((e) => HomeCategory.fromJson(e as Map<String, dynamic>))
           .toList(),
-
-      trending: TrendingProduct.fromJson(
-        json['trending'] as Map<String, dynamic>? ?? {},
-      ),
-
-      recentlyBought: (json['recentlyBought'] as List? ?? [])
-          .map((e) => RecentlyBoughtProduct.fromJson(e as Map<String, dynamic>))
+      trending: (json['trending'] as List? ?? [])
+          .map((e) => TrendingProduct.fromJson(e as Map<String, dynamic>))
           .toList(),
     );
   }
 
   @override
-  List<Object?> get props => [
-    siteAddress,
-    latestOrder,
-    banner,
-    categories,
-    trending,
-    recentlyBought,
-  ];
-}
-
-class SiteAddress extends Equatable {
-  final String addressId;
-  final String siteId;
-  final String siteName;
-  final String fullName;
-  final String mobileNo;
-  final String address;
-  final String landmark;
-  final String city;
-  final String state;
-  final int pinCode;
-  final String addressType;
-  final bool isSelect;
-  final double latitude;
-  final double longitude;
-
-  const SiteAddress({
-    required this.addressId,
-    required this.siteId,
-    required this.siteName,
-    required this.fullName,
-    required this.mobileNo,
-    required this.address,
-    required this.landmark,
-    required this.city,
-    required this.state,
-    required this.pinCode,
-    required this.addressType,
-    required this.isSelect,
-    required this.latitude,
-    required this.longitude,
-  });
-
-  factory SiteAddress.fromJson(Map<String, dynamic> json) {
-    return SiteAddress(
-      addressId: json['addressId'] ?? '',
-      siteId: json['siteId'] ?? '',
-      siteName: json['siteName'] ?? '',
-      fullName: json['fullName'] ?? '',
-      mobileNo: json['mobileNo'] ?? '',
-      address: json['address'] ?? '',
-      landmark: json['landmark'] ?? '',
-      city: json['city'] ?? '',
-      state: json['state'] ?? '',
-      pinCode: _parseInt(json['pinCode']),
-      addressType: json['addressType'] ?? '',
-      isSelect: json['isSelect'] ?? false,
-      latitude: _parseDouble(json['latitude']),
-      longitude: _parseDouble(json['longitude']),
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-    addressId,
-    siteId,
-    siteName,
-    fullName,
-    mobileNo,
-    address,
-    landmark,
-    city,
-    state,
-    pinCode,
-    addressType,
-    isSelect,
-    latitude,
-    longitude,
-  ];
+  List<Object?> get props => [latestOrder, categories, trending];
 }
 
 class LatestOrder extends Equatable {
@@ -202,10 +104,7 @@ class DeliveryAddress extends Equatable {
   final String landmark;
   final String city;
   final String state;
-  final int pinCode;
-  final double latitude;
-  final double longitude;
-  final String addressType;
+  final String pinCode;
 
   const DeliveryAddress({
     required this.fullName,
@@ -215,9 +114,6 @@ class DeliveryAddress extends Equatable {
     required this.city,
     required this.state,
     required this.pinCode,
-    required this.latitude,
-    required this.longitude,
-    required this.addressType,
   });
 
   factory DeliveryAddress.fromJson(Map<String, dynamic> json) {
@@ -228,10 +124,7 @@ class DeliveryAddress extends Equatable {
       landmark: json['landmark'] ?? '',
       city: json['city'] ?? '',
       state: json['state'] ?? '',
-      pinCode: _parseInt(json['pinCode']),
-      latitude: _parseDouble(json['latitude']),
-      longitude: _parseDouble(json['longitude']),
-      addressType: json['addressType'] ?? '',
+      pinCode: json['pinCode']?.toString() ?? '',
     );
   }
 
@@ -244,27 +137,7 @@ class DeliveryAddress extends Equatable {
     city,
     state,
     pinCode,
-    latitude,
-    longitude,
-    addressType,
   ];
-}
-
-class HomeBanner extends Equatable {
-  final String title;
-  final String description;
-
-  const HomeBanner({required this.title, required this.description});
-
-  factory HomeBanner.fromJson(Map<String, dynamic> json) {
-    return HomeBanner(
-      title: json['title'] ?? '',
-      description: json['description'] ?? '',
-    );
-  }
-
-  @override
-  List<Object?> get props => [title, description];
 }
 
 class HomeCategory extends Equatable {
@@ -296,6 +169,7 @@ class TrendingProduct extends Equatable {
   final String name;
   final String image;
   final double sellingPrice;
+  final int stockQuantity;
 
   const TrendingProduct({
     required this.vendorProductId,
@@ -303,6 +177,7 @@ class TrendingProduct extends Equatable {
     required this.name,
     required this.image,
     required this.sellingPrice,
+    required this.stockQuantity,
   });
 
   factory TrendingProduct.fromJson(Map<String, dynamic> json) {
@@ -312,6 +187,7 @@ class TrendingProduct extends Equatable {
       name: json['name'] ?? '',
       image: json['image'] ?? '',
       sellingPrice: _parseDouble(json['sellingPrice']),
+      stockQuantity: _parseInt(json['stockQuantity']),
     );
   }
 
@@ -322,56 +198,30 @@ class TrendingProduct extends Equatable {
     name,
     image,
     sellingPrice,
-  ];
-}
-
-class RecentlyBoughtProduct extends Equatable {
-  final String productId;
-  final String vendorProductId;
-  final String name;
-  final String image;
-  final double sellingPrice;
-  final String purchasedAt;
-
-  const RecentlyBoughtProduct({
-    required this.productId,
-    required this.vendorProductId,
-    required this.name,
-    required this.image,
-    required this.sellingPrice,
-    required this.purchasedAt,
-  });
-
-  factory RecentlyBoughtProduct.fromJson(Map<String, dynamic> json) {
-    return RecentlyBoughtProduct(
-      productId: json['productId'] ?? '',
-      vendorProductId: json['vendorProductId'] ?? '',
-      name: json['name'] ?? '',
-      image: json['image'] ?? '',
-      sellingPrice: _parseDouble(json['sellingPrice']),
-      purchasedAt: json['purchasedAt'] ?? '',
-    );
-  }
-
-  @override
-  List<Object?> get props => [
-    productId,
-    vendorProductId,
-    name,
-    image,
-    sellingPrice,
-    purchasedAt,
+    stockQuantity,
   ];
 }
 
 int _parseInt(dynamic value) {
-  if (value is int) return value;
-  if (value is double) return value.toInt();
+  if (value is int) {
+    return value;
+  }
+
+  if (value is double) {
+    return value.toInt();
+  }
+
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
 double _parseDouble(dynamic value) {
-  if (value is double) return value;
-  if (value is int) return value.toDouble();
+  if (value is double) {
+    return value;
+  }
+
+  if (value is int) {
+    return value.toDouble();
+  }
+
   return double.tryParse(value?.toString() ?? '') ?? 0.0;
 }

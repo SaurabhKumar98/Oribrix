@@ -40,6 +40,7 @@ class ProductDetailsModel {
   final List<BulkPricingModel> bulkPricing;
 
   final List<SimilarProductModel> similarProducts;
+  final int stockQuantity;
 
   const ProductDetailsModel({
     required this.cartCount,
@@ -55,6 +56,7 @@ class ProductDetailsModel {
     required this.product,
     this.bulkPricing = const [],
     this.similarProducts = const [],
+    required this.stockQuantity,
   });
 
   factory ProductDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -89,6 +91,7 @@ class ProductDetailsModel {
       similarProducts: (json["similerproduct"] as List<dynamic>? ?? [])
           .map((e) => SimilarProductModel.fromJson(e))
           .toList(),
+      stockQuantity: (json["stockQuantity"] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -106,6 +109,7 @@ class ProductDetailsModel {
     ProductModel? product,
     List<BulkPricingModel>? bulkPricing,
     List<SimilarProductModel>? similarProducts,
+    int? stockQuantity,
   }) {
     return ProductDetailsModel(
       cartCount: cartCount ?? this.cartCount,
@@ -121,6 +125,7 @@ class ProductDetailsModel {
       product: product ?? this.product,
       bulkPricing: bulkPricing ?? this.bulkPricing,
       similarProducts: similarProducts ?? this.similarProducts,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
     );
   }
 }
@@ -233,6 +238,7 @@ class SimilarProductModel {
   final double sellingPrice;
   final int gstPercentage;
   final int itemCount;
+  final int stockQuantity;
 
   const SimilarProductModel({
     required this.productId,
@@ -248,6 +254,7 @@ class SimilarProductModel {
     required this.sellingPrice,
     required this.gstPercentage,
     required this.itemCount,
+    required this.stockQuantity,
   });
 
   factory SimilarProductModel.fromJson(Map<String, dynamic> json) {
@@ -280,6 +287,7 @@ class SimilarProductModel {
       gstPercentage: (json["gstPercentage"] as num?)?.toInt() ?? 0,
 
       itemCount: (json["itemCount"] as num?)?.toInt() ?? 0,
+      stockQuantity: (json["stockQuantity"] as num?)?.toInt() ?? 0,
     );
   }
 
@@ -297,6 +305,7 @@ class SimilarProductModel {
     double? sellingPrice,
     int? gstPercentage,
     int? itemcount,
+    int? stockQuantity,
   }) {
     return SimilarProductModel(
       productId: productId ?? this.productId,
@@ -312,6 +321,7 @@ class SimilarProductModel {
       sellingPrice: sellingPrice ?? this.sellingPrice,
       gstPercentage: gstPercentage ?? this.gstPercentage,
       itemCount: itemcount ?? this.itemCount,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
     );
   }
 }

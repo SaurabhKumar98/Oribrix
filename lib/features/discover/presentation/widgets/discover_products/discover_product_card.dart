@@ -33,7 +33,7 @@ Widget discoverProductCard(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       Container(
-        height: context.hp(14),
+        height: context.hp(13.5),
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(context.radius(10)),
@@ -124,6 +124,7 @@ Widget discoverProductCard(
                 child: AppAddButton(
                   icon: false,
                   itemCount: currentItemCount,
+                  stockQuantity: product.stockQuantity,
                   enabled: !isQuantityLoading,
                   onTap: onTap,
                   onIncrement: onIncrement,
@@ -206,34 +207,63 @@ Widget discoverProductCard(
 
             SizedBox(height: context.hp(0.25)),
 
-            Row(
-              children: [
-                Text(
-                  '₹${product.sellingPrice}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sp(15.5),
-                    fontWeight: FontWeight.bold,
-                    color: context.appTheme.primary,
+            product.sellingPrice.toString().length > 4
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        '₹${product.sellingPrice}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(15.5),
+                          fontWeight: FontWeight.bold,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                      if (product.mrp != product.sellingPrice)
+                        Text(
+                          '₹${product.mrp}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(11.5),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.textSecondary,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: context.appTheme.textSecondary,
+                          ),
+                        ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      Text(
+                        '₹${product.sellingPrice}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(15.5),
+                          fontWeight: FontWeight.bold,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                      SizedBox(width: context.wp(2)),
+                      if (product.mrp != product.sellingPrice)
+                        Text(
+                          '₹${product.mrp}',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(11.5),
+                            fontWeight: FontWeight.w500,
+                            color: context.appTheme.textSecondary,
+                            decoration: TextDecoration.lineThrough,
+                            decorationColor: context.appTheme.textSecondary,
+                          ),
+                        ),
+                    ],
                   ),
-                ),
-                SizedBox(width: context.wp(2)),
-                if (product.mrp != product.sellingPrice)
-                  Text(
-                    '₹${product.mrp}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.sp(11.5),
-                      fontWeight: FontWeight.w500,
-                      color: context.appTheme.textSecondary,
-                      decoration: TextDecoration.lineThrough,
-                      decorationColor: context.appTheme.textSecondary,
-                    ),
-                  ),
-              ],
-            ),
           ],
         ),
       ),

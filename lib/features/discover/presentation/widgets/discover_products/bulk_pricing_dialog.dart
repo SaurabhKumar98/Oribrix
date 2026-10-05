@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
@@ -473,6 +474,7 @@ class _BulkPriceCard extends StatelessWidget {
                     BulkQuantitySelector(
                       productId: product.productId,
                       bulkCount: bulk.minQty,
+                      stockQuantity: product.stockQuantity,
                     ),
                   ],
                 ),
@@ -488,11 +490,13 @@ class _BulkPriceCard extends StatelessWidget {
 class BulkQuantitySelector extends StatelessWidget {
   final String productId;
   final int bulkCount;
+  final int stockQuantity;
 
   const BulkQuantitySelector({
     super.key,
     required this.productId,
     required this.bulkCount,
+    required this.stockQuantity,
   });
 
   @override
@@ -502,6 +506,10 @@ class BulkQuantitySelector extends StatelessWidget {
         final itemCount = state.itemCount;
         final isLoading = state.isLoading;
         final bulkStep = bulkCount;
+
+        final canAddInitial = stockQuantity >= bulkStep;
+        final canIncrement = itemCount + bulkStep <= stockQuantity;
+        final canDecrement = itemCount >= bulkStep;
 
         return Container(
           padding: EdgeInsets.symmetric(
@@ -534,18 +542,30 @@ class BulkQuantitySelector extends StatelessWidget {
                 )
               : itemCount == 0
               ? InkWell(
-                  onTap: () {
-                    context.read<QuantitySelectorBloc>().add(
-                      QuantityChanged(productId: productId, quantity: bulkStep),
-                    );
-                  },
+                  onTap: canAddInitial
+                      ? () {
+                          context.read<QuantitySelectorBloc>().add(
+                            QuantityChanged(
+                              productId: productId,
+                              quantity: bulkStep,
+                            ),
+                          );
+                        }
+                      : () {
+                          AppToast.info(
+                            context,
+                            'Only $stockQuantity units are available right now.',
+                          );
+                        },
                   borderRadius: BorderRadius.circular(context.radius(8)),
                   child: Container(
                     width: double.infinity,
                     padding: EdgeInsets.symmetric(vertical: context.hp(0.8)),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
-                      color: context.appTheme.primary,
+                      color: canAddInitial
+                          ? context.appTheme.primary
+                          : context.appTheme.disabledText,
                       borderRadius: BorderRadius.circular(context.radius(8)),
                     ),
                     child: Text(
@@ -564,7 +584,7 @@ class BulkQuantitySelector extends StatelessWidget {
                     _actionButton(
                       context,
                       text: '-$bulkStep',
-                      enabled: itemCount >= bulkStep,
+                      enabled: canDecrement,
                       onTap: () {
                         context.read<QuantitySelectorBloc>().add(
                           QuantityChanged(
@@ -577,6 +597,7 @@ class BulkQuantitySelector extends StatelessWidget {
                         );
                       },
                     ),
+
                     Expanded(
                       child: Center(
                         child: Text(
@@ -589,11 +610,20 @@ class BulkQuantitySelector extends StatelessWidget {
                         ),
                       ),
                     ),
+
                     _actionButton(
                       context,
                       text: '+$bulkStep',
-                      enabled: true,
+                      enabled: canIncrement,
                       onTap: () {
+                        if (itemCount + bulkStep > stockQuantity) {
+                          AppToast.info(
+                            context,
+                            'Only $stockQuantity units are available right now.',
+                          );
+                          return;
+                        }
+
                         context.read<QuantitySelectorBloc>().add(
                           QuantityChanged(
                             productId: productId,
@@ -616,7 +646,7 @@ class BulkQuantitySelector extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return InkWell(
-      onTap: enabled ? onTap : null,
+      onTap: onTap,
       borderRadius: BorderRadius.circular(20),
       child: Padding(
         padding: EdgeInsets.symmetric(

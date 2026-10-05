@@ -39,7 +39,7 @@ class SimilarProductsSection extends StatelessWidget {
 
   Widget _buildProducts(BuildContext context) {
     return SizedBox(
-      height: context.hp(22.5),
+      height: context.hp(25),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
@@ -51,7 +51,7 @@ class SimilarProductsSection extends StatelessWidget {
           final product = products[index];
 
           return AspectRatio(
-            aspectRatio: 0.56,
+            aspectRatio: 0.5,
             child: BlocProvider<QuantitySelectorBloc>(
               create: (_) => sl<QuantitySelectorBloc>()
                 ..add(
@@ -170,7 +170,7 @@ class SimilarProductCard extends StatelessWidget {
             children: [
               Container(
                 width: double.infinity,
-                height: context.hp(11.5),
+                height: context.hp(13),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(context.radius(10)),
                   boxShadow: [
@@ -195,6 +195,7 @@ class SimilarProductCard extends StatelessWidget {
                 bottom: context.hp(0.5),
                 child: AppAddButton(
                   itemCount: itemCount ?? 0,
+                  stockQuantity: product.stockQuantity,
                   onTap: onTap,
                   onIncrement: onIncrement,
                   onDecrement: onDecrement,
@@ -255,38 +256,67 @@ class SimilarProductCard extends StatelessWidget {
             ),
           ),
           SizedBox(height: context.hp(0.4)),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Flexible(
-                child: Text(
-                  '₹${product.sellingPrice.toStringAsFixed(0)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sp(15.5),
-                    fontWeight: FontWeight.bold,
-                    color: context.appTheme.primary,
-                  ),
+          '₹${product.sellingPrice.toStringAsFixed(0)}'.length > 4
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '₹${product.sellingPrice.toStringAsFixed(0)}',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(15.5),
+                        fontWeight: FontWeight.bold,
+                        color: context.appTheme.primary,
+                      ),
+                    ),
+                    if (product.mrp != product.sellingPrice)
+                      Text(
+                        '₹${product.mrp.toStringAsFixed(0)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: context.appTheme.textSecondary,
+                        ),
+                      ),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        '₹${product.sellingPrice.toStringAsFixed(0)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(15.5),
+                          fontWeight: FontWeight.bold,
+                          color: context.appTheme.primary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(width: context.wp(2)),
+                    Flexible(
+                      child: Text(
+                        '₹${product.mrp.toStringAsFixed(0)}',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          fontWeight: FontWeight.w500,
+                          color: context.appTheme.textSecondary,
+                          decoration: TextDecoration.lineThrough,
+                          decorationColor: context.appTheme.textSecondary,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              SizedBox(width: context.wp(2)),
-              Flexible(
-                child: Text(
-                  '₹${product.mrp.toStringAsFixed(0)}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: context.sp(11.5),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textSecondary,
-                    decoration: TextDecoration.lineThrough,
-                    decorationColor: context.appTheme.textSecondary,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ],
       ),
     );
