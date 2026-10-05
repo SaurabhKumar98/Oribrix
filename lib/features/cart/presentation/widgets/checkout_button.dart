@@ -13,6 +13,9 @@ Widget checkoutButton(BuildContext context, CartState state) {
   final cartBloc = context.read<CartBloc>();
 
   final payableAmount = state.cart?.cartTotal ?? 0;
+  final hasCartItemError =
+      state.cart?.items.any((item) => item.errorMessage.trim().isNotEmpty) ??
+      false;
 
   return Container(
     padding: EdgeInsets.symmetric(
@@ -54,7 +57,7 @@ Widget checkoutButton(BuildContext context, CartState state) {
         SizedBox(
           height: context.hp(4.5),
           child: ElevatedButton(
-            onPressed: state.placingOrder
+            onPressed: state.placingOrder || hasCartItemError
                 ? null
                 : () {
                     _showPaymentMethodSheet(context, state, cartBloc);

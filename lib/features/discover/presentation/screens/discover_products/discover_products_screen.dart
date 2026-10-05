@@ -118,7 +118,16 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
 
     _isPopping = true;
 
-    final products = _updatedProductCounts.entries
+    final state = context.read<DiscoverProductsBloc>().state;
+
+    final Map<String, int> productsWithCounts = {
+      for (final product in state.products)
+        product.productId: product.itemCount,
+    };
+
+    productsWithCounts.addAll(_updatedProductCounts);
+
+    final products = productsWithCounts.entries
         .map((entry) => {'productId': entry.key, 'itemCount': entry.value})
         .toList();
 

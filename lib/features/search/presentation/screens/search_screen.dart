@@ -25,9 +25,17 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider<SearchBloc>(
-      create: (_) =>
-          SearchBloc(sl<SearchRepository>())..add(const SearchInitialLoaded()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<SearchBloc>(
+          create: (_) =>
+              SearchBloc(sl<SearchRepository>())
+                ..add(const SearchInitialLoaded()),
+        ),
+        BlocProvider<CartSummaryCubit>(
+          create: (_) => sl<CartSummaryCubit>()..refresh(),
+        ),
+      ],
       child: const _SearchView(),
     );
   }
@@ -81,7 +89,10 @@ class _SearchViewState extends State<_SearchView> {
     context.pop({'products': products});
   }
 
-  Future<void> _openProductDetails(dynamic product) async {
+  Future<void> _openProductDetails(
+    BuildContext quantityContext,
+    dynamic product,
+  ) async {
     final result = await context.push(
       AppRoutes.productDetails,
       extra: {'productId': product.productId},
@@ -97,8 +108,14 @@ class _SearchViewState extends State<_SearchView> {
 
       final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
 
-      if (productId != null && itemCount != null) {
+      if (productId != null && productId.isNotEmpty && itemCount != null) {
         _updateProductCount(productId: productId, itemCount: itemCount);
+
+        if (productId == product.productId && quantityContext.mounted) {
+          quantityContext.read<QuantitySelectorBloc>().add(
+            QuantityInitialized(productId: productId, quantity: itemCount),
+          );
+        }
       }
     }
 
@@ -606,7 +623,7 @@ class _SearchViewState extends State<_SearchView> {
           builder: (quantityContext, quantityState) {
             return GestureDetector(
               behavior: HitTestBehavior.opaque,
-              onTap: () => _openProductDetails(product),
+              onTap: () => _openProductDetails(quantityContext, product),
               child: discoverProductCard(
                 quantityContext,
                 product,

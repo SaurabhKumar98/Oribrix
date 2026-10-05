@@ -5,6 +5,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
@@ -22,7 +23,17 @@ void showBulkPricingDialog(
     builder: (_) {
       return BlocProvider.value(
         value: quantitySelectorBloc,
-        child: _BulkPricingDialog(product: product),
+
+        child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+          listenWhen: (previous, current) =>
+              previous.isLoading &&
+              !current.isLoading &&
+              current.errorMessage == null,
+          listener: (dialogContext, state) {
+            context.read<CartSummaryCubit>().refresh();
+          },
+          child: _BulkPricingDialog(product: product),
+        ),
       );
     },
   );
@@ -315,7 +326,7 @@ class _BulkPriceCard extends StatelessWidget {
         final isBulkUnlocked = itemCount >= bulk.minQty;
 
         return Container(
-          width: context.wp(35),
+          width: context.wp(36),
           decoration: BoxDecoration(
             color: context.appTheme.white,
             borderRadius: BorderRadius.circular(context.radius(15)),
@@ -513,7 +524,7 @@ class BulkQuantitySelector extends StatelessWidget {
 
         return Container(
           padding: EdgeInsets.symmetric(
-            horizontal: context.wp(2.2),
+            horizontal: context.wp(2),
             vertical: context.hp(0.4),
           ),
           decoration: BoxDecoration(
@@ -603,7 +614,7 @@ class BulkQuantitySelector extends StatelessWidget {
                         child: Text(
                           '$itemCount',
                           style: TextStyle(
-                            fontSize: context.sp(13),
+                            fontSize: context.sp(12),
                             fontWeight: FontWeight.bold,
                             color: context.appTheme.textPrimary,
                           ),
