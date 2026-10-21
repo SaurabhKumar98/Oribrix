@@ -19,372 +19,340 @@ Widget cartItemCard(
   required CartBloc bloc,
   required VoidCallback onItemRemoved,
 }) {
-  final radius = context.radius(20);
+  final theme = context.appTheme;
+  final radius = context.radius(16);
 
   final stockQuantity = item.stockQuantity;
   final canIncrease = item.quantity < stockQuantity;
   final canDecrease = item.quantity > 0;
   final hasError = item.errorMessage.trim().isNotEmpty;
 
-  return Column(
-    children: [
-      SwipeToDeleteCard(
-        radius: radius,
-        onDelete: () {
-          onItemRemoved();
+  final total = item.totalAmount;
+  final totalText = '₹${total.toStringAsFixed(total % 1 == 0 ? 0 : 2)}';
 
-          bloc.add(CartItemRemoved(item.cartItemId));
-        },
-        child: Container(
+  Widget chip({
+    required Color color,
+    required Widget child,
+    VoidCallback? onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(context.radius(8)),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.wp(2),
+          vertical: context.hp(0.3),
+        ),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(context.radius(8)),
+        ),
+        child: child,
+      ),
+    );
+  }
+
+  Widget stepperButton({
+    required IconData icon,
+    required bool enabled,
+    required VoidCallback onTap,
+  }) {
+    return InkWell(
+      onTap: onTap,
+      customBorder: const CircleBorder(),
+      child: Padding(
+        padding: EdgeInsets.all(context.wp(1.3)),
+        child: Icon(
+          icon,
+          size: context.sp(17),
+          color: enabled ? theme.primary : theme.disabledText,
+        ),
+      ),
+    );
+  }
+
+  Widget image() {
+    final photo = AppCachedImage(imageUrl: item.image);
+
+    return Container(
+      width: context.wp(18),
+      height: context.wp(18),
+      decoration: BoxDecoration(
+        color: theme.background,
+        borderRadius: BorderRadius.circular(context.radius(12)),
+        border: Border.all(color: theme.border.withValues(alpha: 0.6), width: 0.8),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(context.radius(12)),
+        child: hasError
+            ? ColorFiltered(
+                colorFilter: const ColorFilter.matrix([
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0.2126, 0.7152, 0.0722, 0, 0,
+                  0, 0, 0, 1, 0,
+                ]),
+                child: photo,
+              )
+            : photo,
+      ),
+    );
+  }
+
+  Widget stepper() {
+    return BlocBuilder<CartBloc, CartState>(
+      bloc: bloc,
+      builder: (context, state) {
+        final isLoading = state.updatingCartItemId == item.cartItemId ||
+            state.updatingCartItemId == item.productId;
+
+        return Container(
+          height: context.hp(3.9),
+          padding: EdgeInsets.symmetric(horizontal: context.wp(0.8)),
           decoration: BoxDecoration(
-            color: context.appTheme.white,
-            borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: context.appTheme.border),
+            color: theme.primary.withValues(alpha: 0.06),
+            borderRadius: BorderRadius.circular(context.radius(30)),
+            border: Border.all(color: theme.primary.withValues(alpha: 0.35)),
           ),
-          child: Container(
-            padding: EdgeInsets.all(context.radius(12)),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(radius),
-              color: hasError
-                  ? context.appTheme.textPrimary.withValues(alpha: 0.2)
-                  : context.appTheme.white,
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: context.wp(15),
-                      height: context.wp(15),
-                      decoration: BoxDecoration(
-                        border: Border.all(
-                          color: context.appTheme.border,
-                          width: 0.5,
-                        ),
-                        borderRadius: BorderRadius.circular(context.radius(15)),
-                      ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(context.radius(15)),
-                        child: hasError
-                            ? ColorFiltered(
-                                colorFilter: const ColorFilter.matrix([
-                                  0.2126,
-                                  0.7152,
-                                  0.0722,
-                                  0,
-                                  0,
-                                  0.2126,
-                                  0.7152,
-                                  0.0722,
-                                  0,
-                                  0,
-                                  0.2126,
-                                  0.7152,
-                                  0.0722,
-                                  0,
-                                  0,
-                                  0,
-                                  0,
-                                  0,
-                                  1,
-                                  0,
-                                ]),
-                                child: AppCachedImage(imageUrl: item.image),
-                              )
-                            : AppCachedImage(imageUrl: item.image),
+          child: isLoading
+              ? SizedBox(
+                  width: context.wp(22),
+                  child: Center(
+                    child: SizedBox(
+                      width: context.wp(3.8),
+                      height: context.wp(3.8),
+                      child: CircularProgressIndicator(
+                        strokeWidth: 2,
+                        color: theme.primary,
                       ),
                     ),
-                    SizedBox(height: context.hp(0.6)),
-                    if (isExpressDelivery && item.isExpressEligible)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(2),
-                          vertical: context.hp(0.4),
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.warning.withValues(
-                            alpha: 0.12,
-                          ),
-                          borderRadius: BorderRadius.circular(radius),
-                          border: Border.all(
-                            color: context.appTheme.border.withValues(
-                              alpha: 0.35,
-                            ),
-                            width: 0.7,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.flash_on_rounded,
-                              size: context.sp(12),
-                              color: context.appTheme.warning,
-                            ),
-                            SizedBox(width: context.wp(0.6)),
-                            Text(
-                              'Express',
-                              style: TextStyle(
-                                fontSize: context.sp(10),
-                                fontWeight: FontWeight.w600,
-                                color: context.appTheme.warning,
-                              ),
-                            ),
-                          ],
+                  ),
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    stepperButton(
+                      icon: Icons.remove_rounded,
+                      enabled: canDecrease,
+                      onTap: () {
+                        if (!canDecrease) {
+                          return;
+                        }
+
+                        bloc.add(CartQuantityDecreased(item.productId));
+                      },
+                    ),
+                    SizedBox(
+                      width: context.wp(7),
+                      child: Text(
+                        '${item.quantity}',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: context.sp(13.5),
+                          fontWeight: FontWeight.w800,
+                          color: theme.textPrimary,
                         ),
                       ),
+                    ),
+                    stepperButton(
+                      icon: Icons.add_rounded,
+                      enabled: canIncrease,
+                      onTap: () {
+                        if (!canIncrease) {
+                          AppToast.info(
+                            context,
+                            'Only $stockQuantity units are available right now.',
+                          );
+                          return;
+                        }
+
+                        bloc.add(CartQuantityIncreased(item.productId));
+                      },
+                    ),
                   ],
                 ),
-                SizedBox(width: context.wp(3)),
-                Expanded(
-                  child: Padding(
-                    padding: EdgeInsets.only(left: context.wp(0.5)),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+        );
+      },
+    );
+  }
+
+  return SwipeToDeleteCard(
+    radius: radius,
+    onDelete: () {
+      onItemRemoved();
+
+      bloc.add(CartItemRemoved(item.cartItemId));
+    },
+    child: Container(
+      padding: EdgeInsets.all(context.wp(2.8)),
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(radius),
+        border: Border.all(
+          color: hasError
+              ? theme.error.withValues(alpha: 0.5)
+              : theme.border.withValues(alpha: 0.6),
+          width: 0.8,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: theme.black.withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              image(),
+              SizedBox(width: context.wp(3)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    InkWell(
+                      onTap: () async {
+                        await context.push(
+                          AppRoutes.productDetails,
+                          extra: {'productId': item.productId},
+                        );
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        context.read<CartBloc>().add(
+                          const CartInitialLoaded(),
+                        );
+                      },
+                      child: Text(
+                        item.productName,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(13),
+                          fontWeight: FontWeight.w700,
+                          height: 1.25,
+                          color: theme.textPrimary,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: context.hp(0.5)),
+                    Wrap(
+                      spacing: context.wp(1.8),
+                      runSpacing: context.hp(0.4),
                       children: [
-                        Expanded(
-                          child: Padding(
-                            padding: EdgeInsets.only(top: context.hp(.4)),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                InkWell(
-                                  onTap: () async {
-                                    await context.push(
-                                      AppRoutes.productDetails,
-                                      extra: {'productId': item.productId},
-                                    );
-
-                                    if (!context.mounted) {
-                                      return;
-                                    }
-
-                                    context.read<CartBloc>().add(
-                                      const CartInitialLoaded(),
-                                    );
-                                  },
-                                  child: Text(
-                                    item.productName,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: context.sp(11),
-                                      fontWeight: FontWeight.w600,
-                                      color: context.appTheme.textPrimary,
-                                    ),
-                                  ),
+                        chip(
+                          color: theme.success,
+                          onTap: () => showPriceBreakdown(context, item),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                item.priceType,
+                                style: TextStyle(
+                                  fontSize: context.sp(10),
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.success,
                                 ),
-                                SizedBox(height: context.hp(1)),
-                                InkWell(
-                                  borderRadius: BorderRadius.circular(
-                                    context.radius(30),
-                                  ),
-                                  onTap: () =>
-                                      showPriceBreakdown(context, item),
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: context.wp(3),
-                                      vertical: context.hp(.5),
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: context.appTheme.success
-                                          .withValues(alpha: .12),
-                                      borderRadius: BorderRadius.circular(
-                                        context.radius(30),
-                                      ),
-                                    ),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          item.priceType,
-                                          style: TextStyle(
-                                            fontSize: context.sp(10),
-                                            fontWeight: FontWeight.w600,
-                                            color: context.appTheme.success,
-                                          ),
-                                        ),
-                                        SizedBox(width: context.wp(1)),
-                                        Icon(
-                                          Icons.info_outline,
-                                          color: context.appTheme.success,
-                                          size: context.sp(12),
-                                        ),
-                                      ],
-                                    ),
+                              ),
+                              SizedBox(width: context.wp(0.8)),
+                              Icon(
+                                Icons.info_outline_rounded,
+                                size: context.sp(11),
+                                color: theme.success,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (isExpressDelivery && item.isExpressEligible)
+                          chip(
+                            color: theme.warning,
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.flash_on_rounded,
+                                  size: context.sp(11),
+                                  color: theme.warning,
+                                ),
+                                SizedBox(width: context.wp(0.5)),
+                                Text(
+                                  'Express',
+                                  style: TextStyle(
+                                    fontSize: context.sp(10),
+                                    fontWeight: FontWeight.w700,
+                                    color: theme.warning,
                                   ),
                                 ),
                               ],
                             ),
                           ),
-                        ),
-                        SizedBox(width: context.wp(2)),
-                        Column(
-                          children: [
-                            SizedBox(height: context.hp(1)),
-                            SizedBox(
-                              width: context.wp(25),
-                              child: BlocBuilder<CartBloc, CartState>(
-                                bloc: bloc,
-                                builder: (context, state) {
-                                  final isLoading =
-                                      state.updatingCartItemId ==
-                                      item.cartItemId;
-
-                                  return Container(
-                                    padding: EdgeInsets.symmetric(
-                                      horizontal: context.wp(3),
-                                      vertical: context.hp(.8),
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: context.appTheme.border.withValues(
-                                        alpha: 0.5,
-                                      ),
-                                      borderRadius: BorderRadius.circular(
-                                        context.radius(radius),
-                                      ),
-                                    ),
-                                    child: isLoading
-                                        ? SizedBox(
-                                            height: context.hp(3.8),
-                                            child: Center(
-                                              child: SizedBox(
-                                                width: context.wp(4),
-                                                height: context.wp(4),
-                                                child:
-                                                    CircularProgressIndicator(
-                                                      strokeWidth: 2,
-                                                      color: context
-                                                          .appTheme
-                                                          .primary,
-                                                    ),
-                                              ),
-                                            ),
-                                          )
-                                        : Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceBetween,
-                                            children: [
-                                              GestureDetector(
-                                                onTap: () {
-                                                  if (!canDecrease) {
-                                                    return;
-                                                  }
-
-                                                  bloc.add(
-                                                    CartQuantityDecreased(
-                                                      item.productId,
-                                                    ),
-                                                  );
-                                                },
-                                                child: Icon(
-                                                  Icons.remove,
-                                                  size: context.sp(18),
-                                                  color: canDecrease
-                                                      ? context
-                                                            .appTheme
-                                                            .textPrimary
-                                                      : context
-                                                            .appTheme
-                                                            .disabledText,
-                                                ),
-                                              ),
-                                              Text(
-                                                '${item.quantity}',
-                                                style: TextStyle(
-                                                  fontSize: context.sp(13),
-                                                  fontWeight: FontWeight.bold,
-                                                ),
-                                              ),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  if (!canIncrease) {
-                                                    AppToast.info(
-                                                      context,
-                                                      'Only $stockQuantity units are available right now.',
-                                                    );
-                                                    return;
-                                                  }
-
-                                                  bloc.add(
-                                                    CartQuantityIncreased(
-                                                      item.productId,
-                                                    ),
-                                                  );
-                                                },
-                                                child: Icon(
-                                                  Icons.add,
-                                                  size: context.sp(18),
-                                                  color: canIncrease
-                                                      ? context
-                                                            .appTheme
-                                                            .textPrimary
-                                                      : context
-                                                            .appTheme
-                                                            .disabledText,
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                  );
-                                },
-                              ),
-                            ),
-                            SizedBox(height: context.hp(1)),
-                            SizedBox(
-                              width: context.wp(24),
-                              child: Center(
-                                child: Text(
-                                  '₹${item.totalAmount}',
-                                  style: TextStyle(
-                                    fontSize: context.sp(15),
-                                    fontWeight: FontWeight.w600,
-                                    color: Colors.teal,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
-                  ),
+                    SizedBox(height: context.hp(0.9)),
+                    Row(
+                      children: [
+                        Text(
+                          totalText,
+                          style: TextStyle(
+                            fontSize: context.sp(15.5),
+                            fontWeight: FontWeight.w800,
+                            color: theme.textPrimary,
+                          ),
+                        ),
+                        const Spacer(),
+                        stepper(),
+                      ],
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ),
-      ),
-
-      if (hasError) ...[
-        SizedBox(height: context.hp(0.25)),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: context.sp(15),
-              color: context.appTheme.error,
-            ),
-            SizedBox(width: context.wp(1)),
-            Expanded(
-              child: Text(
-                item.errorMessage.trim(),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(11),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.error,
-                ),
+          if (hasError) ...[
+            SizedBox(height: context.hp(0.9)),
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(2.5),
+                vertical: context.hp(0.6),
+              ),
+              decoration: BoxDecoration(
+                color: theme.error.withValues(alpha: 0.08),
+                borderRadius: BorderRadius.circular(context.radius(10)),
+              ),
+              child: Row(
+                children: [
+                  Icon(
+                    Icons.error_outline_rounded,
+                    size: context.sp(14),
+                    color: theme.error,
+                  ),
+                  SizedBox(width: context.wp(1.5)),
+                  Expanded(
+                    child: Text(
+                      item.errorMessage.trim(),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(10.5),
+                        fontWeight: FontWeight.w600,
+                        color: theme.error,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ],
-        ),
-      ],
-    ],
+        ],
+      ),
+    ),
   );
 }
 

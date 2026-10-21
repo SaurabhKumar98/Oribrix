@@ -35,10 +35,10 @@ class TrackingState extends Equatable {
 
   @override
   List<Object?> get props => [
-    loading,
-    tracking,
-    successMessage,
-    isCancelling,
-    errorMessage,
-  ];
+        loading,
+        tracking,
+        successMessage,
+        isCancelling,
+        errorMessage,
+      ];
 }

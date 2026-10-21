@@ -11,7 +11,6 @@ import 'package:housizy/features/orders/domain/repository/reorder_history/reorde
 import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_event.dart';
 import 'package:housizy/features/orders/presentation/bloc/reorder_history/reorder_history_state.dart';
-import 'package:housizy/features/orders/presentation/widgets/reorder_history/reorder_banner.dart';
 import 'package:housizy/features/orders/presentation/widgets/reorder_history/reorder_order_card.dart';
 
 class ReorderHistoryScreen extends StatelessWidget {
@@ -91,130 +90,108 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
       },
       child: BlocBuilder<ReorderHistoryBloc, ReorderHistoryState>(
         builder: (context, state) {
-          if (state.isLoading) {
-            return const Scaffold(
-              body: Center(child: CircularProgressIndicator()),
-            );
-          }
-
           return Scaffold(
             backgroundColor: context.appTheme.background,
-            appBar: AppAppBar(title: ''),
-            body: SingleChildScrollView(
-              controller: _scrollController,
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1),
-              ),
-              child: Column(
-                children: [
-                  if (state.orders.isNotEmpty) ...[
-                    reorderBanner(context),
-                    SizedBox(height: context.hp(2.2)),
-                    ListView.separated(
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount:
-                          state.orders.length +
-                          (state.isPaginationLoading ? 1 : 0),
-                      separatorBuilder: (_, _) =>
-                          SizedBox(height: context.hp(2)),
-                      itemBuilder: (context, index) {
-                        if (index == state.orders.length) {
-                          return Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: context.hp(2),
-                            ),
-                            child: Center(
-                              child: SizedBox(
-                                height: context.wp(6),
-                                width: context.wp(6),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: context.appTheme.primary,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-
-                        final order = state.orders[index];
-
-                        return reorderOrderCard(
-                          context,
-                          order,
-                          state.isReordering,
-                        );
-                      },
-                    ),
-                  ] else
-                    _buildEmptyHistoryCard(context),
-                ],
-              ),
-            ),
+            appBar: AppAppBar(title: 'Order Again'),
+            body: _buildBody(context, state),
           );
         },
       ),
     );
   }
 
-  Widget _buildEmptyHistoryCard(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.wp(5),
-        vertical: context.hp(5),
+  Widget _buildBody(BuildContext context, ReorderHistoryState state) {
+    if (state.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    if (state.orders.isEmpty) {
+      return _buildEmpty(context);
+    }
+
+    return ListView.separated(
+      controller: _scrollController,
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.fromLTRB(
+        context.wp(4),
+        context.hp(1.6),
+        context.wp(4),
+        context.hp(3),
       ),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        borderRadius: BorderRadius.circular(context.radius(16)),
-        border: Border.all(
-          color: context.appTheme.primary.withValues(alpha: 0.10),
+      itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
+      separatorBuilder: (_, __) => SizedBox(height: context.hp(1.6)),
+      itemBuilder: (context, index) {
+        if (index == state.orders.length) {
+          return Padding(
+            padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
+            child: Center(
+              child: SizedBox(
+                height: context.wp(6),
+                width: context.wp(6),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: context.appTheme.primary,
+                ),
+              ),
+            ),
+          );
+        }
+
+        final order = state.orders[index];
+
+        return reorderOrderCard(
+          context,
+          order,
+          state.isReordering && state.reorderingOrderId == order.id,
+        );
+      },
+    );
+  }
+
+  Widget _buildEmpty(BuildContext context) {
+    final theme = context.appTheme;
+
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: context.wp(22),
+              height: context.wp(22),
+              decoration: BoxDecoration(
+                color: theme.primary.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.receipt_long_outlined,
+                size: context.sp(34),
+                color: theme.primary,
+              ),
+            ),
+            SizedBox(height: context.hp(2)),
+            Text(
+              'No orders yet',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.textPrimary,
+                fontSize: context.sp(17),
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            SizedBox(height: context.hp(0.7)),
+            Text(
+              'Your delivered orders will appear here so you can reorder in one tap.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: theme.textSecondary,
+                fontSize: context.sp(12.5),
+                height: 1.45,
+              ),
+            ),
+          ],
         ),
-        boxShadow: [
-          BoxShadow(
-            color: context.appTheme.black.withValues(alpha: 0.05),
-            blurRadius: context.radius(10),
-            offset: Offset(0, context.hp(0.5)),
-          ),
-        ],
-      ),
-      child: Column(
-        children: [
-          Container(
-            width: context.wp(16),
-            height: context.wp(16),
-            decoration: BoxDecoration(
-              color: context.appTheme.primary.withValues(alpha: 0.08),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              Icons.receipt_long_outlined,
-              size: context.sp(28),
-              color: context.appTheme.primary,
-            ),
-          ),
-          SizedBox(height: context.hp(1.8)),
-          Text(
-            'No History Found',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: context.appTheme.black,
-              fontSize: context.sp(16),
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          SizedBox(height: context.hp(0.7)),
-          Text(
-            'Your delivered orders will appear here.',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color: context.appTheme.black.withValues(alpha: 0.55),
-              fontSize: context.sp(11.5),
-              fontWeight: FontWeight.w400,
-            ),
-          ),
-        ],
       ),
     );
   }

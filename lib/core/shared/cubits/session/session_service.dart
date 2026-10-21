@@ -35,14 +35,12 @@ class SessionService {
   }
 
   Future<void> clearUserSession() async {
-    try {
-      // await sl<NotificationRepository>().removeFcmToken();
-    } catch (e, stackTrace) {
-      debugPrint(
-        'FCM TOKEN REMOVE ERROR => $e\n$stackTrace',
-      );
-    }
-
+  try {
+  await AppPreferences.clearAllUserData();
+} catch (e, stackTrace) {
+  debugPrint('SESSION CLEAR ERROR => $e\n$stackTrace');
+  rethrow;
+}
     try {
       // sl<ChatSocketService>().disconnect();
     } catch (_) {}

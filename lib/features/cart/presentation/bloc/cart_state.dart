@@ -6,6 +6,7 @@ class CartState extends Equatable {
   final bool loading;
   final String? updatingCartItemId;
   final String? removingCartItemId;
+  final String? addingSuggestedProductId;
 
   final CartDataModel? cart;
   final CartSummaryModel? cartSummary;
@@ -21,21 +22,24 @@ class CartState extends Equatable {
   final bool placingOrder;
   final bool placeOrderSuccess;
   final String? placeOrderMessage;
+
+  final SiteDiscountModel? siteOfferPopup;
+
   CartState({
     this.loading = false,
     this.updatingCartItemId,
     this.removingCartItemId,
+    this.addingSuggestedProductId,
     this.cart,
     this.cartSummary,
     this.errorMessage,
     this.updatingAddress = false,
     this.isExpressDelivery = true,
-
     this.applyingCoupon = false,
-
     this.placingOrder = false,
     this.placeOrderSuccess = false,
     this.placeOrderMessage,
+    this.siteOfferPopup,
     DateTime? selectedDeliveryDate,
   }) : selectedDeliveryDate = selectedDeliveryDate ?? DateTime.now();
 
@@ -47,6 +51,9 @@ class CartState extends Equatable {
 
     String? removingCartItemId,
     bool clearRemovingCartItem = false,
+
+    String? addingSuggestedProductId,
+    bool clearAddingSuggestedProduct = false,
 
     CartDataModel? cart,
     CartSummaryModel? cartSummary,
@@ -64,37 +71,34 @@ class CartState extends Equatable {
     bool? placingOrder,
     bool? placeOrderSuccess,
     String? placeOrderMessage,
+
+    SiteDiscountModel? siteOfferPopup,
+    bool clearSiteOfferPopup = false,
   }) {
     return CartState(
       loading: loading ?? this.loading,
-
       updatingCartItemId: clearUpdatingCartItem
           ? null
           : updatingCartItemId ?? this.updatingCartItemId,
-
       removingCartItemId: clearRemovingCartItem
           ? null
           : removingCartItemId ?? this.removingCartItemId,
-
+      addingSuggestedProductId: clearAddingSuggestedProduct
+          ? null
+          : addingSuggestedProductId ?? this.addingSuggestedProductId,
       cart: cart ?? this.cart,
-
       cartSummary: cartSummary ?? this.cartSummary,
-
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
-
       updatingAddress: updatingAddress ?? this.updatingAddress,
-
       isExpressDelivery: isExpressDelivery ?? this.isExpressDelivery,
-
       selectedDeliveryDate: selectedDeliveryDate ?? this.selectedDeliveryDate,
-
       applyingCoupon: applyingCoupon ?? this.applyingCoupon,
-
       placingOrder: placingOrder ?? this.placingOrder,
-
       placeOrderSuccess: placeOrderSuccess ?? this.placeOrderSuccess,
-
       placeOrderMessage: placeOrderMessage ?? this.placeOrderMessage,
+      siteOfferPopup: clearSiteOfferPopup
+          ? null
+          : siteOfferPopup ?? this.siteOfferPopup,
     );
   }
 
@@ -103,17 +107,17 @@ class CartState extends Equatable {
     loading,
     updatingCartItemId,
     removingCartItemId,
+    addingSuggestedProductId,
     cart,
     cartSummary,
     errorMessage,
     updatingAddress,
     isExpressDelivery,
     selectedDeliveryDate,
-
     applyingCoupon,
-
     placingOrder,
     placeOrderSuccess,
     placeOrderMessage,
+    siteOfferPopup,
   ];
 }

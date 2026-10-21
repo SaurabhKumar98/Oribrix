@@ -1,93 +1,69 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/signup/signup_event.dart';
+import 'package:housizy/features/auth/presentation/widgets/signup/signup_textfield.dart';
 
-Widget signUpPhoneField(BuildContext context, {String? errorText}) {
+Widget signUpPhoneField(
+  BuildContext context, {
+  String? label,
+  bool isRequired = false,
+  String? errorText,
+}) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      if (label != null) signUpFieldLabel(context, label, isRequired: isRequired),
+
       TextField(
         keyboardType: TextInputType.phone,
+        textInputAction: TextInputAction.next,
         maxLength: 10,
+        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+        cursorColor: AppColors.primary,
         onChanged: (value) {
           context.read<SignupBloc>().add(SignupPhoneChanged(value));
         },
         style: TextStyle(
-          fontSize: context.sp(14),
+          fontSize: context.sp(14.5),
           fontWeight: FontWeight.w600,
-          color: context.appTheme.textPrimary,
+          letterSpacing: 0.5,
+          color: AppColors.textPrimary,
         ),
-        decoration: InputDecoration(
-          prefixText: '+91 ',
-          prefixStyle: TextStyle(
-            fontSize: context.sp(14),
-            fontWeight: FontWeight.w700,
-            color: context.appTheme.textPrimary,
-          ),
-          hintText: 'Enter mobile number',
-          hintStyle: TextStyle(
-            fontSize: context.sp(13),
-            fontWeight: FontWeight.w500,
-            color: Colors.grey.shade500,
-          ),
-          counterText: '',
-          filled: true,
-          fillColor: context.appTheme.background,
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: context.wp(4),
-            vertical: context.hp(1.8),
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(14)),
-            borderSide: BorderSide(color: context.appTheme.border),
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(14)),
-            borderSide: BorderSide(
-              color: errorText != null
-                  ? Colors.red.shade400
-                  : context.appTheme.border,
-            ),
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(14)),
-            borderSide: BorderSide(
-              color: errorText != null
-                  ? Colors.red.shade500
-                  : context.appTheme.primary,
-              width: 1.5,
+        decoration: signUpInputDecoration(
+          context,
+          hint: 'Enter 10-digit mobile number',
+          errorText: errorText,
+          prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
+          prefixIcon: Padding(
+            padding: EdgeInsets.only(left: context.wp(4), right: context.wp(3)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  '+91',
+                  style: TextStyle(
+                    fontSize: context.sp(14),
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.textPrimary,
+                  ),
+                ),
+                SizedBox(width: context.wp(3)),
+                Container(
+                  width: 1,
+                  height: context.sp(20),
+                  color: AppColors.border,
+                ),
+              ],
             ),
           ),
         ),
       ),
 
-      if (errorText != null && errorText.isNotEmpty) ...[
-        SizedBox(height: context.hp(0.6)),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: context.sp(15),
-              color: Colors.red.shade600,
-            ),
-            SizedBox(width: context.wp(1.2)),
-            Expanded(
-              child: Text(
-                errorText,
-                style: TextStyle(
-                  fontSize: context.sp(11.5),
-                  fontWeight: FontWeight.w600,
-                  color: Colors.red.shade600,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ],
+      signUpFieldError(context, errorText),
     ],
   );
 }

@@ -1,3 +1,6 @@
+import 'package:equatable/equatable.dart';
+import 'package:housizy/features/cart/domain/models/siggest_cart_models.dart';
+
 class CartResponseModel {
   final bool success;
   final String message;
@@ -30,14 +33,100 @@ class CartResponseModel {
   }
 }
 
+class SiteDiscountModel extends Equatable {
+  final String? siteId;
+  final String siteName;
+  final String discountType;
+  final double discountValue;
+  final double discountAmount;
+  final String formattedDiscount;
+  final bool hasDiscount;
+  final bool isDiscountUsed;
+  final bool isSelected;
+
+  const SiteDiscountModel({
+    this.siteId,
+    this.siteName = '',
+    this.discountType = '',
+    this.discountValue = 0,
+    this.discountAmount = 0,
+    this.formattedDiscount = '',
+    this.hasDiscount = false,
+    this.isDiscountUsed = false,
+    this.isSelected = false,
+  });
+
+  factory SiteDiscountModel.fromJson(Map<String, dynamic> json) {
+    final used = json['isDiscountUsed'] == true;
+    final offer = json['offer'] is Map
+        ? Map<String, dynamic>.from(json['offer'] as Map)
+        : null;
+
+    double toD(dynamic v) => v is num ? v.toDouble() : 0;
+
+    final amount = toD(
+      json['discountAmount'] ??
+          json['estimatedDiscountAmount'] ??
+          offer?['discountAmount'],
+    );
+
+    final flag = json['hasDiscount'] == true || offer?['hasDiscount'] == true;
+
+    return SiteDiscountModel(
+      siteId: json['siteId']?.toString(),
+      siteName: json['siteName']?.toString() ?? '',
+      discountType:
+          json['discountType']?.toString() ??
+          offer?['discountType']?.toString() ??
+          '',
+      discountValue: toD(json['discountValue'] ?? offer?['discountValue']),
+      discountAmount: amount,
+      formattedDiscount: json['formattedDiscount']?.toString() ?? '',
+      hasDiscount: flag && !used,
+      isDiscountUsed: used,
+      isSelected: json['isSelected'] == true,
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'siteId': siteId,
+    'siteName': siteName,
+    'discountType': discountType,
+    'discountValue': discountValue,
+    'discountAmount': discountAmount,
+    'formattedDiscount': formattedDiscount,
+    'hasDiscount': hasDiscount,
+    'isDiscountUsed': isDiscountUsed,
+    'isSelected': isSelected,
+  };
+
+  String get label => discountType.toUpperCase() == 'PERCENTAGE'
+      ? '${discountValue.toStringAsFixed(0)}% OFF'
+      : '₹${discountValue.toStringAsFixed(0)} OFF';
+
+  @override
+  List<Object?> get props => [
+    siteId,
+    siteName,
+    discountType,
+    discountValue,
+    discountAmount,
+    hasDiscount,
+    isDiscountUsed,
+    isSelected,
+  ];
+}
+
 class CartDataModel {
   final String cartId;
   final String userId;
+  final String? siteId;
   final List<CartItemModel> items;
 
   final double cartSubTotal;
   final double cartTaxTotal;
   final double cartTotal;
+  final double payableAmount;
   final double deliveryCharges;
   final bool isCodAvailable;
 
@@ -51,17 +140,26 @@ class CartDataModel {
   final bool gstSelected;
 
   final List<ApplicableOfferModel> applicableOffers;
+  final List<SuggestedProductModel> suggestedProducts;
 
   final double cartDiscount;
   final String? appliedCouponId;
+  final double cartPlatformFee;
+  final double cartGstOnServiceFee;
+  final double cartTaxIncluded;
+  final SiteDiscountModel? siteDiscount;
+  final SiteDiscountModel? siteOffer;
+  final List<SiteDiscountModel> availableSites;
 
   const CartDataModel({
     required this.cartId,
     required this.userId,
+    this.siteId,
     required this.items,
     required this.cartSubTotal,
     required this.cartTaxTotal,
     required this.cartTotal,
+    required this.payableAmount,
     required this.deliveryCharges,
     required this.isCodAvailable,
     required this.addresses,
@@ -71,20 +169,87 @@ class CartDataModel {
     required this.gstNumber,
     required this.gstSelected,
     required this.applicableOffers,
+    this.suggestedProducts = const [],
     required this.cartDiscount,
     this.appliedCouponId,
+    this.cartPlatformFee = 0,
+    this.cartGstOnServiceFee = 0,
+    this.cartTaxIncluded = 0,
+    this.siteDiscount,
+    this.siteOffer,
+    this.availableSites = const [],
   });
 
+  String? get activeSiteId {
+    final fromCart = siteId;
+    if (fromCart != null && fromCart.isNotEmpty) return fromCart;
+
+    final fromAddress = addresses
+        .where((a) => a.isSelect)
+        .firstOrNull
+        ?.siteId;
+    if (fromAddress != null && fromAddress.isNotEmpty) return fromAddress;
+
+    return null;
+  }
+
+  SiteDiscountModel? get activeSiteOffer {
+    final activeId = activeSiteId;
+
+    SiteDiscountModel? match;
+
+    if (activeId != null) {
+      for (final s in availableSites) {
+        if (s.siteId == activeId) {
+          match = s;
+          break;
+        }
+      }
+    }
+
+    if (match == null) {
+      for (final s in availableSites) {
+        if (s.isSelected) {
+          match = s;
+          break;
+        }
+      }
+    }
+
+    if (match != null) {
+      if (match.hasDiscount) return match;
+      if (match.isDiscountUsed) return null;
+    }
+
+    for (final candidate in [siteDiscount, siteOffer]) {
+      if (candidate == null || !candidate.hasDiscount) continue;
+      if (activeId == null ||
+          candidate.siteId == null ||
+          candidate.siteId == activeId) {
+        return candidate;
+      }
+    }
+
+    return null;
+  }
+
   factory CartDataModel.fromJson(Map<String, dynamic> json) {
+    SiteDiscountModel? parseSite(dynamic v) => v is Map
+        ? SiteDiscountModel.fromJson(Map<String, dynamic>.from(v))
+        : null;
+
     return CartDataModel(
       cartId: json['cartId']?.toString() ?? '',
       userId: json['userId']?.toString() ?? '',
+      siteId: json['siteId']?.toString(),
       items: (json['items'] as List? ?? [])
           .map((e) => CartItemModel.fromJson(e))
           .toList(),
       cartSubTotal: (json['cartSubTotal'] ?? 0).toDouble(),
       cartTaxTotal: (json['cartTaxTotal'] ?? 0).toDouble(),
       cartTotal: (json['cartTotal'] ?? 0).toDouble(),
+      payableAmount: (json['payableAmount'] ?? json['cartTotal'] ?? 0)
+          .toDouble(),
       deliveryCharges: (json['deliveryCharges'] ?? 0).toDouble(),
       isCodAvailable: json['isCodAvailable'] ?? false,
       addresses: (json['addresses'] as List? ?? [])
@@ -100,8 +265,20 @@ class CartDataModel {
       applicableOffers: (json['applicableOffers'] as List? ?? [])
           .map((e) => ApplicableOfferModel.fromJson(e))
           .toList(),
+      suggestedProducts: (json['suggestedProducts'] as List? ?? [])
+          .map((e) => SuggestedProductModel.fromJson(e))
+          .toList(),
       cartDiscount: (json['cartDiscount'] ?? 0).toDouble(),
       appliedCouponId: json['appliedCouponId']?.toString(),
+      cartPlatformFee: (json['cartPlatformFee'] ?? 0).toDouble(),
+      cartGstOnServiceFee: (json['cartGstOnServiceFee'] ?? 0).toDouble(),
+      cartTaxIncluded: (json['cartTaxIncluded'] ?? 0).toDouble(),
+      siteDiscount: parseSite(json['siteDiscount']),
+      siteOffer: parseSite(json['siteOffer']),
+      availableSites: (json['availableSites'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => SiteDiscountModel.fromJson(Map<String, dynamic>.from(e)))
+          .toList(),
     );
   }
 
@@ -109,10 +286,12 @@ class CartDataModel {
     return {
       'cartId': cartId,
       'userId': userId,
+      'siteId': siteId,
       'items': items.map((e) => e.toJson()).toList(),
       'cartSubTotal': cartSubTotal,
       'cartTaxTotal': cartTaxTotal,
       'cartTotal': cartTotal,
+      'payableAmount': payableAmount,
       'deliveryCharges': deliveryCharges,
       'isCodAvailable': isCodAvailable,
       'addresses': addresses.map((e) => e.toJson()).toList(),
@@ -124,16 +303,24 @@ class CartDataModel {
       'applicableOffers': applicableOffers.map((e) => e.toJson()).toList(),
       'cartDiscount': cartDiscount,
       'appliedCouponId': appliedCouponId,
+      'cartPlatformFee': cartPlatformFee,
+      'cartGstOnServiceFee': cartGstOnServiceFee,
+      'cartTaxIncluded': cartTaxIncluded,
+      'siteDiscount': siteDiscount?.toJson(),
+      'siteOffer': siteOffer?.toJson(),
+      'availableSites': availableSites.map((e) => e.toJson()).toList(),
     };
   }
 
   CartDataModel copyWith({
     String? cartId,
     String? userId,
+    String? siteId,
     List<CartItemModel>? items,
     double? cartSubTotal,
     double? cartTaxTotal,
     double? cartTotal,
+    double? payableAmount,
     double? deliveryCharges,
     bool? isCodAvailable,
     List<CartAddressModel>? addresses,
@@ -143,16 +330,26 @@ class CartDataModel {
     String? gstNumber,
     bool? gstSelected,
     List<ApplicableOfferModel>? applicableOffers,
+    List<SuggestedProductModel>? suggestedProducts,
     double? cartDiscount,
     String? appliedCouponId,
+    bool clearAppliedCoupon = false,
+    double? cartPlatformFee,
+    double? cartGstOnServiceFee,
+    double? cartTaxIncluded,
+    SiteDiscountModel? siteDiscount,
+    SiteDiscountModel? siteOffer,
+    List<SiteDiscountModel>? availableSites,
   }) {
     return CartDataModel(
       cartId: cartId ?? this.cartId,
       userId: userId ?? this.userId,
+      siteId: siteId ?? this.siteId,
       items: items ?? this.items,
       cartSubTotal: cartSubTotal ?? this.cartSubTotal,
       cartTaxTotal: cartTaxTotal ?? this.cartTaxTotal,
       cartTotal: cartTotal ?? this.cartTotal,
+      payableAmount: payableAmount ?? this.payableAmount,
       deliveryCharges: deliveryCharges ?? this.deliveryCharges,
       isCodAvailable: isCodAvailable ?? this.isCodAvailable,
       addresses: addresses ?? this.addresses,
@@ -162,12 +359,20 @@ class CartDataModel {
       gstNumber: gstNumber ?? this.gstNumber,
       gstSelected: gstSelected ?? this.gstSelected,
       applicableOffers: applicableOffers ?? this.applicableOffers,
+      suggestedProducts: suggestedProducts ?? this.suggestedProducts,
       cartDiscount: cartDiscount ?? this.cartDiscount,
-      appliedCouponId: appliedCouponId ?? this.appliedCouponId,
+      appliedCouponId: clearAppliedCoupon
+          ? null
+          : appliedCouponId ?? this.appliedCouponId,
+      cartPlatformFee: cartPlatformFee ?? this.cartPlatformFee,
+      cartGstOnServiceFee: cartGstOnServiceFee ?? this.cartGstOnServiceFee,
+      cartTaxIncluded: cartTaxIncluded ?? this.cartTaxIncluded,
+      siteDiscount: siteDiscount ?? this.siteDiscount,
+      siteOffer: siteOffer ?? this.siteOffer,
+      availableSites: availableSites ?? this.availableSites,
     );
   }
 }
-
 class CartItemModel {
   final String cartItemId;
   final String productId;
@@ -192,6 +397,7 @@ class CartItemModel {
   final bool isAvailable;
   final String errorMessage;
   final bool isExpressEligible;
+  final double productPrice;
 
   const CartItemModel({
     required this.cartItemId,
@@ -212,6 +418,7 @@ class CartItemModel {
     required this.isAvailable,
     required this.errorMessage,
     required this.isExpressEligible,
+    this.productPrice = 0,
   });
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
@@ -234,6 +441,7 @@ class CartItemModel {
       isAvailable: json['isAvailable'] ?? false,
       isExpressEligible: json['isExpressEligible'] ?? false,
       errorMessage: json['errorMessage']?.toString() ?? '',
+      productPrice: (json['productPrice'] ?? json['price'] ?? 0).toDouble(),
     );
   }
 
@@ -256,6 +464,7 @@ class CartItemModel {
     'isAvailable': isAvailable,
     'errorMessage': errorMessage,
     'isExpressEligible': isExpressEligible,
+    'productPrice': productPrice,
   };
 
   CartItemModel copyWith({
@@ -277,6 +486,7 @@ class CartItemModel {
     bool? isAvailable,
     String? errorMessage,
     bool? isExpressEligible,
+    double? productPrice,
   }) {
     return CartItemModel(
       cartItemId: cartItemId ?? this.cartItemId,
@@ -297,6 +507,7 @@ class CartItemModel {
       isAvailable: isAvailable ?? this.isAvailable,
       errorMessage: errorMessage ?? this.errorMessage,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
+      productPrice: productPrice ?? this.productPrice,
     );
   }
 }
@@ -405,36 +616,50 @@ class ApplicableOfferModel {
   final String offerType;
   final String? couponId;
   final String? uniqueId;
+  final String name;
+  final String source;
   final double? percentage;
   final double? amount;
   final double? discountAmount;
+  final double minOrderValue;
   final double? minCartValue;
   final double? walletBalance;
   final bool? isUsable;
+  final DateTime? expiryDate;
 
   const ApplicableOfferModel({
     required this.offerType,
     this.couponId,
     this.uniqueId,
+    this.name = '',
+    this.source = '',
     this.percentage,
     this.amount,
     this.discountAmount,
+    this.minOrderValue = 0,
     this.minCartValue,
     this.walletBalance,
     this.isUsable,
+    this.expiryDate,
   });
 
   factory ApplicableOfferModel.fromJson(Map<String, dynamic> json) {
     return ApplicableOfferModel(
-      offerType: json["offerType"] ?? "",
-      couponId: json["couponId"],
-      uniqueId: json["uniqueId"],
+      offerType: json["offerType"]?.toString() ?? "",
+      couponId: json["couponId"]?.toString(),
+      uniqueId: json["uniqueId"]?.toString(),
+      name: json["name"]?.toString() ?? "",
+      source: json["source"]?.toString() ?? "",
       percentage: (json["percentage"] as num?)?.toDouble(),
       amount: (json["amount"] as num?)?.toDouble(),
       discountAmount: (json["discountAmount"] as num?)?.toDouble(),
+      minOrderValue: (json["minOrderValue"] as num?)?.toDouble() ?? 0,
       minCartValue: (json["minCartValue"] as num?)?.toDouble(),
       walletBalance: (json["walletBalance"] as num?)?.toDouble(),
       isUsable: json["isUsable"],
+      expiryDate: json["expiryDate"] == null
+          ? null
+          : DateTime.tryParse(json["expiryDate"].toString())?.toLocal(),
     );
   }
 
@@ -442,12 +667,16 @@ class ApplicableOfferModel {
     "offerType": offerType,
     "couponId": couponId,
     "uniqueId": uniqueId,
+    "name": name,
+    "source": source,
     "percentage": percentage,
     "amount": amount,
     "discountAmount": discountAmount,
+    "minOrderValue": minOrderValue,
     "minCartValue": minCartValue,
     "walletBalance": walletBalance,
     "isUsable": isUsable,
+    "expiryDate": expiryDate?.toIso8601String(),
   };
 }
 

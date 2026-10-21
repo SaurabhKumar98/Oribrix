@@ -23,18 +23,54 @@ class HomeResponseModel extends Equatable {
   List<Object?> get props => [success, message, data];
 }
 
+class HomePagination extends Equatable {
+  final int page;
+  final int limit;
+  final int total;
+  final int totalPages;
+  final bool hasNextPage;
+
+  const HomePagination({
+    this.page = 1,
+    this.limit = 0,
+    this.total = 0,
+    this.totalPages = 0,
+    this.hasNextPage = false,
+  });
+
+  factory HomePagination.fromJson(Map<String, dynamic> json) {
+    return HomePagination(
+      page: json['page'] == null ? 1 : _parseInt(json['page']),
+      limit: _parseInt(json['limit']),
+      total: _parseInt(json['total']),
+      totalPages: _parseInt(json['totalPages']),
+      hasNextPage: json['hasNextPage'] == true,
+    );
+  }
+
+  @override
+  List<Object?> get props => [page, limit, total, totalPages, hasNextPage];
+}
+
 class HomeData extends Equatable {
   final LatestOrder latestOrder;
   final List<HomeCategory> categories;
   final List<TrendingProduct> trending;
+  final HomePagination categoriesPagination;
+  final HomePagination trendingPagination;
 
   const HomeData({
     required this.latestOrder,
     required this.categories,
     required this.trending,
+    this.categoriesPagination = const HomePagination(),
+    this.trendingPagination = const HomePagination(),
   });
 
   factory HomeData.fromJson(Map<String, dynamic> json) {
+    final trendingList =
+        (json['trendingNow'] ?? json['trending']) as List? ?? [];
+
     return HomeData(
       latestOrder: LatestOrder.fromJson(
         json['latestOrder'] as Map<String, dynamic>? ?? {},
@@ -42,14 +78,43 @@ class HomeData extends Equatable {
       categories: (json['categories'] as List? ?? [])
           .map((e) => HomeCategory.fromJson(e as Map<String, dynamic>))
           .toList(),
-      trending: (json['trending'] as List? ?? [])
+      trending: trendingList
           .map((e) => TrendingProduct.fromJson(e as Map<String, dynamic>))
           .toList(),
+      categoriesPagination: _sectionPagination(json, 'categories'),
+      trendingPagination: _sectionPagination(json, 'trendingNow'),
     );
   }
 
+  static HomePagination _sectionPagination(
+    Map<String, dynamic> json,
+    String id,
+  ) {
+    final sections = json['sections'];
+
+    if (sections is List) {
+      for (final section in sections) {
+        if (section is Map &&
+            section['id'] == id &&
+            section['pagination'] is Map) {
+          return HomePagination.fromJson(
+            Map<String, dynamic>.from(section['pagination'] as Map),
+          );
+        }
+      }
+    }
+
+    return const HomePagination();
+  }
+
   @override
-  List<Object?> get props => [latestOrder, categories, trending];
+  List<Object?> get props => [
+    latestOrder,
+    categories,
+    trending,
+    categoriesPagination,
+    trendingPagination,
+  ];
 }
 
 class LatestOrder extends Equatable {
@@ -169,7 +234,12 @@ class TrendingProduct extends Equatable {
   final String name;
   final String image;
   final double sellingPrice;
+  final double mrp;
   final int stockQuantity;
+  final String? color;
+  final String? backgroundColor;
+  final String? textColor;
+  final Map<String, String> colors;
 
   const TrendingProduct({
     required this.vendorProductId,
@@ -177,17 +247,31 @@ class TrendingProduct extends Equatable {
     required this.name,
     required this.image,
     required this.sellingPrice,
+    required this.mrp,
     required this.stockQuantity,
+    this.color,
+    this.backgroundColor,
+    this.textColor,
+    this.colors = const {},
   });
 
   factory TrendingProduct.fromJson(Map<String, dynamic> json) {
+    final rawColors = json['colors'];
+
     return TrendingProduct(
       vendorProductId: json['vendorProductId'] ?? '',
       productId: json['productId'] ?? '',
       name: json['name'] ?? '',
-      image: json['image'] ?? '',
+      image: json['image'] ?? json['thumbnail'] ?? '',
       sellingPrice: _parseDouble(json['sellingPrice']),
+      mrp: _parseDouble(json['mrp']),
       stockQuantity: _parseInt(json['stockQuantity']),
+      color: json['color']?.toString(),
+      backgroundColor: json['backgroundColor']?.toString(),
+      textColor: json['textColor']?.toString(),
+      colors: rawColors is Map
+          ? rawColors.map((k, v) => MapEntry(k.toString(), v.toString()))
+          : const {},
     );
   }
 
@@ -198,7 +282,12 @@ class TrendingProduct extends Equatable {
     name,
     image,
     sellingPrice,
+    mrp,
     stockQuantity,
+    color,
+    backgroundColor,
+    textColor,
+    colors,
   ];
 }
 

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
@@ -17,9 +18,8 @@ import 'package:housizy/features/discover/domain/repository/discover/discover_re
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
-import 'package:housizy/features/discover/presentation/widgets/discover/discover_header.dart';
-import 'package:housizy/features/discover/presentation/widgets/discover/search_bar.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
+import 'package:housizy/features/discover/presentation/widgets/discover_products/filters/discover_filter_bottomsheet.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
@@ -51,39 +51,47 @@ class _DiscoverView extends StatefulWidget {
 }
 
 class _DiscoverViewState extends State<_DiscoverView> {
-  final ScrollController _leftScrollController = ScrollController();
-
+  final ScrollController _categoryScrollController = ScrollController();
   final ScrollController _productScrollController = ScrollController();
 
   String? _selectedCategoryId;
 
+  List<String> _selectedBrands = [];
+  int? _minPrice;
+  int? _maxPrice;
+  int? _rating;
+  bool? _expressDelivery;
+
+  bool get _hasActiveFilters {
+    return _selectedBrands.isNotEmpty ||
+        (_minPrice != null && _minPrice! > 0) ||
+        (_maxPrice != null && _maxPrice! < 1000) ||
+        _rating != null ||
+        _expressDelivery == true;
+  }
+
   @override
   void initState() {
     super.initState();
-
-    _leftScrollController.addListener(_onLeftScroll);
-
+    _categoryScrollController.addListener(_onCategoryScroll);
     _productScrollController.addListener(_onProductScroll);
   }
 
   @override
   void dispose() {
-    _leftScrollController.removeListener(_onLeftScroll);
-
+    _categoryScrollController.removeListener(_onCategoryScroll);
     _productScrollController.removeListener(_onProductScroll);
 
-    _leftScrollController.dispose();
+    _categoryScrollController.dispose();
     _productScrollController.dispose();
 
     super.dispose();
   }
 
-  void _onLeftScroll() {
-    if (!_leftScrollController.hasClients) {
-      return;
-    }
+  void _onCategoryScroll() {
+    if (!_categoryScrollController.hasClients) return;
 
-    final position = _leftScrollController.position;
+    final position = _categoryScrollController.position;
 
     if (position.pixels >= position.maxScrollExtent - 150) {
       context.read<DiscoverBloc>().add(const DiscoverLoadMoreLeft());
@@ -91,21 +99,23 @@ class _DiscoverViewState extends State<_DiscoverView> {
   }
 
   void _onProductScroll() {
-    if (!_productScrollController.hasClients) {
-      return;
-    }
+    if (!_productScrollController.hasClients) return;
 
     final categoryId = _selectedCategoryId;
-
-    if (categoryId == null) {
-      return;
-    }
+    if (categoryId == null) return;
 
     final position = _productScrollController.position;
 
     if (position.pixels >= position.maxScrollExtent - 300) {
       context.read<DiscoverBloc>().add(
-        DiscoverLoadMoreRight(categoryId: categoryId),
+        DiscoverLoadMoreRight(
+          categoryId: categoryId,
+          brands: _selectedBrands.isEmpty ? null : _selectedBrands,
+          minPrice: _minPrice,
+          maxPrice: _maxPrice,
+          rating: _rating,
+          expressDelivery: _expressDelivery,
+        ),
       );
     }
   }
@@ -114,7 +124,14 @@ class _DiscoverViewState extends State<_DiscoverView> {
     _selectedCategoryId = categoryId;
 
     context.read<DiscoverBloc>().add(
-      DiscoverRightLoaded(categoryId: categoryId),
+      DiscoverRightLoaded(
+        categoryId: categoryId,
+        brands: _selectedBrands.isEmpty ? null : _selectedBrands,
+        minPrice: _minPrice,
+        maxPrice: _maxPrice,
+        rating: _rating,
+        expressDelivery: _expressDelivery,
+      ),
     );
 
     if (_productScrollController.hasClients) {
@@ -122,17 +139,165 @@ class _DiscoverViewState extends State<_DiscoverView> {
     }
   }
 
+  void _resetFilters() {
+    _selectedBrands = [];
+    _minPrice = null;
+    _maxPrice = null;
+    _rating = null;
+    _expressDelivery = null;
+  }
+
   void _onCategorySelected(DiscoverCategoryModel category, int index) {
-    if (_selectedCategoryId == category.id) {
+    if (_selectedCategoryId == category.id) return;
+
+    setState(_resetFilters);
+
+    context.read<DiscoverBloc>().add(DiscoverCategorySelected(index));
+    _loadProducts(category.id);
+    _scrollToCategory(index);
+  }
+
+  void _scrollToCategory(int index) {
+    if (!_categoryScrollController.hasClients) return;
+
+    final itemWidth = _categoryItemWidth(context);
+    final position = _categoryScrollController.position;
+
+    final target =
+        (index * itemWidth) -
+        (position.viewportDimension - itemWidth) / 2 +
+        context.wp(2);
+
+    _categoryScrollController.animateTo(
+      target.clamp(0.0, position.maxScrollExtent),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+    );
+  }
+
+  double _categoryItemWidth(BuildContext context) => context.wp(21);
+
+  void _applyFilters({
+    required List<String> brands,
+    required int? minPrice,
+    required int? maxPrice,
+    required int? rating,
+    required bool expressDelivery,
+  }) {
+    setState(() {
+      _selectedBrands = brands;
+      _minPrice = minPrice;
+      _maxPrice = maxPrice;
+      _rating = rating;
+      _expressDelivery = expressDelivery;
+    });
+
+    final categoryId = _selectedCategoryId;
+    if (categoryId == null) return;
+
+    _loadProducts(categoryId);
+  }
+
+  void _clearFilters() {
+    setState(_resetFilters);
+
+    final categoryId = _selectedCategoryId;
+    if (categoryId == null) return;
+
+    _loadProducts(categoryId);
+  }
+
+  void _showFilterBottomSheet() {
+    final latest = context.read<DiscoverBloc>().state;
+
+    showModalBottomSheet(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      barrierColor: Colors.black54,
+      builder: (_) {
+        return Material(
+          color: Colors.transparent,
+          child: DiscoverFilterBottomSheet(
+            brands: latest.brands,
+            selectedBrands: _selectedBrands,
+            minPrice: _minPrice,
+            maxPrice: _maxPrice,
+            selectedRating: _rating,
+            expressDelivery: _expressDelivery ?? false,
+            onApply:
+                ({
+                  required List<String> brands,
+                  required int? minPrice,
+                  required int? maxPrice,
+                  required int? rating,
+                  required bool expressDelivery,
+                }) {
+                  _applyFilters(
+                    brands: brands,
+                    minPrice: minPrice,
+                    maxPrice: maxPrice,
+                    rating: rating,
+                    expressDelivery: expressDelivery,
+                  );
+                },
+            onClear: _clearFilters,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _openSearch() async {
+    await context.push(AppRoutes.search);
+
+    if (!mounted) return;
+    await context.read<CartSummaryCubit>().refresh();
+
+    final categoryId = _selectedCategoryId;
+
+    if (categoryId == null || categoryId.isEmpty) {
       return;
     }
 
-    context.read<DiscoverBloc>().add(DiscoverCategorySelected(index));
-
-    _loadProducts(category.id);
+    if (!mounted) return;
+    _loadProducts(categoryId);
   }
 
-  @override
+  Future<void> _openCart() async {
+    final result = await context.push(AppRoutes.cart, extra: true);
+
+    if (!mounted) return;
+
+    if (result is Map && result['products'] is List) {
+      final products = result['products'] as List;
+
+      for (final item in products) {
+        if (item is! Map) continue;
+
+        final productId = item['productId']?.toString();
+        final itemCountValue = item['itemCount'];
+
+        final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
+
+        if (productId == null || itemCount == null) {
+          continue;
+        }
+
+        context.read<DiscoverBloc>().add(
+          DiscoverRightItemCountUpdated(
+            productId: productId,
+            itemCount: itemCount,
+          ),
+        );
+      }
+    }
+
+    await context.read<CartSummaryCubit>().refresh();
+  }
+
+    @override
   Widget build(BuildContext context) {
     return BlocListener<DiscoverBloc, DiscoverState>(
       listener: (context, state) {
@@ -144,140 +309,145 @@ class _DiscoverViewState extends State<_DiscoverView> {
         if (state.status == DiscoverStatus.success &&
             state.categories.isNotEmpty &&
             _selectedCategoryId == null) {
-          final firstCategory = state.categories.first;
-
-          _loadProducts(firstCategory.id);
+          _loadProducts(state.categories.first.id);
         }
       },
-
-      child: BlocBuilder<DiscoverBloc, DiscoverState>(
-        builder: (context, discoverState) {
-          return Scaffold(
-            backgroundColor: context.appTheme.background,
-            body: Stack(
+      child: Scaffold(
+        backgroundColor: context.appTheme.background,
+        body: Stack(
+          children: [
+            Column(
               children: [
-                SafeArea(
-                  child: Column(
-                    children: [
-                      Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(3),
-                        ),
-                        child: Column(
-                          children: [
-                            SizedBox(height: context.hp(1)),
-
-                            DiscoverHeader(),
-
-                            SizedBox(height: context.hp(1)),
-
-                            InkWell(
-                              onTap: () async {
-                                await context.push(AppRoutes.search);
-
-                                if (!context.mounted) return;
-                                await context
-                                    .read<CartSummaryCubit>()
-                                    .refresh();
-
-                                final categoryId = _selectedCategoryId;
-
-                                if (categoryId == null || categoryId.isEmpty) {
-                                  return;
-                                }
-
-                                context.read<DiscoverBloc>().add(
-                                  DiscoverRightLoaded(categoryId: categoryId),
-                                );
-                              },
-                              child: const DiscoverSearchBar(),
-                            ),
-
-                            SizedBox(height: context.hp(1.5)),
-                          ],
-                        ),
-                      ),
-
-                      if (discoverState.searchQuery.trim().isNotEmpty)
-                        Padding(
-                          padding: EdgeInsets.only(bottom: context.hp(1.5)),
-                          child: Divider(
-                            height: 1,
-                            thickness: 1,
-                            color: context.appTheme.border,
-                          ),
-                        ),
-
-                      Expanded(child: _buildContent(context, discoverState)),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  left: context.wp(5),
-                  right: context.wp(1),
-                  bottom: context.hp(1),
-                  child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
-                    builder: (context, cartState) {
-                      print(
-                        'CART UI => count: ${cartState.productCount}, '
-                        'subtotal: ${cartState.subTotal}',
-                      );
-
-                      if (cartState.productCount <= 0) {
-                        return const SizedBox.shrink();
-                      }
-
-                      return AppCartSummary(
-                        images: AppPreferences.getCartProductImages(),
-                        onTap: () async {
-                          final result = await context.push(
-                            AppRoutes.cart,
-                            extra: true,
-                          );
-
-                          if (!context.mounted) {
-                            return;
-                          }
-
-                          if (result is Map && result['products'] is List) {
-                            final products = result['products'] as List;
-
-                            for (final item in products) {
-                              if (item is! Map) {
-                                continue;
-                              }
-
-                              final productId = item['productId']?.toString();
-
-                              final itemCountValue = item['itemCount'];
-
-                              final itemCount = itemCountValue is num
-                                  ? itemCountValue.toInt()
-                                  : null;
-
-                              if (productId == null || itemCount == null) {
-                                continue;
-                              }
-
-                              context.read<DiscoverBloc>().add(
-                                DiscoverRightItemCountUpdated(
-                                  productId: productId,
-                                  itemCount: itemCount,
-                                ),
-                              );
-                            }
-                          }
-
-                          await context.read<CartSummaryCubit>().refresh();
-                        },
-                      );
+                _buildHeader(context),
+                Expanded(
+                  child: BlocBuilder<DiscoverBloc, DiscoverState>(
+                    builder: (context, discoverState) {
+                      return _buildContent(context, discoverState);
                     },
                   ),
                 ),
               ],
             ),
-          );
-        },
+            Positioned(
+              right: context.wp(2.5),
+              bottom: context.wp(18) + context.hp(1.5),
+              child: SizedBox(
+                width: context.wp(18),
+                child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                  buildWhen: (p, c) => p.productCount != c.productCount,
+                  builder: (context, cartState) {
+                    if (cartState.productCount <= 0) {
+                      return const SizedBox.shrink();
+                    }
+
+                    return AppCartSummary(
+                      images: AppPreferences.getCartProductImages(),
+                      onTap: _openCart,
+                    );
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+  Widget _buildHeader(BuildContext context) {
+    final theme = context.appTheme;
+    final Color top = theme.primary;
+    final Color bottom = Color.lerp(theme.primary, Colors.black, 0.38)!;
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bottom, top],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.wp(4),
+              context.hp(1.2),
+              context.wp(4),
+              context.hp(1.8),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Categories',
+                  style: TextStyle(
+                    fontSize: context.sp(22),
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+                SizedBox(height: context.hp(0.2)),
+                Text(
+                  'Browse everything by category',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w500,
+                    color: Colors.white.withValues(alpha: 0.85),
+                  ),
+                ),
+                SizedBox(height: context.hp(1.6)),
+                Material(
+                  color: theme.white,
+                  borderRadius: BorderRadius.circular(context.radius(14)),
+                  child: InkWell(
+                    onTap: _openSearch,
+                    borderRadius: BorderRadius.circular(context.radius(14)),
+                    child: Container(
+                      height: context.hp(6.2),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(3.5),
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(context.radius(14)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: Colors.black.withValues(alpha: 0.12),
+                            blurRadius: 10,
+                            offset: const Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            Icons.search_rounded,
+                            size: context.sp(24),
+                            color: theme.textPrimary,
+                          ),
+                          SizedBox(width: context.wp(3)),
+                          Expanded(
+                            child: Text(
+                              'Search products',
+                              style: TextStyle(
+                                fontSize: context.sp(14.5),
+                                fontWeight: FontWeight.w500,
+                                color: theme.textSecondary,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -295,83 +465,80 @@ class _DiscoverViewState extends State<_DiscoverView> {
       return _buildSearchResults(context, state);
     }
 
-    return _buildDiscoverLayout(context, state);
-  }
-
-  Widget _buildDiscoverLayout(BuildContext context, DiscoverState state) {
-    return Row(
+    return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        SizedBox(
-          width: context.wp(22),
-          child: _buildLeftCategories(context, state),
-        ),
-
+        _buildCategoryStrip(context, state),
         Expanded(child: _buildProductsSection(context)),
       ],
     );
   }
 
-  Widget _buildLeftCategories(BuildContext context, DiscoverState state) {
+  Widget _buildCategoryStrip(BuildContext context, DiscoverState state) {
     final categories = state.categories;
+    final theme = context.appTheme;
 
     if (categories.isEmpty) {
-      return Center(
-        child: Text(
-          'No categories',
-          textAlign: TextAlign.center,
-          style: TextStyle(
-            fontSize: context.sp(11),
-            color: context.appTheme.textSecondary,
+      return SizedBox(
+        height: context.hp(6),
+        child: Center(
+          child: Text(
+            'No categories',
+            style: TextStyle(
+              fontSize: context.sp(12),
+              color: theme.textSecondary,
+            ),
           ),
         ),
       );
     }
 
-    final primary = context.appTheme.primary;
-
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          bottom: 0,
-          right: 0,
-          child: Container(width: 2, color: primary),
+    return Container(
+      height: context.hp(12.5),
+      decoration: BoxDecoration(
+        color: theme.white,
+        border: Border(bottom: BorderSide(color: theme.border, width: 0.8)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: ListView.builder(
+        controller: _categoryScrollController,
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
         ),
-
-        ListView.separated(
-          controller: _leftScrollController,
-          padding: EdgeInsets.only(top: context.hp(0.2), bottom: context.hp(1)),
-          physics: const AlwaysScrollableScrollPhysics(),
-          itemCount: categories.length + (state.leftPaginationLoading ? 1 : 0),
-          separatorBuilder: (_, _) {
-            return SizedBox(height: context.hp(0.6));
-          },
-          itemBuilder: (context, index) {
-            if (index >= categories.length) {
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: context.hp(1)),
-                child: Center(
-                  child: SizedBox(
-                    width: context.wp(5),
-                    height: context.wp(5),
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: primary,
-                    ),
+        padding: EdgeInsets.symmetric(horizontal: context.wp(2)),
+        itemCount: categories.length + (state.leftPaginationLoading ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index >= categories.length) {
+            return SizedBox(
+              width: context.wp(12),
+              child: Center(
+                child: SizedBox(
+                  width: context.wp(5),
+                  height: context.wp(5),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: theme.primary,
                   ),
                 ),
-              );
-            }
+              ),
+            );
+          }
 
-            final category = categories[index];
-
-            final isSelected = state.selectedIndex == index;
-
-            return _buildCategoryItem(context, category, index, isSelected);
-          },
-        ),
-      ],
+          return _buildCategoryItem(
+            context,
+            categories[index],
+            index,
+            state.selectedIndex == index,
+          );
+        },
+      ),
     );
   }
 
@@ -381,123 +548,129 @@ class _DiscoverViewState extends State<_DiscoverView> {
     int index,
     bool isSelected,
   ) {
-    final primary = context.appTheme.primary;
-    final background = context.appTheme.background;
+    final theme = context.appTheme;
+    final primary = theme.primary;
+    final imageSize = context.wp(14.5);
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
-      onTap: () {
-        _onCategorySelected(category, index);
-      },
-      child: Align(
-        alignment: Alignment.centerRight,
-        child: AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
-          curve: Curves.easeOutCubic,
-          margin: isSelected ? null : EdgeInsets.only(right: context.wp(1)),
-
-          width: context.wp(20),
-
-          decoration: BoxDecoration(
-            color: background,
-
-            borderRadius: isSelected
-                ? BorderRadius.only(
-                    topLeft: Radius.circular(context.radius(20)),
-                    bottomLeft: Radius.circular(context.radius(20)),
-                  )
-                : BorderRadius.zero,
-
-            boxShadow: isSelected
-                ? [
-                    BoxShadow(
-                      color: context.appTheme.black.withValues(alpha: 0.12),
-                      blurRadius: context.radius(12),
-                      spreadRadius: context.radius(1),
-                      offset: Offset(context.wp(1), 0),
-                    ),
-                    BoxShadow(
-                      color: primary.withValues(alpha: 0.07),
-                      blurRadius: context.radius(5),
-                      offset: const Offset(0, 1),
-                    ),
-                  ]
-                : null,
-          ),
-
-          child: CustomPaint(
-            foregroundPainter: _CategoryBorderPainter(
-              isSelected: isSelected,
-              primary: primary,
-              strokeWidth: 2,
-              cWidth: context.wp(20),
-              radius: context.radius(20),
-            ),
-            child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(1),
-                vertical: context.hp(1),
+      onTap: () => _onCategorySelected(category, index),
+      child: SizedBox(
+        width: _categoryItemWidth(context),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: imageSize,
+              height: imageSize,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? primary.withValues(alpha: 0.1)
+                    : theme.background,
+                borderRadius: BorderRadius.circular(context.radius(16)),
+                border: Border.all(
+                  color: isSelected ? primary : theme.border,
+                  width: isSelected ? 1.6 : 0.8,
+                ),
               ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    width: context.wp(14),
-                    height: context.wp(14),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(context.radius(8)),
-                      border: Border.all(
-                        color: isSelected
-                            ? primary.withValues(alpha: 0.15)
-                            : context.appTheme.border,
-                        width: isSelected ? 1 : 0.5,
-                      ),
-                      boxShadow: isSelected
-                          ? [
-                              BoxShadow(
-                                color: primary.withValues(alpha: 0.10),
-                                blurRadius: context.radius(6),
-                                spreadRadius: 1,
-                              ),
-                            ]
-                          : null,
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(context.radius(7)),
-                      child: AppCachedImage(
-                        imageUrl: category.image,
-                        fit: BoxFit.cover,
+              clipBehavior: Clip.antiAlias,
+              child: AppCachedImage(
+                imageUrl: category.image,
+                fit: BoxFit.cover,
+              ),
+            ),
+            SizedBox(height: context.hp(0.7)),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 220),
+              style: TextStyle(
+                fontSize: context.sp(11),
+                height: 1.15,
+                fontWeight: isSelected ? FontWeight.w800 : FontWeight.w500,
+                color: isSelected ? primary : theme.textSecondary,
+              ),
+              child: Text(
+                category.name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+              ),
+            ),
+            SizedBox(height: context.hp(0.5)),
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              width: isSelected ? context.wp(9) : 0,
+              height: 3,
+              decoration: BoxDecoration(
+                color: primary,
+                borderRadius: BorderRadius.circular(3),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFilterButton(BuildContext context) {
+    final theme = context.appTheme;
+
+    return InkWell(
+      onTap: _showFilterBottomSheet,
+      borderRadius: BorderRadius.circular(context.radius(12)),
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.wp(3),
+          vertical: context.hp(0.7),
+        ),
+        decoration: BoxDecoration(
+          color: _hasActiveFilters
+              ? theme.primary.withValues(alpha: 0.1)
+              : theme.white,
+          borderRadius: BorderRadius.circular(context.radius(12)),
+          border: Border.all(
+            color: _hasActiveFilters ? theme.primary : theme.border,
+          ),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Icon(
+                  Icons.tune_rounded,
+                  size: context.sp(18),
+                  color: _hasActiveFilters ? theme.primary : theme.textPrimary,
+                ),
+                if (_hasActiveFilters)
+                  Positioned(
+                    right: -2,
+                    top: -2,
+                    child: Container(
+                      width: 8,
+                      height: 8,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: theme.primary,
+                        border: Border.all(color: theme.white, width: 1.2),
                       ),
                     ),
                   ),
-
-                  SizedBox(height: context.hp(0.5)),
-
-                  AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 250),
-                    curve: Curves.easeOutCubic,
-                    style: TextStyle(
-                      fontSize: context.sp(10),
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w500,
-                      color: isSelected
-                          ? primary
-                          : context.appTheme.textPrimary.withValues(alpha: 0.8),
-                    ),
-                    child: Text(
-                      category.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
+              ],
+            ),
+            SizedBox(width: context.wp(1.5)),
+            Text(
+              'Filter',
+              style: TextStyle(
+                fontSize: context.sp(12.5),
+                fontWeight: FontWeight.w700,
+                color: _hasActiveFilters ? theme.primary : theme.textPrimary,
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
@@ -506,190 +679,320 @@ class _DiscoverViewState extends State<_DiscoverView> {
   Widget _buildProductsSection(BuildContext context) {
     return BlocBuilder<DiscoverBloc, DiscoverState>(
       builder: (context, state) {
-        if (state.rightLoading && state.rightItems.isEmpty) {
-          return const Center(child: CircularProgressIndicator());
-        }
+        final theme = context.appTheme;
+        final hasSelected =
+            state.selectedIndex >= 0 &&
+            state.selectedIndex < state.categories.length;
+        final title = hasSelected
+            ? state.categories[state.selectedIndex].name
+            : 'Products';
 
-        return _buildProductsGrid(context, state);
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                context.wp(4),
+                context.hp(1.2),
+                context.wp(4),
+                0,
+              ),
+              child: Row(
+                children: [
+                  Container(
+                    width: 4,
+                    height: context.sp(16),
+                    decoration: BoxDecoration(
+                      color: theme.primary,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  SizedBox(width: context.wp(2)),
+                  Expanded(
+                    child: Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w800,
+                        color: theme.textPrimary,
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: context.wp(2)),
+                  _buildFilterButton(context),
+                ],
+              ),
+            ),
+            Expanded(
+              child: state.rightLoading && state.rightItems.isEmpty
+                  ? const Center(child: CircularProgressIndicator())
+                  : _buildProductsGrid(context, state),
+            ),
+          ],
+        );
       },
     );
   }
 
   Widget _buildProductsGrid(BuildContext context, DiscoverState state) {
     if (state.rightItems.isEmpty) {
-      return Center(child: AppLottie(asset: AppLottieAssets.notFound));
-    }
-
-    final childAspectRatio = 0.68;
-
-    return GridView.builder(
-      controller: _productScrollController,
-      padding: EdgeInsets.only(
-        bottom: context.hp(8),
-        left: context.wp(3),
-        right: context.wp(3),
-        top: context.hp(1),
-      ),
-      itemCount:
-          state.rightItems.length + (state.rightPaginationLoading ? 2 : 0),
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 2,
-        mainAxisSpacing: context.hp(1),
-        crossAxisSpacing: context.wp(2.5),
-        childAspectRatio: childAspectRatio,
-      ),
-      itemBuilder: (gridContext, index) {
-        if (index >= state.rightItems.length) {
-          return const Center(child: CircularProgressIndicator());
-        }
-
-        final product = state.rightItems[index];
-
-        return BlocProvider<QuantitySelectorBloc>(
-          key: ValueKey('${product.productId}_${product.itemCount}'),
-          create: (_) => sl<QuantitySelectorBloc>()
-            ..add(
-              QuantityInitialized(
-                productId: product.productId,
-                quantity: product.itemCount,
+      return Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            AppLottie(
+              asset: AppLottieAssets.notFound,
+              height: context.hp(20),
+            ),
+            SizedBox(height: context.hp(1)),
+            Text(
+              _hasActiveFilters
+                  ? 'No products match your filters'
+                  : 'No products in this category',
+              style: TextStyle(
+                fontSize: context.sp(15),
+                fontWeight: FontWeight.w700,
+                color: context.appTheme.textPrimary,
               ),
             ),
-          child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
-            listenWhen: (previous, current) =>
-                previous.isLoading &&
-                !current.isLoading &&
-                current.errorMessage == null,
-            listener: (quantityContext, quantityState) {
-              quantityContext.read<CartSummaryCubit>().refresh();
-            },
-            child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-              builder: (quantityContext, quantityState) {
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () async {
-                    final result = await context.push(
-                      AppRoutes.productDetails,
-                      extra: {'productId': product.productId},
-                    );
-
-                    if (!context.mounted) {
-                      return;
-                    }
-
-                    if (result is Map) {
-                      final productId = result['productId']?.toString();
-                      final itemCountValue = result['itemCount'];
-
-                      final itemCount = itemCountValue is num
-                          ? itemCountValue.toInt()
-                          : null;
-
-                      if (productId != null && itemCount != null) {
-                        if (productId == product.productId) {
-                          quantityContext.read<QuantitySelectorBloc>().add(
-                            QuantityInitialized(
-                              productId: product.productId,
-                              quantity: itemCount,
-                            ),
-                          );
-                        }
-
-                        context.read<DiscoverBloc>().add(
-                          DiscoverRightItemCountUpdated(
-                            productId: productId,
-                            itemCount: itemCount,
-                          ),
-                        );
-                      }
-                    }
-
-                    await context.read<CartSummaryCubit>().refresh();
-                  },
-                  child: discoverProductCard(
-                    quantityContext,
-                    product,
-                    itemCount: quantityState.itemCount,
-                    isQuantityLoading: quantityState.isLoading,
-                    onTap: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityAddPressed(productId: product.productId),
-                      );
-                    },
-                    onIncrement: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityIncrementPressed(
-                          productId: product.productId,
-                          currentQuantity: quantityState.itemCount,
-                        ),
-                      );
-                    },
-                    onDecrement: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityDecrementPressed(
-                          productId: product.productId,
-                          currentQuantity: quantityState.itemCount,
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
+            SizedBox(height: context.hp(0.5)),
+            Text(
+              _hasActiveFilters
+                  ? 'Try changing or clearing filters.'
+                  : 'Try another category.',
+              style: TextStyle(
+                fontSize: context.sp(12.5),
+                color: context.appTheme.textSecondary,
+              ),
             ),
+          ],
+        ),
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const crossAxisCount = 2;
+        final sidePadding = context.wp(4);
+        final crossSpacing = context.wp(3);
+        final cellWidth =
+            (constraints.maxWidth -
+                sidePadding * 2 -
+                crossSpacing * (crossAxisCount - 1)) /
+            crossAxisCount;
+
+        return GridView.builder(
+          controller: _productScrollController,
+          physics: const BouncingScrollPhysics(
+            parent: AlwaysScrollableScrollPhysics(),
           ),
+          padding: EdgeInsets.fromLTRB(
+            sidePadding,
+            context.hp(1.4),
+            sidePadding,
+            context.hp(20),
+          ),
+          itemCount:
+              state.rightItems.length +
+              (state.rightPaginationLoading ? crossAxisCount : 0),
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: crossAxisCount,
+            mainAxisSpacing: context.hp(1.4),
+            crossAxisSpacing: crossSpacing,
+            mainAxisExtent: discoverProductCardHeight(context, cellWidth),
+          ),
+          itemBuilder: (gridContext, index) {
+            if (index >= state.rightItems.length) {
+              return Center(
+                child: SizedBox(
+                  width: context.wp(6),
+                  height: context.wp(6),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: context.appTheme.primary,
+                  ),
+                ),
+              );
+            }
+
+            return _buildProductTile(gridContext, state.rightItems[index]);
+          },
         );
       },
     );
   }
 
+  Widget _buildProductTile(BuildContext context, dynamic product) {
+    return BlocProvider<QuantitySelectorBloc>(
+      key: ValueKey('${product.productId}_${product.itemCount}'),
+      create: (_) => sl<QuantitySelectorBloc>()
+        ..add(
+          QuantityInitialized(
+            productId: product.productId,
+            quantity: product.itemCount,
+          ),
+        ),
+      child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+        listenWhen: (previous, current) =>
+            previous.isLoading &&
+            !current.isLoading &&
+            current.errorMessage == null,
+        listener: (quantityContext, quantityState) {
+          quantityContext.read<CartSummaryCubit>().refresh();
+
+          context.read<DiscoverBloc>().add(
+            DiscoverRightItemCountUpdated(
+              productId: product.productId,
+              itemCount: quantityState.itemCount,
+            ),
+          );
+        },
+        child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+          builder: (quantityContext, quantityState) {
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () async {
+                final result = await context.push(
+                  AppRoutes.productDetails,
+                  extra: {'productId': product.productId},
+                );
+
+                if (!context.mounted) return;
+
+                if (result is Map) {
+                  final productId = result['productId']?.toString();
+                  final itemCountValue = result['itemCount'];
+
+                  final itemCount = itemCountValue is num
+                      ? itemCountValue.toInt()
+                      : null;
+
+                  if (productId != null && itemCount != null) {
+                    if (productId == product.productId &&
+                        quantityContext.mounted) {
+                      quantityContext.read<QuantitySelectorBloc>().add(
+                        QuantityInitialized(
+                          productId: product.productId,
+                          quantity: itemCount,
+                        ),
+                      );
+                    }
+
+                    context.read<DiscoverBloc>().add(
+                      DiscoverRightItemCountUpdated(
+                        productId: productId,
+                        itemCount: itemCount,
+                      ),
+                    );
+                  }
+                }
+
+                await context.read<CartSummaryCubit>().refresh();
+              },
+              child: discoverProductCard(
+                quantityContext,
+                product,
+                itemCount: quantityState.itemCount,
+                isQuantityLoading: quantityState.isLoading,
+                onTap: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityAddPressed(productId: product.productId),
+                  );
+                },
+                onIncrement: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityIncrementPressed(
+                      productId: product.productId,
+                      currentQuantity: quantityState.itemCount,
+                    ),
+                  );
+                },
+                onDecrement: () {
+                  quantityContext.read<QuantitySelectorBloc>().add(
+                    QuantityDecrementPressed(
+                      productId: product.productId,
+                      currentQuantity: quantityState.itemCount,
+                    ),
+                  );
+                },
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+
   Widget _buildSearchResults(BuildContext context, DiscoverState state) {
     final categories = state.categories;
+    final theme = context.appTheme;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
+          padding: EdgeInsets.fromLTRB(
+            context.wp(4),
+            context.hp(1.6),
+            context.wp(4),
+            context.hp(1.2),
+          ),
           child: Row(
             children: [
-              Text(
-                'Search Results',
-                style: TextStyle(
-                  fontSize: context.sp(18),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.textPrimary,
+              Container(
+                width: 4,
+                height: context.sp(16),
+                decoration: BoxDecoration(
+                  color: theme.primary,
+                  borderRadius: BorderRadius.circular(4),
                 ),
               ),
-
-              SizedBox(width: context.wp(1.5)),
-
-              if (categories.isNotEmpty)
+              SizedBox(width: context.wp(2)),
+              Text(
+                'Search results',
+                style: TextStyle(
+                  fontSize: context.sp(16),
+                  fontWeight: FontWeight.w800,
+                  color: theme.textPrimary,
+                ),
+              ),
+              if (categories.isNotEmpty) ...[
+                SizedBox(width: context.wp(2)),
                 Text(
                   '(${categories.length})',
                   style: TextStyle(
                     fontSize: context.sp(12),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textSecondary,
+                    fontWeight: FontWeight.w600,
+                    color: theme.textSecondary,
                   ),
                 ),
+              ],
             ],
           ),
         ),
-
-        SizedBox(height: context.hp(1.5)),
-
         Expanded(
           child: categories.isEmpty
               ? Center(child: AppLottie(asset: AppLottieAssets.notFound))
               : ListView.separated(
-                  padding: EdgeInsets.only(bottom: context.hp(4)),
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.fromLTRB(
+                    context.wp(4),
+                    0,
+                    context.wp(4),
+                    context.hp(20),
+                  ),
                   itemCount: categories.length,
-                  separatorBuilder: (_, _) {
-                    return SizedBox(height: context.hp(1));
-                  },
+                  separatorBuilder: (_, __) =>
+                      SizedBox(height: context.hp(1.2)),
                   itemBuilder: (context, index) {
-                    final category = categories[index];
-
-                    return _buildSearchCategoryItem(context, category, index);
+                    return _buildSearchCategoryItem(
+                      context,
+                      categories[index],
+                      state.selectedIndex == index,
+                      index,
+                    );
                   },
                 ),
         ),
@@ -700,193 +1003,123 @@ class _DiscoverViewState extends State<_DiscoverView> {
   Widget _buildSearchCategoryItem(
     BuildContext context,
     DiscoverCategoryModel category,
+    bool isSelected,
     int index,
   ) {
-    final discoverState = context.read<DiscoverBloc>().state;
+    final theme = context.appTheme;
 
-    final isSelected = discoverState.selectedIndex == index;
-
-    return GestureDetector(
-      onTap: () {
-        _onCategorySelected(category, index);
-      },
-
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 200),
-
-        padding: EdgeInsets.all(context.wp(2)),
-
-        decoration: BoxDecoration(
-          color: isSelected
-              ? context.appTheme.primary.withValues(alpha: 0.06)
-              : Colors.transparent,
-
-          borderRadius: BorderRadius.circular(context.radius(14)),
-
-          border: Border(
-            left: BorderSide(
-              color: isSelected ? context.appTheme.primary : Colors.transparent,
-              width: isSelected ? context.wp(1) : 0,
-            ),
-          ),
+    return Material(
+      color: isSelected ? theme.primary.withValues(alpha: 0.06) : theme.white,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(context.radius(16)),
+        side: BorderSide(
+          color: isSelected ? theme.primary : theme.border,
+          width: isSelected ? 1.4 : 0.8,
         ),
-
-        child: Row(
-          children: [
-            SizedBox(
-              width: context.wp(14),
-              height: context.wp(14),
-
-              child: Container(
+      ),
+      child: InkWell(
+        onTap: () => _onCategorySelected(category, index),
+        child: Padding(
+          padding: EdgeInsets.all(context.wp(2.5)),
+          child: Row(
+            children: [
+              Container(
+                width: context.wp(14),
+                height: context.wp(14),
                 decoration: BoxDecoration(
-                  color: context.appTheme.background,
-
-                  borderRadius: BorderRadius.circular(context.radius(11)),
-
-                  border: Border.all(
-                    color: isSelected
-                        ? context.appTheme.primary.withValues(alpha: 0.30)
-                        : context.appTheme.border,
-                  ),
+                  color: theme.background,
+                  borderRadius: BorderRadius.circular(context.radius(12)),
+                  border: Border.all(color: theme.border, width: 0.8),
                 ),
-
                 clipBehavior: Clip.antiAlias,
-
                 child: AppCachedImage(
                   imageUrl: category.image,
                   fit: BoxFit.cover,
                 ),
               ),
-            ),
-
-            SizedBox(width: context.wp(3)),
-
-            Expanded(
-              child: Text(
-                category.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-
-                style: TextStyle(
-                  fontSize: context.sp(14),
-                  fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                  color: isSelected
-                      ? context.appTheme.primary
-                      : context.appTheme.textPrimary,
+              SizedBox(width: context.wp(3)),
+              Expanded(
+                child: Text(
+                  category.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(14),
+                    fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                    color: isSelected ? theme.primary : theme.textPrimary,
+                  ),
                 ),
               ),
-            ),
-
-            SizedBox(width: context.wp(2)),
-
-            Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: context.sp(13),
-              color: isSelected
-                  ? context.appTheme.primary
-                  : context.appTheme.textSecondary,
-            ),
-          ],
+              Icon(
+                Icons.chevron_right_rounded,
+                size: context.sp(22),
+                color: isSelected ? theme.primary : theme.textSecondary,
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
   Widget _buildError(BuildContext context, String? message) {
+    final theme = context.appTheme;
+
     return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            Icons.error_outline_rounded,
-            size: context.sp(50),
-            color: context.appTheme.error,
-          ),
-
-          SizedBox(height: context.hp(2)),
-
-          Text(
-            message ?? 'Something went wrong',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: context.sp(14),
-              color: context.appTheme.textPrimary,
+      child: Padding(
+        padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: context.wp(20),
+              height: context.wp(20),
+              decoration: BoxDecoration(
+                color: theme.error.withValues(alpha: 0.1),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.wifi_off_rounded,
+                size: context.sp(32),
+                color: theme.error,
+              ),
             ),
-          ),
-
-          SizedBox(height: context.hp(2)),
-
-          ElevatedButton(
-            onPressed: () {
-              context.read<DiscoverBloc>().add(const DiscoverInitialLoaded());
-            },
-            child: const Text('Retry'),
-          ),
-        ],
+            SizedBox(height: context.hp(1.6)),
+            Text(
+              message ?? 'Something went wrong',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: context.sp(14),
+                height: 1.4,
+                color: theme.textPrimary,
+              ),
+            ),
+            SizedBox(height: context.hp(2)),
+            ElevatedButton.icon(
+              style: ElevatedButton.styleFrom(
+                elevation: 0,
+                backgroundColor: theme.primary,
+                foregroundColor: Colors.white,
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(7),
+                  vertical: context.hp(1.4),
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(context.radius(14)),
+                ),
+              ),
+              onPressed: () {
+                context.read<DiscoverBloc>().add(
+                  const DiscoverInitialLoaded(),
+                );
+              },
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry'),
+            ),
+          ],
+        ),
       ),
     );
-  }
-}
-
-class _CategoryBorderPainter extends CustomPainter {
-  final bool isSelected;
-  final Color primary;
-  final double cWidth;
-  final double strokeWidth;
-  final double radius;
-
-  _CategoryBorderPainter({
-    required this.isSelected,
-    required this.primary,
-    required this.cWidth,
-    required this.strokeWidth,
-    required this.radius,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    if (!isSelected) {
-      return;
-    }
-
-    final paint = Paint()
-      ..color = primary
-      ..strokeWidth = strokeWidth
-      ..style = PaintingStyle.stroke
-      ..strokeCap = StrokeCap.round
-      ..strokeJoin = StrokeJoin.round
-      ..isAntiAlias = true;
-
-    final right = size.width - (strokeWidth / 2);
-    final top = strokeWidth / 2;
-    final bottom = size.height - (strokeWidth / 2);
-    final left = right - cWidth;
-
-    final r = radius.clamp(0.0, (bottom - top) / 2);
-
-    final path = Path();
-
-    path.moveTo(right, top);
-
-    path.lineTo(left + r, top);
-
-    path.quadraticBezierTo(left, top, left, top + r);
-
-    path.lineTo(left, bottom - r);
-
-    path.quadraticBezierTo(left, bottom, left + r, bottom);
-
-    path.lineTo(right, bottom);
-
-    canvas.drawPath(path, paint);
-  }
-
-  @override
-  bool shouldRepaint(covariant _CategoryBorderPainter oldDelegate) {
-    return oldDelegate.isSelected != isSelected ||
-        oldDelegate.primary != primary ||
-        oldDelegate.cWidth != cWidth ||
-        oldDelegate.strokeWidth != strokeWidth ||
-        oldDelegate.radius != radius;
   }
 }

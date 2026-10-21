@@ -57,7 +57,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
       ProfileMenuModel(
         icon: Icons.card_giftcard_outlined,
         title: 'Refer & Earn',
-        subtitle: '₹500 per converted invite',
+        subtitle: '₹',
       ),
 
       ProfileMenuModel(
@@ -65,6 +65,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         title: 'Claim Vouchers',
         subtitle: '',
       ),
+       ProfileMenuModel(
+      icon: Icons.assignment_return_outlined,
+      title: 'Return History',
+      subtitle: '',
+    ),
     ];
   }
 
@@ -82,17 +87,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
   @override
   Future<List<ProfileMenuModel>> getSupportMenus() async {
     return const [
-      ProfileMenuModel(
-        icon: Icons.assignment_return_outlined,
-        title: 'Return History',
-        subtitle: '',
-      ),
-
-      ProfileMenuModel(
-        icon: Icons.support_agent_outlined,
-        title: 'Help & support · WhatsApp',
-        subtitle: '',
-      ),
+        
     ];
   }
 

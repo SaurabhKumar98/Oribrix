@@ -137,17 +137,12 @@ import 'package:housizy/features/setup_account/domain/datasource/setup_account_r
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository.dart';
 import 'package:housizy/features/setup_account/domain/repository/setup_account_repository_impl.dart';
 import 'package:housizy/features/setup_account/presentation/bloc/setup_account_bloc.dart';
-import 'package:housizy/features/splash/domain/datasource/splash_video_datasource.dart';
-import 'package:housizy/features/splash/domain/datasource/splash_video_datasource_impl.dart';
-import 'package:housizy/features/splash/domain/repository/splash_video_repo_impl.dart';
-import 'package:housizy/features/splash/domain/repository/splash_video_repository.dart';
-import 'package:housizy/features/splash/presentation/bloc/splash_video_bloc.dart';
 
 final GetIt sl = GetIt.instance;
 
 Future<void> setupServiceLocator() async {
   await _registerCore();
-  await _registerSplash();
+  // await _registerSplash();
   await _registerAuth();
   await _registerSetupAccount();
   await _registerHome();
@@ -222,17 +217,17 @@ Future<void> _registerSetupAccount() async {
   sl.registerFactory(() => SetupAccountBloc(sl<SetupAccountRepository>()));
 }
 
-Future<void> _registerSplash() async {
-  sl.registerLazySingleton<SplashVideoDatasource>(
-    () => SplashVideoDatasourceImpl(sl<ApiClient>()),
-  );
+// Future<void> _registerSplash() async {
+//   sl.registerLazySingleton<SplashVideoDatasource>(
+//     () => SplashVideoDatasourceImpl(sl<ApiClient>()),
+//   );
 
-  sl.registerLazySingleton<SplashVideoRepository>(
-    () => SplashVideoRepositoryImpl(sl<SplashVideoDatasource>()),
-  );
+//   sl.registerLazySingleton<SplashVideoRepository>(
+//     () => SplashVideoRepositoryImpl(sl<SplashVideoDatasource>()),
+//   );
 
-  sl.registerFactory(() => SplashVideoBloc(sl<SplashVideoRepository>()));
-}
+//   sl.registerFactory(() => SplashVideoBloc(sl<SplashVideoRepository>()));
+// }
 
 Future<void> _registerHome() async {
   sl.registerLazySingleton<HomeRemoteDatasource>(

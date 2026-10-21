@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
 
 enum DiscoverStatus { initial, loading, success, failure }
 
@@ -32,7 +33,7 @@ class DiscoverState extends Equatable {
   final bool rightHasMore;
   final bool rightPaginationLoading;
   final int rightPage;
-
+final List<BrandModel> brands;
   const DiscoverState({
     this.status = DiscoverStatus.initial,
     this.searchStatus = DiscoverSearchStatus.idle,
@@ -43,7 +44,7 @@ class DiscoverState extends Equatable {
     this.leftHasMore = true,
     this.leftPaginationLoading = false,
     this.leftPage = 1,
-
+this.brands = const [],
     this.rightLoading = false,
     this.rightItems = const [],
     this.rightSelectedIndex = -1,
@@ -92,6 +93,7 @@ class DiscoverState extends Equatable {
     bool? rightHasMore,
     bool? rightPaginationLoading,
     int? rightPage,
+    List<BrandModel>? brands,
   }) {
     return DiscoverState(
       status: status ?? this.status,
@@ -106,7 +108,7 @@ class DiscoverState extends Equatable {
       leftPaginationLoading:
           leftPaginationLoading ?? this.leftPaginationLoading,
       leftPage: leftPage ?? this.leftPage,
-
+brands: brands ?? this.brands,
       // RIGHT
       rightLoading: rightLoading ?? this.rightLoading,
       rightItems: rightItems ?? this.rightItems,
@@ -141,5 +143,6 @@ class DiscoverState extends Equatable {
     rightHasMore,
     rightPaginationLoading,
     rightPage,
+    brands,
   ];
 }

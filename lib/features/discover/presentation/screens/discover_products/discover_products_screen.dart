@@ -424,12 +424,14 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                 itemCount: quantityState.itemCount,
               );
 
-              // context.read<DiscoverProductsBloc>().add(
-              //   DiscoverProductItemCountUpdated(
-              //     productId: quantityState.productId!,
-              //     itemCount: quantityState.itemCount,
-              //   ),
-              // );
+              context.read<DiscoverProductsBloc>().add(
+                DiscoverProductItemCountUpdated(
+                  productId: quantityState.productId!,
+                  itemCount: quantityState.itemCount,
+                ),
+              );
+
+              context.read<CartSummaryCubit>().refresh();
             },
             child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
               builder: (quantityContext, quantityState) {

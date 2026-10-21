@@ -16,14 +16,22 @@ class HomeRepositoryImpl implements HomeRepository {
   }
 
   @override
+  Future<HomeResponseModel> getHomeSection({
+    required String section,
+    required int page,
+    int limit = 10,
+  }) {
+    return remoteDatasource.getHomeSection(
+      section: section,
+      page: page,
+      limit: limit,
+    );
+  }
+
+  @override
   Future<BestSellersResponseModel> getBestSellers({required int page}) {
     return remoteDatasource.getBestSellers(page: page);
   }
-
-  // @override
-  // Future<HomeResponseModel> updateAddress({required String addressId}) {
-  //   return remoteDatasource.updateAddress(addressId: addressId);
-  // }
 
   @override
   Future<HomeBroadCastResponseModel> getBroadCastData() {

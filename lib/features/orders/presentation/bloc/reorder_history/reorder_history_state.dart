@@ -7,6 +7,7 @@ class ReorderHistoryState extends Equatable {
   final String errorMessage;
 
   final bool isReordering;
+  final String reorderingOrderId; // '' means none
   final bool isReorderSuccess;
 
   final int page;
@@ -18,8 +19,8 @@ class ReorderHistoryState extends Equatable {
     this.isLoading = false,
     this.errorMessage = '',
     this.isReordering = false,
+    this.reorderingOrderId = '',
     this.isReorderSuccess = false,
-
     this.page = 1,
     this.hasMore = true,
     this.isPaginationLoading = false,
@@ -30,8 +31,8 @@ class ReorderHistoryState extends Equatable {
     bool? isLoading,
     String? errorMessage,
     bool? isReordering,
+    String? reorderingOrderId,
     bool? isReorderSuccess,
-
     int? page,
     bool? hasMore,
     bool? isPaginationLoading,
@@ -41,8 +42,8 @@ class ReorderHistoryState extends Equatable {
       isLoading: isLoading ?? this.isLoading,
       errorMessage: errorMessage ?? this.errorMessage,
       isReordering: isReordering ?? this.isReordering,
+      reorderingOrderId: reorderingOrderId ?? this.reorderingOrderId,
       isReorderSuccess: isReorderSuccess ?? this.isReorderSuccess,
-
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
@@ -55,8 +56,8 @@ class ReorderHistoryState extends Equatable {
     isLoading,
     errorMessage,
     isReordering,
+    reorderingOrderId,
     isReorderSuccess,
-
     page,
     hasMore,
     isPaginationLoading,

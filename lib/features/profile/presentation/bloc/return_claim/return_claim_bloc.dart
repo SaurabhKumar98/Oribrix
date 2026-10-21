@@ -69,7 +69,7 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
 
     try {
       final XFile? pickedImage = await _imagePicker.pickImage(
-        source: ImageSource.gallery,
+        source: event.source, // camera or gallery, chosen in the bottom sheet
         imageQuality: 80,
         maxWidth: 1600,
       );
@@ -84,7 +84,13 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
 
       emit(state.copyWith(selectedImages: images, clearError: true));
     } catch (e) {
-      emit(state.copyWith(errorMessage: 'Unable to select image.'));
+      emit(
+        state.copyWith(
+          errorMessage: event.source == ImageSource.camera
+              ? 'Unable to open camera. Please check camera permission.'
+              : 'Unable to open gallery. Please check photo permission.',
+        ),
+      );
     }
   }
 
@@ -162,29 +168,11 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
             'images',
             await MultipartFile.fromFile(
               image.path,
-              filename: image.path.split('/').last,
+              filename: image.path.split(Platform.pathSeparator).last,
             ),
           ),
         );
       }
-
-      print('========== RETURN CLAIM BODY ==========');
-
-      print('{');
-      print('  "vendorProductId": "$vendorProductId",');
-      print('  "itemId": "$itemId",');
-      print('  "returnQuantity": ${state.returnQuantity},');
-      print('  "reason": "${state.selectedClaimType}",');
-      print('  "comments": "${state.description.trim()}",');
-      print('  "images": [');
-
-      for (final image in state.selectedImages) {
-        print('    "${image.path}",');
-      }
-
-      print('  ]');
-      print('}');
-      print('=======================================');
 
       await repository.submitClaim(orderId: orderId, data: formData);
 

@@ -16,16 +16,14 @@ import 'package:housizy/features/profile/presentation/widgets/rfq/build_added_it
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_address_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_document_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_needby_card.dart';
-import 'package:housizy/features/profile/presentation/widgets/rfq/build_section_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_container.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_item.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/empty_suggestion.dart';
-import 'package:housizy/features/profile/presentation/widgets/rfq/input_decoration.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_submit_button.dart';
-import 'package:housizy/features/profile/presentation/widgets/rfq/section_title.dart';
 
 class RfqScreen extends StatelessWidget {
   const RfqScreen({super.key});
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
@@ -35,7 +33,6 @@ class RfqScreen extends StatelessWidget {
             return sl<RfqBloc>()..add(const LoadRfqCategories());
           },
         ),
-
         BlocProvider<AddressBloc>(
           create: (_) {
             return sl<AddressBloc>()..add(const AddressInitialLoaded());
@@ -56,13 +53,10 @@ class _RfqView extends StatefulWidget {
 
 class _RfqViewState extends State<_RfqView> {
   final TextEditingController _categoryController = TextEditingController();
-
   final TextEditingController _productController = TextEditingController();
-
   final TextEditingController _quantityController = TextEditingController();
 
   final FocusNode _categoryFocusNode = FocusNode();
-
   final FocusNode _productFocusNode = FocusNode();
 
   bool _showCategorySuggestions = false;
@@ -192,124 +186,261 @@ class _RfqViewState extends State<_RfqView> {
     AppToast.error(context, message);
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: context.appTheme.background,
+  InputDecoration _decoration(
+    BuildContext context, {
+    required String hintText,
+    required IconData icon,
+    bool selected = false,
+  }) {
+    final theme = context.appTheme;
 
-      appBar: AppBar(
-        backgroundColor: context.appTheme.white,
-        surfaceTintColor: context.appTheme.white,
-        elevation: 0,
+    OutlineInputBorder border(Color color, {double width = 1}) {
+      return OutlineInputBorder(
+        borderRadius: BorderRadius.circular(context.radius(14)),
+        borderSide: BorderSide(color: color, width: width),
+      );
+    }
 
-        leading: Padding(
-          padding: EdgeInsets.all(context.radius(10)),
-          child: const AppBackButton(),
-        ),
-        centerTitle: true,
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: TextStyle(
+        fontSize: context.sp(13),
+        color: theme.textSecondary.withValues(alpha: 0.7),
+      ),
+      prefixIcon: Icon(
+        icon,
+        size: context.sp(20),
+        color: selected ? theme.success : theme.textSecondary,
+      ),
+      suffixIcon: selected
+          ? Icon(
+              Icons.check_circle_rounded,
+              size: context.sp(20),
+              color: theme.success,
+            )
+          : null,
+      filled: true,
+      fillColor: theme.white,
+      contentPadding: EdgeInsets.symmetric(
+        horizontal: context.wp(4),
+        vertical: context.hp(1.8),
+      ),
+      border: border(theme.border),
+      enabledBorder: border(selected ? theme.success : theme.border),
+      disabledBorder: border(theme.border.withValues(alpha: 0.6)),
+      focusedBorder: border(theme.primary, width: 1.5),
+    );
+  }
 
-        title: Text(
-          'Request for Quotation',
+  Widget _label(BuildContext context, String text, {bool required = false}) {
+    final theme = context.appTheme;
+
+    return Padding(
+      padding: EdgeInsets.only(left: context.wp(1), bottom: context.hp(0.8)),
+      child: RichText(
+        text: TextSpan(
+          text: text.toUpperCase(),
           style: TextStyle(
-            fontSize: context.sp(20),
-            fontWeight: FontWeight.w700,
-            color: context.appTheme.textPrimary,
+            fontSize: context.sp(11),
+            fontWeight: FontWeight.w800,
+            letterSpacing: 1,
+            color: theme.textSecondary,
           ),
+          children: [
+            if (required)
+              TextSpan(
+                text: ' *',
+                style: TextStyle(color: theme.error),
+              ),
+          ],
         ),
-        actions: [
-          Builder(
-            builder: (context) {
-              return IconButton(
-                padding: EdgeInsets.only(right: context.wp(5)),
-                icon: const Icon(Icons.history),
-                onPressed: () {
-                  context.push(AppRoutes.rfqHistory);
-                },
-              );
-            },
+      ),
+    );
+  }
+
+  Widget _detailsCard(BuildContext context, RfqState state) {
+    final theme = context.appTheme;
+
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(context.radius(20)),
+        border: Border.all(color: theme.border, width: 0.8),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.all(context.wp(4)),
+            child: Row(
+              children: [
+                Container(
+                  width: context.wp(10.5),
+                  height: context.wp(10.5),
+                  decoration: BoxDecoration(
+                    color: theme.primary.withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(context.radius(12)),
+                  ),
+                  child: Icon(
+                    Icons.request_quote_outlined,
+                    size: context.sp(21),
+                    color: theme.primary,
+                  ),
+                ),
+                SizedBox(width: context.wp(3)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'RFQ Details',
+                        style: TextStyle(
+                          fontSize: context.sp(15.5),
+                          fontWeight: FontWeight.w800,
+                          color: theme.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: context.hp(0.2)),
+                      Text(
+                        'Choose a category, product and quantity',
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          color: theme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Divider(height: 0.5, thickness: 0.5, color: theme.border),
+          Padding(
+            padding: EdgeInsets.all(context.wp(4)),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildCategoryField(context, state),
+                SizedBox(height: context.hp(2)),
+                _buildProductField(context, state),
+                SizedBox(height: context.hp(2)),
+                _buildQuantityField(context),
+                SizedBox(height: context.hp(2.4)),
+                _buildAddButton(context),
+              ],
+            ),
           ),
         ],
       ),
-      bottomNavigationBar: const RfqSubmitButton(),
-      body: BlocListener<RfqBloc, RfqState>(
-        listenWhen: (previous, current) =>
-            previous.submitSuccess != current.submitSuccess ||
-            previous.errorMessage != current.errorMessage,
-        listener: (context, state) {
-          if (state.submitSuccess) {
-            AppToast.success(context, state.successMessage);
+    );
+  }
 
-            context.push(AppRoutes.rfqHistory);
-          }
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
 
-          if (state.errorMessage.isNotEmpty) {
-            AppToast.error(context, state.errorMessage);
-          }
-        },
-        child: BlocBuilder<RfqBloc, RfqState>(
-          builder: (context, state) {
-            return SafeArea(
-              bottom: false,
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-
-                padding: EdgeInsets.fromLTRB(
-                  context.wp(5),
-                  context.hp(1),
-                  context.wp(5),
-                  context.hp(12),
-                ),
-
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    buildSectionCard(
-                      context,
-                      icon: Icons.request_quote_outlined,
-                      title: 'RFQ Details',
-
-                      child: Column(
-                        children: [
-                          _buildCategoryField(context, state),
-
-                          SizedBox(height: context.hp(2)),
-
-                          _buildProductField(context, state),
-
-                          SizedBox(height: context.hp(2)),
-
-                          _buildQuantityField(context),
-
-                          SizedBox(height: context.hp(2)),
-
-                          _buildAddButton(context),
-                        ],
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Scaffold(
+        backgroundColor: theme.background,
+        appBar: AppBar(
+          backgroundColor: theme.white,
+          surfaceTintColor: theme.white,
+          elevation: 0,
+          shape: Border(bottom: BorderSide(color: theme.border, width: 0.8)),
+          leading: Padding(
+            padding: EdgeInsets.all(context.radius(10)),
+            child: const AppBackButton(),
+          ),
+          centerTitle: true,
+          title: Text(
+            'Request for Quotation',
+            style: TextStyle(
+              fontSize: context.sp(18),
+              fontWeight: FontWeight.w800,
+              color: theme.textPrimary,
+            ),
+          ),
+          actions: [
+            Padding(
+              padding: EdgeInsets.only(right: context.wp(3)),
+              child: Builder(
+                builder: (context) {
+                  return InkWell(
+                    customBorder: const CircleBorder(),
+                    onTap: () {
+                      context.push(AppRoutes.rfqHistory);
+                    },
+                    child: Container(
+                      padding: EdgeInsets.all(context.wp(2)),
+                      decoration: BoxDecoration(
+                        color: theme.primary.withValues(alpha: 0.1),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.history_rounded,
+                        size: context.sp(20),
+                        color: theme.primary,
                       ),
                     ),
-
-                    if (state.addedItems.isNotEmpty) ...[
-                      SizedBox(height: context.hp(2)),
-
-                      buildAddedItemsCard(context, state),
-                    ],
-
-                    SizedBox(height: context.hp(2)),
-
-                    buildNeedByCard(context, state),
-
-                    SizedBox(height: context.hp(2)),
-
-                    buildAddressCard(context),
-
-                    SizedBox(height: context.hp(2)),
-
-                    buildDocumentCard(context),
-                  ],
-                ),
+                  );
+                },
               ),
-            );
+            ),
+          ],
+        ),
+        bottomNavigationBar: const RfqSubmitButton(),
+        body: BlocListener<RfqBloc, RfqState>(
+          listenWhen: (previous, current) =>
+              previous.submitSuccess != current.submitSuccess ||
+              previous.errorMessage != current.errorMessage,
+          listener: (context, state) {
+            if (state.submitSuccess) {
+              AppToast.success(context, state.successMessage);
+
+              context.push(AppRoutes.rfqHistory);
+            }
+
+            if (state.errorMessage.isNotEmpty) {
+              AppToast.error(context, state.errorMessage);
+            }
           },
+          child: BlocBuilder<RfqBloc, RfqState>(
+            builder: (context, state) {
+              return SafeArea(
+                bottom: false,
+                child: SingleChildScrollView(
+                  physics: const BouncingScrollPhysics(),
+                  keyboardDismissBehavior:
+                      ScrollViewKeyboardDismissBehavior.onDrag,
+                  padding: EdgeInsets.fromLTRB(
+                    context.wp(4),
+                    context.hp(1.8),
+                    context.wp(4),
+                    context.hp(12),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _detailsCard(context, state),
+                      if (state.addedItems.isNotEmpty) ...[
+                        SizedBox(height: context.hp(2)),
+                        buildAddedItemsCard(context, state),
+                      ],
+                      SizedBox(height: context.hp(2)),
+                      buildNeedByCard(context, state),
+                      SizedBox(height: context.hp(2)),
+                      buildAddressCard(context),
+                      SizedBox(height: context.hp(2)),
+                      buildDocumentCard(context),
+                    ],
+                  ),
+                ),
+              );
+            },
+          ),
         ),
       ),
     );
@@ -321,14 +452,14 @@ class _RfqViewState extends State<_RfqView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sectionTitle(context, 'Category', required: true),
-
-        SizedBox(height: context.hp(0.8)),
-
+        _label(context, 'Category', required: true),
         TextField(
           controller: _categoryController,
           focusNode: _categoryFocusNode,
-
+          style: TextStyle(
+            fontSize: context.sp(14),
+            color: context.appTheme.textPrimary,
+          ),
           onChanged: (value) {
             setState(() {
               _showCategorySuggestions = true;
@@ -336,18 +467,15 @@ class _RfqViewState extends State<_RfqView> {
 
             context.read<RfqBloc>().add(SearchRfqCategories(value));
           },
-
-          decoration: inputDecoration(
+          decoration: _decoration(
             context,
             hintText: 'Search category',
             icon: Icons.category_outlined,
             selected: _selectedCategoryId != null,
           ),
         ),
-
         if (_showCategorySuggestions) ...[
           SizedBox(height: context.hp(0.7)),
-
           buildSuggestionContainer(
             context,
             child: state.categoriesLoading
@@ -393,6 +521,7 @@ class _RfqViewState extends State<_RfqView> {
   }
 
   Widget _buildProductField(BuildContext context, RfqState state) {
+    final theme = context.appTheme;
     final enabled = _selectedCategoryId != null;
 
     final products = state.subCategories;
@@ -400,15 +529,12 @@ class _RfqViewState extends State<_RfqView> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sectionTitle(context, 'Product', required: true),
-
-        SizedBox(height: context.hp(0.8)),
-
+        _label(context, 'Product', required: true),
         TextField(
           controller: _productController,
           focusNode: _productFocusNode,
           enabled: enabled,
-
+          style: TextStyle(fontSize: context.sp(14), color: theme.textPrimary),
           onChanged: (value) {
             if (!enabled) return;
 
@@ -418,18 +544,19 @@ class _RfqViewState extends State<_RfqView> {
 
             context.read<RfqBloc>().add(SearchRfqProducts(value));
           },
-
-          decoration: inputDecoration(
+          decoration: _decoration(
             context,
             hintText: enabled ? 'Search product' : 'Select category first',
             icon: Icons.inventory_2_outlined,
             selected: _selectedProductId != null,
+          ).copyWith(
+            fillColor: enabled
+                ? theme.white
+                : theme.border.withValues(alpha: 0.3),
           ),
         ),
-
         if (_showProductSuggestions && enabled) ...[
           SizedBox(height: context.hp(0.7)),
-
           buildSuggestionContainer(
             context,
             child: state.subCategoriesLoading
@@ -448,7 +575,7 @@ class _RfqViewState extends State<_RfqView> {
                       physics: const AlwaysScrollableScrollPhysics(),
                       itemCount: products.length,
                       separatorBuilder: (_, __) =>
-                          Divider(height: 1, color: context.appTheme.border),
+                          Divider(height: 1, color: theme.border),
                       itemBuilder: (context, index) {
                         final product = products[index];
 
@@ -470,30 +597,42 @@ class _RfqViewState extends State<_RfqView> {
                   ),
           ),
         ],
-
         if (_selectedProductId != null &&
             _selectedProductDescription != null &&
             _selectedProductDescription!.isNotEmpty) ...[
-          SizedBox(height: context.hp(2)),
-
-          sectionTitle(context, 'Description', required: false),
-          SizedBox(height: context.hp(0.8)),
-
+          SizedBox(height: context.hp(1.6)),
           Container(
             width: double.infinity,
-            padding: EdgeInsets.all(context.wp(3)),
+            padding: EdgeInsets.all(context.wp(3.2)),
             decoration: BoxDecoration(
-              color: context.appTheme.white,
+              color: theme.primary.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(context.radius(12)),
-              border: Border.all(color: context.appTheme.border),
+              border: Border.all(color: theme.primary.withValues(alpha: 0.2)),
             ),
-            child: Text(
-              _selectedProductDescription!,
-              style: TextStyle(
-                fontSize: context.sp(13),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.black,
-              ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: EdgeInsets.only(top: context.hp(0.1)),
+                  child: Icon(
+                    Icons.info_outline_rounded,
+                    size: context.sp(16),
+                    color: theme.primary,
+                  ),
+                ),
+                SizedBox(width: context.wp(2)),
+                Expanded(
+                  child: Text(
+                    _selectedProductDescription!,
+                    style: TextStyle(
+                      fontSize: context.sp(12.5),
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],
@@ -502,50 +641,45 @@ class _RfqViewState extends State<_RfqView> {
   }
 
   Widget _buildQuantityField(BuildContext context) {
+    final theme = context.appTheme;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        sectionTitle(context, 'Quantity', required: true),
-
-        SizedBox(height: context.hp(0.8)),
-
+        _label(context, 'Quantity', required: true),
         TextField(
           controller: _quantityController,
-
           keyboardType: TextInputType.number,
-
+          style: TextStyle(fontSize: context.sp(14), color: theme.textPrimary),
           onChanged: (value) {
             context.read<RfqBloc>().add(QuantityChanged(value));
           },
-
-          decoration:
-              inputDecoration(
-                context,
-                hintText: 'Enter quantity',
-                icon: Icons.numbers_outlined,
-              ).copyWith(
-                suffixText: _selectedProductUnit,
-                suffixStyle: TextStyle(
-                  fontSize: context.sp(14),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.primary,
-                ),
-              ),
+          decoration: _decoration(
+            context,
+            hintText: 'Enter quantity',
+            icon: Icons.numbers_outlined,
+          ).copyWith(
+            suffixText: _selectedProductUnit,
+            suffixStyle: TextStyle(
+              fontSize: context.sp(14),
+              fontWeight: FontWeight.w800,
+              color: theme.primary,
+            ),
+          ),
         ),
       ],
     );
   }
 
   Widget _buildAddButton(BuildContext context) {
+    final theme = context.appTheme;
+
     return SizedBox(
       width: double.infinity,
       height: context.hp(6),
-
       child: ElevatedButton.icon(
         onPressed: _addItem,
-
-        icon: const Icon(Icons.add),
-
+        icon: Icon(Icons.add_rounded, size: context.sp(22)),
         label: Text(
           'Add Item',
           style: TextStyle(
@@ -553,14 +687,10 @@ class _RfqViewState extends State<_RfqView> {
             fontWeight: FontWeight.w700,
           ),
         ),
-
         style: ElevatedButton.styleFrom(
-          backgroundColor: context.appTheme.primary,
-
-          foregroundColor: context.appTheme.white,
-
+          backgroundColor: theme.primary,
+          foregroundColor: theme.white,
           elevation: 0,
-
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(context.radius(14)),
           ),

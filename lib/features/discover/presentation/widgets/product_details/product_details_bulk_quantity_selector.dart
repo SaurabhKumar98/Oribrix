@@ -7,150 +7,204 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
 
-class ProductDetailsBulkQuantitySelector extends StatelessWidget {
+class ProductDetailsBulkQuantitySelector extends StatefulWidget {
   final int bulkCount;
+  final bool isActive;
+  final VoidCallback onActivate;
 
   const ProductDetailsBulkQuantitySelector({
     super.key,
     required this.bulkCount,
+    required this.isActive,
+    required this.onActivate,
   });
 
   @override
+  State<ProductDetailsBulkQuantitySelector> createState() =>
+      _ProductDetailsBulkQuantitySelectorState();
+}
+
+class _ProductDetailsBulkQuantitySelectorState
+    extends State<ProductDetailsBulkQuantitySelector> {
+  bool _isTapped = false;
+
+  int get bulkCount => widget.bulkCount;
+
+  void _changeQuantity(BuildContext context, int quantity) {
+    final bloc = context.read<ProductDetailsBloc>();
+
+    if (bloc.state.cartLoading) {
+      return;
+    }
+
+    widget.onActivate();
+
+    setState(() {
+      _isTapped = true;
+    });
+
+    bloc.add(ProductQuantityChanged(quantity: quantity));
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
-      builder: (context, state) {
-        final itemCount = state.itemCount;
-        final stockQuantity = state.product?.stockQuantity ?? 0;
+    return BlocListener<ProductDetailsBloc, ProductDetailsState>(
+      listenWhen: (previous, current) =>
+          previous.cartLoading && !current.cartLoading,
+      listener: (context, state) {
+        if (_isTapped) {
+          setState(() {
+            _isTapped = false;
+          });
+        }
+      },
+      child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
+        builder: (context, state) {
+          final itemCount = state.itemCount;
+          final stockQuantity = state.product?.stockQuantity ?? 0;
 
-        final bulkStep = state.product?.bulkPricing.isNotEmpty == true
-            ? bulkCount
-            : 25;
+          final bulkStep = state.product?.bulkPricing.isNotEmpty == true
+              ? bulkCount
+              : 25;
 
-        final canIncrement = itemCount + bulkStep <= stockQuantity;
+          final bool showStepper = widget.isActive && itemCount > 0;
 
-        final canDecrement = itemCount >= bulkStep;
+          int? nextTier;
+          for (final b in state.product?.bulkPricing ?? []) {
+            if (b.minQty > bulkStep &&
+                (nextTier == null || b.minQty < nextTier)) {
+              nextTier = b.minQty;
+            }
+          }
 
-        return Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: context.wp(3),
-            vertical: context.hp(.5),
-          ),
-          decoration: BoxDecoration(
-            color: itemCount == 0
-                ? Colors.transparent
-                : context.appTheme.border.withValues(alpha: 0.8),
-            border: itemCount != 0
-                ? Border.all(color: context.appTheme.border)
-                : null,
-            borderRadius: BorderRadius.circular(context.radius(10)),
-          ),
-          child: state.cartLoading
-              ? SizedBox(
-                  width: context.wp(34),
-                  height: context.hp(4),
-                  child: Center(
-                    child: SizedBox(
-                      width: context.wp(5),
-                      height: context.wp(5),
-                      child: CircularProgressIndicator(
-                        strokeWidth: 2,
-                        color: context.appTheme.primary,
-                      ),
-                    ),
-                  ),
-                )
-              : itemCount == 0
-              ? InkWell(
-                  onTap: stockQuantity >= bulkStep
-                      ? () {
-                          context.read<ProductDetailsBloc>().add(
-                            ProductQuantityChanged(quantity: bulkStep),
-                          );
-                        }
-                      : () {
-                          AppToast.info(
-                            context,
-                            'Only $stockQuantity units are available right now.',
-                          );
-                        },
-                  borderRadius: BorderRadius.circular(context.radius(8)),
-                  child: Container(
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(vertical: context.hp(1)),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: stockQuantity >= bulkStep
-                          ? context.appTheme.primary
-                          : context.appTheme.disabledText,
-                      borderRadius: BorderRadius.circular(context.radius(8)),
-                    ),
-                    child: Text(
-                      "Add to Cart",
-                      style: TextStyle(
-                        fontSize: context.sp(13),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.white,
-                      ),
-                    ),
-                  ),
-                )
-              : Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    _actionButton(
-                      context,
-                      text: "-$bulkStep",
-                      enabled: canDecrement,
-                      onTap: () {
-                        context.read<ProductDetailsBloc>().add(
-                          ProductQuantityChanged(
-                            quantity: itemCount - bulkStep,
-                          ),
-                        );
-                      },
-                    ),
+          final bool reachesNextTier =
+              nextTier != null && itemCount + bulkStep >= nextTier;
 
-                    SizedBox(width: context.wp(1)),
+          final canIncrement =
+              itemCount + bulkStep <= stockQuantity && !reachesNextTier;
 
-                    SizedBox(
-                      child: Center(
-                        child: Text(
-                          "$itemCount",
-                          style: TextStyle(
-                            fontSize: context.sp(15),
-                            fontWeight: FontWeight.bold,
-                            color: context.appTheme.textPrimary,
-                          ),
+          final canDecrement = itemCount >= bulkStep;
+
+          return Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.wp(3),
+              vertical: context.hp(.5),
+            ),
+            decoration: BoxDecoration(
+              color: !showStepper
+                  ? Colors.transparent
+                  : context.appTheme.border.withValues(alpha: 0.8),
+              border: showStepper
+                  ? Border.all(color: context.appTheme.border)
+                  : null,
+              borderRadius: BorderRadius.circular(context.radius(10)),
+            ),
+            child: state.cartLoading && _isTapped
+                ? SizedBox(
+                    width: context.wp(34),
+                    height: context.hp(4),
+                    child: Center(
+                      child: SizedBox(
+                        width: context.wp(5),
+                        height: context.wp(5),
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: context.appTheme.primary,
                         ),
                       ),
                     ),
-
-                    SizedBox(width: context.wp(1)),
-
-                    _actionButton(
-                      context,
-                      text: "+$bulkStep",
-                      enabled: canIncrement,
-                      onTap: () {
-                        if (itemCount + bulkStep > stockQuantity) {
-                          AppToast.info(
-                            context,
-                            'Only $stockQuantity units are available right now.',
-                          );
-                          return;
-                        }
-
-                        context.read<ProductDetailsBloc>().add(
-                          ProductQuantityChanged(
-                            quantity: itemCount + bulkStep,
-                          ),
-                        );
-                      },
+                  )
+                : !showStepper
+                ? InkWell(
+                    onTap: stockQuantity >= bulkStep
+                        ? () {
+                            _changeQuantity(context, bulkStep);
+                          }
+                        : () {
+                            AppToast.info(
+                              context,
+                              'Only $stockQuantity units are available right now.',
+                            );
+                          },
+                    borderRadius: BorderRadius.circular(context.radius(8)),
+                    child: Container(
+                      width: double.infinity,
+                      padding: EdgeInsets.symmetric(vertical: context.hp(1)),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: stockQuantity >= bulkStep
+                            ? context.appTheme.primary
+                            : context.appTheme.disabledText,
+                        borderRadius: BorderRadius.circular(context.radius(8)),
+                      ),
+                      child: Text(
+                        "Add to Cart",
+                        style: TextStyle(
+                          fontSize: context.sp(13),
+                          fontWeight: FontWeight.w700,
+                          color: context.appTheme.white,
+                        ),
+                      ),
                     ),
-                  ],
-                ),
-        );
-      },
+                  )
+                : Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _actionButton(
+                        context,
+                        text: "-$bulkStep",
+                        enabled: canDecrement,
+                        onTap: () {
+                          _changeQuantity(context, itemCount - bulkStep);
+                        },
+                      ),
+
+                      SizedBox(width: context.wp(1)),
+
+                      SizedBox(
+                        child: Center(
+                          child: Text(
+                            "$itemCount",
+                            style: TextStyle(
+                              fontSize: context.sp(15),
+                              fontWeight: FontWeight.bold,
+                              color: context.appTheme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                      SizedBox(width: context.wp(1)),
+
+                      _actionButton(
+                        context,
+                        text: "+$bulkStep",
+                        enabled: canIncrement,
+                        onTap: () {
+                          if (reachesNextTier) {
+                            AppToast.info(
+                              context,
+                              'Use the $nextTier+ card to unlock the next bulk price.',
+                            );
+                            return;
+                          }
+
+                          if (itemCount + bulkStep > stockQuantity) {
+                            AppToast.info(
+                              context,
+                              'Only $stockQuantity units are available right now.',
+                            );
+                            return;
+                          }
+
+                          _changeQuantity(context, itemCount + bulkStep);
+                        },
+                      ),
+                    ],
+                  ),
+          );
+        },
+      ),
     );
   }
 

@@ -5,28 +5,52 @@ import 'package:housizy/core/theme/theme_extension.dart';
 Widget homeSectionTitlewithSubtitle(
   BuildContext context,
   String title,
-  String subTitle,
-) {
-  return Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    children: [
-      Text(
-        title,
-        style: TextStyle(
-          fontSize: context.sp(15.5),
-          fontWeight: FontWeight.bold,
-          color: context.appTheme.textPrimary,
-        ),
-      ),
+  String subTitle, {
+  Widget? trailing,
+}) {
+  final theme = context.appTheme;
 
-      Text(
-        subTitle,
-        style: TextStyle(
-          fontSize: context.sp(10),
-          fontWeight: FontWeight.w500,
-          color: context.appTheme.textSecondary.withValues(alpha: 0.7),
+  return Row(
+    crossAxisAlignment: CrossAxisAlignment.center,
+    children: [
+      Container(
+        width: 4,
+        height: context.sp(30),
+        decoration: BoxDecoration(
+          color: theme.primary,
+          borderRadius: BorderRadius.circular(4),
         ),
       ),
+      SizedBox(width: context.wp(2.5)),
+      Expanded(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.w800,
+                color: theme.textPrimary,
+              ),
+            ),
+            SizedBox(height: context.hp(0.1)),
+            Text(
+              subTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: context.sp(10.5),
+                fontWeight: FontWeight.w500,
+                color: theme.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
+      if (trailing != null) trailing,
     ],
   );
 }

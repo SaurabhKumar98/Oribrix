@@ -2,7 +2,11 @@ import 'package:housizy/features/payment/domain/models/razorpay_create_order_mod
 import 'package:housizy/features/payment/domain/models/razorpay_verify_payment_model.dart';
 
 abstract class RazorpayRemoteDatasource {
-  Future<RazorpayCreateOrderResponse> createOrder({required String notes});
+ Future<RazorpayCreateOrderResponse> createOrder({
+  required String notes,
+  String? addressId,
+  String? couponId,
+});
 
   Future<RazorpayVerifyPaymentResponse> verifyPayment({
     required String razorpayOrderId,

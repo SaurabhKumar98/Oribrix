@@ -13,27 +13,44 @@ class ReorderHistoryBloc
     on<ReOrdersLoadMore>(_onLoadMore);
   }
 
-  Future<void> _onReOrder(
-    ReOrder event,
-    Emitter<ReorderHistoryState> emit,
-  ) async {
-    emit(state.copyWith(isReordering: true, errorMessage: ''));
+ Future<void> _onReOrder(
+  ReOrder event,
+  Emitter<ReorderHistoryState> emit,
+) async {
+  // ignore taps while another reorder is running
+  if (state.isReordering) return;
 
-    try {
-      final response = await repository.reOrder(orderId: event.orderId);
+  emit(
+    state.copyWith(
+      isReordering: true,
+      reorderingOrderId: event.orderId,
+      isReorderSuccess: false, // reset so the listener fires again next time
+      errorMessage: '',
+    ),
+  );
 
-      emit(
-        state.copyWith(
-          isReordering: false,
-          isReorderSuccess: response.success,
-          errorMessage: '',
-        ),
-      );
-    } catch (e) {
-      emit(state.copyWith(isReordering: false, errorMessage: e.toString()));
-    }
+  try {
+    final response = await repository.reOrder(orderId: event.orderId);
+
+    emit(
+      state.copyWith(
+        isReordering: false,
+        reorderingOrderId: '',
+        isReorderSuccess: response.success,
+        errorMessage: '',
+      ),
+    );
+  } catch (e) {
+    emit(
+      state.copyWith(
+        isReordering: false,
+        reorderingOrderId: '',
+        isReorderSuccess: false,
+        errorMessage: e.toString(),
+      ),
+    );
   }
-
+}
   Future<void> _onInitialLoaded(
     LoadReorderHistory event,
     Emitter<ReorderHistoryState> emit,

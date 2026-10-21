@@ -83,71 +83,96 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
         }
       },
       builder: (context, state) {
-        return Stack(
-          children: [
-            SafeArea(
-              top: false,
-              child: Scaffold(
-                backgroundColor: context.appTheme.background,
-                appBar: AppAppBar(title: "Projects & Sites"),
+        final theme = context.appTheme;
 
-                body: state.isLoading
-                    ? const SizedBox.shrink()
-                    : state.projects.isEmpty
-                    ? _emptyView(context)
-                    : RefreshIndicator(
-                        onRefresh: () async {
-                          context.read<ProjectsBloc>().add(
-                            const RefreshProjects(),
-                          );
-                        },
-                        child: ListView.separated(
-                          controller: _scrollController,
-                          physics: const AlwaysScrollableScrollPhysics(),
-                          padding: EdgeInsets.symmetric(
-                            horizontal: context.wp(4),
-                            vertical: context.hp(2),
-                          ),
-                          itemCount:
-                              state.projects.length +
-                              (state.isPaginationLoading ? 1 : 0),
-                          separatorBuilder: (_, __) =>
-                              SizedBox(height: context.hp(1.5)),
-                          itemBuilder: (_, index) {
-                            if (index == state.projects.length) {
-                              return Padding(
-                                padding: EdgeInsets.symmetric(
-                                  vertical: context.hp(2),
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            Scaffold(
+              backgroundColor: theme.background,
+              appBar: AppAppBar(title: 'Projects & Sites'),
+              body: state.isLoading
+                  ? const SizedBox.shrink()
+                  : state.projects.isEmpty
+                  ? _emptyView(context)
+                  : RefreshIndicator(
+                      color: theme.primary,
+                      onRefresh: () async {
+                        context.read<ProjectsBloc>().add(
+                          const RefreshProjects(),
+                        );
+                      },
+                      child: ListView.separated(
+                        controller: _scrollController,
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.fromLTRB(
+                          context.wp(4),
+                          context.hp(1.5),
+                          context.wp(4),
+                          context.hp(3),
+                        ),
+                        itemCount:
+                            state.projects.length +
+                            1 +
+                            (state.isPaginationLoading ? 1 : 0),
+                        separatorBuilder: (_, __) =>
+                            SizedBox(height: context.hp(1.4)),
+                        itemBuilder: (_, index) {
+                          if (index == 0) {
+                            return Padding(
+                              padding: EdgeInsets.only(left: context.wp(1)),
+                              child: Text(
+                                '${state.projects.length} ${state.projects.length == 1 ? 'site' : 'sites'}',
+                                style: TextStyle(
+                                  fontSize: context.sp(13),
+                                  fontWeight: FontWeight.w700,
+                                  color: theme.textSecondary,
                                 ),
-                                child: Center(
-                                  child: SizedBox(
-                                    height: context.wp(6),
-                                    width: context.wp(6),
-                                    child: CircularProgressIndicator(
-                                      strokeWidth: 2.5,
-                                      color: context.appTheme.primary,
-                                    ),
+                              ),
+                            );
+                          }
+
+                          if (index == state.projects.length + 1) {
+                            return Padding(
+                              padding: EdgeInsets.symmetric(
+                                vertical: context.hp(2),
+                              ),
+                              child: Center(
+                                child: SizedBox(
+                                  height: context.wp(6),
+                                  width: context.wp(6),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: theme.primary,
                                   ),
                                 ),
-                              );
-                            }
-                            final project = state.projects[index];
+                              ),
+                            );
+                          }
 
-                            return projectCard(context, project: project);
-                          },
-                        ),
+                          final project = state.projects[index - 1];
+
+                          return projectCard(context, project: project);
+                        },
                       ),
-
-                bottomNavigationBar: SafeArea(
+                    ),
+              bottomNavigationBar: Container(
+                decoration: BoxDecoration(
+                  color: theme.white,
+                  border: Border(
+                    top: BorderSide(color: theme.border, width: 0.8),
+                  ),
+                ),
+                child: SafeArea(
+                  top: false,
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(
-                      context.wp(2),
-                      context.hp(1),
-                      context.wp(2),
-                      context.hp(1),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(4),
+                      vertical: context.hp(1.2),
                     ),
                     child: SizedBox(
-                      height: context.hp(6),
+                      width: double.infinity,
+                      height: context.hp(6.2),
                       child: ElevatedButton.icon(
                         icon: state.isSubmitting
                             ? SizedBox(
@@ -155,20 +180,15 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                                 height: context.sp(18),
                                 child: CircularProgressIndicator(
                                   strokeWidth: 2,
-                                  color: context.appTheme.white,
+                                  color: theme.white,
                                 ),
                               )
-                            : Icon(
-                                Icons.add,
-                                color: context.appTheme.white,
-                                size: context.sp(24),
-                              ),
+                            : Icon(Icons.add_rounded, size: context.sp(22)),
                         label: Text(
-                          state.isSubmitting ? "Adding..." : "Add New Site",
+                          state.isSubmitting ? 'Adding...' : 'Add New Site',
                           style: TextStyle(
                             fontSize: context.sp(15),
-                            fontWeight: FontWeight.bold,
-                            color: context.appTheme.white,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                         onPressed: state.isSubmitting
@@ -180,12 +200,15 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                                 );
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: context.appTheme.primary,
-                          foregroundColor: context.appTheme.white,
+                          backgroundColor: theme.primary,
+                          foregroundColor: theme.white,
+                          disabledBackgroundColor: theme.primary.withValues(
+                            alpha: 0.5,
+                          ),
                           elevation: 0,
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
-                              context.radius(18),
+                              context.radius(14),
                             ),
                           ),
                         ),
@@ -195,11 +218,10 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                 ),
               ),
             ),
-
             if (state.isLoading || state.isSubmitting)
               Positioned.fill(
                 child: ColoredBox(
-                  color: context.appTheme.black.withValues(alpha: 0.26),
+                  color: theme.black.withValues(alpha: 0.26),
                   child: const Center(child: CircularProgressIndicator()),
                 ),
               ),
@@ -210,44 +232,53 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
   }
 
   Widget _emptyView(BuildContext context) {
+    final theme = context.appTheme;
+
     return RefreshIndicator(
+      color: theme.primary,
       onRefresh: () async {
         context.read<ProjectsBloc>().add(const RefreshProjects());
       },
       child: ListView(
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
-          SizedBox(height: context.hp(20)),
-
-          Icon(
-            Icons.location_city_outlined,
-            size: context.sp(72),
-            color: Colors.grey.shade400,
-          ),
-
-          SizedBox(height: context.hp(2)),
-
+          SizedBox(height: context.hp(18)),
           Center(
-            child: Text(
-              "No Sites Found",
-              style: TextStyle(
-                fontSize: context.sp(20),
-                fontWeight: FontWeight.w700,
-                color: context.appTheme.black.withValues(alpha: 0.87),
+            child: Container(
+              width: context.wp(26),
+              height: context.wp(26),
+              decoration: BoxDecoration(
+                color: theme.primary.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.location_city_rounded,
+                size: context.sp(44),
+                color: theme.primary,
               ),
             ),
           ),
-
-          SizedBox(height: context.hp(1)),
-
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: context.wp(10)),
+          SizedBox(height: context.hp(2.5)),
+          Center(
             child: Text(
-              "Tap the button below to create your first site.",
+              'No sites yet',
+              style: TextStyle(
+                fontSize: context.sp(19),
+                fontWeight: FontWeight.w800,
+                color: theme.textPrimary,
+              ),
+            ),
+          ),
+          SizedBox(height: context.hp(1)),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(12)),
+            child: Text(
+              'Tap "Add New Site" below to create your first site.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: context.sp(14),
-                color: Colors.grey.shade600,
+                fontSize: context.sp(13.5),
+                height: 1.4,
+                color: theme.textSecondary,
               ),
             ),
           ),

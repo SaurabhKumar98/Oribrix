@@ -10,9 +10,12 @@ import 'package:intl/intl.dart';
 Widget deliveryPreference(BuildContext context) {
   return BlocBuilder<CartBloc, CartState>(
     builder: (context, state) {
+      final theme = context.appTheme;
+
       final hasExpressDelivery =
           state.cart?.items.any((item) => item.isExpressEligible == true) ??
           false;
+      final isExpress = state.cart?.isExpressOpted ?? false;
 
       Future<void> selectScheduledDelivery() async {
         final now = DateTime.now();
@@ -33,196 +36,135 @@ Widget deliveryPreference(BuildContext context) {
         }
       }
 
+      Widget radioDot(bool selected) {
+        return Container(
+          width: context.sp(18),
+          height: context.sp(18),
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? theme.primary : theme.border,
+              width: selected ? 5.5 : 1.6,
+            ),
+          ),
+        );
+      }
+
+      Widget option({
+        required IconData icon,
+        required Color iconColor,
+        required String title,
+        required String subtitle,
+        required bool selected,
+        required VoidCallback onTap,
+      }) {
+        return InkWell(
+          borderRadius: BorderRadius.circular(context.radius(14)),
+          onTap: onTap,
+          child: Container(
+            padding: EdgeInsets.symmetric(
+              horizontal: context.wp(3),
+              vertical: context.hp(1),
+            ),
+            decoration: BoxDecoration(
+              color: selected
+                  ? theme.primary.withValues(alpha: 0.07)
+                  : theme.white,
+              borderRadius: BorderRadius.circular(context.radius(14)),
+              border: Border.all(
+                color: selected
+                    ? theme.primary
+                    : theme.border.withValues(alpha: 0.7),
+                width: selected ? 1.2 : 0.8,
+              ),
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: context.wp(9),
+                  height: context.wp(9),
+                  decoration: BoxDecoration(
+                    color: iconColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(context.radius(10)),
+                  ),
+                  child: Icon(icon, size: context.sp(18), color: iconColor),
+                ),
+                SizedBox(width: context.wp(3)),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        style: TextStyle(
+                          fontSize: context.sp(13.5),
+                          fontWeight: FontWeight.w700,
+                          color: theme.textPrimary,
+                        ),
+                      ),
+                      SizedBox(height: context.hp(0.2)),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: context.sp(11.5),
+                          color: theme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(width: context.wp(2)),
+                radioDot(selected),
+              ],
+            ),
+          ),
+        );
+      }
+
       return Container(
+        width: double.infinity,
+        padding: EdgeInsets.all(context.wp(3)),
         decoration: BoxDecoration(
-          color: context.appTheme.white,
-          borderRadius: BorderRadius.circular(context.radius(15)),
-          border: Border.all(color: context.appTheme.border),
+          color: theme.white,
+          borderRadius: BorderRadius.circular(context.radius(16)),
+          border: Border.all(color: theme.border.withValues(alpha: 0.6)),
+          boxShadow: [
+            BoxShadow(
+              color: theme.black.withValues(alpha: 0.03),
+              blurRadius: 8,
+              offset: const Offset(0, 3),
+            ),
+          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            SizedBox(height: context.hp(1.5)),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-              child: Row(
-                children: [
-                  Container(
-                    height: context.wp(8),
-                    width: context.wp(8),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(context.radius(12)),
-                      border: Border.all(color: context.appTheme.border),
-                    ),
-                    child: Icon(
-                      Icons.local_shipping_outlined,
-                      size: context.sp(18),
-                      color: context.appTheme.textSecondary,
-                    ),
-                  ),
-                  SizedBox(width: context.wp(3)),
-                  Expanded(
-                    child: Text(
-                      "Delivery Preference",
-                      style: TextStyle(
-                        fontSize: context.sp(16),
-                        fontWeight: FontWeight.w700,
-                        color: context.appTheme.textPrimary,
-                      ),
-                    ),
-                  ),
-                ],
+            if (hasExpressDelivery) ...[
+              option(
+                icon: Icons.flash_on_rounded,
+                iconColor: Colors.orange,
+                title: 'Express Delivery',
+                subtitle: 'Get it within 2-4 hours',
+                selected: isExpress,
+                onTap: () {
+                  context.read<CartBloc>().add(
+                    UpdateCartInstructions(isExpressOpted: true),
+                  );
+                },
               ),
-            ),
-            SizedBox(height: context.hp(1)),
-            Divider(
-              height: 0.5,
-              thickness: 0.75,
-              color: context.appTheme.border,
-            ),
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(height: context.hp(1.5)),
-
-                  if (hasExpressDelivery) ...[
-                    InkWell(
-                      borderRadius: BorderRadius.circular(18),
-                      onTap: () {
-                        context.read<CartBloc>().add(
-                          UpdateCartInstructions(isExpressOpted: true),
-                        );
-                      },
-                      child: Container(
-                        padding: EdgeInsets.all(context.wp(4)),
-                        decoration: BoxDecoration(
-                          color: state.cart?.isExpressOpted ?? false
-                              ? context.appTheme.primary.withValues(alpha: .08)
-                              : context.appTheme.white,
-                          borderRadius: BorderRadius.circular(18),
-                          border: Border.all(
-                            color: state.cart?.isExpressOpted ?? false
-                                ? context.appTheme.primary
-                                : context.appTheme.border,
-                          ),
-                        ),
-                        child: Row(
-                          children: [
-                            const Icon(
-                              Icons.flash_on_rounded,
-                              color: Colors.orange,
-                            ),
-                            SizedBox(width: context.wp(3)),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    "Express Delivery",
-                                    style: TextStyle(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: context.sp(14),
-                                      color: context.appTheme.textPrimary
-                                          .withValues(alpha: 0.85),
-                                    ),
-                                  ),
-                                  SizedBox(height: context.hp(.3)),
-                                  Text(
-                                    "Get it within 2-4 hours",
-                                    style: TextStyle(
-                                      color: context.appTheme.textSecondary,
-                                      fontSize: context.sp(12),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-
-                            Radio<bool>(
-                              value: true,
-                              groupValue: state.cart?.isExpressOpted ?? false,
-                              onChanged: (_) {
-                                context.read<CartBloc>().add(
-                                  UpdateCartInstructions(isExpressOpted: true),
-                                );
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(height: context.hp(1.5)),
-                  ],
-
-                  InkWell(
-                    borderRadius: BorderRadius.circular(context.radius(18)),
-                    onTap: selectScheduledDelivery,
-                    child: Container(
-                      padding: EdgeInsets.all(context.wp(4)),
-                      decoration: BoxDecoration(
-                        color: !(state.cart?.isExpressOpted ?? false)
-                            ? context.appTheme.primary.withValues(alpha: .08)
-                            : context.appTheme.white,
-                        borderRadius: BorderRadius.circular(18),
-                        border: Border.all(
-                          color: !(state.cart?.isExpressOpted ?? false)
-                              ? context.appTheme.primary
-                              : context.appTheme.border,
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.calendar_month_rounded,
-                            color: context.appTheme.primary,
-                          ),
-                          SizedBox(width: context.wp(3)),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Schedule Delivery",
-                                  style: TextStyle(
-                                    fontWeight: FontWeight.bold,
-                                    fontSize: context.sp(14),
-                                    color: context.appTheme.textPrimary
-                                        .withValues(alpha: 0.85),
-                                  ),
-                                ),
-                                SizedBox(height: context.hp(.3)),
-                                Text(
-                                  DateFormat("dd MMM yyyy").format(
-                                    state.selectedDeliveryDate ??
-                                        DateTime.now(),
-                                  ),
-                                  style: TextStyle(
-                                    color: context.appTheme.textSecondary,
-                                    fontSize: context.sp(12),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-
-                          Radio<bool>(
-                            value: true,
-                            groupValue: !(state.cart?.isExpressOpted ?? false),
-                            onChanged: (_) {
-                              selectScheduledDelivery();
-                            },
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1.5)),
-                ],
-              ),
+              SizedBox(height: context.hp(1)),
+            ],
+            option(
+              icon: Icons.calendar_month_rounded,
+              iconColor: theme.primary,
+              title: 'Schedule Delivery',
+              subtitle: DateFormat(
+                'dd MMM yyyy',
+              ).format(state.selectedDeliveryDate ?? DateTime.now()),
+              selected: !isExpress,
+              onTap: selectScheduledDelivery,
             ),
           ],
         ),

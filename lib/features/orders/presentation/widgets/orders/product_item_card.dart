@@ -89,6 +89,7 @@ class ProductItemCard extends StatelessWidget {
                   ),
                 ),
               ],
+          
             ],
           ),
 

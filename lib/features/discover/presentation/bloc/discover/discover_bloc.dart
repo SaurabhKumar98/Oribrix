@@ -107,55 +107,69 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     add(DiscoverRightLoaded(categoryId: category.id));
   }
 
-  Future<void> _onRightLoaded(
-    DiscoverRightLoaded event,
-    Emitter<DiscoverState> emit,
-  ) async {
+ Future<void> _onRightLoaded(
+  DiscoverRightLoaded event,
+  Emitter<DiscoverState> emit,
+) async {
+  emit(
+    state.copyWith(
+      rightLoading: true,
+      rightItems: const [],
+      rightSelectedIndex: -1,
+      rightCategoryId: event.categoryId,
+      rightPage: 1,
+      rightHasMore: true,
+      rightPaginationLoading: false,
+      errorMessage: null,
+    ),
+  );
+
+  final hasFilters =
+      (event.brands?.isNotEmpty ?? false) ||
+      event.minPrice != null ||
+      event.maxPrice != null ||
+      event.rating != null ||
+      event.expressDelivery == true;
+
+  try {
+    final response = await discoverRepository.getProducts(
+      categoryId: event.categoryId,
+      brands: event.brands,
+      minPrice: event.minPrice,
+      maxPrice: event.maxPrice,
+      rating: event.rating,
+      isExpressDelivery: event.expressDelivery,
+      page: 1,
+    );
+
+    final items = response.data.products;
+    final pagination = response.data.pagination;
+
     emit(
       state.copyWith(
-        rightLoading: true,
-        rightItems: const [],
-        rightSelectedIndex: -1,
+        rightLoading: false,
+        rightItems: items,
+        rightSelectedIndex: items.isEmpty ? -1 : 0,
         rightCategoryId: event.categoryId,
-        rightPage: 1,
-        rightHasMore: true,
+        rightPage: pagination.page,
+        rightHasMore: pagination.page < pagination.totalPages,
         rightPaginationLoading: false,
+        // Keep the full brand list while filtering, so the sheet doesn't
+        // shrink to only the brands that matched the current filters.
+        brands: hasFilters ? state.brands : response.data.brands,
         errorMessage: null,
       ),
     );
-
-    try {
-      final response = await discoverRepository.getProducts(
-        categoryId: event.categoryId,
-        page: 1,
-      );
-
-      final items = response.data.products;
-      final pagination = response.data.pagination;
-
-      emit(
-        state.copyWith(
-          rightLoading: false,
-          rightItems: items,
-          rightSelectedIndex: items.isEmpty ? -1 : 0,
-          rightCategoryId: event.categoryId,
-          rightPage: pagination.page,
-          rightHasMore: pagination.page < pagination.totalPages,
-          rightPaginationLoading: false,
-          errorMessage: null,
-        ),
-      );
-    } catch (e) {
-      emit(
-        state.copyWith(
-          rightLoading: false,
-          rightPaginationLoading: false,
-          errorMessage: e.toString(),
-        ),
-      );
-    }
+  } catch (e) {
+    emit(
+      state.copyWith(
+        rightLoading: false,
+        rightPaginationLoading: false,
+        errorMessage: e.toString(),
+      ),
+    );
   }
-
+}
   void _onRightItemSelected(
     DiscoverRightItemSelected event,
     Emitter<DiscoverState> emit,
@@ -296,10 +310,15 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     emit(state.copyWith(rightPaginationLoading: true));
 
     try {
-      final response = await discoverRepository.getProducts(
-        categoryId: event.categoryId,
-        page: nextPage,
-      );
+   final response = await discoverRepository.getProducts(
+  categoryId: event.categoryId,
+  brands: event.brands,
+  minPrice: event.minPrice,
+  maxPrice: event.maxPrice,
+  rating: event.rating,
+  isExpressDelivery: event.expressDelivery,
+  page: nextPage,
+);
 
       final newItems = response.data.products;
       final pagination = response.data.pagination;

@@ -14,6 +14,9 @@
         android:enableOnBackInvokedCallback="true"
         android:allowBackup="false"
         android:fullBackupOnly="false">
+        <meta-data
+            android:name="com.google.android.geo.API_KEY"
+            android:value="AIzaSyBOeAmJF0NM4mtfRNsTSmfmxhaYTRxREz4"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -27,6 +30,7 @@
               android:name="com.google.firebase.messaging.default_notification_channel_id"
               android:value="oribrix_notifications"
               />
+            
             <meta-data
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/services/notifications/firebase_messaging_service.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/auth/domain/repository/auth_repository.dart';
 import 'package:housizy/features/auth/presentation/bloc/otp/otp_event.dart';
@@ -55,14 +56,19 @@ class OtpBloc extends Bloc<OtpEvent, OtpState> {
     );
 
     try {
-      final fcmToken = AppPreferences.getFCMToken();
+     var fcmToken = AppPreferences.getFCMToken();
 
-      final result = await authRepository.verifyOtp(
-        identifier: event.identifier,
-        otp: state.otp,
-        fcmToken: fcmToken ?? '',
-      );
+if (fcmToken == null || fcmToken.isEmpty) {
+  fcmToken = await FirebaseMessagingService.instance
+      .getToken()
+      .timeout(const Duration(seconds: 8), onTimeout: () => null);
+}
 
+final result = await authRepository.verifyOtp(
+  identifier: event.identifier,
+  otp: state.otp,
+  fcmToken: fcmToken ?? '',
+);
       if (result.success) {
         await AppPreferences.saveSession(
           accessToken: result.accessToken ?? '',

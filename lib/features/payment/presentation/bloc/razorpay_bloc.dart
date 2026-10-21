@@ -22,7 +22,11 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
     );
 
     try {
-      final response = await repository.createOrder(notes: event.notes);
+      final response = await repository.createOrder(
+  notes: event.notes,
+  addressId: event.addressId,
+  couponId: event.couponId,
+);
 
       if (!response.success || response.data == null) {
         emit(state.copyWith(loading: false, errorMessage: response.message));

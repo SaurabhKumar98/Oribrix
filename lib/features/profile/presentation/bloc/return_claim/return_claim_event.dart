@@ -1,4 +1,5 @@
 import 'package:equatable/equatable.dart';
+import 'package:image_picker/image_picker.dart';
 
 abstract class ReturnClaimEvent extends Equatable {
   const ReturnClaimEvent();
@@ -35,7 +36,12 @@ class ReturnQuantityChanged extends ReturnClaimEvent {
 }
 
 class AddEvidenceImagePressed extends ReturnClaimEvent {
-  const AddEvidenceImagePressed();
+  final ImageSource source;
+
+  const AddEvidenceImagePressed(this.source);
+
+  @override
+  List<Object?> get props => [source];
 }
 
 class RemoveEvidenceImage extends ReturnClaimEvent {

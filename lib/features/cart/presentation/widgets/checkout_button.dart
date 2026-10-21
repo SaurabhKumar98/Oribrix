@@ -16,6 +16,8 @@ Widget checkoutButton(BuildContext context, CartState state) {
   final hasCartItemError =
       state.cart?.items.any((item) => item.errorMessage.trim().isNotEmpty) ??
       false;
+       final hasCoupon = state.cart?.appliedCouponId != null;
+      final isFullyCovered = hasCoupon && payableAmount <= 0;
 
   return Container(
     padding: EdgeInsets.symmetric(
@@ -57,11 +59,15 @@ Widget checkoutButton(BuildContext context, CartState state) {
         SizedBox(
           height: context.hp(4.5),
           child: ElevatedButton(
-            onPressed: state.placingOrder || hasCartItemError
-                ? null
-                : () {
-                    _showPaymentMethodSheet(context, state, cartBloc);
-                  },
+  onPressed: state.placingOrder || hasCartItemError
+      ? null
+      : () {
+          if (isFullyCovered) {
+            _handlePayment(context, state, "VOUCHER", cartBloc); // NEW
+          } else {
+            _showPaymentMethodSheet(context, state, cartBloc);
+          }
+        },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.teal,
               disabledBackgroundColor: context.appTheme.primary.withValues(
@@ -335,17 +341,20 @@ void _handlePayment(
       ? null
       : state.selectedDeliveryDate;
 
-  if (paymentMethod == "COD") {
+  // COD and VOUCHER both go straight to the cart bloc
+  if (paymentMethod == "COD" || paymentMethod == "VOUCHER") {
     cartBloc.add(
-      PlaceOrder(paymentMethod: "COD", deliveryDate: deliveryDate, notes: ""),
+      PlaceOrder(
+        paymentMethod: paymentMethod,
+        deliveryDate: deliveryDate,
+        notes: "",
+      ),
     );
-
     return;
   }
 
   _startOnlinePayment(context, state, cartBloc);
 }
-
 void _startOnlinePayment(
   BuildContext context,
   CartState state,
@@ -353,7 +362,10 @@ void _startOnlinePayment(
 ) {
   final razorpayBloc = sl<RazorpayBloc>();
 
-  print("Entered into Start Online");
+  final addresses = state.cart?.addresses ?? [];
+  final selectedAddress = addresses.isEmpty
+      ? null
+      : addresses.firstWhere((e) => e.isSelect, orElse: () => addresses.first);
 
   showModalBottomSheet(
     context: context,
@@ -363,9 +375,11 @@ void _startOnlinePayment(
       return BlocProvider.value(
         value: razorpayBloc,
         child: RazorpayPaymentButton(
-          amount: state.cart?.cartTotal ?? 0,
+          amount: state.cart?.cartTotal ?? 0, // remaining balance only
           notes: "Online payment",
           isRFQorder: false,
+          addressId: selectedAddress?.addressId, // NEW
+          couponId: state.cart?.appliedCouponId, // NEW
         ),
       );
     },

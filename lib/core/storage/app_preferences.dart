@@ -178,4 +178,12 @@ class AppPreferences {
       _prefs.remove(_userIdKey),
     ]);
   }
+  static Future<void> clearAllUserData() async {
+  await Future.wait([
+    clearSession(),
+    clearLocation(),
+    clearCartProductImages(),
+    _prefs.remove(_userMobile),
+  ]);
+}
 }

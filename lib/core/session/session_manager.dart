@@ -1,19 +1,18 @@
 import 'dart:async';
 
 class SessionManager {
-  final StreamController<void>
-      _sessionExpiredController =
-      StreamController<void>.broadcast();
+  final StreamController<void> _controller = StreamController<void>.broadcast();
+  bool _isHandling = false;
 
-  Stream<void> get sessionExpiredStream =>
-      _sessionExpiredController.stream;
+  Stream<void> get sessionExpiredStream => _controller.stream;
 
-  Future<void> notifySessionExpired() async {
-    if (!_sessionExpiredController.isClosed) {
-      _sessionExpiredController.add(null);
-    }
+  void notifySessionExpired() {
+    if (_isHandling) return; // many parallel 401s -> logout only once
+    _isHandling = true;
+    if (!_controller.isClosed) _controller.add(null);
   }
-  void dispose() {
-    _sessionExpiredController.close();
-  }
+
+  void resetHandlingFlag() => _isHandling = false;
+
+  void dispose() => _controller.close();
 }

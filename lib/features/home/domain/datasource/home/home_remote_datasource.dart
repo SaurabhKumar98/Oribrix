@@ -6,9 +6,13 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 abstract class HomeRemoteDatasource {
   Future<HomeResponseModel> getHomeData();
 
-  Future<BestSellersResponseModel> getBestSellers({required int page});
+  Future<HomeResponseModel> getHomeSection({
+    required String section,
+    required int page,
+    int limit = 10,
+  });
 
-  // Future<HomeResponseModel> updateAddress({required String addressId});
+  Future<BestSellersResponseModel> getBestSellers({required int page});
 
   Future<HomeBroadCastResponseModel> getBroadCastData();
 

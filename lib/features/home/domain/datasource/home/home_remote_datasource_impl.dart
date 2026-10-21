@@ -21,6 +21,19 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<HomeResponseModel> getHomeSection({
+    required String section,
+    required int page,
+    int limit = 10,
+  }) {
+    return apiClient.get(
+      url: ApiConstants.home,
+      queryParameters: {'section': section, 'page': page, 'limit': limit},
+      parser: HomeResponseModel.fromJson,
+    );
+  }
+
+  @override
   Future<BestSellersResponseModel> getBestSellers({required int page}) {
     return apiClient.get(
       url: ApiConstants.bestSellers,
@@ -28,12 +41,6 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
       parser: BestSellersResponseModel.fromJson,
     );
   }
-
-  // @override
-  // Future<HomeResponseModel> updateAddress({required String addressId}) {
-  //   final url = "${ApiConstants.updateHomeAddress}/$addressId";
-  //   return apiClient.patch(url: url, parser: HomeResponseModel.fromJson);
-  // }
 
   @override
   Future<HomeBroadCastResponseModel> getBroadCastData() {

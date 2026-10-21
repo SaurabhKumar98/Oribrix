@@ -7,6 +7,7 @@ import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/presentation/screens/discover/discover_screen.dart';
 import 'package:housizy/features/home/presentation/screens/home/home_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/orders/orders_screen.dart';
+import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/profile/profile_screen.dart';
 
 class DashboardScreen extends StatelessWidget {
@@ -23,6 +24,46 @@ class DashboardScreen extends StatelessWidget {
   }
 }
 
+class _NavDestination {
+  final String label;
+  final dynamic icon;
+  final dynamic selectedIcon;
+
+  const _NavDestination({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+  });
+}
+
+const List<_NavDestination> _destinations = [
+  _NavDestination(
+    label: 'Home',
+    icon: 'assets/icons/home.png',
+    selectedIcon: 'assets/icons/home_selected.png',
+  ),
+  _NavDestination(
+    label: 'Categories',
+    icon: 'assets/icons/categories.png',
+    selectedIcon: 'assets/icons/categories_selected.png',
+  ),
+  _NavDestination(
+    label: 'My Orders',
+    icon: 'assets/icons/orders.png',
+    selectedIcon: 'assets/icons/orders_selected.png',
+  ),
+  _NavDestination(
+    label: 'Order Again',
+    icon: 'assets/icons/shuffle.png',
+    selectedIcon: 'assets/icons/shuffle.png',
+  ),
+  _NavDestination(
+    label: 'Profile',
+    icon: 'assets/icons/profile.png',
+    selectedIcon: 'assets/icons/profile_selected.png',
+  ),
+];
+
 class _DashboardView extends StatelessWidget {
   const _DashboardView();
 
@@ -33,146 +74,30 @@ class _DashboardView extends StatelessWidget {
         return PopScope(
           canPop: currentIndex == 0,
           onPopInvokedWithResult: (didPop, result) {
-            if (!didPop && currentIndex != 0) {
+            if (didPop) {
+              return;
+            }
+
+            if (currentIndex != 0) {
               context.read<DashboardCubit>().changeTab(0);
             }
           },
           child: SafeArea(
             top: false,
             child: DoubleTapToExit(
-              snackBar: SnackBar(
-                behavior: SnackBarBehavior.floating,
-
-                elevation: 0,
-
-                margin: EdgeInsets.symmetric(
-                  horizontal: context.wp(5),
-                  vertical: context.hp(1),
-                ),
-
-                backgroundColor: Colors.transparent,
-
-                content: Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(4),
-                    vertical: context.hp(1),
-                  ),
-
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(context.radius(18)),
-
-                    gradient: LinearGradient(
-                      colors: [
-                        const Color(0xFF1F1F1F),
-                        const Color(0xFF2D2D2D),
-                      ],
-                    ),
-
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.appTheme.black.withValues(alpha: 0.18),
-
-                        blurRadius: 18,
-
-                        offset: const Offset(0, 8),
-                      ),
-                    ],
-                  ),
-
-                  child: Row(
-                    children: [
-                      Container(
-                        width: context.wp(10),
-                        height: context.wp(10),
-
-                        decoration: BoxDecoration(
-                          color: context.appTheme.white.withValues(alpha: 0.12),
-
-                          shape: BoxShape.circle,
-                        ),
-
-                        child: Icon(
-                          Icons.exit_to_app_rounded,
-                          color: context.appTheme.white,
-                          size: context.sp(18),
-                        ),
-                      ),
-
-                      SizedBox(width: context.wp(3)),
-
-                      Expanded(
-                        child: Text(
-                          'Tap again to exit',
-
-                          style: TextStyle(
-                            fontSize: context.sp(14),
-                            fontWeight: FontWeight.w600,
-                            color: context.appTheme.white,
-                            letterSpacing: 0.2,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-
+              snackBar: _exitSnackBar(context),
               child: Scaffold(
                 backgroundColor: context.appTheme.background,
-                body: _screens[currentIndex],
-                bottomNavigationBar: Container(
-                  height: context.hp(7.5),
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
-                  decoration: BoxDecoration(
-                    color: context.appTheme.white,
-                    boxShadow: [
-                      BoxShadow(
-                        color: context.appTheme.black.withValues(alpha: 0.06),
-                        blurRadius: 20,
-                        offset: const Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceAround,
-                    children: [
-                      _navItem(
-                        context,
-                        currentIndex: currentIndex,
-                        index: 0,
-                        icon: 'assets/icons/home.png',
-                        selectedIcon: 'assets/icons/home_selected.png',
-                        label: 'Home',
-                      ),
-
-                      _navItem(
-                        context,
-                        currentIndex: currentIndex,
-                        index: 1,
-                        icon: 'assets/icons/categories.png',
-                        selectedIcon: 'assets/icons/categories_selected.png',
-                        label: 'Categories',
-                      ),
-
-                      _navItem(
-                        context,
-                        currentIndex: currentIndex,
-                        index: 2,
-                        icon: 'assets/icons/orders.png',
-                        selectedIcon: 'assets/icons/orders_selected.png',
-                        label: 'Order History',
-                      ),
-
-                      _navItem(
-                        context,
-                        currentIndex: currentIndex,
-                        index: 3,
-                        icon: 'assets/icons/profile.png',
-                        selectedIcon: 'assets/icons/profile_selected.png',
-                        label: 'Profile',
-                      ),
-                    ],
-                  ),
+                body: Stack(
+                  children: [
+                    Positioned.fill(child: _screens[currentIndex]),
+                    Positioned(
+                      left: context.wp(4),
+                      right: context.wp(4),
+                      bottom: context.hp(1),
+                      child: _floatingBar(context, currentIndex),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -182,78 +107,171 @@ class _DashboardView extends StatelessWidget {
     );
   }
 
-  Widget _navItem(
-    BuildContext context, {
-    required int currentIndex,
-    required int index,
-    required String icon,
-    required String selectedIcon,
-    required String label,
-  }) {
-    final isSelected = currentIndex == index;
-
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: () {
-        context.read<DashboardCubit>().changeTab(index);
-      },
-      child: SizedBox(
-        width: context.wp(18),
-        child: Column(
+  SnackBar _exitSnackBar(BuildContext context) {
+    return SnackBar(
+      behavior: SnackBarBehavior.floating,
+      elevation: 0,
+      margin: EdgeInsets.symmetric(
+        horizontal: context.wp(5),
+        vertical: context.hp(1),
+      ),
+      backgroundColor: Colors.transparent,
+      content: Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.wp(4),
+          vertical: context.hp(1),
+        ),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(context.radius(18)),
+          gradient: const LinearGradient(
+            colors: [Color(0xFF1F1F1F), Color(0xFF2D2D2D)],
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: context.appTheme.black.withValues(alpha: 0.18),
+              blurRadius: 18,
+              offset: const Offset(0, 8),
+            ),
+          ],
+        ),
+        child: Row(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeInOut,
-              width: isSelected ? context.wp(10) : 0,
-              height: context.hp(0.35),
+            Container(
+              width: context.wp(10),
+              height: context.wp(10),
               decoration: BoxDecoration(
-                color: context.appTheme.primary,
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(context.radius(20)),
-                  bottomRight: Radius.circular(context.radius(20)),
-                ),
+                color: context.appTheme.white.withValues(alpha: 0.12),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.exit_to_app_rounded,
+                color: context.appTheme.white,
+                size: context.sp(18),
               ),
             ),
-
+            SizedBox(width: context.wp(3)),
             Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 220),
-                    transitionBuilder: (child, animation) {
-                      return ScaleTransition(scale: animation, child: child);
-                    },
-                    child: Image.asset(
-                      isSelected ? selectedIcon : icon,
-                      key: ValueKey(isSelected),
-                      width: context.wp(6),
-                      height: context.wp(6),
-                      fit: BoxFit.contain,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(0.5)),
-
-                  AnimatedDefaultTextStyle(
-                    duration: const Duration(milliseconds: 220),
-                    style: TextStyle(
-                      fontSize: context.sp(11),
-                      fontWeight: isSelected
-                          ? FontWeight.w700
-                          : FontWeight.w600,
-                      color: isSelected
-                          ? context.appTheme.black
-                          : context.appTheme.textSecondary,
-                    ),
-                    child: Text(label),
-                  ),
-                ],
+              child: Text(
+                'Tap again to exit',
+                style: TextStyle(
+                  fontSize: context.sp(14),
+                  fontWeight: FontWeight.w600,
+                  color: context.appTheme.white,
+                  letterSpacing: 0.2,
+                ),
               ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _floatingBar(BuildContext context, int currentIndex) {
+    final theme = context.appTheme;
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(1),
+        vertical: context.hp(0.8),
+      ),
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(context.radius(24)),
+        border: Border.all(color: theme.border.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.14),
+            blurRadius: 20,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          for (int i = 0; i < _destinations.length; i++)
+            Expanded(
+              child: _navItem(
+                context,
+                destination: _destinations[i],
+                isSelected: currentIndex == i,
+                onTap: () {
+                  context.read<DashboardCubit>().changeTab(i);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _navItem(
+    BuildContext context, {
+    required _NavDestination destination,
+    required bool isSelected,
+    required VoidCallback onTap,
+  }) {
+    final theme = context.appTheme;
+
+    return GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        padding: EdgeInsets.symmetric(
+          vertical: context.hp(0.8),
+          horizontal: context.wp(0.3),
+        ),
+        decoration: BoxDecoration(
+          color: isSelected
+              ? theme.primary.withValues(alpha: 0.1)
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(context.radius(16)),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            _iconWidget(
+              context,
+              isSelected ? destination.selectedIcon : destination.icon,
+              isSelected,
+            ),
+            SizedBox(height: context.hp(0.4)),
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Text(
+                destination.label,
+                maxLines: 1,
+                style: TextStyle(
+                  fontSize: context.sp(10.5),
+                  fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                  color: isSelected ? theme.primary : theme.textSecondary,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _iconWidget(BuildContext context, dynamic icon, bool selected) {
+    final size = context.wp(6);
+
+    if (icon is IconData) {
+      return Icon(
+        icon,
+        size: size,
+        color: selected
+            ? context.appTheme.primary
+            : context.appTheme.textSecondary,
+      );
+    }
+
+    return Image.asset(
+      icon as String,
+      width: size,
+      height: size,
+      fit: BoxFit.contain,
     );
   }
 }
@@ -262,5 +280,6 @@ final List<Widget> _screens = [
   const HomeScreen(),
   const DiscoverScreen(),
   const OrdersScreen(),
+  const ReorderHistoryScreen(),
   const ProfileScreen(),
 ];

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'notification_handler.dart';
 import 'notification_models.dart';
 import 'notification_service.dart';
@@ -57,27 +58,24 @@ class FirebaseMessagingService {
       'Background data: ${message.data}',
     );
   }
+  Future<void> _fetchAndSaveToken() async {
+  await getToken();
+}
 
-  Future<void> initialize() async {
-    if (_initialized) {
-      return;
-    }
+Future<void> initialize() async {
+  if (_initialized) return;
 
-    await _requestPermission();
+  await _requestPermission();
+  await _configureForegroundPresentation();
+  await _listenToMessages();
+  await _listenToTokenRefresh();
+  await _fetchAndSaveToken();      // NEW
+  await getToken();
+  await _handleInitialMessage();
 
-    await _configureForegroundPresentation();
-
-    await _listenToMessages();
-
-    await _listenToTokenRefresh();
-
-    await _handleInitialMessage();
-
-    _initialized = true;
-
-    debugPrint('[FirebaseMessagingService] Initialized');
-  }
-
+  _initialized = true;
+  debugPrint('[FirebaseMessagingService] Initialized');
+}
   Future<void> _requestPermission() async {
     try {
       final settings = await _messaging.requestPermission(
@@ -274,42 +272,31 @@ class FirebaseMessagingService {
     }
   }
 
-  Future<void> _listenToTokenRefresh() async {
-    _tokenRefreshSubscription = _messaging.onTokenRefresh.listen(
-      (token) async {
-        debugPrint(
-          '[FirebaseMessagingService] '
-          'FCM token refreshed: $token',
-        );
-      },
-      onError: (Object error) {
-        debugPrint(
-          '[FirebaseMessagingService] '
-          'Token refresh error: $error',
-        );
-      },
-    );
-  }
+Future<void> _listenToTokenRefresh() async {
+  _tokenRefreshSubscription = _messaging.onTokenRefresh.listen(
+    (token) async {
+      debugPrint('[FirebaseMessagingService] FCM token refreshed: $token');
+      await AppPreferences.saveFCMToken(token); // NEW
+    },
+    onError: (Object error) {
+      debugPrint('[FirebaseMessagingService] Token refresh error: $error');
+    },
+  );
+}
+ Future<String?> getToken() async {
+  try {
+    final token = await _messaging.getToken();
+    debugPrint('[FirebaseMessagingService] FCM token: $token');
 
-  Future<String?> getToken() async {
-    try {
-      final token = await _messaging.getToken();
-
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'FCM token: $token',
-      );
-
-      return token;
-    } catch (e) {
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'Token error: $e',
-      );
-
-      return null;
+    if (token != null && token.isNotEmpty) {
+      await AppPreferences.saveFCMToken(token); // NEW
     }
+    return token;
+  } catch (e) {
+    debugPrint('[FirebaseMessagingService] Token error: $e');
+    return null;
   }
+}
 
   Future<NotificationSettings> getNotificationSettings() async {
     final settings = await _messaging.getNotificationSettings();

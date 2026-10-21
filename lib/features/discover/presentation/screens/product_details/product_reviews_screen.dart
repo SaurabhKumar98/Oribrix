@@ -7,6 +7,7 @@ import 'package:housizy/core/widget/app_backbutton.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/widgets/product_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/review_card.dart';
 
 class ProductReviewsScreen extends StatelessWidget {
@@ -35,6 +36,8 @@ class _ProductReviewsView extends StatefulWidget {
 }
 
 class _ProductReviewsViewState extends State<_ProductReviewsView> {
+  static const int _animatedItems = 8;
+
   late final ScrollController _scrollController;
 
   @override
@@ -62,6 +65,12 @@ class _ProductReviewsViewState extends State<_ProductReviewsView> {
     }
   }
 
+  void _reload() {
+    context.read<ProductDetailsBloc>().add(
+      ProductReviewsLoaded(productId: widget.productId),
+    );
+  }
+
   @override
   void dispose() {
     _scrollController
@@ -75,97 +84,188 @@ class _ProductReviewsViewState extends State<_ProductReviewsView> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: context.appTheme.background,
-
       appBar: AppBar(
         backgroundColor: context.appTheme.white,
         surfaceTintColor: context.appTheme.white,
         elevation: 0,
-
+        scrolledUnderElevation: 0,
         leading: Padding(
           padding: EdgeInsets.all(context.radius(10)),
           child: const AppBackButton(),
         ),
-
         centerTitle: true,
-
         title: Text(
-          'Reviews',
+          'Ratings & reviews',
           style: TextStyle(
-            fontSize: context.sp(19),
+            fontSize: context.sp(18),
             fontWeight: FontWeight.w700,
             color: context.appTheme.textPrimary,
           ),
         ),
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Divider(
+            height: 1,
+            thickness: 1,
+            color: context.appTheme.border.withValues(alpha: 0.7),
+          ),
+        ),
       ),
-
       body: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
         builder: (context, state) {
+          Widget content;
+
           if (state.reviewsLoading && state.reviews.isEmpty) {
-            return const Center(child: CircularProgressIndicator());
+            content = _buildSkeleton(context);
+          } else if (state.errorMessage != null && state.reviews.isEmpty) {
+            content = _buildError(context, state.errorMessage!);
+          } else if (state.reviews.isEmpty) {
+            content = _buildEmpty(context);
+          } else {
+            content = _buildList(context, state);
           }
 
-          if (state.errorMessage != null && state.reviews.isEmpty) {
-            return _buildError(context, state.errorMessage!);
-          }
-
-          if (state.reviews.isEmpty) {
-            return _buildEmpty(context);
-          }
-
-          return RefreshIndicator(
-            onRefresh: () async {
-              context.read<ProductDetailsBloc>().add(
-                ProductReviewsLoaded(productId: widget.productId),
-              );
-            },
-
-            child: ListView.separated(
-              controller: _scrollController,
-
-              physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
+          return AnimatedSwitcher(
+            duration: const Duration(milliseconds: 280),
+            child: KeyedSubtree(
+              key: ValueKey(
+                state.reviews.isEmpty
+                    ? (state.reviewsLoading
+                          ? 'loading'
+                          : state.errorMessage != null
+                          ? 'error'
+                          : 'empty')
+                    : 'list',
               ),
+              child: content,
+            ),
+          );
+        },
+      ),
+    );
+  }
 
-              padding: EdgeInsets.fromLTRB(
-                context.wp(5),
-                context.hp(2),
-                context.wp(5),
-                context.hp(3),
+  Widget _buildList(BuildContext context, ProductDetailsState state) {
+    final bool showFooter = state.isPaginationLoading || !state.hasMore;
+
+    return RefreshIndicator(
+      color: context.appTheme.primary,
+      onRefresh: () async {
+        _reload();
+      },
+      child: ListView.separated(
+        controller: _scrollController,
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          context.wp(4),
+          context.hp(2),
+          context.wp(4),
+          context.hp(4),
+        ),
+        itemCount: state.reviews.length + 1 + (showFooter ? 1 : 0),
+        separatorBuilder: (_, __) => SizedBox(height: context.hp(1.4)),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: context.hp(0.2)),
+              child: ProductSectionTitle(
+                title: 'What customers say',
+                subtitle:
+                    'Showing ${state.reviews.length}${state.hasMore ? '+' : ''} reviews',
               ),
+            );
+          }
 
-              itemCount:
-                  state.reviews.length + (state.isPaginationLoading ? 1 : 0),
+          final reviewIndex = index - 1;
 
-              separatorBuilder: (_, __) {
-                return SizedBox(height: context.hp(1.5));
-              },
-
-              itemBuilder: (context, index) {
-                if (index >= state.reviews.length) {
-                  return Padding(
-                    padding: EdgeInsets.symmetric(vertical: context.hp(1)),
-                    child: Center(
-                      child: SizedBox(
-                        width: context.wp(6),
-                        height: context.wp(6),
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2.5,
-                          color: context.appTheme.primary,
-                        ),
-                      ),
+          if (reviewIndex >= state.reviews.length) {
+            if (state.isPaginationLoading) {
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: context.hp(1)),
+                child: Center(
+                  child: SizedBox(
+                    width: context.wp(6),
+                    height: context.wp(6),
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: context.appTheme.primary,
                     ),
-                  );
-                }
+                  ),
+                ),
+              );
+            }
 
-                final review = state.reviews[index];
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: context.hp(1)),
+              child: Center(
+                child: Text(
+                  "You've seen all the reviews",
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w500,
+                    color: context.appTheme.textSecondary,
+                  ),
+                ),
+              ),
+            );
+          }
 
-                return ReviewCard(
-                  name: review.name,
-                  rating: review.rating,
-                  comment: review.comment,
-                  profileImg: review.profileImg,
-                );
-              },
+          final review = state.reviews[reviewIndex];
+
+          final card = ReviewCard(
+            name: review.name,
+            rating: review.rating,
+            comment: review.comment,
+            profileImg: review.profileImg,
+          );
+
+          if (reviewIndex < _animatedItems) {
+            return FadeSlideIn(index: reviewIndex, child: card);
+          }
+
+          return card;
+        },
+      ),
+    );
+  }
+
+  Widget _buildSkeleton(BuildContext context) {
+    return SkeletonPulse(
+      child: ListView.separated(
+        physics: const NeverScrollableScrollPhysics(),
+        padding: EdgeInsets.all(context.wp(4)),
+        itemCount: 5,
+        separatorBuilder: (_, __) => SizedBox(height: context.hp(1.4)),
+        itemBuilder: (context, index) {
+          return ProductCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    SkeletonBox(
+                      width: context.wp(11),
+                      height: context.wp(11),
+                      circle: true,
+                    ),
+                    SizedBox(width: context.wp(3)),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SkeletonBox(width: context.wp(32), height: 12),
+                        SizedBox(height: context.hp(0.8)),
+                        SkeletonBox(width: context.wp(22), height: 10),
+                      ],
+                    ),
+                  ],
+                ),
+                SizedBox(height: context.hp(1.6)),
+                const SkeletonBox(width: double.infinity, height: 11),
+                SizedBox(height: context.hp(0.9)),
+                SkeletonBox(width: context.wp(60), height: 11),
+              ],
             ),
           );
         },
@@ -181,39 +281,35 @@ class _ProductReviewsViewState extends State<_ProductReviewsView> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Container(
-              width: context.wp(20),
-              height: context.wp(20),
+              width: context.wp(22),
+              height: context.wp(22),
               decoration: BoxDecoration(
                 color: context.appTheme.primary.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.rate_review_outlined,
-                size: context.sp(32),
+                size: context.sp(34),
                 color: context.appTheme.primary,
               ),
             ),
-
             SizedBox(height: context.hp(2)),
-
             Text(
-              'No Reviews Yet',
+              'No reviews yet',
               style: TextStyle(
                 fontSize: context.sp(18),
                 fontWeight: FontWeight.w700,
                 color: context.appTheme.textPrimary,
               ),
             ),
-
             SizedBox(height: context.hp(0.8)),
-
             Text(
-              'This product has not received any reviews yet.',
+              'Reviews from customers who bought this product will show up here.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: context.sp(13),
+                height: 1.45,
                 color: context.appTheme.textSecondary,
-                height: 1.4,
               ),
             ),
           ],
@@ -229,33 +325,40 @@ class _ProductReviewsViewState extends State<_ProductReviewsView> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              Icons.error_outline_rounded,
-              size: context.sp(45),
-              color: context.appTheme.error,
+            Container(
+              width: context.wp(22),
+              height: context.wp(22),
+              decoration: BoxDecoration(
+                color: context.appTheme.error.withValues(alpha: 0.08),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.wifi_off_rounded,
+                size: context.sp(34),
+                color: context.appTheme.error,
+              ),
             ),
-
-            SizedBox(height: context.hp(1.5)),
-
+            SizedBox(height: context.hp(2)),
             Text(
-              'Unable to load reviews',
+              "Couldn't load reviews",
               style: TextStyle(
-                fontSize: context.sp(17),
+                fontSize: context.sp(18),
                 fontWeight: FontWeight.w700,
                 color: context.appTheme.textPrimary,
               ),
             ),
-
-            SizedBox(height: context.hp(0.7)),
-
+            SizedBox(height: context.hp(0.8)),
             Text(
               message,
               textAlign: TextAlign.center,
               style: TextStyle(
                 fontSize: context.sp(13),
+                height: 1.45,
                 color: context.appTheme.textSecondary,
               ),
             ),
+            SizedBox(height: context.hp(2.5)),
+            ProductPillButton(label: 'Try again', onTap: _reload),
           ],
         ),
       ),

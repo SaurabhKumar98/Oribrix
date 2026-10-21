@@ -22,12 +22,32 @@ class DiscoverCategorySelected extends DiscoverEvent {
 
 class DiscoverRightLoaded extends DiscoverEvent {
   final String categoryId;
+  final List<String>? brands;
+  final int? minPrice;
+  final int? maxPrice;
+  final int? rating;
+  final bool? expressDelivery;
 
-  const DiscoverRightLoaded({required this.categoryId});
+  const DiscoverRightLoaded({
+    required this.categoryId,
+    this.brands,
+    this.minPrice,
+    this.maxPrice,
+    this.rating,
+    this.expressDelivery,
+  });
 
   @override
-  List<Object?> get props => [categoryId];
+  List<Object?> get props => [
+    categoryId,
+    brands,
+    minPrice,
+    maxPrice,
+    rating,
+    expressDelivery,
+  ];
 }
+
 
 class DiscoverRightItemSelected extends DiscoverEvent {
   final int index;
@@ -53,11 +73,30 @@ class DiscoverLoadMoreLeft extends DiscoverEvent {
 
 class DiscoverLoadMoreRight extends DiscoverEvent {
   final String categoryId;
+  final List<String>? brands;
+  final int? minPrice;
+  final int? maxPrice;
+  final int? rating;
+  final bool? expressDelivery;
 
-  const DiscoverLoadMoreRight({required this.categoryId});
+  const DiscoverLoadMoreRight({
+    required this.categoryId,
+    this.brands,
+    this.minPrice,
+    this.maxPrice,
+    this.rating,
+    this.expressDelivery,
+  });
 
   @override
-  List<Object?> get props => [categoryId];
+  List<Object?> get props => [
+    categoryId,
+    brands,
+    minPrice,
+    maxPrice,
+    rating,
+    expressDelivery,
+  ];
 }
 
 class DiscoverRightItemCountUpdated extends DiscoverEvent {

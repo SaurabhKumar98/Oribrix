@@ -7,18 +7,46 @@ import 'package:housizy/features/profile/presentation/bloc/project_sites/project
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_event.dart';
 
 Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
+  final theme = context.appTheme;
+
+  Widget chip({
+    required IconData icon,
+    required String text,
+    required Color color,
+  }) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(2.8),
+        vertical: context.hp(0.6),
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.1),
+        borderRadius: BorderRadius.circular(context.radius(20)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: context.sp(14), color: color),
+          SizedBox(width: context.wp(1.2)),
+          Text(
+            text,
+            style: TextStyle(
+              fontSize: context.sp(11.5),
+              fontWeight: FontWeight.w700,
+              color: color,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   return Container(
     padding: EdgeInsets.all(context.wp(4)),
     decoration: BoxDecoration(
-      color: context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(24)),
-      boxShadow: [
-        BoxShadow(
-          color: context.appTheme.shadow,
-          blurRadius: 10,
-          offset: const Offset(0, 4),
-        ),
-      ],
+      color: theme.white,
+      borderRadius: BorderRadius.circular(context.radius(18)),
+      border: Border.all(color: theme.border, width: 0.8),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -27,20 +55,19 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: EdgeInsets.all(context.wp(2.5)),
+              width: context.wp(11),
+              height: context.wp(11),
               decoration: BoxDecoration(
-                color: context.appTheme.primary.withValues(alpha: .1),
-                shape: BoxShape.circle,
+                color: theme.primary.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(context.radius(12)),
               ),
               child: Icon(
                 Icons.apartment_rounded,
-                color: context.appTheme.primary,
-                size: context.sp(20),
+                color: theme.primary,
+                size: context.sp(22),
               ),
             ),
-
             SizedBox(width: context.wp(3)),
-
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -51,85 +78,33 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: context.sp(15),
-                      fontWeight: FontWeight.bold,
-                      color: context.appTheme.black.withValues(alpha: .85),
+                      fontWeight: FontWeight.w800,
+                      color: theme.textPrimary,
                     ),
                   ),
-
-                  SizedBox(height: context.hp(.5)),
-
-                  Text(
-                    project.siteAddress,
-                    style: TextStyle(
-                      fontSize: context.sp(12),
-                      fontWeight: FontWeight.w500,
-                      color: context.appTheme.textSecondary,
-                    ),
-                  ),
-
-                  SizedBox(height: context.hp(1)),
-
+                  SizedBox(height: context.hp(0.5)),
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(3),
-                          vertical: context.hp(.7),
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.orange.withValues(alpha: .12),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.pin_drop_outlined,
-                              size: context.sp(15),
-                              color: Colors.orange,
-                            ),
-                            SizedBox(width: context.wp(1)),
-                            Text(
-                              project.pincode,
-                              style: TextStyle(
-                                fontSize: context.sp(11),
-                                fontWeight: FontWeight.w600,
-                                color: Colors.orange.shade800,
-                              ),
-                            ),
-                          ],
+                      Padding(
+                        padding: EdgeInsets.only(top: context.hp(0.15)),
+                        child: Icon(
+                          Icons.location_on_outlined,
+                          size: context.sp(14),
+                          color: theme.textSecondary,
                         ),
                       ),
-
-                      SizedBox(width: context.wp(2)),
-
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(3),
-                          vertical: context.hp(.7),
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.primary.withValues(alpha: .1),
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.group_outlined,
-                              size: context.sp(15),
-                              color: context.appTheme.primary,
-                            ),
-                            SizedBox(width: context.wp(1)),
-                            Text(
-                              "${project.members} Members",
-                              style: TextStyle(
-                                fontSize: context.sp(11),
-                                fontWeight: FontWeight.w700,
-                                color: context.appTheme.primary,
-                              ),
-                            ),
-                          ],
+                      SizedBox(width: context.wp(1)),
+                      Expanded(
+                        child: Text(
+                          project.siteAddress,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(12.5),
+                            height: 1.3,
+                            color: theme.textSecondary,
+                          ),
                         ),
                       ),
                     ],
@@ -137,15 +112,14 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
                 ],
               ),
             ),
-
             PopupMenuButton<String>(
               padding: EdgeInsets.zero,
               splashRadius: 18,
               iconSize: context.sp(20),
               constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              icon: const Icon(Icons.more_vert_rounded),
+              icon: Icon(Icons.more_vert_rounded, color: theme.textSecondary),
               onSelected: (value) {
-                if (value == "delete") {
+                if (value == 'delete') {
                   context.read<ProjectsBloc>().add(
                     DeleteProjectSite(project.siteId),
                   );
@@ -153,26 +127,46 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
               },
               itemBuilder: (_) => [
                 PopupMenuItem<String>(
-                  value: "delete",
+                  value: 'delete',
                   child: Row(
                     children: [
                       Icon(
                         Icons.delete_outline_rounded,
-                        color: context.appTheme.error,
-                        size: context.sp(16),
+                        color: theme.error,
+                        size: context.sp(18),
                       ),
                       SizedBox(width: context.wp(2)),
                       Text(
-                        "Delete",
+                        'Delete',
                         style: TextStyle(
-                          color: context.appTheme.error,
+                          color: theme.error,
                           fontSize: context.sp(14),
+                          fontWeight: FontWeight.w600,
                         ),
                       ),
                     ],
                   ),
                 ),
               ],
+            ),
+          ],
+        ),
+        SizedBox(height: context.hp(1.4)),
+        Divider(height: 0.5, thickness: 0.5, color: theme.border),
+        SizedBox(height: context.hp(1.4)),
+        Wrap(
+          spacing: context.wp(2),
+          runSpacing: context.hp(0.8),
+          children: [
+            chip(
+              icon: Icons.pin_drop_outlined,
+              text: project.pincode,
+              color: theme.warning,
+            ),
+            chip(
+              icon: Icons.group_outlined,
+              text: '${project.members} Members',
+              color: theme.primary,
             ),
           ],
         ),

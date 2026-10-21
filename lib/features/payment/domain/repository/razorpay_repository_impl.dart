@@ -9,8 +9,16 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
   RazorpayRepositoryImpl(this.datasource);
 
   @override
-  Future<RazorpayCreateOrderResponse> createOrder({required String notes}) {
-    return datasource.createOrder(notes: notes);
+  Future<RazorpayCreateOrderResponse> createOrder({
+    required String notes,
+    String? addressId,
+    String? couponId,
+  }) {
+    return datasource.createOrder(
+      notes: notes,
+      addressId: addressId,
+      couponId: couponId,
+    );
   }
 
   @override

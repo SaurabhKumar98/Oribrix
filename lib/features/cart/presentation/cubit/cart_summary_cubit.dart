@@ -24,35 +24,32 @@ class CartSummaryCubit extends Cubit<CartSummaryState> {
 
   final CartRepository _repository;
   final CartCubit _cartCubit;
+int _requestId = 0;
+ Future<void> getCartSummary() async {
+  final int currentRequest = ++_requestId;
 
-  Future<void> getCartSummary() async {
-    try {
-      emit(CartSummaryState(isLoading: true, data: state.data));
+  try {
+    emit(CartSummaryState(isLoading: true, data: state.data));
 
-      final result = await _repository.getCartSummary();
+    final result = await _repository.getCartSummary();
 
-      print(
-        'CART SUMMARY RESULT => '
-        'count: ${result.productCount}, '
-        'subtotal: ${result.subTotal}',
-      );
+    if (currentRequest != _requestId) return; // newer request exists, ignore this one
 
-      _cartCubit.setCartCount(result.productCount);
+    print(
+      'CART SUMMARY RESULT => '
+      'count: ${result.productCount}, '
+      'subtotal: ${result.subTotal}',
+    );
 
-      emit(CartSummaryState(isLoading: false, data: result));
+    _cartCubit.setCartCount(result.productCount);
 
-      print(
-        'CART SUMMARY STATE => '
-        'count: ${state.productCount}, '
-        'subtotal: ${state.subTotal}',
-      );
-    } catch (e) {
-      print('CART SUMMARY ERROR => $e');
-
-      emit(CartSummaryState(isLoading: false, data: state.data));
-    }
+    emit(CartSummaryState(isLoading: false, data: result));
+  } catch (e) {
+    if (currentRequest != _requestId) return;
+    print('CART SUMMARY ERROR => $e');
+    emit(CartSummaryState(isLoading: false, data: state.data));
   }
-
+}
   Future<void> refresh() async {
     await getCartSummary();
   }

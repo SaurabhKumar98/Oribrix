@@ -48,6 +48,16 @@ class BroadCast {
   final String updatedAt;
   final int version;
 
+  // New
+  final String? color;
+  final String? colorName;
+  final String? backgroundColor;
+  final String? textColor;
+  final String? categoryName;
+  final String? redirectType;
+  final String? referenceId;
+  final BroadCastScreenHint? screenHint;
+
   const BroadCast({
     required this.id,
     required this.title,
@@ -59,6 +69,14 @@ class BroadCast {
     required this.createdAt,
     required this.updatedAt,
     required this.version,
+    this.color,
+    this.colorName,
+    this.backgroundColor,
+    this.textColor,
+    this.categoryName,
+    this.redirectType,
+    this.referenceId,
+    this.screenHint,
   });
 
   factory BroadCast.fromJson(Map<String, dynamic> json) {
@@ -77,6 +95,18 @@ class BroadCast {
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
       version: json['__v'] ?? 0,
+      color: json['color']?.toString(),
+      colorName: json['colorName']?.toString(),
+      backgroundColor: json['backgroundColor']?.toString(),
+      textColor: json['textColor']?.toString(),
+      categoryName: json['categoryName']?.toString(),
+      redirectType: json['redirectType']?.toString(),
+      referenceId: json['referenceId']?.toString(),
+      screenHint: json['screenHint'] is Map<String, dynamic>
+          ? BroadCastScreenHint.fromJson(
+              json['screenHint'] as Map<String, dynamic>,
+            )
+          : null,
     );
   }
 
@@ -92,10 +122,63 @@ class BroadCast {
       'createdAt': createdAt,
       'updatedAt': updatedAt,
       '__v': version,
+      'color': color,
+      'colorName': colorName,
+      'backgroundColor': backgroundColor,
+      'textColor': textColor,
+      'categoryName': categoryName,
+      'redirectType': redirectType,
+      'referenceId': referenceId,
+      'screenHint': screenHint?.toJson(),
     };
   }
+
+  /// Which screen to open: screenHint first, then redirectType.
+  String get target =>
+      (screenHint?.screen ?? redirectType ?? '').trim().toUpperCase();
+
+  bool get hasAction => target.isNotEmpty || url.trim().isNotEmpty;
 }
 
+class BroadCastScreenHint {
+  final String screen;
+  final String action;
+  final String title;
+  final String target;
+  final String route;
+  final Map<String, dynamic> params;
+
+  const BroadCastScreenHint({
+    required this.screen,
+    required this.action,
+    required this.title,
+    required this.target,
+    required this.route,
+    required this.params,
+  });
+
+  factory BroadCastScreenHint.fromJson(Map<String, dynamic> json) {
+    return BroadCastScreenHint(
+      screen: json['screen']?.toString() ?? '',
+      action: json['action']?.toString() ?? '',
+      title: json['title']?.toString() ?? '',
+      target: json['target']?.toString() ?? '',
+      route: json['route']?.toString() ?? '',
+      params: json['params'] is Map
+          ? Map<String, dynamic>.from(json['params'] as Map)
+          : <String, dynamic>{},
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'screen': screen,
+    'action': action,
+    'title': title,
+    'target': target,
+    'route': route,
+    'params': params,
+  };
+}
 class BannerMetaModel {
   final int page;
   final int limit;

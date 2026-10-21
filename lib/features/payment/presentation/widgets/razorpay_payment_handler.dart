@@ -15,12 +15,16 @@ class RazorpayPaymentButton extends StatefulWidget {
   final bool isRFQorder;
   final String rfqId;
 
+  final String? addressId;
+  final String? couponId;
   const RazorpayPaymentButton({
     super.key,
     required this.amount,
     required this.isRFQorder,
     this.notes = 'Online payment',
     this.rfqId = '',
+    this.addressId,
+    this.couponId,
   });
 
   @override
@@ -49,25 +53,34 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     });
   }
 
-  void _createOrder() {
-    if (!mounted) return;
+ void _createOrder() {
+  if (!mounted) return;
 
-    if (_orderRequested) {
-      debugPrint("Razorpay order already requested");
-      return;
-    }
-
-    _orderRequested = true;
-
-    debugPrint("Creating Razorpay order...");
-
-    widget.isRFQorder
-        ? context.read<RazorpayBloc>().add(CreateRFQOrder(rfqId: widget.rfqId))
-        : context.read<RazorpayBloc>().add(
-            CreateRazorpayOrder(notes: widget.notes),
-          );
+  if (_orderRequested) {
+    debugPrint("Razorpay order already requested");
+    return;
   }
 
+  _orderRequested = true;
+
+  debugPrint("Creating Razorpay order...");
+
+  if (widget.isRFQorder) {
+    context.read<RazorpayBloc>().add(
+      CreateRFQOrder(
+        rfqId: widget.rfqId,
+      ),
+    );
+  } else {
+    context.read<RazorpayBloc>().add(
+      CreateRazorpayOrder(
+        notes: widget.notes,
+        addressId: widget.addressId,
+        couponId: widget.couponId,
+      ),
+    );
+  }
+}
   void _openRazorpay(RazorpayState state) {
     if (!mounted) return;
 

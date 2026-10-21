@@ -13,261 +13,244 @@ class ProductInfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
       builder: (context, state) {
-        final details = state.product!;
+        final details = state.product;
+
+        if (details == null) {
+          return const SizedBox.shrink();
+        }
+
         final product = details.product;
+        final double rating =
+            double.tryParse(details.rating?.toString() ?? '') ?? 0;
+        final bool isBestSeller = details.bestSeller == true;
+        final bool isExpress = details.expressDelivery == true;
+        final theme = context.appTheme;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Row(
+              children: [
+                Expanded(child: _BrandRow(brand: product.brand)),
+                if (rating > 0) ...[
+                  SizedBox(width: context.wp(3)),
+                  _RatingChip(rating: rating),
+                ],
+              ],
+            ),
+            SizedBox(height: context.hp(0.8)),
             Text(
               product.name,
-              maxLines: 2,
+              maxLines: 3,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
-                fontSize: context.sp(18),
-                height: 1.1,
-                fontWeight: FontWeight.bold,
-                color: context.appTheme.textPrimary,
+                fontSize: context.sp(17.5),
+                height: 1.25,
+                fontWeight: FontWeight.w700,
+                color: theme.textPrimary,
               ),
             ),
-
-            SizedBox(height: context.hp(1)),
-
-            Container(
-              width: double.infinity,
-              decoration: BoxDecoration(),
-              child: Row(
+            if (isBestSeller || isExpress) ...[
+              SizedBox(height: context.hp(1)),
+              Wrap(
+                spacing: context.wp(2),
+                runSpacing: context.hp(0.6),
                 children: [
-                  InkWell(
-                    onTap: () {
-                      // context.push(
-                      //   AppRoutes.brandWiseProducts,
-                      //   extra: {
-                      //     'brandId': product.brandId,
-                      //     'brandName': product.brand,
-                      //   },
-                      // );
-                    },
-                    child: Container(
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(3),
-                        vertical: context.hp(0.8),
-                      ),
-                      decoration: BoxDecoration(
-                        color: context.appTheme.primary.withValues(alpha: 0.06),
-                        borderRadius: BorderRadius.circular(context.radius(13)),
-                        border: Border.all(
-                          color: context.appTheme.primary.withValues(
-                            alpha: 0.12,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            product.brand.toUpperCase(),
-                            style: TextStyle(
-                              fontSize: context.sp(12),
-                              fontWeight: FontWeight.bold,
-                              color: context.appTheme.textPrimary,
-                            ),
-                          ),
-
-                          SizedBox(width: context.wp(1.5)),
-
-                          Icon(
-                            Icons.verified_rounded,
-                            color: context.appTheme.primary,
-                            size: context.sp(17),
-                          ),
-                        ],
-                      ),
+                  if (isBestSeller)
+                    _Badge(
+                      icon: Icons.local_fire_department_rounded,
+                      label: 'Best seller',
+                      color: theme.warning,
                     ),
-                  ),
-
-                  const Spacer(),
-
-                  if ((state.product?.rating ?? '0') != '0')
-                    InkWell(
-                      // borderRadius: BorderRadius.circular(context.radius(14)),
-                      // onTap: () {
-                      //   context.push(
-                      //     AppRoutes.productReviews,
-                      //     extra: productId,
-                      //   );
-                      // },
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: context.wp(2),
-                          vertical: context.hp(0.8),
-                        ),
-                        decoration: BoxDecoration(
-                          color: context.appTheme.black,
-                          borderRadius: BorderRadius.circular(
-                            context.radius(10),
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: context.appTheme.shadow,
-                              blurRadius: 8,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.star_rounded,
-                                  color: context.appTheme.warning,
-                                  size: context.sp(18),
-                                ),
-                                SizedBox(width: context.wp(1)),
-                                Text(
-                                  state.product?.rating ?? '',
-                                  style: TextStyle(
-                                    fontSize: context.sp(13),
-                                    fontWeight: FontWeight.w900,
-                                    height: 1,
-                                    color: context.appTheme.white,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
+                  if (isExpress)
+                    _Badge(
+                      icon: Icons.bolt_rounded,
+                      label: 'Express delivery',
+                      color: theme.primary,
                     ),
                 ],
               ),
-            ),
-            SizedBox(height: context.hp(1)),
-
-            productStatusRow(
-              context,
-              isBestSeller: state.product?.bestSeller ?? false,
-              isExpress: state.product?.expressDelivery ?? false,
-            ),
-
-            SizedBox(height: context.hp(1)),
-
-            Text(
-              'Description',
-              style: TextStyle(
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w600,
-                color: context.appTheme.textPrimary.withValues(alpha: 0.85),
+            ],
+            if (product.description.trim().isNotEmpty) ...[
+              SizedBox(height: context.hp(1.2)),
+              Divider(
+                height: 1,
+                thickness: 0.8,
+                color: theme.border.withValues(alpha: 0.8),
               ),
-            ),
-
-            SizedBox(height: context.hp(0.5)),
-
-            Text(
-              product.description,
-              style: TextStyle(
-                fontSize: context.sp(13),
-                height: 1.45,
-                color: context.appTheme.textSecondary.withValues(alpha: 0.8),
-                fontWeight: FontWeight.w500,
+              SizedBox(height: context.hp(1.2)),
+              Text(
+                'About this product',
+                style: TextStyle(
+                  fontSize: context.sp(13.5),
+                  fontWeight: FontWeight.w700,
+                  color: theme.textPrimary,
+                ),
               ),
-            ),
+              SizedBox(height: context.hp(0.5)),
+              _ExpandableText(text: product.description.trim()),
+            ],
           ],
         );
       },
     );
   }
+}
 
-  Widget productStatusRow(
-    BuildContext context, {
-    required bool isExpress,
-    required bool isBestSeller,
-  }) {
-    final bool hasStatus = isExpress || isBestSeller;
-    final bool hasBoth = isExpress && isBestSeller;
+class _BrandRow extends StatelessWidget {
+  final String brand;
+  const _BrandRow({required this.brand});
 
-    if (!hasStatus) {
-      return const SizedBox.shrink();
-    }
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
 
-    return Align(
-      alignment: Alignment.centerLeft,
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: context.wp(3),
-          vertical: context.hp(1),
-        ),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.bottomLeft,
-            end: Alignment.topRight,
-            colors: [
-              context.appTheme.black.withValues(alpha: 0.95),
-              context.appTheme.black.withValues(alpha: 0.80),
-              context.appTheme.black.withValues(alpha: 0.65),
-            ],
-          ),
-          borderRadius: BorderRadius.circular(context.radius(14)),
-          boxShadow: [
-            BoxShadow(
-              color: context.appTheme.black.withValues(alpha: 0.10),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            if (isBestSeller)
-              _productStatusItem(
-                context,
-                icon: Icons.local_fire_department_rounded,
-                title: 'Best Seller',
-              ),
-
-            if (hasBoth)
-              Container(
-                width: 1,
-                height: context.hp(2.5),
-                margin: EdgeInsets.symmetric(horizontal: context.wp(3)),
-                color: context.appTheme.white.withValues(alpha: 0.15),
-              ),
-
-            if (isExpress)
-              _productStatusItem(
-                context,
-                icon: Icons.flash_on_rounded,
-                title: 'Express',
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _productStatusItem(
-    BuildContext context, {
-    required IconData icon,
-    required String title,
-  }) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: context.sp(17), color: context.appTheme.warning),
-        SizedBox(width: context.wp(1.5)),
-        Text(
-          title,
-          style: TextStyle(
-            fontSize: context.sp(12),
-            fontWeight: FontWeight.w600,
-            color: context.appTheme.white,
+        Icon(Icons.verified_rounded, size: context.sp(15), color: theme.primary),
+        SizedBox(width: context.wp(1.4)),
+        Flexible(
+          child: Text(
+            brand,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: context.sp(12.5),
+              fontWeight: FontWeight.w700,
+              color: theme.primary,
+            ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+class _RatingChip extends StatelessWidget {
+  final double rating;
+  const _RatingChip({required this.rating});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(2.2),
+        vertical: context.hp(0.4),
+      ),
+      decoration: BoxDecoration(
+        color: theme.warning.withValues(alpha: 0.14),
+        borderRadius: BorderRadius.circular(context.radius(30)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.star_rounded, size: context.sp(15), color: theme.warning),
+          SizedBox(width: context.wp(0.8)),
+          Text(
+            rating.toStringAsFixed(1),
+            style: TextStyle(
+              fontSize: context.sp(12.5),
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+              color: theme.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Badge extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final Color color;
+
+  const _Badge({required this.icon, required this.label, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(2.4),
+        vertical: context.hp(0.5),
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(context.radius(8)),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: context.sp(14), color: color),
+          SizedBox(width: context.wp(1)),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: context.sp(11),
+              fontWeight: FontWeight.w700,
+              color: context.appTheme.textPrimary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ExpandableText extends StatefulWidget {
+  final String text;
+  const _ExpandableText({required this.text});
+
+  @override
+  State<_ExpandableText> createState() => _ExpandableTextState();
+}
+
+class _ExpandableTextState extends State<_ExpandableText> {
+  bool _expanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final bool isLong = widget.text.length > 150;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        AnimatedSize(
+          duration: const Duration(milliseconds: 240),
+          curve: Curves.easeOutCubic,
+          alignment: Alignment.topCenter,
+          child: Text(
+            widget.text,
+            maxLines: _expanded || !isLong ? null : 3,
+            overflow: TextOverflow.fade,
+            style: TextStyle(
+              fontSize: context.sp(12.5),
+              height: 1.5,
+              fontWeight: FontWeight.w500,
+              color: context.appTheme.textSecondary,
+            ),
+          ),
+        ),
+        if (isLong)
+          GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _expanded = !_expanded),
+            child: Padding(
+              padding: EdgeInsets.only(top: context.hp(0.5)),
+              child: Text(
+                _expanded ? 'Show less' : 'Read more',
+                style: TextStyle(
+                  fontSize: context.sp(12.5),
+                  fontWeight: FontWeight.w700,
+                  color: context.appTheme.primary,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

@@ -2,45 +2,45 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_event.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_state.dart';
+import 'package:housizy/features/auth/presentation/widgets/login/login_field_sheel.dart';
 
 Widget loginEmailField(
   BuildContext context, {
   Key? key,
   bool showSendOtp = false,
 }) {
-  return Container(
+  return LoginFieldShell(
     key: key,
-    height: context.hp(6.6),
-    padding: EdgeInsets.only(left: context.wp(5), right: context.wp(2)),
-    decoration: BoxDecoration(
-      color: context.appTheme.white,
-      borderRadius: BorderRadius.circular(context.radius(40)),
-      border: Border.all(color: context.appTheme.border),
-    ),
     child: Row(
       children: [
-        Icon(Icons.email_outlined, color: context.appTheme.black),
-
+        Icon(
+          Icons.mail_outline_rounded,
+          size: context.sp(19),
+          color: AppColors.icon,
+        ),
         SizedBox(width: context.wp(2.5)),
-
         Expanded(
           child: Material(
             color: Colors.transparent,
             child: TextField(
               keyboardType: TextInputType.emailAddress,
+              textInputAction: TextInputAction.done,
               cursorColor: AppColors.primary,
               style: TextStyle(
-                fontSize: context.sp(16),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.textPrimary,
+                fontSize: context.sp(14.5),
+                fontWeight: FontWeight.w600,
+                color: AppColors.textPrimary,
               ),
               decoration: InputDecoration(
-                hintText: "Enter email address",
-                hintStyle: TextStyle(color: context.appTheme.hintText),
+                hintText: 'name@example.com',
+                hintStyle: TextStyle(
+                  fontSize: context.sp(14),
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.hintText,
+                ),
                 border: InputBorder.none,
                 enabledBorder: InputBorder.none,
                 focusedBorder: InputBorder.none,
@@ -69,15 +69,14 @@ Widget loginEmailField(
                           const LoginWithOtpSubmitted(),
                         );
                       },
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 250),
+                child: Container(
                   padding: EdgeInsets.symmetric(
                     horizontal: context.wp(3),
                     vertical: context.hp(.8),
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.primary,
-                    borderRadius: BorderRadius.circular(context.radius(20)),
+                    borderRadius: BorderRadius.circular(context.radius(10)),
                   ),
                   child: state.isLoading
                       ? SizedBox(
@@ -85,13 +84,13 @@ Widget loginEmailField(
                           height: context.sp(16),
                           child: const CircularProgressIndicator(
                             strokeWidth: 2,
-                            color: Colors.white,
+                            color: AppColors.white,
                           ),
                         )
                       : Text(
-                          "Send OTP",
+                          'Send OTP',
                           style: TextStyle(
-                            color: Colors.white,
+                            color: AppColors.white,
                             fontWeight: FontWeight.w700,
                             fontSize: context.sp(12),
                           ),

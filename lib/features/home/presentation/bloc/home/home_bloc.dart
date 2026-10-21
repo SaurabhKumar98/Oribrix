@@ -6,6 +6,9 @@ import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository homeRepository;
 
+  static const int _trendingLimit = 10;
+  static const int _categoriesLimit = 8;
+
   HomeBloc(this.homeRepository) : super(const HomeState()) {
     on<HomeInitialLoaded>(_onInitialLoaded);
     on<HomeRefreshed>(_onRefreshed);
@@ -13,13 +16,13 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     on<BestSellersInitialLoaded>(_onBestSellersInitialLoaded);
     on<BestSellersLoadMore>(_onBestSellersLoadMore);
     on<BroadCastInitialLoaded>(_onbroadCastLoaded);
+    on<HomeTrendingLoadMore>(_onTrendingLoadMore);
+    on<HomeCategoriesLoadMore>(_onHomeCategoriesLoadMore);
 
     on<HomeCategoryWiseProductsLoaded>(_onCategoryWiseProductsLoaded);
-
     on<HomeCategoryWiseProductsLoadMore>(_onCategoryWiseProductsLoadMore);
 
     on<HomeProductItemCountUpdated>(_onProductItemCountUpdated);
-
     on<BestSellerItemCountUpdated>(_onBestSellerItemCountUpdated);
   }
 
@@ -33,7 +36,24 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final result = await homeRepository.getHomeData();
 
       if (result.success) {
-        emit(state.copyWith(isLoading: false, homeResponse: result));
+        final data = result.data;
+
+        emit(
+          state.copyWith(
+            isLoading: false,
+            homeResponse: result,
+            trendingItems: data.trending,
+            trendingPage: data.trendingPagination.page,
+            hasMoreTrending: data.trendingPagination.hasNextPage,
+            categoryItems: data.categories,
+            homeCategoriesPage: data.categoriesPagination.page,
+            hasMoreHomeCategories: data.categoriesPagination.hasNextPage,
+          ),
+        );
+
+        if (data.categoriesPagination.hasNextPage) {
+          add(const HomeCategoriesLoadMore());
+        }
       } else {
         emit(state.copyWith(isLoading: false, errorMessage: result.message));
       }
@@ -56,6 +76,77 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     emit(state.copyWith(clearError: true, clearSuccess: true));
   }
 
+  Future<void> _onTrendingLoadMore(
+    HomeTrendingLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (state.isTrendingPaginationLoading || !state.hasMoreTrending) {
+      return;
+    }
+
+    emit(state.copyWith(isTrendingPaginationLoading: true));
+
+    try {
+      final result = await homeRepository.getHomeSection(
+        section: 'trendingNow',
+        page: state.trendingPage + 1,
+        limit: _trendingLimit,
+      );
+
+      final pagination = result.data.trendingPagination;
+
+      emit(
+        state.copyWith(
+          trendingItems: [...state.trending, ...result.data.trending],
+          trendingPage: pagination.page,
+          hasMoreTrending: pagination.hasNextPage,
+          isTrendingPaginationLoading: false,
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isTrendingPaginationLoading: false,
+          hasMoreTrending: false,
+          errorMessage: e.toString(),
+        ),
+      );
+    }
+  }
+
+  Future<void> _onHomeCategoriesLoadMore(
+    HomeCategoriesLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    if (!state.hasMoreHomeCategories) {
+      return;
+    }
+
+    try {
+      final result = await homeRepository.getHomeSection(
+        section: 'categories',
+        page: state.homeCategoriesPage + 1,
+        limit: _categoriesLimit,
+      );
+
+      final pagination = result.data.categoriesPagination;
+
+      emit(
+        state.copyWith(
+          categoryItems: [...state.categories, ...result.data.categories],
+          homeCategoriesPage: pagination.page,
+          hasMoreHomeCategories: pagination.hasNextPage,
+        ),
+      );
+
+      if (pagination.hasNextPage) {
+        add(const HomeCategoriesLoadMore());
+      }
+    } catch (e) {
+      emit(state.copyWith(hasMoreHomeCategories: false));
+    }
+  }
+
   Future<void> _onBestSellersInitialLoaded(
     BestSellersInitialLoaded event,
     Emitter<HomeState> emit,
@@ -74,8 +165,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final response = await homeRepository.getBestSellers(page: 1);
 
       final pagination = response.meta;
-
-      print("Length : ${response.data.length}");
 
       emit(
         state.copyWith(
@@ -184,8 +273,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       final response = await homeRepository.getCategoryWiseProducts(page: 1);
 
       final pagination = response.meta;
-
-      print('Category Wise Length : ${response.data.length}');
 
       emit(
         state.copyWith(

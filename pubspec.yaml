@@ -38,6 +38,9 @@ dependencies:
   top_snackbar_flutter: ^3.3.0
   url_launcher: ^6.3.2
   video_player: ^2.11.1
+  google_maps_flutter: ^2.18.1
+  google_fonts: ^8.2.1
+  
 
 dev_dependencies:
   flutter_test:

@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
@@ -49,6 +51,8 @@ class _SearchView extends StatefulWidget {
 }
 
 class _SearchViewState extends State<_SearchView> {
+  static const int _minChars = 4;
+
   final TextEditingController _searchController = TextEditingController();
 
   Timer? _debounce;
@@ -57,6 +61,10 @@ class _SearchViewState extends State<_SearchView> {
 
   bool _isPopping = false;
 
+  /// True when the text was filled from a recent-search chip, so short
+  /// queries (< 4 chars) still show results instead of the "keep typing" hint.
+  bool _fromRecent = false;
+
   @override
   void dispose() {
     _debounce?.cancel();
@@ -64,6 +72,9 @@ class _SearchViewState extends State<_SearchView> {
     super.dispose();
   }
 
+  // ---------------------------------------------------------------------------
+  // Logic (unchanged behaviour)
+  // ---------------------------------------------------------------------------
   void _updateProductCount({
     required String productId,
     required int itemCount,
@@ -154,13 +165,15 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   void _onSearchChanged(String value) {
-    setState(() {});
+    setState(() {
+      _fromRecent = false;
+    });
 
     _debounce?.cancel();
 
     final query = value.trim();
 
-    if (query.length <= 3) {
+    if (query.length < _minChars) {
       context.read<SearchBloc>().add(const SearchProductsRequested(''));
       return;
     }
@@ -178,7 +191,9 @@ class _SearchViewState extends State<_SearchView> {
     _debounce?.cancel();
     _searchController.clear();
 
-    setState(() {});
+    setState(() {
+      _fromRecent = false;
+    });
 
     context.read<SearchBloc>().add(const SearchProductsRequested(''));
   }
@@ -187,12 +202,20 @@ class _SearchViewState extends State<_SearchView> {
     _debounce?.cancel();
 
     _searchController.text = search;
+    _searchController.selection = TextSelection.collapsed(
+      offset: search.length,
+    );
 
-    setState(() {});
+    setState(() {
+      _fromRecent = true;
+    });
 
     context.read<SearchBloc>().add(SearchProductsRequested(search));
   }
 
+  // ---------------------------------------------------------------------------
+  // Build
+  // ---------------------------------------------------------------------------
   @override
   Widget build(BuildContext context) {
     return PopScope(
@@ -214,13 +237,17 @@ class _SearchViewState extends State<_SearchView> {
                 Expanded(
                   child: BlocBuilder<SearchBloc, SearchState>(
                     builder: (context, state) {
-                      final hasQuery = _searchController.text.trim().isNotEmpty;
+                      final query = _searchController.text.trim();
 
-                      if (hasQuery) {
-                        return _buildSearchingContent(context, state);
+                      if (query.isEmpty) {
+                        return _buildInitialContent(context, state);
                       }
 
-                      return _buildInitialContent(context, state);
+                      if (query.length < _minChars && !_fromRecent) {
+                        return _buildKeepTypingHint(context);
+                      }
+
+                      return _buildSearchingContent(context, state);
                     },
                   ),
                 ),
@@ -228,8 +255,8 @@ class _SearchViewState extends State<_SearchView> {
             ),
             Positioned(
               left: context.wp(5),
-              right: context.wp(1),
-              bottom: context.hp(1),
+              right: context.wp(5),
+              bottom: context.hp(1.5),
               child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
                 builder: (context, cartState) {
                   if (cartState.productCount <= 0) {
@@ -249,103 +276,229 @@ class _SearchViewState extends State<_SearchView> {
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // Header (same gradient as the home header)
+  // ---------------------------------------------------------------------------
   Widget _buildSearchHeader(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.only(
-        top: context.hp(6),
-        left: context.wp(3),
-        right: context.wp(3),
-        bottom: context.hp(1.5),
-      ),
-      decoration: BoxDecoration(
-        color: context.appTheme.primary.withValues(alpha: 0.08),
-        border: Border(bottom: BorderSide(color: context.appTheme.border)),
-      ),
-      child: Container(
-        height: context.hp(5.8),
-        decoration: BoxDecoration(
-          color: context.appTheme.white,
-          borderRadius: BorderRadius.circular(context.radius(14)),
-          border: Border.all(color: context.appTheme.border),
-        ),
-        child: Row(
-          children: [
-            GestureDetector(
-              onTap: _popWithResult,
-              behavior: HitTestBehavior.opaque,
-              child: SizedBox(
-                width: context.wp(12),
-                height: double.infinity,
-                child: Icon(
-                  Icons.arrow_back_rounded,
-                  size: context.sp(21),
-                  color: context.appTheme.black,
-                ),
-              ),
-            ),
-            Expanded(
-              child: TextField(
-                controller: _searchController,
-                enableSuggestions: false,
-                autocorrect: false,
-                autofocus: true,
-                onChanged: _onSearchChanged,
-                textInputAction: TextInputAction.search,
-                cursorColor: context.appTheme.primary,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.textPrimary,
-                ),
-                decoration: InputDecoration(
-                  hintText: 'Search products',
-                  hintStyle: TextStyle(
-                    fontSize: context.sp(13),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textSecondary,
-                  ),
-                  border: InputBorder.none,
-                  enabledBorder: InputBorder.none,
-                  focusedBorder: InputBorder.none,
-                  contentPadding: EdgeInsets.symmetric(
-                    vertical: context.hp(1.7),
-                  ),
-                ),
-              ),
-            ),
-            ValueListenableBuilder<TextEditingValue>(
-              valueListenable: _searchController,
-              builder: (_, value, __) {
-                if (value.text.isEmpty) {
-                  return SizedBox(width: context.wp(3));
-                }
+    final theme = context.appTheme;
+    final Color top = theme.primary;
+    final Color bottom = Color.lerp(theme.primary, Colors.black, 0.38)!;
 
-                return Padding(
-                  padding: EdgeInsets.only(right: context.wp(2.5)),
-                  child: GestureDetector(
-                    onTap: _clearSearch,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [bottom, top],
+          ),
+        ),
+        child: SafeArea(
+          bottom: false,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.wp(3.5),
+              context.hp(1.2),
+              context.wp(3.5),
+              context.hp(1.6),
+            ),
+            child: Container(
+              height: context.hp(6.2),
+              decoration: BoxDecoration(
+                color: theme.white,
+                borderRadius: BorderRadius.circular(context.radius(14)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.12),
+                    blurRadius: 10,
+                    offset: const Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  GestureDetector(
+                    onTap: _popWithResult,
                     behavior: HitTestBehavior.opaque,
-                    child: Container(
-                      width: context.wp(5),
-                      height: context.wp(5),
-                      decoration: BoxDecoration(
-                        color: context.appTheme.border.withValues(alpha: 0.7),
-                        shape: BoxShape.circle,
-                      ),
+                    child: SizedBox(
+                      width: context.wp(12),
+                      height: double.infinity,
                       child: Icon(
-                        Icons.close_rounded,
-                        size: context.sp(14),
-                        color: context.appTheme.textSecondary,
+                        Icons.arrow_back_rounded,
+                        size: context.sp(22),
+                        color: theme.black,
                       ),
                     ),
                   ),
-                );
-              },
+                  Expanded(
+                    child: TextField(
+                      controller: _searchController,
+                      enableSuggestions: false,
+                      autocorrect: false,
+                      autofocus: true,
+                      onChanged: _onSearchChanged,
+                      textInputAction: TextInputAction.search,
+                      cursorColor: theme.primary,
+                      style: TextStyle(
+                        fontSize: context.sp(14.5),
+                        fontWeight: FontWeight.w500,
+                        color: theme.textPrimary,
+                      ),
+                      decoration: InputDecoration(
+                        hintText: 'Search "cement"',
+                        hintStyle: TextStyle(
+                          fontSize: context.sp(14.5),
+                          fontWeight: FontWeight.w500,
+                          color: theme.textSecondary,
+                        ),
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(
+                          vertical: context.hp(1.7),
+                        ),
+                      ),
+                    ),
+                  ),
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: _searchController,
+                    builder: (_, value, __) {
+                      if (value.text.isEmpty) {
+                        return SizedBox(width: context.wp(3));
+                      }
+
+                      return Padding(
+                        padding: EdgeInsets.only(right: context.wp(3)),
+                        child: GestureDetector(
+                          onTap: _clearSearch,
+                          behavior: HitTestBehavior.opaque,
+                          child: Container(
+                            width: context.wp(6),
+                            height: context.wp(6),
+                            decoration: BoxDecoration(
+                              color: theme.border.withValues(alpha: 0.8),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(
+                              Icons.close_rounded,
+                              size: context.sp(15),
+                              color: theme.textSecondary,
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // Shared bits
+  // ---------------------------------------------------------------------------
+  Widget _sectionTitle(BuildContext context, String text, {Widget? trailing}) {
+    final theme = context.appTheme;
+
+    return Row(
+      children: [
+        Container(
+          width: 4,
+          height: context.sp(16),
+          decoration: BoxDecoration(
+            color: theme.primary,
+            borderRadius: BorderRadius.circular(4),
+          ),
+        ),
+        SizedBox(width: context.wp(2)),
+        Expanded(
+          child: Text(
+            text,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: context.sp(15),
+              fontWeight: FontWeight.w800,
+              color: theme.textPrimary,
+            ),
+          ),
+        ),
+        if (trailing != null) trailing,
+      ],
+    );
+  }
+
+  Widget _messageState(
+    BuildContext context, {
+    required Widget visual,
+    required String title,
+    required String subtitle,
+  }) {
+    final theme = context.appTheme;
+
+    return Center(
+      child: SingleChildScrollView(
+        padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            visual,
+            SizedBox(height: context.hp(1.2)),
+            Text(
+              title,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: context.sp(17),
+                fontWeight: FontWeight.w800,
+                color: theme.textPrimary,
+              ),
+            ),
+            SizedBox(height: context.hp(0.6)),
+            Text(
+              subtitle,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: context.sp(12.5),
+                height: 1.4,
+                color: theme.textSecondary,
+              ),
             ),
           ],
         ),
       ),
+    );
+  }
+
+  Widget _iconCircle(BuildContext context, IconData icon) {
+    final theme = context.appTheme;
+
+    return Container(
+      width: context.wp(20),
+      height: context.wp(20),
+      decoration: BoxDecoration(
+        color: theme.primary.withValues(alpha: 0.1),
+        shape: BoxShape.circle,
+      ),
+      child: Icon(icon, size: context.sp(34), color: theme.primary),
+    );
+  }
+
+  // ---------------------------------------------------------------------------
+  // States
+  // ---------------------------------------------------------------------------
+  Widget _buildKeepTypingHint(BuildContext context) {
+    return _messageState(
+      context,
+      visual: _iconCircle(context, Icons.keyboard_alt_outlined),
+      title: 'Keep typing…',
+      subtitle: 'Enter at least $_minChars characters to search products.',
     );
   }
 
@@ -354,18 +507,27 @@ class _SearchViewState extends State<_SearchView> {
       return const Center(child: CircularProgressIndicator());
     }
 
+    final hasRecent = state.recentSearches.isNotEmpty;
     final hasContinueBrowsing =
         state.lastSearch != null &&
         state.lastSearch!.trim().isNotEmpty &&
         state.lastSearchProducts.isNotEmpty;
 
+    if (!hasRecent && !hasContinueBrowsing) {
+      return _messageState(
+        context,
+        visual: _iconCircle(context, Icons.search_rounded),
+        title: 'Search for products',
+        subtitle: 'Try cement, bricks, paint, tiles or pipes.',
+      );
+    }
+
     return ListView(
-      padding: EdgeInsets.only(top: context.hp(2), bottom: context.hp(3)),
+      physics: const BouncingScrollPhysics(),
+      padding: EdgeInsets.only(top: context.hp(2), bottom: context.hp(12)),
       children: [
-        if (state.recentSearches.isNotEmpty)
-          _buildRecentSearches(context, state),
-        if (state.recentSearches.isNotEmpty && hasContinueBrowsing)
-          SizedBox(height: context.hp(2.5)),
+        if (hasRecent) _buildRecentSearches(context, state),
+        if (hasRecent && hasContinueBrowsing) SizedBox(height: context.hp(2.5)),
         if (hasContinueBrowsing) _buildContinueBrowsing(context, state),
       ],
     );
@@ -382,162 +544,68 @@ class _SearchViewState extends State<_SearchView> {
   Widget _buildSearchResults(BuildContext context, SearchState state) {
     final products = state.products;
 
+    if (products.isEmpty) {
+      return _messageState(
+        context,
+        visual: AppLottie(
+          asset: AppLottieAssets.notFound,
+          height: context.hp(20),
+        ),
+        title: 'No products found',
+        subtitle: 'Try a different keyword or check the spelling.',
+      );
+    }
+
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: context.wp(3),
-        vertical: context.hp(1.5),
+      padding: EdgeInsets.fromLTRB(
+        context.wp(3.5),
+        context.hp(1.6),
+        context.wp(3.5),
+        0,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Search Results',
-            style: TextStyle(
-              fontSize: context.sp(15),
-              fontWeight: FontWeight.w700,
-              color: context.appTheme.textPrimary,
-            ),
-          ),
-          SizedBox(height: context.hp(1.2)),
-          if (products.isEmpty)
-            Expanded(
-              child: Center(
-                child: Padding(
-                  padding: EdgeInsets.only(top: context.hp(3)),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      AppLottie(
-                        asset: AppLottieAssets.notFound,
-                        height: context.hp(20),
-                      ),
-                      SizedBox(height: context.hp(1)),
-                      Text(
-                        'No Products Found',
-                        style: TextStyle(
-                          color: context.appTheme.textPrimary,
-                          fontSize: context.sp(18),
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            )
-          else
-            Expanded(
-              child: GridView.builder(
-                padding: EdgeInsets.only(bottom: context.hp(2)),
-                itemCount: products.length,
-                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 3,
-                  crossAxisSpacing: context.wp(1.5),
-                  mainAxisSpacing: context.hp(1.5),
-                  mainAxisExtent: context.hp(23),
-                ),
-                itemBuilder: (context, index) {
-                  final product = products[index];
-
-                  return _buildProductCard(context, product);
-                },
+          _sectionTitle(
+            context,
+            'Search results',
+            trailing: Text(
+              '${products.length} item${products.length == 1 ? '' : 's'}',
+              style: TextStyle(
+                fontSize: context.sp(12),
+                fontWeight: FontWeight.w600,
+                color: context.appTheme.textSecondary,
               ),
             ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildRecentSearches(BuildContext context, SearchState state) {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'Recent Searches',
-                  style: TextStyle(
-                    fontSize: context.sp(14),
-                    fontWeight: FontWeight.w600,
-                    color: context.appTheme.textPrimary,
-                  ),
-                ),
-              ),
-              GestureDetector(
-                onTap: state.clearingHistory
-                    ? null
-                    : () {
-                        context.read<SearchBloc>().add(
-                          const ClearSearchHistoryRequested(),
-                        );
-                      },
-                child: Text(
-                  'Clear',
-                  style: TextStyle(
-                    fontSize: context.sp(12),
-                    fontWeight: FontWeight.w600,
-                    color: context.appTheme.primary,
-                  ),
-                ),
-              ),
-            ],
           ),
-          SizedBox(height: context.hp(1.2)),
-          SizedBox(
-            height: context.hp(5.2),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              itemCount: state.recentSearches.length,
-              separatorBuilder: (_, __) {
-                return SizedBox(width: context.wp(2));
-              },
-              itemBuilder: (context, index) {
-                final search = state.recentSearches[index];
+          SizedBox(height: context.hp(1.4)),
+          Expanded(
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                const crossAxisCount = 3;
+                final crossSpacing = context.wp(3);
+                final cellWidth =
+                    (constraints.maxWidth - crossSpacing * (crossAxisCount - 1)) /
+                    crossAxisCount;
 
-                return GestureDetector(
-                  onTap: () => _selectRecentSearch(search),
-                  child: Container(
-                    constraints: BoxConstraints(maxWidth: context.wp(42)),
-                    padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
-                    decoration: BoxDecoration(
-                      color: context.appTheme.white,
-                      borderRadius: BorderRadius.circular(context.radius(14)),
-                      border: Border.all(color: context.appTheme.border),
-                      boxShadow: [
-                        BoxShadow(
-                          color: context.appTheme.black.withValues(alpha: 0.03),
-                          blurRadius: 8,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.history_rounded,
-                          size: context.sp(17),
-                          color: context.appTheme.textSecondary,
-                        ),
-                        SizedBox(width: context.wp(2)),
-                        Flexible(
-                          child: Text(
-                            search,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: context.sp(12),
-                              fontWeight: FontWeight.w600,
-                              color: context.appTheme.textPrimary,
-                            ),
-                          ),
-                        ),
-                      ],
+                return GridView.builder(
+                  physics: const BouncingScrollPhysics(),
+                  padding: EdgeInsets.only(bottom: context.hp(12)),
+                  itemCount: products.length,
+                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: crossAxisCount,
+                    crossAxisSpacing: crossSpacing,
+                    mainAxisSpacing: context.hp(1.2),
+                    mainAxisExtent: discoverProductCardHeight(
+                      context,
+                      cellWidth,
                     ),
                   ),
+                  itemBuilder: (context, index) {
+                    final product = products[index];
+
+                    return _buildProductCard(context, product);
+                  },
                 );
               },
             ),
@@ -547,43 +615,119 @@ class _SearchViewState extends State<_SearchView> {
     );
   }
 
+  Widget _buildRecentSearches(BuildContext context, SearchState state) {
+    final theme = context.appTheme;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _sectionTitle(
+            context,
+            'Recent searches',
+            trailing: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: state.clearingHistory
+                  ? null
+                  : () {
+                      context.read<SearchBloc>().add(
+                        const ClearSearchHistoryRequested(),
+                      );
+                    },
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: context.hp(0.5)),
+                child: Text(
+                  'Clear',
+                  style: TextStyle(
+                    fontSize: context.sp(12.5),
+                    fontWeight: FontWeight.w700,
+                    color: theme.primary,
+                  ),
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: context.hp(1.2)),
+          Wrap(
+            spacing: context.wp(2),
+            runSpacing: context.hp(1),
+            children: [
+              for (final search in state.recentSearches)
+                InkWell(
+                  onTap: () => _selectRecentSearch(search),
+                  borderRadius: BorderRadius.circular(context.radius(20)),
+                  child: Container(
+                    constraints: BoxConstraints(maxWidth: context.wp(44)),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(3.2),
+                      vertical: context.hp(0.9),
+                    ),
+                    decoration: BoxDecoration(
+                      color: theme.white,
+                      borderRadius: BorderRadius.circular(context.radius(20)),
+                      border: Border.all(color: theme.border),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.history_rounded,
+                          size: context.sp(16),
+                          color: theme.textSecondary,
+                        ),
+                        SizedBox(width: context.wp(1.8)),
+                        Flexible(
+                          child: Text(
+                            search,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.sp(12.5),
+                              fontWeight: FontWeight.w600,
+                              color: theme.textPrimary,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _buildContinueBrowsing(BuildContext context, SearchState state) {
     final products = state.lastSearchProducts;
+    final cardWidth = context.wp(30);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Padding(
           padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Text(
-                'Continue Browsing for ${state.lastSearch}',
-                style: TextStyle(
-                  fontSize: context.sp(14),
-                  fontWeight: FontWeight.w600,
-                  color: context.appTheme.textPrimary,
-                ),
-              ),
-            ],
+          child: _sectionTitle(
+            context,
+            'Continue browsing for "${state.lastSearch}"',
           ),
         ),
-        SizedBox(height: context.hp(1.2)),
+        SizedBox(height: context.hp(1.4)),
         SizedBox(
-          height: context.hp(24),
+          height: discoverProductCardHeight(context, cardWidth) + context.hp(1),
           child: ListView.separated(
-            padding: EdgeInsets.symmetric(horizontal: context.wp(2)),
+            physics: const BouncingScrollPhysics(),
+            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
             scrollDirection: Axis.horizontal,
             itemCount: products.length,
-            separatorBuilder: (_, __) {
-              return SizedBox(width: context.wp(2.5));
-            },
+            separatorBuilder: (_, __) => SizedBox(width: context.wp(3)),
             itemBuilder: (context, index) {
               final product = products[index];
 
               return SizedBox(
-                width: context.wp(28),
+                width: cardWidth,
                 child: _buildProductCard(context, product),
               );
             },
@@ -593,6 +737,9 @@ class _SearchViewState extends State<_SearchView> {
     );
   }
 
+  // ---------------------------------------------------------------------------
+  // Product card (logic unchanged)
+  // ---------------------------------------------------------------------------
   Widget _buildProductCard(BuildContext context, dynamic product) {
     return BlocProvider<QuantitySelectorBloc>(
       create: (_) => sl<QuantitySelectorBloc>()

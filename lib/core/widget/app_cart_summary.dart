@@ -13,36 +13,26 @@ class AppCartSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<CartSummaryCubit, CartSummaryState>(
+      buildWhen: (previous, current) =>
+          previous.productCount != current.productCount,
       builder: (context, state) {
-        return _AnimatedCartContainer(
-          images: images.take(3).toList(),
-          itemCount: state.productCount,
-          totalPrice: state.subTotal,
-          onTap: onTap,
-        );
+        return _AnimatedCartButton(itemCount: state.productCount, onTap: onTap);
       },
     );
   }
 }
 
-class _AnimatedCartContainer extends StatefulWidget {
-  const _AnimatedCartContainer({
-    required this.images,
-    required this.itemCount,
-    required this.totalPrice,
-    required this.onTap,
-  });
+class _AnimatedCartButton extends StatefulWidget {
+  const _AnimatedCartButton({required this.itemCount, required this.onTap});
 
-  final List<String> images;
   final int itemCount;
-  final double totalPrice;
   final VoidCallback onTap;
 
   @override
-  State<_AnimatedCartContainer> createState() => _AnimatedCartContainerState();
+  State<_AnimatedCartButton> createState() => _AnimatedCartButtonState();
 }
 
-class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
+class _AnimatedCartButtonState extends State<_AnimatedCartButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
 
@@ -54,8 +44,8 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
 
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 650),
-      reverseDuration: const Duration(milliseconds: 550),
+      duration: const Duration(milliseconds: 450),
+      reverseDuration: const Duration(milliseconds: 300),
     );
 
     if (widget.itemCount > 0) {
@@ -70,7 +60,7 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
   }
 
   @override
-  void didUpdateWidget(covariant _AnimatedCartContainer oldWidget) {
+  void didUpdateWidget(covariant _AnimatedCartButton oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.itemCount == 0 && widget.itemCount > 0) {
@@ -112,317 +102,147 @@ class _AnimatedCartContainerState extends State<_AnimatedCartContainer>
     super.dispose();
   }
 
+  String get _countLabel {
+    if (widget.itemCount > 99) {
+      return '99+';
+    }
+
+    return widget.itemCount.toString();
+  }
+
   @override
   Widget build(BuildContext context) {
     if (!_isVisible) {
       return const SizedBox.shrink();
     }
 
-    final imageSize = context.wp(9);
-    final circleSize = imageSize + context.wp(4);
-    final expandedWidth = context.wp(56);
-
-    final height = imageSize + context.hp(3.0);
+    final theme = context.appTheme;
+    final buttonSize = context.wp(15);
+    final dark = Color.lerp(theme.primary, Colors.black, 0.3)!;
 
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final animation = Curves.easeOutCubic.transform(_controller.value);
-
-        final width = Tween<double>(
-          begin: circleSize,
-          end: expandedWidth,
-        ).transform(animation);
+        final progress = Curves.easeOutCubic.transform(_controller.value);
 
         final scale = Tween<double>(
-          begin: 0.75,
+          begin: 0.4,
           end: 1.0,
-        ).transform(Curves.easeOutBack.transform(animation));
+        ).transform(Curves.easeOutBack.transform(_controller.value));
 
         final translateY = Tween<double>(
-          begin: 30,
+          begin: 24,
           end: 0,
-        ).transform(Curves.easeOutCubic.transform(animation));
-
-        final radius = Tween<double>(
-          begin: circleSize / 2,
-          end: context.radius(28),
-        ).transform(animation);
+        ).transform(progress);
 
         return Center(
-          child: Transform.translate(
-            offset: Offset(0, translateY),
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.center,
-              child: Container(
-                width: width,
-                height: height,
-                clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  color: context.appTheme.black,
-                  borderRadius: BorderRadius.circular(radius),
-                ),
-                child: Material(
-                  color: Colors.transparent,
-                  child: InkWell(
-                    onTap: animation > 0.95 ? widget.onTap : null,
-                    borderRadius: BorderRadius.circular(radius),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        _buildCircle(context, imageSize, animation),
-                        _buildExpanded(
-                          context,
-                          imageSize,
-                          expandedWidth,
-                          height,
-                          animation,
-                        ),
-                      ],
-                    ),
-                  ),
+          child: Opacity(
+            opacity: progress.clamp(0.0, 1.0),
+            child: Transform.translate(
+              offset: Offset(0, translateY),
+              child: Transform.scale(
+                scale: scale,
+                child: IgnorePointer(
+                  ignoring: _controller.value < 0.9,
+                  child: child,
                 ),
               ),
             ),
           ),
         );
       },
-    );
-  }
-
-  Widget _buildCircle(
-    BuildContext context,
-    double imageSize,
-    double animation,
-  ) {
-    final opacity = Tween<double>(
-      begin: 1,
-      end: 0,
-    ).transform(Curves.easeIn.transform((animation * 2.2).clamp(0.0, 1.0)));
-
-    final scale = Tween<double>(
-      begin: 1,
-      end: 0.7,
-    ).transform(Curves.easeInBack.transform((animation * 1.8).clamp(0.0, 1.0)));
-
-    return IgnorePointer(
-      ignoring: animation > 0.1,
-      child: Opacity(
-        opacity: opacity,
-        child: Transform.scale(
-          scale: scale,
-          child: SizedBox(
-            width: imageSize,
-            height: imageSize,
-            child: _buildCircleContent(context, imageSize),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExpanded(
-    BuildContext context,
-    double imageSize,
-    double expandedWidth,
-    double height,
-    double animation,
-  ) {
-    final contentAnimation = Curves.easeOutCubic.transform(
-      ((animation - 0.25) / 0.75).clamp(0.0, 1.0),
-    );
-
-    final scale = Tween<double>(
-      begin: 0.92,
-      end: 1.0,
-    ).transform(contentAnimation);
-
-    return IgnorePointer(
-      ignoring: animation < 0.95,
-      child: Opacity(
-        opacity: contentAnimation,
-        child: ClipRect(
-          child: OverflowBox(
-            alignment: Alignment.center,
-            minWidth: expandedWidth,
-            maxWidth: expandedWidth,
-            minHeight: height,
-            maxHeight: height,
-            child: Transform.scale(
-              scale: scale,
-              alignment: Alignment.center,
-              child: SizedBox(
-                width: expandedWidth,
-                height: height,
-                child: Padding(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: context.wp(4),
-                    vertical: context.hp(1.25),
-                  ),
-                  child: _buildExpandedRow(context, imageSize),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildExpandedRow(BuildContext context, double imageSize) {
-    return SizedBox(
-      width: double.infinity,
-      child: Row(
-        mainAxisSize: MainAxisSize.max,
-        children: [
-          _buildProductImages(context, imageSize),
-          // SizedBox(width: context.wp(1)),
-          Expanded(
-            child: SizedBox(
-              height: imageSize,
-              child: Center(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'View cart',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.appTheme.white,
-                        fontSize: context.sp(13),
-                        height: 1,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    SizedBox(height: context.hp(0.35)),
-                    Text(
-                      '${widget.itemCount} '
-                      '${widget.itemCount == 1 ? 'item' : 'items'} • '
-                      '₹${widget.totalPrice.toStringAsFixed(0)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        color: context.appTheme.white.withValues(alpha: 0.82),
-                        fontSize: context.sp(10.5),
-                        height: 1,
-                        fontWeight: FontWeight.w500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          SizedBox(width: context.wp(2.5)),
-          Container(
-            padding: EdgeInsets.all(context.radius(5)),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: context.appTheme.white.withValues(alpha: 0.2)
-            ),
-            child: Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: context.sp(14),
-              color: context.appTheme.white,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildCircleContent(BuildContext context, double imageSize) {
-    final image = widget.images.isNotEmpty ? widget.images.first : null;
-
-    return Container(
-      width: imageSize,
-      height: imageSize,
-      padding: EdgeInsets.all(context.wp(0.5)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
-        shape: BoxShape.circle,
-      ),
-      child: ClipOval(
-        child: image != null && image.isNotEmpty
-            ? Image.network(
-                image,
-                fit: BoxFit.cover,
-                errorBuilder: (_, __, ___) {
-                  return Icon(
-                    Icons.shopping_cart_rounded,
-                    size: context.sp(15),
-                    color: context.appTheme.black,
-                  );
-                },
-              )
-            : Icon(
-                Icons.shopping_cart_rounded,
-                size: context.sp(15),
-                color: context.appTheme.black,
-              ),
-      ),
-    );
-  }
-
-  Widget _buildProductImages(BuildContext context, double imageSize) {
-    if (widget.images.isEmpty) {
-      return Container(
-        width: imageSize,
-        height: imageSize,
-        decoration: BoxDecoration(
-          color: context.appTheme.white.withValues(alpha: 0.15),
-          shape: BoxShape.circle,
-        ),
-        child: Icon(
-          Icons.shopping_cart_rounded,
-          size: context.sp(17),
-          color: context.appTheme.white,
-        ),
-      );
-    }
-
-    final visibleImages = widget.images.take(3).toList();
-
-    return SizedBox(
-      width: imageSize + context.wp(4),
-      height: imageSize,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: List.generate(visibleImages.length, (index) {
-          return Positioned(
-            left: context.wp(3) * index,
-            top: 0,
-            child: Container(
-              width: imageSize,
-              height: imageSize,
-              padding: EdgeInsets.all(context.wp(0.5)),
+      child: SizedBox(
+        width: buttonSize + context.wp(3),
+        height: buttonSize + context.wp(3),
+        child: Stack(
+          clipBehavior: Clip.none,
+          alignment: Alignment.center,
+          children: [
+            Container(
+              width: buttonSize,
+              height: buttonSize,
               decoration: BoxDecoration(
-                color: context.appTheme.white,
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: context.appTheme.black,
-                  width: context.wp(0.5),
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [theme.primary, dark],
                 ),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  width: 2,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: theme.primary.withValues(alpha: 0.45),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              child: ClipOval(
-                child: Image.network(
-                  visibleImages[index],
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) {
-                    return Icon(
-                      Icons.image_outlined,
-                      size: context.sp(17),
-                      color: context.appTheme.textSecondary,
-                    );
-                  },
+              child: Material(
+                color: Colors.transparent,
+                shape: const CircleBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: widget.onTap,
+                  customBorder: const CircleBorder(),
+                  child: Center(
+                    child: Icon(
+                      Icons.shopping_cart_rounded,
+                      size: context.sp(27),
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
-          );
-        }),
+            Positioned(
+              top: 0,
+              right: 0,
+              child: IgnorePointer(
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 250),
+                  switchInCurve: Curves.easeOutBack,
+                  transitionBuilder: (child, animation) {
+                    return ScaleTransition(scale: animation, child: child);
+                  },
+                  child: Container(
+                    key: ValueKey<int>(widget.itemCount),
+                    constraints: BoxConstraints(
+                      minWidth: context.wp(6),
+                      minHeight: context.wp(6),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: context.wp(1.4)),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(context.wp(3)),
+                      border: Border.all(color: theme.primary, width: 1.6),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withValues(alpha: 0.18),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Text(
+                      _countLabel,
+                      maxLines: 1,
+                      style: TextStyle(
+                        color: theme.primary,
+                        fontSize: context.sp(11),
+                        height: 1,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

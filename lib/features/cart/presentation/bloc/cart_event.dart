@@ -15,12 +15,18 @@ class CartQuantityIncreased extends CartEvent {
   final String productId;
 
   const CartQuantityIncreased(this.productId);
+
+  @override
+  List<Object?> get props => [productId];
 }
 
 class CartQuantityDecreased extends CartEvent {
   final String productId;
 
   const CartQuantityDecreased(this.productId);
+
+  @override
+  List<Object?> get props => [productId];
 }
 
 class CartItemRemoved extends CartEvent {
@@ -30,6 +36,19 @@ class CartItemRemoved extends CartEvent {
 
   @override
   List<Object?> get props => [cartItemId];
+}
+
+class CartSuggestedProductAdded extends CartEvent {
+  final String productId;
+  final int quantity;
+
+  const CartSuggestedProductAdded({
+    required this.productId,
+    required this.quantity,
+  });
+
+  @override
+  List<Object?> get props => [productId, quantity];
 }
 
 class DeliverySlotChanged extends CartEvent {
@@ -43,12 +62,14 @@ class DeliverySlotChanged extends CartEvent {
 
 class UpdateCartInstructions extends CartEvent {
   final String? addressId;
+  final String? siteId;
   final bool? isExpressOpted;
   final bool? isReferralApplied;
   final bool? isGSTSelected;
 
   const UpdateCartInstructions({
     this.addressId,
+    this.siteId,
     this.isExpressOpted,
     this.isReferralApplied,
     this.isGSTSelected,
@@ -57,10 +78,15 @@ class UpdateCartInstructions extends CartEvent {
   @override
   List<Object?> get props => [
     addressId,
+    siteId,
     isExpressOpted,
     isReferralApplied,
     isGSTSelected,
   ];
+}
+
+class ClearSiteOfferPopup extends CartEvent {
+  const ClearSiteOfferPopup();
 }
 
 class SelectExpressDelivery extends CartEvent {}
@@ -69,6 +95,9 @@ class SelectScheduledDelivery extends CartEvent {
   final DateTime date;
 
   SelectScheduledDelivery(this.date);
+
+  @override
+  List<Object?> get props => [date];
 }
 
 class ApplyCoupon extends CartEvent {
@@ -78,6 +107,10 @@ class ApplyCoupon extends CartEvent {
 
   @override
   List<Object?> get props => [appliedCouponId];
+}
+
+class RemoveCoupon extends CartEvent {
+  const RemoveCoupon();
 }
 
 class PlaceOrder extends CartEvent {
@@ -90,6 +123,9 @@ class PlaceOrder extends CartEvent {
     this.deliveryDate,
     this.notes,
   });
+
+  @override
+  List<Object?> get props => [paymentMethod, deliveryDate, notes];
 }
 
 class ClearErrorMessage extends CartEvent {

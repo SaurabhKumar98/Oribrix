@@ -2,9 +2,9 @@ class ApiConstants {
   ApiConstants._();
 
   static const String baseUrl = 'https://app.oribrix.com';
-  // static const String baseUrl = "http://192.168.88.19:5000";
+  // static const String baseUrl = "http://192.168.88.14:5000";
 
-  //Refresh Token
+  //Refresh Tokend
   static const String refreshToken = "/api/auth/refresh-token";
   //Signup
   static const String signup = '/api/auth/register';

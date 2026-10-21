@@ -1,12 +1,12 @@
-import 'package:equatable/equatable.dart';
+// import 'package:equatable/equatable.dart';
 
-abstract class SplashVideoEvent extends Equatable {
-  const SplashVideoEvent();
+// abstract class SplashVideoEvent extends Equatable {
+//   const SplashVideoEvent();
 
-  @override
-  List<Object?> get props => [];
-}
+//   @override
+//   List<Object?> get props => [];
+// }
 
-class LoadSplashVideo extends SplashVideoEvent {
-  const LoadSplashVideo();
-}
+// class LoadSplashVideo extends SplashVideoEvent {
+//   const LoadSplashVideo();
+// }

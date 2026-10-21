@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -13,6 +15,7 @@ import 'package:housizy/features/discover/domain/repository/product_details/prod
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/widgets/product_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/bottom_action_bar.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/bulk_pricing_section.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/pricing_section.dart';
@@ -53,12 +56,22 @@ class _ProductDetailsView extends StatefulWidget {
   State<_ProductDetailsView> createState() => _ProductDetailsViewState();
 }
 
-class _ProductDetailsViewState extends State<_ProductDetailsView> {
+class _ProductDetailsViewState extends State<_ProductDetailsView>
+    with SingleTickerProviderStateMixin {
+  static const double _headerTrigger = 280;
+  static const int _sectionCount = 5;
+
   final GlobalKey<AppCartButtonState> cartKey = GlobalKey<AppCartButtonState>();
-
   final ScrollController _scrollController = ScrollController();
+  final ValueNotifier<double> _headerProgress = ValueNotifier<double>(0);
 
-  bool _showSolidAppBar = false;
+  late final AnimationController _entrance = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1100),
+  );
+
+  bool _entranceStarted = false;
+  bool _isPopping = false;
 
   @override
   void initState() {
@@ -67,16 +80,24 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
   }
 
   void _onScroll() {
-    final shouldShow = _scrollController.offset > 280;
-
-    if (shouldShow != _showSolidAppBar) {
-      setState(() {
-        _showSolidAppBar = shouldShow;
-      });
+    final offset = _scrollController.hasClients ? _scrollController.offset : 0;
+    final progress = ((offset - (_headerTrigger - 80)) / 80).clamp(0.0, 1.0);
+    if (progress != _headerProgress.value) {
+      _headerProgress.value = progress;
     }
   }
 
-  bool _isPopping = false;
+  void _startEntranceOnce() {
+    if (_entranceStarted) {
+      return;
+    }
+    _entranceStarted = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) {
+        _entrance.forward();
+      }
+    });
+  }
 
   void _popWithProductResult() {
     if (_isPopping || !mounted) {
@@ -86,16 +107,15 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     _isPopping = true;
 
     final productState = context.read<ProductDetailsBloc>().state;
-
-    final product = productState.product;
-
-    int itemCount = product?.itemCount ?? 0;
-
-    if (productState.product?.itemCount == 0) {
-      itemCount = 0;
-    }
+    final int itemCount = productState.product?.itemCount ?? 0;
 
     context.pop({'productId': widget.productId, 'itemCount': itemCount});
+  }
+
+  void _reload() {
+    context.read<ProductDetailsBloc>().add(
+      ProductDetailsLoaded(widget.productId),
+    );
   }
 
   @override
@@ -103,7 +123,8 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
-
+    _headerProgress.dispose();
+    _entrance.dispose();
     super.dispose();
   }
 
@@ -114,7 +135,6 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
       onPopInvokedWithResult: (didPop, result) {
         _popWithProductResult();
       },
-
       child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
         listenWhen: (previous, current) =>
             previous.isLoading &&
@@ -122,158 +142,346 @@ class _ProductDetailsViewState extends State<_ProductDetailsView> {
             current.errorMessage == null,
         listener: (context, quantityState) {
           if (quantityState.productId == widget.productId) {
-            context.read<ProductDetailsBloc>().add(
-              ProductDetailsLoaded(widget.productId),
-            );
+            _reload();
           }
         },
         child: BlocBuilder<ProductDetailsBloc, ProductDetailsState>(
           builder: (context, state) {
-            if (state.loading) {
-              return Scaffold(
-                backgroundColor: context.appTheme.background,
-                body: const Center(child: CircularProgressIndicator()),
-              );
+            if (state.loading && state.product == null) {
+              return const _ProductSkeleton();
             }
 
             if (state.product == null) {
-              return Scaffold(
-                backgroundColor: context.appTheme.background,
-                body: SafeArea(
-                  child: Center(
-                    child: AppLottie(asset: AppLottieAssets.notFound),
-                  ),
-                ),
+              return _NotFoundView(
+                onBack: _popWithProductResult,
+                onRetry: _reload,
               );
             }
 
+            _startEntranceOnce();
+
             return Scaffold(
-              backgroundColor: context.appTheme.black,
-              bottomNavigationBar: SizedBox(
-                height: MediaQuery.sizeOf(context).height * 0.08,
-                child: BottomActionBar(
-                  cartKey: cartKey,
-                  productId: widget.productId,
-                ),
+              backgroundColor: context.appTheme.background,
+              bottomNavigationBar: BottomActionBar(
+                cartKey: cartKey,
+                productId: widget.productId,
               ),
-              body: ClipRRect(
-                borderRadius: BorderRadius.only(
-                  bottomLeft: Radius.circular(context.radius(40)),
-                  bottomRight: Radius.circular(context.radius(40)),
-                ),
-                child: Container(
-                  color: context.appTheme.white,
-                  child: Stack(
-                    children: [
-                      CustomScrollView(
-                        controller: _scrollController,
-                        slivers: [
-                          SliverToBoxAdapter(
-                            child: ProductImageSection(
-                              thumbnail: state.product?.product.thumbnail ?? '',
-                              images: state.product?.product.images ?? [],
-                            ),
-                          ),
-                          SliverList(
-                            delegate: SliverChildListDelegate([
-                              SizedBox(height: context.hp(2)),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4),
+              body: Stack(
+                children: [
+                  CustomScrollView(
+                    controller: _scrollController,
+                    physics: const ClampingScrollPhysics(),
+                    slivers: [
+                      SliverToBoxAdapter(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Stack(
+                              children: [
+                                ProductImageSection(
+                                  thumbnail:
+                                      state.product?.product.thumbnail ?? '',
+                                  images: state.product?.product.images ?? [],
                                 ),
-                                child: ProductInfoSection(
-                                  productId: widget.productId,
-                                ),
-                              ),
-                              SizedBox(height: context.hp(1.5)),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4),
-                                ),
-                                child: const PricingSection(),
-                              ),
-                              SizedBox(height: context.hp(1)),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4),
-                                ),
-                                child: const BulkPricingSection(),
-                              ),
-                              SizedBox(height: context.hp(1)),
-                              Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: context.wp(4),
-                                ),
-                                child: const SpecsTabSection(),
-                              ),
-                              SizedBox(height: context.hp(1.5)),
-                              SimilarProductsSection(
-                                products: state.product?.similarProducts ?? [],
-                              ),
-                              SizedBox(height: context.hp(5)),
-                            ]),
-                          ),
-                        ],
-                      ),
-                      Positioned(
-                        top: 0,
-                        left: 0,
-                        right: 0,
-                        child: SafeArea(
-                          top: false,
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 220),
-                            curve: Curves.easeOut,
-                            width: double.infinity,
-                            height:
-                                MediaQuery.paddingOf(context).top +
-                                context.hp(7),
-                            decoration: BoxDecoration(
-                              color: _showSolidAppBar
-                                  ? context.appTheme.white
-                                  : Colors.transparent,
-                              boxShadow: _showSolidAppBar
-                                  ? [
-                                      BoxShadow(
-                                        color: Colors.black.withValues(
-                                          alpha: 0.06,
+                                Positioned(
+                                  top: 0,
+                                  left: 0,
+                                  right: 0,
+                                  child: IgnorePointer(
+                                    child: Container(
+                                      height:
+                                          MediaQuery.paddingOf(context).top +
+                                          context.hp(8),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          begin: Alignment.topCenter,
+                                          end: Alignment.bottomCenter,
+                                          colors: [
+                                            Colors.black.withValues(
+                                              alpha: 0.14,
+                                            ),
+                                            Colors.transparent,
+                                          ],
                                         ),
-                                        blurRadius: 10,
-                                        offset: const Offset(0, 3),
                                       ),
-                                    ]
-                                  : null,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.only(
-                                top: MediaQuery.paddingOf(context).top + 5,
-                                left: context.wp(4),
-                                right: context.wp(5),
-                              ),
-                              child: Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                crossAxisAlignment: CrossAxisAlignment.center,
-                                children: [
-                                  _FloatingActionButton(
-                                    child: AppBackButton(
-                                      backgroundColor: context.appTheme.white
-                                          .withValues(alpha: 0.38),
-                                      onTap: _popWithProductResult,
                                     ),
                                   ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          ),
+                            _buildSheet(context, state),
+                          ],
                         ),
                       ),
                     ],
                   ),
-                ),
+                  _buildHeader(context),
+                ],
               ),
             );
           },
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSheet(BuildContext context, ProductDetailsState state) {
+    final horizontal = EdgeInsets.symmetric(horizontal: context.wp(4));
+
+    Widget section(int index, Widget child, {bool padded = true}) {
+      return _Reveal(
+        animation: _entrance,
+        index: index,
+        count: _sectionCount,
+        child: padded ? Padding(padding: horizontal, child: child) : child,
+      );
+    }
+
+    return Padding(
+      padding: EdgeInsets.only(top: context.hp(1)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          section(0, ProductInfoSection(productId: widget.productId)),
+          SizedBox(height: context.hp(1)),
+          section(1, const PricingSection()),
+          section(2, const BulkPricingSection(), padded: false),
+          SizedBox(height: context.hp(1.2)),
+          section(3, const SpecsTabSection()),
+          section(
+            4,
+            SimilarProductsSection(
+              products: state.product?.similarProducts ?? [],
+            ),
+            padded: false,
+          ),
+          SizedBox(height: context.hp(2)),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context) {
+    final theme = context.appTheme;
+    final topInset = MediaQuery.paddingOf(context).top;
+
+    return Positioned(
+      top: 0,
+      left: 0,
+      right: 0,
+      child: ValueListenableBuilder<double>(
+        valueListenable: _headerProgress,
+        builder: (context, progress, _) {
+          return Container(
+            width: double.infinity,
+            height: topInset + context.hp(7),
+            decoration: BoxDecoration(
+              color: theme.white.withValues(alpha: progress),
+              border: Border(
+                bottom: BorderSide(
+                  color: theme.border.withValues(alpha: 0.7 * progress),
+                ),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.06 * progress),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            padding: EdgeInsets.only(
+              top: topInset + 5,
+              left: context.wp(4),
+              right: context.wp(4),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _FloatingActionButton(
+                  child: AppBackButton(
+                    backgroundColor: Colors.transparent,
+                    onTap: _popWithProductResult,
+                  ),
+                ),
+                Expanded(
+                  child: Opacity(
+                    opacity: progress,
+                    child: Text(
+                      'Product details',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w700,
+                        color: theme.textPrimary,
+                      ),
+                    ),
+                  ),
+                ),
+                SizedBox(width: context.wp(11)),
+              ],
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _Reveal extends StatelessWidget {
+  final Animation<double> animation;
+  final int index;
+  final int count;
+  final Widget child;
+
+  const _Reveal({
+    required this.animation,
+    required this.index,
+    required this.count,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final start = (index / count) * 0.55;
+    final curve = Interval(
+      start,
+      math.min(start + 0.45, 1),
+      curve: Curves.easeOutCubic,
+    );
+
+    return AnimatedBuilder(
+      animation: animation,
+      child: child,
+      builder: (context, child) {
+        final value = curve.transform(animation.value);
+        return Opacity(
+          opacity: value,
+          child: Transform.translate(
+            offset: Offset(0, 22 * (1 - value)),
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ProductSkeleton extends StatelessWidget {
+  const _ProductSkeleton();
+
+  @override
+  Widget build(BuildContext context) {
+    final pad = EdgeInsets.symmetric(horizontal: context.wp(4));
+
+    return Scaffold(
+      backgroundColor: context.appTheme.background,
+      body: SkeletonPulse(
+        child: SingleChildScrollView(
+          physics: const NeverScrollableScrollPhysics(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SkeletonBox(
+                width: double.infinity,
+                height: context.hp(40),
+                radius: 0,
+              ),
+              SizedBox(height: context.hp(1.5)),
+              Padding(
+                padding: pad,
+                child: SkeletonBox(
+                  width: double.infinity,
+                  height: context.hp(18),
+                  radius: 20,
+                ),
+              ),
+              SizedBox(height: context.hp(1)),
+              Padding(
+                padding: pad,
+                child: SkeletonBox(
+                  width: double.infinity,
+                  height: context.hp(12),
+                  radius: 20,
+                ),
+              ),
+              SizedBox(height: context.hp(1)),
+              Padding(
+                padding: pad,
+                child: SkeletonBox(
+                  width: double.infinity,
+                  height: context.hp(14),
+                  radius: 20,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _NotFoundView extends StatelessWidget {
+  final VoidCallback onBack;
+  final VoidCallback onRetry;
+
+  const _NotFoundView({required this.onBack, required this.onRetry});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+
+    return Scaffold(
+      backgroundColor: theme.background,
+      body: SafeArea(
+        child: Stack(
+          children: [
+            Padding(
+              padding: EdgeInsets.all(context.wp(4)),
+              child: _FloatingActionButton(
+                child: AppBackButton(
+                  backgroundColor: Colors.transparent,
+                  onTap: onBack,
+                ),
+              ),
+            ),
+            Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SizedBox(
+                      height: context.hp(24),
+                      child: AppLottie(asset: AppLottieAssets.notFound),
+                    ),
+                    SizedBox(height: context.hp(1.5)),
+                    Text(
+                      'Product not available',
+                      style: TextStyle(
+                        fontSize: context.sp(18),
+                        fontWeight: FontWeight.w800,
+                        color: theme.textPrimary,
+                      ),
+                    ),
+                    SizedBox(height: context.hp(0.8)),
+                    Text(
+                      'This product was removed or could not be loaded. Check your connection and try again.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: context.sp(13),
+                        height: 1.4,
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                    SizedBox(height: context.hp(2.5)),
+                    ProductPillButton(label: 'Try again', onTap: onRetry),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -287,19 +495,19 @@ class _FloatingActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = context.appTheme;
+
     return Container(
       width: context.wp(11),
       height: context.wp(11),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: context.appTheme.white.withValues(alpha: 0.96),
+        color: theme.white,
         shape: BoxShape.circle,
-        border: Border.all(
-          color: context.appTheme.border.withValues(alpha: 0.55),
-        ),
+        border: Border.all(color: theme.border.withValues(alpha: 0.55)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.12),
+            color: Colors.black.withValues(alpha: 0.14),
             blurRadius: 14,
             offset: const Offset(0, 5),
           ),

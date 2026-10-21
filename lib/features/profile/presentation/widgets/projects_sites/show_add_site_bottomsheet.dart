@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
@@ -59,254 +60,18 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
     super.dispose();
   }
 
-  @override
-  Widget build(BuildContext context) {
-    return BlocListener<ProjectsBloc, ProjectsState>(
-      listenWhen: (previous, current) =>
-          previous.isSubmitting != current.isSubmitting ||
-          previous.errorMessage != current.errorMessage ||
-          previous.successMessage != current.successMessage,
-      listener: (context, state) {
-        if (state.errorMessage != null) {
-          AppToast.error(context, state.errorMessage!);
+  void _addMember() {
+    final member = _memberController.text.trim();
 
-          context.read<ProjectsBloc>().add(const ClearProjectMessage());
+    if (member.isEmpty) {
+      return;
+    }
 
-          return;
-        }
+    setState(() {
+      _members.add(member);
+    });
 
-        if (state.successMessage != null) {
-          Navigator.of(context).pop(true);
-
-          context.read<ProjectsBloc>().add(const ClearProjectMessage());
-        }
-      },
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        child: Container(
-          padding: EdgeInsets.all(context.wp(5)),
-          decoration: BoxDecoration(
-            color: context.appTheme.white,
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(context.radius(32)),
-            ),
-          ),
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: context.wp(14),
-                    height: 5,
-                    decoration: BoxDecoration(
-                      color: Colors.grey.shade300,
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                ),
-
-                SizedBox(height: context.hp(3)),
-
-                Text(
-                  'Add new site',
-                  style: TextStyle(
-                    fontSize: context.sp(20),
-                    fontWeight: FontWeight.bold,
-                    color: context.appTheme.textPrimary,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(3)),
-
-                _inputField(
-                  context,
-                  title: 'Site Name',
-                  hint: 'Enter site name',
-                  controller: _siteController,
-                ),
-
-                SizedBox(height: context.hp(2)),
-
-                _inputField(
-                  context,
-                  title: 'Location',
-                  hint: 'Enter location',
-                  controller: _locationController,
-                ),
-
-                SizedBox(height: context.hp(2)),
-
-                _inputField(
-                  context,
-                  title: 'Pincode',
-                  hint: 'Enter pincode',
-                  controller: _pincodeController,
-                  keyboardType: TextInputType.number,
-                ),
-
-                SizedBox(height: context.hp(2)),
-
-                Text(
-                  'Members',
-                  style: TextStyle(
-                    fontSize: context.sp(12),
-                    fontWeight: FontWeight.w700,
-                    color: context.appTheme.black,
-                    letterSpacing: 1,
-                  ),
-                ),
-
-                SizedBox(height: context.hp(1)),
-
-                Row(
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        controller: _memberController,
-                        decoration: InputDecoration(
-                          hintText: 'Enter member name',
-                          filled: true,
-                          fillColor: const Color(0xFFF7F7F7),
-                          contentPadding: EdgeInsets.symmetric(
-                            horizontal: context.wp(4),
-                            vertical: context.hp(2),
-                          ),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(18),
-                            ),
-                            borderSide: BorderSide.none,
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(18),
-                            ),
-                            borderSide: BorderSide.none,
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(18),
-                            ),
-                            borderSide: BorderSide(
-                              color: context.appTheme.primary,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    SizedBox(width: context.wp(3)),
-
-                    SizedBox(
-                      height: context.hp(6),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.appTheme.primary,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(15),
-                          ),
-                        ),
-                        onPressed: () {
-                          final member = _memberController.text.trim();
-
-                          if (member.isEmpty) {
-                            return;
-                          }
-
-                          setState(() {
-                            _members.add(member);
-                          });
-
-                          _memberController.clear();
-                        },
-                        child: Text(
-                          'Add',
-                          style: TextStyle(color: context.appTheme.white),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-
-                if (_members.isNotEmpty) ...[
-                  SizedBox(height: context.hp(1)),
-
-                  Wrap(
-                    spacing: context.wp(2),
-                    runSpacing: context.hp(1),
-                    children: _members.asMap().entries.map((entry) {
-                      final index = entry.key;
-                      final member = entry.value;
-
-                      return Chip(
-                        backgroundColor: context.appTheme.primary.withValues(
-                          alpha: .1,
-                        ),
-                        label: Text(member),
-                        deleteIcon: const Icon(Icons.close, size: 18),
-                        onDeleted: () {
-                          setState(() {
-                            _members.removeAt(index);
-                          });
-                        },
-                      );
-                    }).toList(),
-                  ),
-                ],
-
-                SizedBox(height: context.hp(2)),
-
-                BlocBuilder<ProjectsBloc, ProjectsState>(
-                  builder: (context, state) {
-                    final isLoading = state.isSubmitting;
-
-                    return SizedBox(
-                      width: double.infinity,
-                      height: context.hp(6.8),
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: context.appTheme.primary,
-                          disabledBackgroundColor: context.appTheme.primary
-                              .withValues(alpha: .5),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(
-                              context.radius(40),
-                            ),
-                          ),
-                        ),
-                        onPressed: isLoading ? null : _submit,
-                        child: isLoading
-                            ? SizedBox(
-                                width: context.wp(5),
-                                height: context.wp(5),
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2.5,
-                                  color: context.appTheme.white,
-                                ),
-                              )
-                            : Text(
-                                'Add Site',
-                                style: TextStyle(
-                                  fontSize: context.sp(16),
-                                  fontWeight: FontWeight.w700,
-                                  color: context.appTheme.white,
-                                ),
-                              ),
-                      ),
-                    );
-                  },
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
-    );
+    _memberController.clear();
   }
 
   void _submit() {
@@ -333,57 +98,346 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
       ),
     );
   }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+
+    return BlocListener<ProjectsBloc, ProjectsState>(
+      listenWhen: (previous, current) =>
+          previous.isSubmitting != current.isSubmitting ||
+          previous.errorMessage != current.errorMessage ||
+          previous.successMessage != current.successMessage,
+      listener: (context, state) {
+        if (state.errorMessage != null) {
+          AppToast.error(context, state.errorMessage!);
+
+          context.read<ProjectsBloc>().add(const ClearProjectMessage());
+
+          return;
+        }
+
+        if (state.successMessage != null) {
+          Navigator.of(context).pop(true);
+
+          context.read<ProjectsBloc>().add(const ClearProjectMessage());
+        }
+      },
+      child: Padding(
+        padding: EdgeInsets.only(
+          bottom: MediaQuery.of(context).viewInsets.bottom,
+        ),
+        child: Container(
+          decoration: BoxDecoration(
+            color: theme.white,
+            borderRadius: BorderRadius.vertical(
+              top: Radius.circular(context.radius(28)),
+            ),
+          ),
+          child: SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+              padding: EdgeInsets.fromLTRB(
+                context.wp(5),
+                context.hp(1.2),
+                context.wp(5),
+                context.hp(2),
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: context.wp(12),
+                      height: 4,
+                      decoration: BoxDecoration(
+                        color: theme.border,
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: context.hp(2)),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Add new site',
+                          style: TextStyle(
+                            fontSize: context.sp(19),
+                            fontWeight: FontWeight.w800,
+                            color: theme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      InkWell(
+                        onTap: () => Navigator.of(context).pop(),
+                        customBorder: const CircleBorder(),
+                        child: Container(
+                          padding: EdgeInsets.all(context.wp(1.5)),
+                          decoration: BoxDecoration(
+                            color: theme.background,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: context.sp(18),
+                            color: theme.textSecondary,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  SizedBox(height: context.hp(2.2)),
+                  _inputField(
+                    context,
+                    title: 'SITE NAME',
+                    hint: 'Enter site name',
+                    icon: Icons.apartment_rounded,
+                    controller: _siteController,
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  SizedBox(height: context.hp(1.8)),
+                  _inputField(
+                    context,
+                    title: 'LOCATION',
+                    hint: 'Enter location',
+                    icon: Icons.location_on_outlined,
+                    controller: _locationController,
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                  SizedBox(height: context.hp(1.8)),
+                  _inputField(
+                    context,
+                    title: 'PINCODE',
+                    hint: 'Enter pincode',
+                    icon: Icons.pin_drop_outlined,
+                    controller: _pincodeController,
+                    maxLength: 6,
+  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    keyboardType: TextInputType.number,
+                  ),
+                  SizedBox(height: context.hp(1.8)),
+                  _label(context, 'MEMBERS'),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _memberController,
+                          textInputAction: TextInputAction.done,
+                          textCapitalization: TextCapitalization.words,
+                          onSubmitted: (_) => _addMember(),
+                          decoration: _decoration(
+                            context,
+                            hint: 'Enter member name',
+                            icon: Icons.person_outline_rounded,
+                          ),
+                        ),
+                      ),
+                      SizedBox(width: context.wp(2.5)),
+                      SizedBox(
+                        height: context.hp(6.2),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.primary,
+                            foregroundColor: theme.white,
+                            elevation: 0,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(5),
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                context.radius(14),
+                              ),
+                            ),
+                          ),
+                          onPressed: _addMember,
+                          child: Text(
+                            'Add',
+                            style: TextStyle(
+                              fontSize: context.sp(14),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  if (_members.isNotEmpty) ...[
+                    SizedBox(height: context.hp(1.2)),
+                    Wrap(
+                      spacing: context.wp(2),
+                      runSpacing: context.hp(0.6),
+                      children: _members.asMap().entries.map((entry) {
+                        final index = entry.key;
+                        final member = entry.value;
+
+                        return Chip(
+                          backgroundColor: theme.primary.withValues(alpha: 0.08),
+                          side: BorderSide(
+                            color: theme.primary.withValues(alpha: 0.25),
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              context.radius(20),
+                            ),
+                          ),
+                          label: Text(
+                            member,
+                            style: TextStyle(
+                              fontSize: context.sp(12.5),
+                              fontWeight: FontWeight.w700,
+                              color: theme.primary,
+                            ),
+                          ),
+                          deleteIcon: Icon(
+                            Icons.close_rounded,
+                            size: 16,
+                            color: theme.primary,
+                          ),
+                          onDeleted: () {
+                            setState(() {
+                              _members.removeAt(index);
+                            });
+                          },
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                  SizedBox(height: context.hp(2.5)),
+                  BlocBuilder<ProjectsBloc, ProjectsState>(
+                    builder: (context, state) {
+                      final isLoading = state.isSubmitting;
+
+                      return SizedBox(
+                        width: double.infinity,
+                        height: context.hp(6.4),
+                        child: ElevatedButton(
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: theme.primary,
+                            foregroundColor: theme.white,
+                            disabledBackgroundColor: theme.primary.withValues(
+                              alpha: 0.5,
+                            ),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(
+                                context.radius(14),
+                              ),
+                            ),
+                          ),
+                          onPressed: isLoading ? null : _submit,
+                          child: isLoading
+                              ? SizedBox(
+                                  width: context.wp(5),
+                                  height: context.wp(5),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2.5,
+                                    color: theme.white,
+                                  ),
+                                )
+                              : Text(
+                                  'Add Site',
+                                  style: TextStyle(
+                                    fontSize: context.sp(16),
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                        ),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+Widget _label(BuildContext context, String text) {
+  return Padding(
+    padding: EdgeInsets.only(left: context.wp(1), bottom: context.hp(0.8)),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: context.sp(11),
+        fontWeight: FontWeight.w800,
+        letterSpacing: 1,
+        color: context.appTheme.textSecondary,
+      ),
+    ),
+  );
+}
+
+InputDecoration _decoration(
+  BuildContext context, {
+  required String hint,
+  required IconData icon,
+}) {
+  final theme = context.appTheme;
+
+  OutlineInputBorder border(Color color, {double width = 1}) {
+    return OutlineInputBorder(
+      borderRadius: BorderRadius.circular(context.radius(14)),
+      borderSide: BorderSide(color: color, width: width),
+    );
+  }
+
+  return InputDecoration(
+    hintText: hint,
+    hintStyle: TextStyle(
+      fontSize: context.sp(13),
+      color: theme.textSecondary.withValues(alpha: 0.7),
+    ),
+    prefixIcon: Icon(icon, size: context.sp(20), color: theme.textSecondary),
+    filled: true,
+    fillColor: theme.background,
+    contentPadding: EdgeInsets.symmetric(
+      horizontal: context.wp(4),
+      vertical: context.hp(1.8),
+    ),
+    border: border(theme.border),
+    enabledBorder: border(theme.border),
+    focusedBorder: border(theme.primary, width: 1.5),
+  );
 }
 
 Widget _inputField(
   BuildContext context, {
   required String title,
   required String hint,
+  required IconData icon,
   required TextEditingController controller,
   TextInputType? keyboardType,
+  TextCapitalization textCapitalization = TextCapitalization.none,
+  int? maxLength,
+  List<TextInputFormatter>? inputFormatters,
 }) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
-      Text(
-        title,
-        style: TextStyle(
-          fontSize: context.sp(13),
-          fontWeight: FontWeight.bold,
-          color: context.appTheme.black,
-        ),
-      ),
-
-      SizedBox(height: context.hp(1)),
-
+      _label(context, title),
       TextField(
         controller: controller,
         keyboardType: keyboardType,
-        decoration: InputDecoration(
-          hintText: hint,
-          hintStyle: TextStyle(
-            fontSize: context.sp(12),
-            color: context.appTheme.textSecondary,
-          ),
-          filled: true,
-          fillColor: const Color(0xFFF7F7F7),
-          contentPadding: EdgeInsets.symmetric(
-            horizontal: context.wp(4),
-            vertical: context.hp(2),
-          ),
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(18)),
-            borderSide: BorderSide.none,
-          ),
-          enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(18)),
-            borderSide: BorderSide.none,
-          ),
-          focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(context.radius(18)),
-            borderSide: BorderSide(color: context.appTheme.primary),
-          ),
+        textCapitalization: textCapitalization,
+        textInputAction: TextInputAction.next,
+        maxLength: maxLength,
+        inputFormatters: inputFormatters,
+        style: TextStyle(
+          fontSize: context.sp(14),
+          color: context.appTheme.textPrimary,
         ),
+        decoration: _decoration(
+          context,
+          hint: hint,
+          icon: icon,
+        ).copyWith(counterText: ''),
       ),
     ],
   );

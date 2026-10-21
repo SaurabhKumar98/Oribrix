@@ -90,16 +90,16 @@ class AppRouter {
         },
       ),
 
-      GoRoute(
-        path: AppRoutes.forgotPassword,
-        name: AppRoutes.forgotPasswordName,
-        builder: (context, state) {
-          return BlocProvider(
-            create: (_) => sl<ForgotPasswordBloc>(),
-            child: const ForgotPasswordScreen(),
-          );
-        },
-      ),
+      // GoRoute(
+      //   path: AppRoutes.forgotPassword,
+      //   name: AppRoutes.forgotPasswordName,
+      //   builder: (context, state) {
+      //     return BlocProvider(
+      //       create: (_) => sl<ForgotPasswordBloc>(),
+      //       child: const ForgotPasswordScreen(),
+      //     );
+      //   },
+      // ),
       GoRoute(
         path: AppRoutes.signup,
         name: AppRoutes.signupName,

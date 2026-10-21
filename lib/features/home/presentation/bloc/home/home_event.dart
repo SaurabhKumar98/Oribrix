@@ -82,3 +82,10 @@ class BestSellerItemCountUpdated extends HomeEvent {
   @override
   List<Object?> get props => [productId, itemCount];
 }
+class HomeTrendingLoadMore extends HomeEvent {
+  const HomeTrendingLoadMore();
+}
+
+class HomeCategoriesLoadMore extends HomeEvent {
+  const HomeCategoriesLoadMore();
+}
