@@ -11,10 +11,12 @@ import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
+import 'package:housizy/features/discover/domain/models/product_details/product_details_response_model.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/product_details/product_details_state.dart';
+import 'package:housizy/features/discover/presentation/screens/product_details/widgets/productVariantSection.dart';
 import 'package:housizy/features/discover/presentation/screens/product_details/widgets/product_card.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/bottom_action_bar.dart';
 import 'package:housizy/features/discover/presentation/widgets/product_details/bulk_pricing_section.dart';
@@ -59,7 +61,7 @@ class _ProductDetailsView extends StatefulWidget {
 class _ProductDetailsViewState extends State<_ProductDetailsView>
     with SingleTickerProviderStateMixin {
   static const double _headerTrigger = 280;
-  static const int _sectionCount = 5;
+  static const int _sectionCount = 6;
 
   final GlobalKey<AppCartButtonState> cartKey = GlobalKey<AppCartButtonState>();
   final ScrollController _scrollController = ScrollController();
@@ -69,6 +71,12 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
     vsync: this,
     duration: const Duration(milliseconds: 1100),
   );
+
+  /// The product currently shown (changes when a variant with its own id is picked).
+  late String _activeProductId = widget.productId;
+
+  /// attribute name -> selected index (for variants without their own id).
+  final Map<String, int> _selectedVariants = {};
 
   bool _entranceStarted = false;
   bool _isPopping = false;
@@ -109,13 +117,25 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
     final productState = context.read<ProductDetailsBloc>().state;
     final int itemCount = productState.product?.itemCount ?? 0;
 
-    context.pop({'productId': widget.productId, 'itemCount': itemCount});
+    context.pop({'productId': _activeProductId, 'itemCount': itemCount});
   }
 
   void _reload() {
     context.read<ProductDetailsBloc>().add(
-      ProductDetailsLoaded(widget.productId),
+      ProductDetailsLoaded(_activeProductId),
     );
+  }
+
+  void _onVariantSelected(int index, AdditionalAttributeModel attribute) {
+    setState(() {
+      _selectedVariants[attribute.name] = index;
+    });
+
+    final id = attribute.productId;
+    if (id != null && id.isNotEmpty && id != _activeProductId) {
+      setState(() => _activeProductId = id);
+      _reload();
+    }
   }
 
   @override
@@ -141,7 +161,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
             !current.isLoading &&
             current.errorMessage == null,
         listener: (context, quantityState) {
-          if (quantityState.productId == widget.productId) {
+          if (quantityState.productId == _activeProductId) {
             _reload();
           }
         },
@@ -164,7 +184,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
               backgroundColor: context.appTheme.background,
               bottomNavigationBar: BottomActionBar(
                 cartKey: cartKey,
-                productId: widget.productId,
+                productId: _activeProductId,
               ),
               body: Stack(
                 children: [
@@ -227,6 +247,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
 
   Widget _buildSheet(BuildContext context, ProductDetailsState state) {
     final horizontal = EdgeInsets.symmetric(horizontal: context.wp(4));
+    final details = state.product;
 
     Widget section(int index, Widget child, {bool padded = true}) {
       return _Reveal(
@@ -237,21 +258,38 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
       );
     }
 
+    final unit = details?.displayUnit ?? '';
+    final attributes = details?.product.additionalAttributes ?? const [];
+    final hasVariants = unit.isNotEmpty || attributes.isNotEmpty;
+
     return Padding(
       padding: EdgeInsets.only(top: context.hp(1)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          section(0, ProductInfoSection(productId: widget.productId)),
+          section(0, ProductInfoSection(productId: _activeProductId)),
+          if (hasVariants) ...[
+            SizedBox(height: context.hp(1)),
+            section(
+              1,
+              ProductVariantSection(
+                unit: unit,
+                attributes: attributes,
+                activeProductId: _activeProductId,
+                selected: _selectedVariants,
+                onSelected: _onVariantSelected,
+              ),
+            ),
+          ],
           SizedBox(height: context.hp(1)),
-          section(1, const PricingSection()),
-          section(2, const BulkPricingSection(), padded: false),
+          section(2, const PricingSection()),
+          section(3, const BulkPricingSection(), padded: false),
           SizedBox(height: context.hp(1.2)),
-          section(3, const SpecsTabSection()),
+          section(4, const SpecsTabSection()),
           section(
-            4,
+            5,
             SimilarProductsSection(
-              products: state.product?.similarProducts ?? [],
+              products: details?.similarProducts ?? [],
             ),
             padded: false,
           ),

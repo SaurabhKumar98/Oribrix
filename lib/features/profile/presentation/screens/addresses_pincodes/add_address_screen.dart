@@ -120,7 +120,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                     action: TextButton.icon(
                       onPressed: _addSite,
                       style: TextButton.styleFrom(
-                        foregroundColor: theme.primary,
+                        foregroundColor: theme.navy,
                         padding: EdgeInsets.symmetric(
                           horizontal: context.wp(2.5),
                         ),
@@ -191,7 +191,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                                   context.radius(14),
                                 ),
                                 borderSide: BorderSide(
-                                  color: theme.primary,
+                                  color: theme.navy,
                                   width: 1.4,
                                 ),
                               ),
@@ -451,10 +451,10 @@ class _SectionCard extends StatelessWidget {
                 width: context.wp(9),
                 height: context.wp(9),
                 decoration: BoxDecoration(
-                  color: theme.primary.withValues(alpha: 0.1),
+                  color: theme.navy.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(context.radius(10)),
                 ),
-                child: Icon(icon, size: context.sp(18), color: theme.primary),
+                child: Icon(icon, size: context.sp(18), color: theme.navy),
               ),
               SizedBox(width: context.wp(3)),
               Expanded(
@@ -518,11 +518,11 @@ class _TypeTile extends StatelessWidget {
         padding: EdgeInsets.symmetric(vertical: context.hp(1.4)),
         decoration: BoxDecoration(
           color: selected
-              ? theme.primary.withValues(alpha: 0.08)
+              ? theme.navy.withValues(alpha: 0.08)
               : theme.white,
           borderRadius: BorderRadius.circular(context.radius(14)),
           border: Border.all(
-            color: selected ? theme.primary : theme.border,
+            color: selected ? theme.navy : theme.border,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -532,7 +532,7 @@ class _TypeTile extends StatelessWidget {
             Icon(
               icon,
               size: context.sp(22),
-              color: selected ? theme.primary : theme.textSecondary,
+              color: selected ? theme.navy : theme.textSecondary,
             ),
             SizedBox(height: context.hp(0.6)),
             Text(
@@ -540,7 +540,7 @@ class _TypeTile extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(13),
                 fontWeight: FontWeight.w700,
-                color: selected ? theme.primary : theme.textPrimary,
+                color: selected ? theme.navy : theme.textPrimary,
               ),
             ),
           ],
@@ -590,7 +590,7 @@ class _SaveBar extends StatelessWidget {
             child: ElevatedButton(
               onPressed: enabled ? onPressed : null,
               style: ElevatedButton.styleFrom(
-                backgroundColor: theme.primary,
+                backgroundColor: theme.navy,
                 foregroundColor: theme.white,
                 disabledBackgroundColor: theme.border,
                 elevation: 0,

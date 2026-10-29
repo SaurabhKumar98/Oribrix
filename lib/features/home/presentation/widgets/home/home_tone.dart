@@ -11,11 +11,8 @@ class HomeTone {
     null,
   );
 
-  factory HomeTone.fallback(Color primary) {
-    return HomeTone(
-      start: primary,
-      end: Color.lerp(primary, Colors.black, 0.4)!,
-    );
+  factory HomeTone.fallback(Color base) {
+    return HomeTone(start: base, end: Color.lerp(base, Colors.black, 0.4)!);
   }
 
   static HomeTone lerp(HomeTone a, HomeTone b, double t) {
@@ -25,7 +22,8 @@ class HomeTone {
     );
   }
 
-  Color tint(Color background, {double strength = 0.22}) {
+  /// Softer tint than before (0.22 -> 0.12) so the background is not so blue.
+  Color tint(Color background, {double strength = 0.12}) {
     return Color.alphaBlend(start.withValues(alpha: strength), background);
   }
 
@@ -51,7 +49,8 @@ class HomeToneBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fallback = HomeTone.fallback(context.appTheme.primary);
+    // Fallback is purple instead of the primary blue.
+    final fallback = HomeTone.fallback(context.appTheme.purple);
 
     return ValueListenableBuilder<HomeTone?>(
       valueListenable: HomeTone.notifier,

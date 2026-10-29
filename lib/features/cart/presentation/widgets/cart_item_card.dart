@@ -65,7 +65,7 @@ Widget cartItemCard(
         child: Icon(
           icon,
           size: context.sp(17),
-          color: enabled ? theme.primary : theme.disabledText,
+          color: enabled ? theme.navy : theme.disabledText,
         ),
       ),
     );
@@ -110,9 +110,9 @@ Widget cartItemCard(
           height: context.hp(3.9),
           padding: EdgeInsets.symmetric(horizontal: context.wp(0.8)),
           decoration: BoxDecoration(
-            color: theme.primary.withValues(alpha: 0.06),
+            color: theme.navy.withValues(alpha: 0.06),
             borderRadius: BorderRadius.circular(context.radius(30)),
-            border: Border.all(color: theme.primary.withValues(alpha: 0.35)),
+            border: Border.all(color: theme.navy.withValues(alpha: 0.35)),
           ),
           child: isLoading
               ? SizedBox(
@@ -123,7 +123,7 @@ Widget cartItemCard(
                       height: context.wp(3.8),
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        color: theme.primary,
+                        color: theme.navy,
                       ),
                     ),
                   ),
@@ -253,7 +253,7 @@ Widget cartItemCard(
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                item.priceType,
+                                'Price details',
                                 style: TextStyle(
                                   fontSize: context.sp(10),
                                   fontWeight: FontWeight.w700,

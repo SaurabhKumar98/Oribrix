@@ -43,7 +43,7 @@ InputDecoration signUpInputDecoration(
     border: border(_fieldBorder),
     enabledBorder: border(hasError ? Colors.red.shade300 : _fieldBorder),
     focusedBorder: border(
-      hasError ? Colors.red.shade500 : theme.primary,
+      hasError ? Colors.red.shade500 : theme.navy,
       1.6,
     ),
   );
@@ -132,7 +132,7 @@ Widget signUpTextField(
         maxLength: isPincode ? 6 : null,
         inputFormatters:
             isPincode ? [FilteringTextInputFormatter.digitsOnly] : null,
-        cursorColor: theme.primary,
+        cursorColor: theme.navy,
         onChanged: onChanged,
         style: TextStyle(
           fontSize: context.sp(14.5),
@@ -154,7 +154,7 @@ Widget signUpTextField(
                   child: Icon(
                     icon,
                     size: context.sp(19),
-                    color: theme.primary,
+                    color: theme.navy,
                   ),
                 ),
         ),

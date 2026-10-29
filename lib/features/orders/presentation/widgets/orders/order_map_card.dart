@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -9,6 +10,9 @@ import 'package:flutter/services.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+
+/// Debug helper: every log starts with 🗺️ so you can filter the console.
+void _mapLog(String msg) => debugPrint('🗺️ $msg');
 
 class OrderMapCard extends StatefulWidget {
   final LatLng? pickup;
@@ -29,12 +33,17 @@ class OrderMapCard extends StatefulWidget {
   }) : assert(pickup != null || drop != null,
             'OrderMapCard needs at least one location');
 
-  static bool isValid(double? lat, double? lng) =>
-      lat != null &&
-      lng != null &&
-      !(lat == 0 && lng == 0) &&
-      lat.abs() <= 90 &&
-      lng.abs() <= 180;
+  static bool isValid(double? lat, double? lng) {
+    final ok = lat != null &&
+        lng != null &&
+        !(lat == 0 && lng == 0) &&
+        lat.abs() <= 90 &&
+        lng.abs() <= 180;
+    if (!ok) {
+      _mapLog('[VALID] ❌ invalid coordinate lat=$lat lng=$lng');
+    }
+    return ok;
+  }
 
   @override
   State<OrderMapCard> createState() => _OrderMapCardState();
@@ -49,6 +58,9 @@ class _OrderMapCardState extends State<OrderMapCard> {
   GoogleMapController? _controller;
 
   bool _iconsBuilt = false;
+  bool _mapCreated = false;
+  bool _cameraIdleOnce = false;
+  Timer? _watchdog;
 
   List<LatLng> _curvePoints = const [];
   Set<Polyline> _polylines = const {};
@@ -86,7 +98,25 @@ class _OrderMapCardState extends State<OrderMapCard> {
   @override
   void initState() {
     super.initState();
+    _mapLog('[CARD] initState pickup=${widget.pickup} drop=${widget.drop} '
+        'hasBoth=$_hasBoth');
     _rebuildGeometry();
+
+    // If the native map never reports back, it is almost always the API key,
+    // billing, or the Maps SDK for Android not being enabled.
+    _watchdog = Timer(const Duration(seconds: 6), () {
+      if (!mounted) return;
+      if (!_mapCreated) {
+        _mapLog('[WATCHDOG] ❌ onMapCreated NOT fired after 6s. '
+            'Native map failed to start. Check manifest key / Play services. '
+            'Run: adb logcat | grep -i "Google Android Maps"');
+      } else if (!_cameraIdleOnce) {
+        _mapLog('[WATCHDOG] ⚠️ map created but camera never went idle. '
+            'Tiles are probably not loading (key/billing/network).');
+      } else {
+        _mapLog('[WATCHDOG] ✅ map created and camera idle, map is healthy.');
+      }
+    });
   }
 
   @override
@@ -102,15 +132,26 @@ class _OrderMapCardState extends State<OrderMapCard> {
   void didUpdateWidget(covariant OrderMapCard old) {
     super.didUpdateWidget(old);
     if (old.pickup != widget.pickup || old.drop != widget.drop) {
+      _mapLog('[CARD] didUpdateWidget coords changed '
+          'pickup=${widget.pickup} drop=${widget.drop}');
       _rebuildGeometry();
       _rebuildMarkers();
       _fitBounds();
     }
   }
 
+  @override
+  void dispose() {
+    _watchdog?.cancel();
+    _controller?.dispose();
+    super.dispose();
+  }
+
   void _rebuildGeometry() {
     _curvePoints = _buildCurve();
     _distanceKm = _hasBoth ? _haversine(_start, _end) / 1000 : 0;
+    _mapLog('[GEOM] curvePoints=${_curvePoints.length} '
+        'distanceKm=${_distanceKm.toStringAsFixed(2)}');
     _polylines = _hasBoth
         ? {
             Polyline(
@@ -164,12 +205,29 @@ class _OrderMapCardState extends State<OrderMapCard> {
   }
 
   Future<void> _buildIcons() async {
-    final s = await _pin(Icons.warehouse_rounded, _pickupColor);
-    final e = await _pin(Icons.home_rounded, _dropColor);
-    if (!mounted) return;
-    _startIcon = s;
-    _endIcon = e;
-    setState(_rebuildMarkers);
+    try {
+      _mapLog('[ICON] building marker icons...');
+      final s = await _pin(Icons.warehouse_rounded, _pickupColor);
+      final e = await _pin(Icons.home_rounded, _dropColor);
+      if (!mounted) {
+        _mapLog('[ICON] widget disposed before icons finished');
+        return;
+      }
+      _startIcon = s;
+      _endIcon = e;
+      setState(_rebuildMarkers);
+      _mapLog('[ICON] ✅ icons built, markers=${_markers.length}');
+    } catch (e, st) {
+      _mapLog('[ICON] ❌ FAILED to build custom icons: $e\n$st');
+      // Fallback so the user still sees markers even if custom drawing fails.
+      if (!mounted) return;
+      _startIcon = BitmapDescriptor.defaultMarkerWithHue(
+          BitmapDescriptor.hueOrange);
+      _endIcon =
+          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
+      setState(_rebuildMarkers);
+      _mapLog('[ICON] ↩️ using default markers, markers=${_markers.length}');
+    }
   }
 
   void _rebuildMarkers() {
@@ -247,7 +305,10 @@ class _OrderMapCardState extends State<OrderMapCard> {
         .toImage((w * px).toInt(), (h * px).toInt());
     final ByteData? bytes =
         await img.toByteData(format: ui.ImageByteFormat.png);
-    final Uint8List data = bytes!.buffer.asUint8List();
+    if (bytes == null) {
+      throw StateError('toByteData returned null');
+    }
+    final Uint8List data = bytes.buffer.asUint8List();
 
     // Older google_maps_flutter (<2.10): use BitmapDescriptor.fromBytes(data)
     return BitmapDescriptor.bytes(data, imagePixelRatio: px);
@@ -255,7 +316,13 @@ class _OrderMapCardState extends State<OrderMapCard> {
 
   Future<void> _fitBounds() async {
     try {
+      if (_controller == null) {
+        _mapLog('[FIT] skipped, controller is null (map not created yet)');
+        return;
+      }
+
       if (!_hasBoth) {
+        _mapLog('[FIT] single point -> zoom 15 on $_focus');
         await _controller
             ?.animateCamera(CameraUpdate.newLatLngZoom(_focus, 15));
         return;
@@ -270,9 +337,13 @@ class _OrderMapCardState extends State<OrderMapCard> {
         northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
       );
 
+      _mapLog('[FIT] fitting bounds sw=${bounds.southwest} '
+          'ne=${bounds.northeast}');
       await _controller
           ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 60));
-    } catch (_) {}
+    } catch (e, st) {
+      _mapLog('[FIT] ❌ $e\n$st');
+    }
   }
 
   @override
@@ -323,9 +394,19 @@ class _OrderMapCardState extends State<OrderMapCard> {
                           () => EagerGestureRecognizer()),
                     },
                     onMapCreated: (c) {
+                      _mapCreated = true;
+                      _mapLog('[MAP] ✅ onMapCreated fired, native map is alive');
                       _controller = c;
                       Future.delayed(
                           const Duration(milliseconds: 300), _fitBounds);
+                    },
+                    onCameraMoveStarted: () =>
+                        _mapLog('[MAP] camera move started'),
+                    onCameraIdle: () {
+                      if (!_cameraIdleOnce) {
+                        _cameraIdleOnce = true;
+                        _mapLog('[MAP] ✅ first camera idle, map rendered');
+                      }
                     },
                   ),
                 ),
@@ -409,7 +490,7 @@ class _MapControls extends StatelessWidget {
       child: Column(
         children: [
           _btn(context, Icons.my_location_rounded, onRecenter,
-              color: theme.primary),
+              color: theme.navy),
           divider,
           _btn(context, Icons.add_rounded, onZoomIn),
           divider,
@@ -563,21 +644,21 @@ class _InfoPanel extends StatelessWidget {
                 vertical: context.hp(1.1),
               ),
               decoration: BoxDecoration(
-                color: theme.primary.withOpacity(0.1),
+                color: theme.navy.withOpacity(0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Icon(Icons.near_me_rounded,
-                      size: context.sp(16), color: theme.primary),
+                      size: context.sp(16), color: theme.navy),
                   SizedBox(height: context.hp(0.4)),
                   Text(
                     '≈ ${distanceKm.toStringAsFixed(1)} km',
                     style: TextStyle(
                       fontSize: context.sp(12),
                       fontWeight: FontWeight.w800,
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                   ),
                 ],

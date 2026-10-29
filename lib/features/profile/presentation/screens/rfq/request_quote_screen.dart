@@ -228,7 +228,7 @@ class _RfqViewState extends State<_RfqView> {
       border: border(theme.border),
       enabledBorder: border(selected ? theme.success : theme.border),
       disabledBorder: border(theme.border.withValues(alpha: 0.6)),
-      focusedBorder: border(theme.primary, width: 1.5),
+      focusedBorder: border(theme.navy, width: 1.5),
     );
   }
 
@@ -279,13 +279,13 @@ class _RfqViewState extends State<_RfqView> {
                   width: context.wp(10.5),
                   height: context.wp(10.5),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.1),
+                    color: theme.navy.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(context.radius(12)),
                   ),
                   child: Icon(
                     Icons.request_quote_outlined,
                     size: context.sp(21),
-                    color: theme.primary,
+                    color: theme.navy,
                   ),
                 ),
                 SizedBox(width: context.wp(3)),
@@ -376,13 +376,13 @@ class _RfqViewState extends State<_RfqView> {
                     child: Container(
                       padding: EdgeInsets.all(context.wp(2)),
                       decoration: BoxDecoration(
-                        color: theme.primary.withValues(alpha: 0.1),
+                        color: theme.navy.withValues(alpha: 0.1),
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
                         Icons.history_rounded,
                         size: context.sp(20),
-                        color: theme.primary,
+                        color: theme.navy,
                       ),
                     ),
                   );
@@ -605,9 +605,9 @@ class _RfqViewState extends State<_RfqView> {
             width: double.infinity,
             padding: EdgeInsets.all(context.wp(3.2)),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.05),
+              color: theme.navy.withValues(alpha: 0.05),
               borderRadius: BorderRadius.circular(context.radius(12)),
-              border: Border.all(color: theme.primary.withValues(alpha: 0.2)),
+              border: Border.all(color: theme.navy.withValues(alpha: 0.2)),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -617,7 +617,7 @@ class _RfqViewState extends State<_RfqView> {
                   child: Icon(
                     Icons.info_outline_rounded,
                     size: context.sp(16),
-                    color: theme.primary,
+                    color: theme.navy,
                   ),
                 ),
                 SizedBox(width: context.wp(2)),
@@ -663,7 +663,7 @@ class _RfqViewState extends State<_RfqView> {
             suffixStyle: TextStyle(
               fontSize: context.sp(14),
               fontWeight: FontWeight.w800,
-              color: theme.primary,
+              color: theme.navy,
             ),
           ),
         ),
@@ -688,7 +688,7 @@ class _RfqViewState extends State<_RfqView> {
           ),
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: theme.primary,
+          backgroundColor: theme.navy,
           foregroundColor: theme.white,
           elevation: 0,
           shape: RoundedRectangleBorder(

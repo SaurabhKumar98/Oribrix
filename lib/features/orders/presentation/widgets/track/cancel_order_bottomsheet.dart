@@ -9,6 +9,8 @@ import 'package:housizy/features/orders/presentation/bloc/track/tracking_state.d
 void cancelOrderSheet(
   BuildContext context, {
   required String orderId,
+  required String shipmentId,
+  String? shipmentLabel,
   required TrackingBloc trackingBloc,
 }) {
   String? selectedReason;
@@ -70,13 +72,15 @@ void cancelOrderSheet(
 
                   SizedBox(height: context.hp(.8)),
 
-                  Text(
-                    'Please select a reason for cancelling your order.',
-                    style: TextStyle(
-                      fontSize: context.sp(13),
-                      color: context.appTheme.textSecondary,
-                    ),
-                  ),
+                Text(
+  shipmentLabel != null
+      ? 'Please select a reason for cancelling $shipmentLabel.'
+      : 'Please select a reason for cancelling your order.',
+  style: TextStyle(
+    fontSize: context.sp(13),
+    color: context.appTheme.textSecondary,
+  ),
+),
 
                   SizedBox(height: context.hp(2.5)),
 
@@ -143,12 +147,13 @@ void cancelOrderSheet(
                               selectedReason == null || state.isCancelling
                               ? null
                               : () {
-                                  trackingBloc.add(
-                                    CancelOrder(
-                                      orderId: orderId,
-                                      reason: selectedReason!,
-                                    ),
-                                  );
+                                 trackingBloc.add(
+  CancelOrder(
+    orderId: orderId,
+    shipmentId: shipmentId,
+    reason: selectedReason!,
+  ),
+);
                                 },
                           style: ElevatedButton.styleFrom(
                             backgroundColor: context.appTheme.error,

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,31 +43,42 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
     super.initState();
 
     _scrollController = ScrollController();
-    _scrollController.addListener(_onScroll);
+    _scrollController.addListener(_maybeLoadMore);
   }
 
-  void _onScroll() {
-    if (!_scrollController.hasClients) return;
+  void _maybeLoadMore() {
+    if (!mounted || !_scrollController.hasClients) return;
 
     final position = _scrollController.position;
+    final nearEnd =
+        position.maxScrollExtent <= 0 ||
+        position.pixels >= position.maxScrollExtent - 300;
 
-    if (position.pixels >= position.maxScrollExtent - 300) {
-      final bloc = context.read<ReorderHistoryBloc>();
-      final state = bloc.state;
+    if (!nearEnd) return;
 
-      if (!state.isLoading &&
-          !state.isPaginationLoading &&
-          state.hasMore &&
-          state.orders.isNotEmpty) {
-        bloc.add(const ReOrdersLoadMore());
-      }
+    final bloc = context.read<ReorderHistoryBloc>();
+    final state = bloc.state;
+
+    if (kDebugMode) {
+      debugPrint(
+        'PAGINATION nearEnd loading=${state.isLoading} '
+        'pagLoading=${state.isPaginationLoading} '
+        'hasMore=${state.hasMore} count=${state.orders.length}',
+      );
+    }
+
+    if (!state.isLoading &&
+        !state.isPaginationLoading &&
+        state.hasMore &&
+        state.orders.isNotEmpty) {
+      bloc.add(const ReOrdersLoadMore());
     }
   }
 
   @override
   void dispose() {
     _scrollController
-      ..removeListener(_onScroll)
+      ..removeListener(_maybeLoadMore)
       ..dispose();
 
     super.dispose();
@@ -88,14 +100,21 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
           AppToast.error(context, state.errorMessage);
         }
       },
-      child: BlocBuilder<ReorderHistoryBloc, ReorderHistoryState>(
-        builder: (context, state) {
-          return Scaffold(
-            backgroundColor: context.appTheme.background,
-            appBar: AppAppBar(title: 'Order Again'),
-            body: _buildBody(context, state),
-          );
+      child: BlocListener<ReorderHistoryBloc, ReorderHistoryState>(
+        listenWhen: (previous, current) =>
+            previous.orders.length != current.orders.length,
+        listener: (context, state) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _maybeLoadMore());
         },
+        child: BlocBuilder<ReorderHistoryBloc, ReorderHistoryState>(
+          builder: (context, state) {
+            return Scaffold(
+              backgroundColor: context.appTheme.background,
+              appBar: AppAppBar(title: 'Order Again',showBackButton: false),
+              body: _buildBody(context, state),
+            );
+          },
+        ),
       ),
     );
   }
@@ -109,14 +128,18 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
       return _buildEmpty(context);
     }
 
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
     return ListView.separated(
       controller: _scrollController,
-      physics: const BouncingScrollPhysics(),
+      physics: const AlwaysScrollableScrollPhysics(
+        parent: BouncingScrollPhysics(),
+      ),
       padding: EdgeInsets.fromLTRB(
         context.wp(4),
         context.hp(1.6),
         context.wp(4),
-        context.hp(3),
+        context.hp(12) + bottomInset,
       ),
       itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
       separatorBuilder: (_, __) => SizedBox(height: context.hp(1.6)),
@@ -161,13 +184,13 @@ class _ReorderHistoryViewState extends State<_ReorderHistoryView> {
               width: context.wp(22),
               height: context.wp(22),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.1),
+                color: theme.navy.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.receipt_long_outlined,
                 size: context.sp(34),
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
             SizedBox(height: context.hp(2)),

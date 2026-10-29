@@ -99,7 +99,7 @@ class PricingSection extends StatelessWidget {
                 SizedBox(width: context.wp(1.6)),
                 Expanded(
                   child: Text(
-                    'GST ${product.gstPercentage}% (${product.priceType})',
+                    'GST ${product.gstPercentage}% (${product.gstAmount})',
                     style: TextStyle(
                       fontSize: context.sp(11.5),
                       fontWeight: FontWeight.w500,

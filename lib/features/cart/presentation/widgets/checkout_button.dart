@@ -341,7 +341,6 @@ void _handlePayment(
       ? null
       : state.selectedDeliveryDate;
 
-  // COD and VOUCHER both go straight to the cart bloc
   if (paymentMethod == "COD" || paymentMethod == "VOUCHER") {
     cartBloc.add(
       PlaceOrder(

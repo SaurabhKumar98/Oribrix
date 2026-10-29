@@ -1,3 +1,35 @@
+const Map<String, String> _orderStatusLabels = {
+  'PAYMENT_PENDING': 'PAYMENT PENDING',
+  'PLACED': 'PLACED',
+  'CONFIRMED': 'CONFIRMED',
+  'ACCEPTED': 'ACCEPTED',
+  'PICKING': 'PICKING',
+  'PACKED': 'PACKED',
+  'SHIPPED': 'SHIPPED',
+  'OUT_FOR_DELIVERY': 'OUT FOR DELIVERY',
+  'DELIVERED': 'DELIVERED',
+  'CANCELLED': 'CANCELLED',
+  'RETURNED': 'RETURNED',
+  'RETURN_REQUESTED': 'RETURN REQUESTED',
+  'RETURN_APPROVED': 'RETURN APPROVED',
+  'RETURN_REJECTED': 'RETURN REJECTED',
+  'PICKUP_SCHEDULED': 'PICKUP SCHEDULED',
+  'PICKED_UP': 'PICKED UP',
+  'RETURN_RECEIVED': 'RETURN RECEIVED',
+  'RETURN_ESCALATED': 'RETURN ESCALATED',
+  'RETURN_RESOLVED': 'RETURN RESOLVED',
+};
+
+String orderStatusLabel(String orderStatus, {String fallback = ''}) {
+  final key = orderStatus.trim().toUpperCase();
+  if (key.isEmpty) return fallback;
+
+  final mapped = _orderStatusLabels[key];
+  if (mapped != null) return mapped;
+
+  return key.split('_').where((w) => w.isNotEmpty).join(' ');
+}
+
 class OrdersResponseModel {
   final bool success;
   final String message;
@@ -47,12 +79,14 @@ class PaginationModel {
     required this.totalPages,
   });
 
+  bool get hasMore => page < totalPages;
+
   factory PaginationModel.fromJson(Map<String, dynamic> json) {
     return PaginationModel(
-      page: json["page"] ?? 1,
-      limit: json["limit"] ?? 10,
-      totalItems: json["totalItems"] ?? 0,
-      totalPages: json["totalPages"] ?? 0,
+      page: (json["page"] as num?)?.toInt() ?? 1,
+      limit: (json["limit"] as num?)?.toInt() ?? 10,
+      totalItems: (json["totalItems"] as num?)?.toInt() ?? 0,
+      totalPages: (json["totalPages"] as num?)?.toInt() ?? 0,
     );
   }
 }
@@ -68,6 +102,7 @@ class OrderModel {
 
   final String orderStatus;
   final String displayStatus;
+  final String apiDisplayStatus;
 
   final DateTime? createdAt;
   final DateTime? updatedAt;
@@ -113,6 +148,7 @@ class OrderModel {
     required this.siteName,
     required this.orderStatus,
     required this.displayStatus,
+    this.apiDisplayStatus = '',
     required this.createdAt,
     required this.updatedAt,
     required this.preferredDeliveryDate,
@@ -142,6 +178,9 @@ class OrderModel {
   });
 
   factory OrderModel.fromJson(Map<String, dynamic> json) {
+    final String orderStatus = (json["orderStatus"] ?? "").toString();
+    final String apiDisplayStatus = (json["displayStatus"] ?? "").toString();
+
     return OrderModel(
       id: json["_id"] ?? "",
       userId: json["userId"] ?? "",
@@ -151,8 +190,9 @@ class OrderModel {
       siteId: json["siteId"] ?? "",
       siteName: json["siteName"] ?? "",
 
-      orderStatus: json["orderStatus"] ?? "",
-      displayStatus: json["displayStatus"] ?? "",
+      orderStatus: orderStatus,
+      displayStatus: orderStatusLabel(orderStatus, fallback: apiDisplayStatus),
+      apiDisplayStatus: apiDisplayStatus,
 
       createdAt: DateTime.tryParse(json["createdAt"] ?? ""),
       updatedAt: DateTime.tryParse(json["updatedAt"] ?? ""),
@@ -202,6 +242,7 @@ class OrderModel {
 }
 
 class OrderItemModel {
+  final String id;
   final String vendorProductId;
   final String vendorId;
   final String warehouseId;
@@ -211,6 +252,7 @@ class OrderItemModel {
   final String productName;
   final String productImage;
   final String priceType;
+  final String itemStatus;
 
   final int quantity;
 
@@ -221,6 +263,7 @@ class OrderItemModel {
   final double totalAmount;
 
   OrderItemModel({
+    this.id = '',
     required this.vendorProductId,
     required this.vendorId,
     required this.warehouseId,
@@ -228,6 +271,7 @@ class OrderItemModel {
     required this.productName,
     required this.productImage,
     required this.priceType,
+    this.itemStatus = '',
     required this.quantity,
     required this.price,
     required this.gstPercentage,
@@ -238,19 +282,21 @@ class OrderItemModel {
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
     return OrderItemModel(
+      id: (json["_id"] ?? "").toString(),
       vendorProductId: json["vendorProductId"] ?? "",
       vendorId: json["vendorId"] ?? "",
       warehouseId: json["warehouseId"] ?? "",
 
-      product: json["productId"] != null
+      product: json["productId"] is Map<String, dynamic>
           ? ProductModel.fromJson(json["productId"])
           : null,
 
       productName: json["productName"] ?? "",
       productImage: json["productImage"] ?? "",
       priceType: json["priceType"] ?? "",
+      itemStatus: (json["itemStatus"] ?? "").toString(),
 
-      quantity: json["quantity"] ?? 0,
+      quantity: (json["quantity"] as num?)?.toInt() ?? 0,
 
       price: (json["price"] ?? 0).toDouble(),
       gstPercentage: (json["gstPercentage"] ?? 0).toDouble(),
@@ -339,7 +385,7 @@ class DeliveryAddressModel {
       landmark: json["landmark"] ?? "",
       city: json["city"] ?? "",
       state: json["state"] ?? "",
-      pinCode: json["pinCode"] ?? 0,
+      pinCode: (json["pinCode"] as num?)?.toInt() ?? 0,
       latitude: (json["latitude"] as num?)?.toDouble(),
       longitude: (json["longitude"] as num?)?.toDouble(),
       addressType: json["addressType"] ?? "",

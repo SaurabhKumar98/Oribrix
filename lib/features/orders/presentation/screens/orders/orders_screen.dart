@@ -170,13 +170,13 @@ class _EmptyOrders extends StatelessWidget {
               width: context.wp(24),
               height: context.wp(24),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.1),
+                color: theme.navy.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.receipt_long_rounded,
                 size: context.sp(40),
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
             SizedBox(height: context.hp(2.5)),

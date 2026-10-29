@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
@@ -14,54 +15,43 @@ String _price(double value) {
   return value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
 }
 
-// ---------------------------------------------------------------------------
-// Responsive sizing
-//
-// Cells narrower than [_compactBelow] (e.g. the 3-column home grid) use the
-// COMPACT layout: ADD button floats on the image, no bottom strip, smaller
-// type. Wider cells (2-column grids) use the FULL layout with the strip.
-// ---------------------------------------------------------------------------
-const double _compactBelow = 150;
+const double _outerPad = 4; 
+const double _border = 1;
+const double _textPad = 3; 
 
-bool _isCompact(double width) => width < _compactBelow;
+double _imageSize(double width) => width - 2 * (_outerPad + _border);
 
-double _imageHeight(double width) =>
-    _isCompact(width) ? width * 0.9 : width * 0.85;
+double _chipFs(BuildContext c) => c.sp(10.5);
+double _chipH(BuildContext c) => _chipFs(c) * 1.2 + 8;
 
-double _stripHeight(BuildContext context) => context.wp(8.4) + context.hp(1.2);
+double _priceFs(BuildContext c) => c.sp(17);
+double _priceH(BuildContext c) => c.sp(23);
 
-double _priceRowH(BuildContext c, bool compact) => c.sp(compact ? 20 : 24);
-double _saveRowH(BuildContext c, bool compact) => c.sp(compact ? 13 : 14);
-double _nameFs(BuildContext c, bool compact) => c.sp(compact ? 11.5 : 12.5);
-double _nameH(BuildContext c, bool compact) => _nameFs(c, compact) * 1.25 * 2;
-double _ratingRowH(BuildContext c, bool compact) => c.sp(compact ? 14 : 16);
+double _discFs(BuildContext c) => c.sp(11.5);
+double _discH(BuildContext c) => _discFs(c) * 1.3;
 
-double _textBlockHeight(BuildContext context, bool compact) {
-  return context.hp(compact ? 0.9 : 1) +
-      _priceRowH(context, compact) +
-      context.hp(0.2) +
-      _saveRowH(context, compact) +
-      context.hp(0.3) +
-      _nameH(context, compact) +
-      context.hp(0.6) +
-      _ratingRowH(context, compact) +
-      context.hp(0.8);
-}
+double _nameFs(BuildContext c) => c.sp(13);
+double _nameH(BuildContext c) => _nameFs(c) * 1.25 * 2;
 
-/// Height of the whole card for a given cell width.
-/// Use this as `mainAxisExtent` in grids so the cell fits the card exactly.
+double _metaFs(BuildContext c) => c.sp(10.5);
+double _metaH(BuildContext c) => _metaFs(c) * 1.3;
+
 double discoverProductCardHeight(BuildContext context, double width) {
-  final compact = _isCompact(width);
-
-  return _imageHeight(width) +
-      (compact ? 0 : _stripHeight(context)) +
-      2 + // border
-      _textBlockHeight(context, compact);
+  return 2 * (_outerPad + _border) +
+      _imageSize(width) +
+      8 + // gap after image
+      _chipH(context) +
+      6 +
+      _priceH(context) +
+      1 +
+      _discH(context) +
+      3 +
+      _nameH(context) +
+      3 +
+      _metaH(context) +
+      4; // bottom breathing room
 }
 
-// ---------------------------------------------------------------------------
-// Card
-// ---------------------------------------------------------------------------
 Widget discoverProductCard(
   BuildContext context,
   DiscoverProductModel product, {
@@ -85,365 +75,328 @@ Widget discoverProductCard(
       product.bulkPricing.any((bulk) => currentItemCount >= bulk.minQty);
 
   final double mrp = double.tryParse(product.mrp.toString()) ?? 0.0;
-  final double selling = double.tryParse(product.sellingPrice.toString()) ?? 0.0;
-  final bool hasDiscount = mrp > selling && mrp > 0;
+  final double selling =
+      double.tryParse(product.sellingPrice.toString()) ?? 0.0;
+  final bool hasDiscount = mrp > selling && selling > 0;
   final int discount = hasDiscount ? ((mrp - selling) / mrp * 100).round() : 0;
   final bool outOfStock = product.stockQuantity <= 0;
   final bool lowStock = !outOfStock && product.stockQuantity <= 5;
 
+  final String description = (product.description as String?)?.trim() ?? '';
+  final String brand = product.brandName.trim();
+
+  final String tag = brand.isNotEmpty ? brand : description;
+
+  double? minBulk;
+  for (final b in product.bulkPricing) {
+    final p = double.tryParse(b.price.toString());
+    if (p != null && p > 0 && (minBulk == null || p < minBulk)) {
+      minBulk = p;
+    }
+  }
+
   return LayoutBuilder(
     builder: (context, constraints) {
       final double width = constraints.maxWidth;
-      final bool compact = _isCompact(width);
+      final double imageSize = _imageSize(width);
 
-      final Widget addControl = _AddControl(
-        compact: compact,
-        isLoading: isQuantityLoading,
-        itemCount: currentItemCount,
-        stockQuantity: product.stockQuantity,
-        onTap: onTap,
-        onIncrement: onIncrement,
-        onDecrement: onDecrement,
-      );
-
-      final Widget card = SizedBox(
+      return Container(
         width: width,
+        padding: const EdgeInsets.all(_outerPad),
+        decoration: BoxDecoration(
+          color: theme.white,
+          borderRadius: BorderRadius.circular(context.radius(14)),
+          border: Border.all(
+            color: AppColors.navy.withValues(alpha: 0.12),
+            width: _border,
+          ),
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // -----------------------------------------------------------------
-            // IMAGE (+ strip in full layout)
-            // -----------------------------------------------------------------
-            Container(
-              clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(
-                color: theme.white,
-                borderRadius: BorderRadius.circular(context.radius(16)),
-                border: Border.all(color: theme.border.withValues(alpha: 0.8)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: 0.04),
-                    blurRadius: 10,
-                    offset: const Offset(0, 3),
-                  ),
-                ],
-              ),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: _imageHeight(width),
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Container(color: theme.background),
-                        AppCachedImage(
-                          imageUrl: product.thumbnail,
-                          fit: BoxFit.cover,
+            SizedBox(
+              height: imageSize,
+              width: imageSize,
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(context.radius(10)),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Container(color: theme.background),
+                    AppCachedImage(
+                      imageUrl: product.thumbnail,
+                      fit: BoxFit.cover,
+                    ),
+                    if (outOfStock)
+                      Positioned.fill(
+                        child: Container(
+                          color: Colors.white.withValues(alpha: 0.65),
                         ),
-                        if (outOfStock)
-                          Positioned.fill(
-                            child: Container(
-                              color: Colors.white.withValues(alpha: 0.6),
-                            ),
-                          ),
+                      ),
 
-                        // top-left discount ribbon
-                        if (hasDiscount)
-                          Positioned(
-                            top: 0,
-                            left: 0,
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(compact ? 1.8 : 2.4),
-                                vertical: context.hp(compact ? 0.35 : 0.5),
-                              ),
-                              decoration: BoxDecoration(
-                                color: kProductSuccess,
-                                borderRadius: BorderRadius.only(
-                                  bottomRight: Radius.circular(
-                                    context.radius(12),
-                                  ),
-                                ),
-                              ),
-                              child: Text(
-                                '$discount% OFF',
-                                style: TextStyle(
-                                  fontSize: context.sp(compact ? 8.5 : 10),
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        // top-right bulk badge
-                        if (hasBulkPricing)
-                          Positioned(
-                            right: context.wp(1.4),
-                            top: context.hp(0.6),
-                            child: GestureDetector(
-                              behavior: HitTestBehavior.opaque,
-                              onTap: () {
-                                showBulkPricingDialog(
-                                  context,
-                                  product,
-                                  quantitySelectorBloc: context
-                                      .read<QuantitySelectorBloc>(),
-                                );
-                              },
-                              child: _bulkBadge(
-                                context,
-                                isUnlocked: isBulkUnlocked,
-                                compact: compact,
-                              ),
-                            ),
-                          ),
-
-                        // bottom-left best-seller flame
-                        if (isBestSeller)
-                          Positioned(
-                            left: context.wp(1.4),
-                            bottom: context.hp(0.6),
-                            child: _iconBadge(
+                    if (hasBulkPricing)
+                      Positioned(
+                        left: 5,
+                        top: 5,
+                        child: GestureDetector(
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () {
+                            showBulkPricingDialog(
                               context,
-                              icon: Icons.local_fire_department_rounded,
-                              color: theme.warning,
-                            ),
-                          ),
-
-                        if (outOfStock)
-                          Center(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(2.4),
-                                vertical: context.hp(0.5),
-                              ),
-                              decoration: BoxDecoration(
-                                color: theme.black.withValues(alpha: 0.82),
-                                borderRadius: BorderRadius.circular(
-                                  context.radius(30),
-                                ),
-                              ),
-                              child: Text(
-                                'Out of stock',
-                                style: TextStyle(
-                                  fontSize: context.sp(compact ? 9.5 : 10.5),
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                          ),
-
-                        // COMPACT: ADD floats on the image
-                        if (compact && !outOfStock)
-                          Positioned(
-                            right: context.wp(1.6),
-                            bottom: context.wp(1.6),
-                            child: addControl,
-                          ),
-                      ],
-                    ),
-                  ),
-
-                  // FULL: strip with brand / stock on the left, ADD on the right
-                  if (!compact)
-                    Container(
-                      height: _stripHeight(context),
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(2.4),
-                      ),
-                      decoration: BoxDecoration(
-                        color: theme.white,
-                        border: Border(
-                          top: BorderSide(
-                            color: theme.border.withValues(alpha: 0.8),
-                            width: 0.8,
+                              product,
+                              quantitySelectorBloc: context
+                                  .read<QuantitySelectorBloc>(),
+                            );
+                          },
+                          child: _bulkBadge(
+                            context,
+                            isUnlocked: isBulkUnlocked,
                           ),
                         ),
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              lowStock
-                                  ? 'Only ${product.stockQuantity} left'
-                                  : product.brandName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: context.sp(11),
-                                fontWeight: FontWeight.w700,
-                                color: lowStock
-                                    ? Colors.orange.shade800
-                                    : theme.textPrimary,
-                              ),
+
+                    if (isBestSeller)
+                      Positioned(
+                        right: 5,
+                        top: 5,
+                        child: _iconBadge(
+                          context,
+                          icon: Icons.local_fire_department_rounded,
+                          color: theme.warning,
+                        ),
+                      ),
+
+                    if (lowStock)
+                      Positioned(
+                        left: 5,
+                        bottom: 5,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.orange.shade800,
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: Text(
+                            'Only ${product.stockQuantity} left',
+                            style: TextStyle(
+                              fontSize: context.sp(8.5),
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
                             ),
                           ),
-                          SizedBox(width: context.wp(1.5)),
-                          if (outOfStock)
-                            Text(
-                              'Sold out',
-                              style: TextStyle(
-                                fontSize: context.sp(11.5),
-                                fontWeight: FontWeight.w700,
-                                color: theme.textSecondary,
-                              ),
-                            )
-                          else
-                            addControl,
-                        ],
+                        ),
                       ),
-                    ),
-                ],
+
+                    if (outOfStock)
+                      Center(
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: theme.black.withValues(alpha: 0.82),
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            'Out of stock',
+                            style: TextStyle(
+                              fontSize: context.sp(9.5),
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+
+                    if (!outOfStock)
+                      Positioned(
+                        right: 5,
+                        bottom: 5,
+                        child: _AddControl(
+                          imageSize: imageSize,
+                          isLoading: isQuantityLoading,
+                          itemCount: currentItemCount,
+                          stockQuantity: product.stockQuantity,
+                          onTap: onTap,
+                          onIncrement: onIncrement,
+                          onDecrement: onDecrement,
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
+            const SizedBox(height: 8),
 
-            // -----------------------------------------------------------------
-            // TEXT BLOCK
-            // -----------------------------------------------------------------
             Padding(
-              padding: EdgeInsets.fromLTRB(
-                context.wp(0.8),
-                context.hp(compact ? 0.9 : 1),
-                context.wp(0.8),
-                context.hp(0.8),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: _textPad),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // price row (scales down instead of truncating)
                   SizedBox(
-                    height: _priceRowH(context, compact),
+                    height: _chipH(context),
+                    width: double.infinity,
+                    child: tag.isEmpty
+                        ? null
+                        : Row(
+                            children: [
+                              Flexible(
+                                child: Container(
+                                  height: _chipH(context),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 7,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: theme.navy.withValues(
+                                      alpha: 0.07,
+                                    ),
+                                    borderRadius: BorderRadius.circular(6),
+                                    border: Border.all(
+                                      color: theme.navy.withValues(
+                                        alpha: 0.35,
+                                      ),
+                                      width: 1,
+                                    ),
+                                  ),
+                                  child: Center(
+                                    widthFactor: 1,
+                                    child: Text(
+                                      tag,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: TextStyle(
+                                        fontSize: _chipFs(context),
+                                        height: 1.2,
+                                        fontWeight: FontWeight.w600,
+                                        color: theme.navy,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
+                  const SizedBox(height: 6),
+
+                  SizedBox(
+                    height: _priceH(context),
                     width: double.infinity,
                     child: FittedBox(
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: hasDiscount ? context.wp(1.4) : 0,
-                            ),
-                            decoration: BoxDecoration(
-                              color: hasDiscount
-                                  ? theme.warning.withValues(alpha: 0.22)
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: Text(
-                              '₹${_price(selling)}',
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: context.sp(compact ? 15 : 17),
-                                fontWeight: FontWeight.w800,
-                                color: theme.textPrimary,
-                              ),
-                            ),
-                          ),
-                          if (hasDiscount) ...[
-                            SizedBox(width: context.wp(1.4)),
-                            Text(
-                              '₹${_price(mrp)}',
-                              maxLines: 1,
-                              style: TextStyle(
-                                fontSize: context.sp(compact ? 10.5 : 11.5),
-                                fontWeight: FontWeight.w500,
-                                color: theme.textSecondary,
-                                decoration: TextDecoration.lineThrough,
-                                decorationColor: theme.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
+                      child: _priceRow(
+                        context,
+                        selling: selling,
+                        mrp: mrp,
+                        hasDiscount: hasDiscount,
+                        minBulk: minBulk,
                       ),
                     ),
                   ),
-                  SizedBox(height: context.hp(0.2)),
+                  const SizedBox(height: 1),
 
-                  // savings
                   SizedBox(
-                    height: _saveRowH(context, compact),
+                    height: _discH(context),
+                    width: double.infinity,
                     child: hasDiscount
                         ? Text(
-                            'Save ₹${_price(mrp - selling)}',
+                            '$discount% OFF',
                             maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: context.sp(compact ? 10 : 11),
-                              fontWeight: FontWeight.w700,
+                              fontSize: _discFs(context),
+                              height: 1.3,
+                              fontWeight: FontWeight.w800,
                               color: kProductSuccess,
                             ),
                           )
                         : null,
                   ),
-                  SizedBox(height: context.hp(0.3)),
+                  const SizedBox(height: 3),
 
-                  // name
+                  // Name (2 lines)
                   SizedBox(
-                    height: _nameH(context, compact),
+                    height: _nameH(context),
+                    width: double.infinity,
                     child: Text(
                       product.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: _nameFs(context, compact),
+                        fontSize: _nameFs(context),
                         height: 1.25,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w500,
                         color: theme.textPrimary,
                       ),
                     ),
                   ),
-                  SizedBox(height: context.hp(0.6)),
+                  const SizedBox(height: 3),
 
-                  // rating (+ express)
+                  // Meta line: [star rating] | [bolt EXPRESS]
                   SizedBox(
-                    height: _ratingRowH(context, compact),
+                    height: _metaH(context),
                     width: double.infinity,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (rating > 0) ...[
-                            _stars(context, rating, compact: compact),
-                            SizedBox(width: context.wp(1)),
-                            Text(
-                              rating.toStringAsFixed(
-                                rating.truncateToDouble() == rating ? 0 : 1,
-                              ),
+                    child: Row(
+                      children: [
+                        Icon(
+                          Icons.star_rounded,
+                          size: context.sp(13),
+                          color: rating > 0
+                              ? kProductSuccess
+                              : theme.textSecondary,
+                        ),
+                        const SizedBox(width: 2),
+                        Text(
+                          rating > 0
+                              ? rating.toStringAsFixed(
+                                  rating.truncateToDouble() == rating ? 0 : 1,
+                                )
+                              : 'New',
+                          style: TextStyle(
+                            fontSize: _metaFs(context),
+                            height: 1.3,
+                            fontWeight: FontWeight.w700,
+                            color: rating > 0
+                                ? kProductSuccess
+                                : theme.textSecondary,
+                          ),
+                        ),
+                        if (isExpressDelivery) ...[
+                          const SizedBox(width: 6),
+                          Container(
+                            width: 1,
+                            height: _metaFs(context),
+                            color: theme.border,
+                          ),
+                          const SizedBox(width: 6),
+                          Icon(
+                            Icons.bolt_rounded,
+                            size: context.sp(13),
+                            color: AppColors.navy,
+                          ),
+                          const SizedBox(width: 1),
+                          Flexible(
+                            child: Text(
+                              'EXPRESS',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: context.sp(compact ? 10 : 11),
-                                fontWeight: FontWeight.w700,
+                                fontSize: _metaFs(context),
+                                height: 1.3,
+                                letterSpacing: 0.3,
+                                fontWeight: FontWeight.w600,
                                 color: theme.textSecondary,
                               ),
                             ),
-                          ],
-                          if (isExpressDelivery) ...[
-                            SizedBox(width: context.wp(1.6)),
-                            Icon(
-                              Icons.bolt_rounded,
-                              size: context.sp(14),
-                              color: theme.primary,
-                            ),
-                            if (!compact)
-                              Text(
-                                'Express',
-                                style: TextStyle(
-                                  fontSize: context.sp(10.5),
-                                  fontWeight: FontWeight.w700,
-                                  color: theme.primary,
-                                ),
-                              ),
-                          ],
+                          ),
                         ],
-                      ),
+                      ],
                     ),
                   ),
                 ],
@@ -452,47 +405,97 @@ Widget discoverProductCard(
           ],
         ),
       );
-
-      return FittedBox(
-        fit: BoxFit.scaleDown,
-        alignment: Alignment.topCenter,
-        child: card,
-      );
     },
   );
 }
 
-// ---------------------------------------------------------------------------
-// Stars
-// ---------------------------------------------------------------------------
-Widget _stars(BuildContext context, double rating, {required bool compact}) {
-  final color = context.appTheme.warning;
+Widget _priceRow(
+  BuildContext context, {
+  required double selling,
+  required double mrp,
+  required bool hasDiscount,
+  required double? minBulk,
+}) {
+  final theme = context.appTheme;
 
-  return Row(
-    mainAxisSize: MainAxisSize.min,
-    children: List.generate(5, (i) {
-      final IconData icon;
-      if (rating >= i + 1) {
-        icon = Icons.star_rounded;
-      } else if (rating >= i + 0.5) {
-        icon = Icons.star_half_rounded;
-      } else {
-        icon = Icons.star_outline_rounded;
-      }
-      return Icon(icon, size: context.sp(compact ? 10.5 : 12), color: color);
-    }),
+  if (selling > 0) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          '₹${_price(selling)}',
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: _priceFs(context),
+            fontWeight: FontWeight.w800,
+            color: theme.textPrimary,
+          ),
+        ),
+        if (hasDiscount) ...[
+          const SizedBox(width: 5),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 2),
+            child: Text(
+              '₹${_price(mrp)}',
+              maxLines: 1,
+              style: TextStyle(
+                fontSize: context.sp(11),
+                fontWeight: FontWeight.w500,
+                color: theme.textSecondary,
+                decoration: TextDecoration.lineThrough,
+                decorationColor: theme.textSecondary,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  if (minBulk != null) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
+      children: [
+        Text(
+          '₹${_price(minBulk)}',
+          maxLines: 1,
+          style: TextStyle(
+            fontSize: _priceFs(context),
+            fontWeight: FontWeight.w800,
+            color: theme.textPrimary,
+          ),
+        ),
+        const SizedBox(width: 4),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 2),
+          child: Text(
+            'bulk price',
+            style: TextStyle(
+              fontSize: context.sp(10),
+              fontWeight: FontWeight.w600,
+              color: theme.textSecondary,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  return Text(
+    'Price on request',
+    maxLines: 1,
+    style: TextStyle(
+      fontSize: context.sp(12),
+      fontWeight: FontWeight.w700,
+      color: theme.textSecondary,
+    ),
   );
 }
 
-// ---------------------------------------------------------------------------
-// ADD / quantity control
-//
-// Shows its own spinner the moment the user taps (until the count changes,
-// the parent's isLoading goes true -> false, or a 6s safety timeout), so the
-// loader works even if the parent never sets isLoading.
-// ---------------------------------------------------------------------------
 class _AddControl extends StatefulWidget {
-  final bool compact;
+  final double imageSize;
   final bool isLoading;
   final int itemCount;
   final int stockQuantity;
@@ -501,7 +504,7 @@ class _AddControl extends StatefulWidget {
   final VoidCallback? onDecrement;
 
   const _AddControl({
-    required this.compact,
+    required this.imageSize,
     required this.isLoading,
     required this.itemCount,
     required this.stockQuantity,
@@ -552,90 +555,70 @@ class _AddControlState extends State<_AddControl> {
     super.dispose();
   }
 
+  BoxDecoration _boxDecoration(BuildContext context) {
+    return BoxDecoration(
+      color: AppColors.navy,
+      borderRadius: BorderRadius.circular(context.radius(10)),
+      boxShadow: [
+        BoxShadow(
+          color: AppColors.navy.withValues(alpha: 0.35),
+          blurRadius: 6,
+          offset: const Offset(0, 2),
+        ),
+      ],
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final Color primary = context.appTheme.primary;
-    final bool compact = widget.compact;
-    final double height = context.wp(compact ? 7.4 : 8.4);
     final bool busy = _busy;
+    const double height = 34;
 
-    // ---- ADD ------------------------------------------------------------
+    // ---- "+" button ------------------------------------------------------
     if (widget.itemCount <= 0) {
       return PressableScale(
         onTap: busy ? null : () => _run(widget.onTap),
         child: Container(
-          width: context.wp(compact ? 15 : 18),
+          width: height,
           height: height,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: context.appTheme.white,
-            borderRadius: BorderRadius.circular(context.radius(10)),
-            border: Border.all(color: primary, width: 1.2),
-            boxShadow: compact
-                ? [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.12),
-                      blurRadius: 6,
-                      offset: const Offset(0, 2),
-                    ),
-                  ]
-                : null,
-          ),
+          decoration: _boxDecoration(context),
           child: busy
-              ? SizedBox(
-                  width: context.sp(14),
-                  height: context.sp(14),
+              ? const SizedBox(
+                  width: 14,
+                  height: 14,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: primary,
+                    color: Colors.white,
                   ),
                 )
-              : Text(
-                  'ADD',
-                  style: TextStyle(
-                    fontSize: context.sp(compact ? 11.5 : 12.5),
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 0.5,
-                    color: primary,
-                  ),
-                ),
+              : const Icon(Icons.add_rounded, size: 22, color: Colors.white),
         ),
       );
     }
 
-    // ---- Stepper --------------------------------------------------------
+    // ---- Stepper: [ - 1 + ] ---------------------------------------------
+    final double stepperWidth = (widget.imageSize * 0.8).clamp(78.0, 96.0);
     final bool canIncrement = !busy && widget.itemCount < widget.stockQuantity;
 
     return Container(
-      width: context.wp(compact ? 20 : 23),
+      width: stepperWidth,
       height: height,
-      decoration: BoxDecoration(
-        color: primary,
-        borderRadius: BorderRadius.circular(context.radius(10)),
-        boxShadow: [
-          BoxShadow(
-            color: primary.withValues(alpha: 0.3),
-            blurRadius: 6,
-            offset: const Offset(0, 2),
-          ),
-        ],
-      ),
+      decoration: _boxDecoration(context),
       child: Row(
         children: [
           _stepButton(
-            context,
             icon: Icons.remove_rounded,
-            height: height,
             enabled: !busy,
             onTap: () => _run(widget.onDecrement),
           ),
           Expanded(
             child: Center(
               child: busy
-                  ? SizedBox(
-                      width: context.sp(13),
-                      height: context.sp(13),
-                      child: const CircularProgressIndicator(
+                  ? const SizedBox(
+                      width: 13,
+                      height: 13,
+                      child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: Colors.white,
                       ),
@@ -643,7 +626,7 @@ class _AddControlState extends State<_AddControl> {
                   : Text(
                       '${widget.itemCount}',
                       style: TextStyle(
-                        fontSize: context.sp(12.5),
+                        fontSize: context.sp(13),
                         fontWeight: FontWeight.w800,
                         color: Colors.white,
                       ),
@@ -651,9 +634,7 @@ class _AddControlState extends State<_AddControl> {
             ),
           ),
           _stepButton(
-            context,
             icon: Icons.add_rounded,
-            height: height,
             enabled: canIncrement,
             onTap: () => _run(widget.onIncrement),
           ),
@@ -662,22 +643,20 @@ class _AddControlState extends State<_AddControl> {
     );
   }
 
-  Widget _stepButton(
-    BuildContext context, {
+  Widget _stepButton({
     required IconData icon,
-    required double height,
     required bool enabled,
     required VoidCallback onTap,
   }) {
     return PressableScale(
       onTap: enabled ? onTap : null,
       child: SizedBox(
-        width: context.wp(widget.compact ? 6 : 6.8),
-        height: height,
+        width: 28,
+        height: 34,
         child: Icon(
           icon,
-          size: context.sp(16),
-          color: Colors.white.withValues(alpha: enabled ? 1 : 0.45),
+          size: 20,
+          color: Colors.white.withValues(alpha: enabled ? 1 : 0.4),
         ),
       ),
     );
@@ -693,8 +672,8 @@ Widget _iconBadge(
   required Color color,
 }) {
   return Container(
-    width: context.wp(5.4),
-    height: context.wp(5.4),
+    width: 20,
+    height: 20,
     decoration: BoxDecoration(
       color: context.appTheme.white,
       shape: BoxShape.circle,
@@ -706,50 +685,33 @@ Widget _iconBadge(
         ),
       ],
     ),
-    child: Icon(icon, size: context.sp(12.5), color: color),
+    child: Icon(icon, size: 13, color: color),
   );
 }
 
-Widget _bulkBadge(
-  BuildContext context, {
-  required bool isUnlocked,
-  required bool compact,
-}) {
+Widget _bulkBadge(BuildContext context, {required bool isUnlocked}) {
   final Color bg = isUnlocked
       ? kProductSuccess
-      : context.appTheme.black.withValues(alpha: 0.78);
+      : AppColors.navy.withValues(alpha: 0.9);
   final IconData icon = isUnlocked
       ? Icons.check_circle_rounded
       : Icons.local_offer_rounded;
 
-  // Compact: icon-only circle so it never collides with the discount ribbon
-  if (compact) {
-    return Container(
-      width: context.wp(5.4),
-      height: context.wp(5.4),
-      decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
-      child: Icon(icon, size: context.sp(11), color: Colors.white),
-    );
-  }
-
   return Container(
-    padding: EdgeInsets.symmetric(
-      horizontal: context.wp(1.8),
-      vertical: context.hp(0.4),
-    ),
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
     decoration: BoxDecoration(
       color: bg,
-      borderRadius: BorderRadius.circular(context.radius(30)),
+      borderRadius: BorderRadius.circular(6),
     ),
     child: Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: context.sp(11), color: Colors.white),
-        SizedBox(width: context.wp(0.8)),
+        Icon(icon, size: 10, color: Colors.white),
+        const SizedBox(width: 3),
         Text(
           'Bulk',
           style: TextStyle(
-            fontSize: context.sp(9.5),
+            fontSize: context.sp(8.5),
             fontWeight: FontWeight.w700,
             color: Colors.white,
           ),

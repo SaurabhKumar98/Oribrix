@@ -43,7 +43,7 @@ Widget deliveryPreference(BuildContext context) {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             border: Border.all(
-              color: selected ? theme.primary : theme.border,
+              color: selected ? theme.navy : theme.border,
               width: selected ? 5.5 : 1.6,
             ),
           ),
@@ -68,12 +68,12 @@ Widget deliveryPreference(BuildContext context) {
             ),
             decoration: BoxDecoration(
               color: selected
-                  ? theme.primary.withValues(alpha: 0.07)
+                  ? theme.navy.withValues(alpha: 0.07)
                   : theme.white,
               borderRadius: BorderRadius.circular(context.radius(14)),
               border: Border.all(
                 color: selected
-                    ? theme.primary
+                    ? theme.navy
                     : theme.border.withValues(alpha: 0.7),
                 width: selected ? 1.2 : 0.8,
               ),
@@ -158,7 +158,7 @@ Widget deliveryPreference(BuildContext context) {
             ],
             option(
               icon: Icons.calendar_month_rounded,
-              iconColor: theme.primary,
+              iconColor: theme.navy,
               title: 'Schedule Delivery',
               subtitle: DateFormat(
                 'dd MMM yyyy',

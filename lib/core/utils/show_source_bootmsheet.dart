@@ -98,20 +98,20 @@ class _SourceOption extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.symmetric(vertical: context.hp(2.2)),
         decoration: BoxDecoration(
-          color: theme.primary.withValues(alpha: 0.08),
+          color: theme.navy.withValues(alpha: 0.08),
           borderRadius: BorderRadius.circular(context.radius(20)),
-          border: Border.all(color: theme.primary.withValues(alpha: 0.25)),
+          border: Border.all(color: theme.navy.withValues(alpha: 0.25)),
         ),
         child: Column(
           children: [
-            Icon(icon, size: context.sp(30), color: theme.primary),
+            Icon(icon, size: context.sp(30), color: theme.navy),
             SizedBox(height: context.hp(0.8)),
             Text(
               label,
               style: TextStyle(
                 fontSize: context.sp(14),
                 fontWeight: FontWeight.w700,
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
           ],

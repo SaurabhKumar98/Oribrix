@@ -3,6 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
+import 'package:housizy/features/discover/domain/models/discover/filter_response_mdels.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
 
 class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
@@ -43,24 +44,51 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
       queryParameters: {
         if (subCategoryId != null && subCategoryId.isNotEmpty)
           'subCategoryId': subCategoryId,
-
         if (categoryId != null && categoryId.isNotEmpty)
           'categoryId': categoryId,
-
         if (brands != null && brands.isNotEmpty) 'brands': brands,
-
         if (minPrice != null) 'minPrice': minPrice,
-
         if (maxPrice != null) 'maxPrice': maxPrice,
-
         if (rating != null) 'rating': rating,
-
         if (isExpressDelivery != null) 'expressDelivery': isExpressDelivery,
-
         'page': page,
         'limit': 6,
       },
       parser: DiscoverProductResponseModel.fromJson,
     );
   }
+
+@override
+Future<FilterProductResponseModel> filterProducts({
+  required String category,
+  List<String>? brands,
+  int? minPrice,
+  int? maxPrice,
+  int? rating,
+  bool? express,
+  String? search,
+  String? sortBy,
+  int page = 1,
+  int limit = 20,
+}) {
+  return apiClient.post(
+    url: ApiConstants.filterProducts,
+    data: {
+      'category': category,
+      if (brands != null && brands.isNotEmpty) 'brand': brands,
+      if (minPrice != null || maxPrice != null)
+        'price': {
+          if (minPrice != null) 'min': minPrice,
+          if (maxPrice != null) 'max': maxPrice,
+        },
+      if (rating != null) 'rating': rating,
+      if (express == true) 'express': true,
+      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+      if (sortBy != null && sortBy.isNotEmpty) 'sortBy': sortBy,
+      'page': page,
+      'limit': limit,
+    },
+    parser: FilterProductResponseModel.fromJson,
+  );
+}
 }

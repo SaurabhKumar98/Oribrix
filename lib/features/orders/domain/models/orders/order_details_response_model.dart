@@ -337,6 +337,9 @@ class OrderItemModel {
 
   final bool isReturn;
 
+  /// Per-item status from the API, e.g. PLACED, CANCELLED, DELIVERED.
+  final String itemStatus;
+
   const OrderItemModel({
     required this.id,
     this.vendorProduct,
@@ -353,6 +356,7 @@ class OrderItemModel {
     required this.itemSubTotal,
     required this.totalAmount,
     required this.isReturn,
+    this.itemStatus = '',
   });
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
@@ -386,6 +390,8 @@ class OrderItemModel {
       totalAmount: _toDouble(json['totalAmount']),
 
       isReturn: json['isReturn'] ?? false,
+
+      itemStatus: json['itemStatus']?.toString() ?? '',
     );
   }
 }

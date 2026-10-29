@@ -38,9 +38,7 @@ Future<RefreshResult> refreshToken() async {
     return RefreshResult.invalid;
   } on DioException catch (e) {
     final code = e.response?.statusCode;
-    // Server rejected the refresh token -> real logout
     if (code == 400 || code == 401 || code == 403) return RefreshResult.invalid;
-    // No internet / timeout / 5xx -> do NOT logout
     return RefreshResult.failed;
   } catch (_) {
     return RefreshResult.failed;

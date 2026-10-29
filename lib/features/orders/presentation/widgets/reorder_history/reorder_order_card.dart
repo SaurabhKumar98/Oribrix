@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -42,7 +43,8 @@ Widget reorderOrderCard(
   final status = order.displayStatus.toString();
   final statusColor = _statusColor(context, status);
   final itemCount = order.items.length;
-
+debugOrderStatus('LIST', order);
+debugOrderStatus('DETAILS', order);
   return Container(
     width: double.infinity,
     decoration: BoxDecoration(
@@ -73,13 +75,13 @@ Widget reorderOrderCard(
                 width: context.wp(11),
                 height: context.wp(11),
                 decoration: BoxDecoration(
-                  color: theme.primary.withValues(alpha: 0.1),
+                  color: theme.navy.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(context.radius(12)),
                 ),
                 child: Icon(
                   Icons.receipt_long_rounded,
                   size: context.sp(22),
-                  color: theme.primary,
+                  color: theme.navy,
                 ),
               ),
               SizedBox(width: context.wp(3)),
@@ -167,7 +169,7 @@ Widget reorderOrderCard(
                                 width: 5,
                                 height: 5,
                                 decoration: BoxDecoration(
-                                  color: theme.primary,
+                                  color: theme.navy,
                                   shape: BoxShape.circle,
                                 ),
                               ),
@@ -193,7 +195,7 @@ Widget reorderOrderCard(
                           style: TextStyle(
                             fontSize: context.sp(12),
                             fontWeight: FontWeight.w700,
-                            color: theme.primary,
+                            color: theme.navy,
                           ),
                         ),
                     ],
@@ -267,4 +269,50 @@ Widget reorderOrderCard(
       ],
     ),
   );
+}
+
+
+final Set<String> _printedLines = <String>{};
+
+dynamic _try(dynamic Function() getter) {
+  try {
+    return getter();
+  } catch (_) {
+    return null;
+  }
+}
+
+void debugOrderStatus(String tag, dynamic order) {
+  if (!kDebugMode || order == null) return;
+
+  final id = _try(() => order.orderId) ?? _try(() => order.id);
+
+  final fields = <String, dynamic>{
+    'displayStatus': _try(() => order.displayStatus),
+    'status': _try(() => order.status),
+    'orderStatus': _try(() => order.orderStatus),
+    'paymentStatus': _try(() => order.paymentStatus),
+    'isCancelled': _try(() => order.isCancelled),
+    'cancelledAt': _try(() => order.cancelledAt),
+  };
+
+  final items = _try(() => order.items);
+  final itemStatuses = items is List
+      ? items
+            .map((i) => _try(() => i.itemStatus) ?? _try(() => i.status))
+            .toList()
+      : null;
+
+  final shown = fields.entries
+      .where((e) => e.value != null)
+      .map((e) => '${e.key}=${e.value}')
+      .join(' | ');
+
+  final line =
+      '[ORDER_STATUS][$tag] id=$id type=${order.runtimeType} '
+      '$shown | itemStatuses=$itemStatuses';
+
+  if (_printedLines.add(line)) {
+    debugPrint(line);
+  }
 }

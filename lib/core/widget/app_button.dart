@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 
@@ -40,9 +41,9 @@ class AppButton extends StatelessWidget {
         onPressed: isLoading ? null : onTap,
         style: ElevatedButton.styleFrom(
           elevation: 0,
-          backgroundColor: context.appTheme.primary,
+          backgroundColor: AppColors.navy,
           foregroundColor: context.appTheme.white,
-          disabledBackgroundColor: context.appTheme.primary.withValues(
+          disabledBackgroundColor: AppColors.navy.withValues(
             alpha: 0.6,
           ),
           padding: padding ?? EdgeInsets.symmetric(horizontal: context.wp(4)),

@@ -36,6 +36,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         title: 'Request a Quote (RFQ)',
         subtitle: 'Bulk / custom orders',
       ),
+       ProfileMenuModel(
+        icon: Icons.request_quote_outlined,
+        title: 'RFQ History',
+        subtitle: 'Bulk / custom orders',
+      ),
     ];
   }
 

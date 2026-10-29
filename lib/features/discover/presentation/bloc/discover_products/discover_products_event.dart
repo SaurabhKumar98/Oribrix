@@ -33,6 +33,7 @@ class DiscoverProductsLoaded extends DiscoverProductsEvent {
   final int? maxPrice;
   final int? rating;
   final bool? expressDelivery;
+  final String? sortBy;
 
   const DiscoverProductsLoaded({
     this.subCategoryId,
@@ -42,6 +43,7 @@ class DiscoverProductsLoaded extends DiscoverProductsEvent {
     this.maxPrice,
     this.rating,
     this.expressDelivery,
+    this.sortBy,
   });
 
   @override
@@ -53,6 +55,7 @@ class DiscoverProductsLoaded extends DiscoverProductsEvent {
     maxPrice,
     rating,
     expressDelivery,
+    sortBy,
   ];
 }
 
@@ -65,6 +68,7 @@ class DiscoverSubCategorySelected extends DiscoverProductsEvent {
   final int? maxPrice;
   final int? rating;
   final bool? expressDelivery;
+  final String? sortBy;
 
   const DiscoverSubCategorySelected({
     required this.selectedIndex,
@@ -75,6 +79,7 @@ class DiscoverSubCategorySelected extends DiscoverProductsEvent {
     this.maxPrice,
     this.rating,
     this.expressDelivery,
+    this.sortBy,
   });
 
   @override
@@ -87,6 +92,7 @@ class DiscoverSubCategorySelected extends DiscoverProductsEvent {
     maxPrice,
     rating,
     expressDelivery,
+    sortBy,
   ];
 }
 
@@ -98,6 +104,7 @@ class DiscoverProductsLoadMore extends DiscoverProductsEvent {
   final int? maxPrice;
   final int? rating;
   final bool? expressDelivery;
+  final String? sortBy;
 
   const DiscoverProductsLoadMore({
     required this.categoryId,
@@ -107,6 +114,7 @@ class DiscoverProductsLoadMore extends DiscoverProductsEvent {
     this.maxPrice,
     this.rating,
     this.expressDelivery,
+    this.sortBy,
   });
 
   @override
@@ -118,6 +126,7 @@ class DiscoverProductsLoadMore extends DiscoverProductsEvent {
     maxPrice,
     rating,
     expressDelivery,
+    sortBy,
   ];
 }
 

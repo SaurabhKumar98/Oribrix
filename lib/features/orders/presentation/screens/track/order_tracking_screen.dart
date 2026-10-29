@@ -81,34 +81,36 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
     }
   }
 
-  Widget _buildMap(
-    OrderTrackingModel tracking,
-    ShipmentModel? shipment,
-  ) {
-    final w = shipment?.warehouse ?? tracking.warehouse;
-    final dest = tracking.destination;
+  Widget _buildMap(OrderTrackingModel tracking, ShipmentModel? shipment) {
+  final w = shipment?.warehouse ?? tracking.warehouse;
+  final dest = tracking.destination;
 
-    final LatLng? pickup =
-        (w != null && OrderMapCard.isValid(w.latitude, w.longitude))
-        ? LatLng(w.latitude, w.longitude)
-        : null;
-    final LatLng? drop =
-        (dest != null && OrderMapCard.isValid(dest.latitude, dest.longitude))
-        ? LatLng(dest.latitude, dest.longitude)
-        : null;
+  debugPrint('🗺️ [SCREEN] warehouse: name=${w?.name} lat=${w?.latitude} lng=${w?.longitude}');
+  debugPrint('🗺️ [SCREEN] destination: lat=${dest?.latitude} lng=${dest?.longitude} addr=${dest?.address}');
 
-    if (pickup == null && drop == null) {
-      return const SizedBox.shrink();
-    }
+  final LatLng? pickup =
+      (w != null && OrderMapCard.isValid(w.latitude, w.longitude))
+      ? LatLng(w.latitude, w.longitude)
+      : null;
+  final LatLng? drop =
+      (dest != null && OrderMapCard.isValid(dest.latitude, dest.longitude))
+      ? LatLng(dest.latitude, dest.longitude)
+      : null;
 
-    return OrderMapCard(
-      pickup: pickup,
-      pickupName: w?.name,
-      drop: drop,
-      dropAddress: dest?.address,
-    );
+  debugPrint('🗺️ [SCREEN] pickup valid=${pickup != null}, drop valid=${drop != null}');
+
+  if (pickup == null && drop == null) {
+    debugPrint('🗺️ [SCREEN] ❌ BOTH INVALID, map card hidden');
+    return const SizedBox.shrink();
   }
 
+  return OrderMapCard(
+    pickup: pickup,
+    pickupName: w?.name,
+    drop: drop,
+    dropAddress: dest?.address,
+  );
+}
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<TrackingBloc, TrackingState>(
@@ -196,18 +198,26 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                           ],
                         )
                       : _PressableButton(
-                          label: 'Cancel order',
+                          label: multiple
+                              ? 'Cancel shipment ${index + 1}'
+                              : 'Cancel order',
                           icon: Icons.close_rounded,
                           filled: true,
                           color: context.appTheme.error,
-                          onTap: () {
-                            final bloc = context.read<TrackingBloc>();
-                            cancelOrderSheet(
-                              context,
-                              orderId: widget.orderId,
-                              trackingBloc: bloc,
-                            );
-                          },
+                          onTap: shipment == null
+                              ? null
+                              : () {
+                                  final bloc = context.read<TrackingBloc>();
+                                  cancelOrderSheet(
+                                    context,
+                                    orderId: widget.orderId,
+                                    shipmentId: shipment.id,
+                                    shipmentLabel: multiple
+                                        ? 'Shipment ${index + 1}'
+                                        : null,
+                                    trackingBloc: bloc,
+                                  );
+                                },
                         ),
                 ),
           body: tracking == null
@@ -364,16 +374,16 @@ class _ShipmentTabs extends StatelessWidget {
                 vertical: context.hp(1),
               ),
               decoration: BoxDecoration(
-                color: active ? theme.primary : theme.white,
+                color: active ? theme.navy : theme.white,
                 borderRadius: BorderRadius.circular(context.radius(18)),
                 border: Border.all(
-                  color: active ? theme.primary : theme.border,
+                  color: active ? theme.navy : theme.border,
                   width: 1,
                 ),
                 boxShadow: active
                     ? [
                         BoxShadow(
-                          color: theme.primary.withValues(alpha: 0.25),
+                          color: theme.navy.withValues(alpha: 0.25),
                           blurRadius: 10,
                           offset: const Offset(0, 4),
                         ),
@@ -438,7 +448,7 @@ class _ItemsCard extends StatelessWidget {
                 width: 4,
                 height: context.sp(18),
                 decoration: BoxDecoration(
-                  color: theme.primary,
+                  color: theme.navy,
                   borderRadius: BorderRadius.circular(4),
                 ),
               ),
@@ -527,17 +537,6 @@ class _ItemRow extends StatelessWidget {
             ],
           ),
         ),
-        if (item.price > 0) ...[
-          SizedBox(width: context.wp(2)),
-          Text(
-            '₹${item.price.toStringAsFixed(0)}',
-            style: TextStyle(
-              fontSize: context.sp(14),
-              fontWeight: FontWeight.w800,
-              color: theme.textPrimary,
-            ),
-          ),
-        ],
       ],
     );
   }
@@ -561,12 +560,12 @@ class _DriverCard extends StatelessWidget {
             width: context.wp(12),
             height: context.wp(12),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.12),
+              color: theme.navy.withValues(alpha: 0.12),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.person_rounded,
-              color: theme.primary,
+              color: theme.navy,
               size: context.sp(26),
             ),
           ),
@@ -600,7 +599,7 @@ class _DriverCard extends StatelessWidget {
             child: Container(
               padding: EdgeInsets.all(context.wp(3)),
               decoration: BoxDecoration(
-                color: theme.primary,
+                color: theme.navy,
                 shape: BoxShape.circle,
               ),
               child: Icon(
@@ -616,6 +615,27 @@ class _DriverCard extends StatelessWidget {
   }
 }
 
+class _TimelineSteps extends StatelessWidget {
+  final List<TrackingTimelineModel> steps;
+  const _TimelineSteps({required this.steps});
+
+  @override
+  Widget build(BuildContext context) {
+    final activeIndex = steps.indexWhere((s) => !s.isCompleted);
+    return Column(
+      children: [
+        for (int i = 0; i < steps.length; i++)
+          _TimelineRow(
+            step: steps[i],
+            isLast: i == steps.length - 1,
+            isActive: i == activeIndex,
+            nextCompleted: i + 1 < steps.length && steps[i + 1].isCompleted,
+          ),
+      ],
+    );
+  }
+}
+
 class _TimelineCard extends StatelessWidget {
   final String title;
   final List<TrackingTimelineModel> steps;
@@ -624,9 +644,6 @@ class _TimelineCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-
-    final activeIndex = steps.indexWhere((s) => !s.isCompleted);
-
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(context.wp(5)),
@@ -634,35 +651,16 @@ class _TimelineCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 4,
-                height: context.sp(18),
-                decoration: BoxDecoration(
-                  color: theme.primary,
-                  borderRadius: BorderRadius.circular(4),
-                ),
-              ),
-              SizedBox(width: context.wp(2.5)),
-              Text(
-                title,
-                style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w800,
-                  color: theme.textPrimary,
-                ),
-              ),
-            ],
+          Text(
+            title,
+            style: TextStyle(
+              fontSize: context.sp(16),
+              fontWeight: FontWeight.w800,
+              color: theme.textPrimary,
+            ),
           ),
           SizedBox(height: context.hp(2.5)),
-          for (int i = 0; i < steps.length; i++)
-            _TimelineRow(
-              step: steps[i],
-              isLast: i == steps.length - 1,
-              isActive: i == activeIndex,
-              nextCompleted: i + 1 < steps.length && steps[i + 1].isCompleted,
-            ),
+          _TimelineSteps(steps: steps),
         ],
       ),
     );
@@ -707,7 +705,7 @@ class _TimelineRow extends StatelessWidget {
             width: 3,
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: lineFilled ? theme.primary : theme.border,
+                color: lineFilled ? theme.navy : theme.border,
                 borderRadius: BorderRadius.circular(3),
               ),
             ),
@@ -722,15 +720,15 @@ class _TimelineRow extends StatelessWidget {
                 alignment: Alignment.center,
                 clipBehavior: Clip.none,
                 children: [
-                  if (isActive) _PulseRing(size: dot + 8, color: theme.primary),
+                  if (isActive) _PulseRing(size: dot + 8, color: theme.navy),
                   Container(
                     width: dot,
                     height: dot,
                     decoration: BoxDecoration(
-                      color: done ? theme.primary : theme.white,
+                      color: done ? theme.navy : theme.white,
                       shape: BoxShape.circle,
                       border: Border.all(
-                        color: done || isActive ? theme.primary : theme.border,
+                        color: done || isActive ? theme.navy : theme.border,
                         width: 1.6,
                       ),
                     ),
@@ -761,7 +759,7 @@ class _TimelineRow extends StatelessWidget {
                             ? FontWeight.w800
                             : FontWeight.w600,
                         color: done || isActive
-                            ? theme.primary
+                            ? theme.navy
                             : theme.textPrimary,
                       ),
                     ),

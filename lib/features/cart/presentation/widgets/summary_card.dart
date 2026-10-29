@@ -34,7 +34,7 @@ Widget summaryCard(BuildContext context, CartState state) {
     return const SizedBox.shrink();
   }
 
-  final accent = theme.primary;
+  final accent = theme.navy;
   final totalDiscount = cart.cartDiscount;
   final delivery = cart.deliveryCharges;
   final isFreeDelivery =
@@ -44,6 +44,7 @@ Widget summaryCard(BuildContext context, CartState state) {
   final productPrice = cart.cartSubTotal;
   final productGst = cart.cartTaxTotal;
   final hasExclusiveGst = productGst > 0;
+  final gstIncluded = cart.cartTaxIncluded;
 
   final marketplaceFee = cart.cartPlatformFee;
   final gstOnMarketplaceFee = cart.cartGstOnServiceFee;
@@ -66,6 +67,7 @@ Widget summaryCard(BuildContext context, CartState state) {
   Widget row(
     String label,
     Widget value, {
+    String? note,
     bool header = false,
     bool bold = false,
     bool showDivider = true,
@@ -83,16 +85,34 @@ Widget summaryCard(BuildContext context, CartState state) {
             : null,
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           Flexible(
-            child: Text(
-              label,
-              style: TextStyle(
-                fontSize: context.sp(header || bold ? 14 : 13),
-                fontWeight: header || bold ? FontWeight.w800 : FontWeight.w500,
-                color: theme.textPrimary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: TextStyle(
+                    fontSize: context.sp(header || bold ? 14 : 13),
+                    fontWeight:
+                        header || bold ? FontWeight.w800 : FontWeight.w500,
+                    color: theme.textPrimary,
+                  ),
+                ),
+                if (note != null) ...[
+                  SizedBox(height: context.hp(0.2)),
+                  Text(
+                    note,
+                    style: TextStyle(
+                      fontSize: context.sp(10.5),
+                      fontWeight: FontWeight.w500,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
           value,
@@ -149,10 +169,11 @@ Widget summaryCard(BuildContext context, CartState state) {
                 header: true,
               ),
               row(
-                hasExclusiveGst
-                    ? 'Product price'
-                    : 'Product price (incl. GST)',
+                'Product price',
                 valueText(money(productPrice)),
+                note: !hasExclusiveGst && gstIncluded > 0
+                    ? 'Includes ${money(gstIncluded)} GST'
+                    : null,
               ),
               if (hasExclusiveGst)
                 row('GST on product', valueText(money(productGst))),

@@ -74,8 +74,8 @@ void showPriceBreakdown(BuildContext context, CartItemModel item) {
 
               _priceRow(
                 context,
-                "Subtotal",
-                "₹${item.itemSubTotal.toStringAsFixed(2)}",
+                "Product Price",
+                "₹${(item.totalAmount - item.itemTax).toStringAsFixed(2)}",
               ),
 
               SizedBox(height: context.hp(1.2)),

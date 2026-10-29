@@ -152,7 +152,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
 
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: context.appTheme.primary,
+                            backgroundColor: context.appTheme.navy,
 
                             elevation: 0,
 

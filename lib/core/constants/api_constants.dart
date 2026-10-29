@@ -84,4 +84,5 @@ class ApiConstants {
       "/api/v1/vendor-product/clear-search-history";
   //Live location
   static const String userLiveLocation = "/api/customer/v1/add-liv-address";
+  static const String filterProducts = '/api/product/v1/filter';  
 }

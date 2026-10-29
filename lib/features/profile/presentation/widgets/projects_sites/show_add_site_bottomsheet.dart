@@ -241,7 +241,7 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
                         height: context.hp(6.2),
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.primary,
+                            backgroundColor: theme.navy,
                             foregroundColor: theme.white,
                             elevation: 0,
                             padding: EdgeInsets.symmetric(
@@ -275,9 +275,9 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
                         final member = entry.value;
 
                         return Chip(
-                          backgroundColor: theme.primary.withValues(alpha: 0.08),
+                          backgroundColor: theme.navy.withValues(alpha: 0.08),
                           side: BorderSide(
-                            color: theme.primary.withValues(alpha: 0.25),
+                            color: theme.navy.withValues(alpha: 0.25),
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(
@@ -289,13 +289,13 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
                             style: TextStyle(
                               fontSize: context.sp(12.5),
                               fontWeight: FontWeight.w700,
-                              color: theme.primary,
+                              color: theme.navy,
                             ),
                           ),
                           deleteIcon: Icon(
                             Icons.close_rounded,
                             size: 16,
-                            color: theme.primary,
+                            color: theme.navy,
                           ),
                           onDeleted: () {
                             setState(() {
@@ -316,9 +316,9 @@ class _AddSiteBottomSheetState extends State<_AddSiteBottomSheet> {
                         height: context.hp(6.4),
                         child: ElevatedButton(
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.primary,
+                            backgroundColor: theme.navy,
                             foregroundColor: theme.white,
-                            disabledBackgroundColor: theme.primary.withValues(
+                            disabledBackgroundColor: theme.navy.withValues(
                               alpha: 0.5,
                             ),
                             elevation: 0,
@@ -403,7 +403,7 @@ InputDecoration _decoration(
     ),
     border: border(theme.border),
     enabledBorder: border(theme.border),
-    focusedBorder: border(theme.primary, width: 1.5),
+    focusedBorder: border(theme.navy, width: 1.5),
   );
 }
 

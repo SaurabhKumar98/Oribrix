@@ -5,13 +5,7 @@ import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/models/orders/orders_response_model.dart';
 
-String _rawStatus(OrderModel order) {
-  try {
-    return (order as dynamic).orderStatus?.toString() ?? '';
-  } catch (_) {
-    return '';
-  }
-}
+String _rawStatus(OrderModel order) => order.orderStatus;
 
 String _prettyStatus(String raw) {
   final words = raw
@@ -40,13 +34,23 @@ Widget orderCard(BuildContext context, OrderModel order) {
   final isDelivered = baseLower == 'delivered';
   final isCancelled = baseLower == 'cancelled';
 
-  final status = isReturn ? _prettyStatus(rawStatus) : order.displayStatus;
+  final itemCount = order.items.length;
+  final cancelledCount = order.items
+      .where((i) => i.itemStatus.trim().toUpperCase() == 'CANCELLED')
+      .length;
+  final isPartiallyCancelled =
+      !isCancelled && cancelledCount > 0 && cancelledCount < itemCount;
+
+  final status = isReturn
+      ? _prettyStatus(rawStatus)
+      : isPartiallyCancelled
+          ? 'Partially cancelled'
+          : order.displayStatus;
 
   final visibleItems = order.items.take(3).toList();
   final remaining = order.items.length - visibleItems.length;
   final statusFg = _statusTextColor(status);
   final statusBg = _statusBackgroundColor(status);
-  final itemCount = order.items.length;
 
   void openDetails() {
     context.push(AppRoutes.orderDetails, extra: order.id);
@@ -61,7 +65,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
   }
 
   final radius = BorderRadius.circular(context.radius(22));
-print("sakjnfkjdnfstatus: $status");
+
   return Container(
     decoration: BoxDecoration(
       color: theme.white,
@@ -97,7 +101,6 @@ print("sakjnfkjdnfstatus: $status");
                     ),
                     child: Icon(
                       _statusIcon(status),
-                      
                       size: context.sp(20),
                       color: statusFg,
                     ),
@@ -168,7 +171,10 @@ print("sakjnfkjdnfstatus: $status");
               Container(height: 1, color: theme.border.withValues(alpha: 0.7)),
               SizedBox(height: context.hp(1.6)),
               for (int i = 0; i < visibleItems.length; i++) ...[
-                _OrderItemRow(item: visibleItems[i]),
+                _OrderItemRow(
+                  item: visibleItems[i],
+                  orderStatus: order.orderStatus,
+                ),
                 if (i != visibleItems.length - 1)
                   SizedBox(height: context.hp(1.2)),
               ],
@@ -180,7 +186,7 @@ print("sakjnfkjdnfstatus: $status");
                     vertical: context.hp(0.6),
                   ),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.08),
+                    color: theme.navy.withValues(alpha: 0.08),
                     borderRadius: BorderRadius.circular(context.radius(20)),
                   ),
                   child: Text(
@@ -188,8 +194,19 @@ print("sakjnfkjdnfstatus: $status");
                     style: TextStyle(
                       fontSize: context.sp(11),
                       fontWeight: FontWeight.w700,
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
+                  ),
+                ),
+              ],
+              if (cancelledCount > 0 && !isCancelled) ...[
+                SizedBox(height: context.hp(1.2)),
+                Text(
+                  '$cancelledCount of $itemCount ${itemCount == 1 ? 'item' : 'items'} cancelled',
+                  style: TextStyle(
+                    fontSize: context.sp(11),
+                    fontWeight: FontWeight.w700,
+                    color: const Color(0xFFD32F2F),
                   ),
                 ),
               ],
@@ -253,9 +270,8 @@ print("sakjnfkjdnfstatus: $status");
                           onPressed: openAction,
                           style: ElevatedButton.styleFrom(
                             elevation: 0,
-                            backgroundColor: isDelivered
-                                ? theme.black
-                                : theme.primary,
+                            backgroundColor:
+                                isDelivered ? theme.black : theme.navy,
                             foregroundColor: Colors.white,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(
@@ -287,74 +303,113 @@ print("sakjnfkjdnfstatus: $status");
 }
 
 class _OrderItemRow extends StatelessWidget {
-  final dynamic item;
-  const _OrderItemRow({required this.item});
+  final OrderItemModel item;
+  final String orderStatus;
+  const _OrderItemRow({required this.item, required this.orderStatus});
 
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final imageUrl = item.productImage?.toString() ?? '';
+    final imageUrl = item.productImage;
     final size = context.wp(13);
     final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: theme.background,
-            borderRadius: BorderRadius.circular(context.radius(14)),
-            border: Border.all(color: theme.border, width: 0.8),
-          ),
-          clipBehavior: Clip.antiAlias,
-          child: imageUrl.isNotEmpty
-              ? Image.network(
-                  imageUrl,
-                  fit: BoxFit.cover,
-                  cacheWidth: cache,
-                  errorBuilder: (_, __, ___) => Icon(
+    final itemRaw = item.itemStatus.trim().toUpperCase();
+    final isItemCancelled = itemRaw == 'CANCELLED';
+    // Show a badge only when the item differs from the overall order status.
+    final showBadge =
+        itemRaw.isNotEmpty && itemRaw != orderStatus.trim().toUpperCase();
+    final badgeLabel = _prettyStatus(orderStatusLabel(itemRaw));
+
+    return Opacity(
+      opacity: isItemCancelled ? 0.6 : 1,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: theme.background,
+              borderRadius: BorderRadius.circular(context.radius(14)),
+              border: Border.all(color: theme.border, width: 0.8),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: imageUrl.isNotEmpty
+                ? Image.network(
+                    imageUrl,
+                    fit: BoxFit.cover,
+                    cacheWidth: cache,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.image_outlined,
+                      size: context.sp(20),
+                      color: theme.textSecondary,
+                    ),
+                  )
+                : Icon(
                     Icons.image_outlined,
                     size: context.sp(20),
                     color: theme.textSecondary,
                   ),
-                )
-              : Icon(
-                  Icons.image_outlined,
-                  size: context.sp(20),
-                  color: theme.textSecondary,
-                ),
-        ),
-        SizedBox(width: context.wp(3)),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                '${item.productName}',
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(12.5),
-                  fontWeight: FontWeight.w600,
-                  height: 1.3,
-                  color: theme.textPrimary,
-                ),
-              ),
-              SizedBox(height: context.hp(0.4)),
-              Text(
-                'Qty ${item.quantity}',
-                style: TextStyle(
-                  fontSize: context.sp(11),
-                  fontWeight: FontWeight.w500,
-                  color: theme.textSecondary,
-                ),
-              ),
-            ],
           ),
-        ),
-      ],
+          SizedBox(width: context.wp(3)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.productName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(12.5),
+                    fontWeight: FontWeight.w600,
+                    height: 1.3,
+                    color: theme.textPrimary,
+                    decoration:
+                        isItemCancelled ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                SizedBox(height: context.hp(0.4)),
+                Row(
+                  children: [
+                    Text(
+                      'Qty ${item.quantity}',
+                      style: TextStyle(
+                        fontSize: context.sp(11),
+                        fontWeight: FontWeight.w500,
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                    if (showBadge) ...[
+                      SizedBox(width: context.wp(2)),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.wp(2),
+                          vertical: context.hp(0.2),
+                        ),
+                        decoration: BoxDecoration(
+                          color: _statusBackgroundColor(badgeLabel),
+                          borderRadius:
+                              BorderRadius.circular(context.radius(10)),
+                        ),
+                        child: Text(
+                          badgeLabel,
+                          style: TextStyle(
+                            fontSize: context.sp(9.5),
+                            fontWeight: FontWeight.w800,
+                            color: _statusTextColor(badgeLabel),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -371,6 +426,8 @@ IconData _statusIcon(String status) {
       return Icons.check_circle_rounded;
     case 'cancelled':
       return Icons.cancel_rounded;
+    case 'partially cancelled':
+      return Icons.remove_circle_outline_rounded;
     case 'shipped':
     case 'out for delivery':
       return Icons.local_shipping_rounded;
@@ -393,6 +450,7 @@ Color _statusBackgroundColor(String status) {
     case 'delivered':
       return const Color(0xFFDFF6E7);
     case 'cancelled':
+    case 'partially cancelled':
       return const Color(0xFFFFE2E2);
     case 'shipped':
     case 'out for delivery':
@@ -420,6 +478,7 @@ Color _statusTextColor(String status) {
     case 'delivered':
       return const Color(0xFF16803A);
     case 'cancelled':
+    case 'partially cancelled':
       return const Color(0xFFD32F2F);
     case 'shipped':
     case 'out for delivery':

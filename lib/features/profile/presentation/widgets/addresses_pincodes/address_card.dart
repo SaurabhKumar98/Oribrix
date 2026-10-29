@@ -20,7 +20,7 @@ Widget addressCard(
 
   if (type == "home") {
     typeIcon = Icons.home_rounded;
-    typeColor = theme.primary;
+    typeColor = theme.navy;
   } else if (type == "work") {
     typeIcon = Icons.work_rounded;
     typeColor = Colors.blue.shade700;
@@ -61,7 +61,7 @@ Widget addressCard(
       color: theme.white,
       borderRadius: BorderRadius.circular(context.radius(18)),
       border: Border.all(
-        color: isDefault ? theme.primary : theme.border,
+        color: isDefault ? theme.navy : theme.border,
         width: isDefault ? 1.4 : 0.8,
       ),
       boxShadow: [
@@ -252,7 +252,7 @@ Widget addressCard(
                 _ActionButton(
                   icon: Icons.radio_button_unchecked_rounded,
                   label: "Set as default",
-                  color: theme.primary,
+                  color: theme.navy,
                   onTap: onDefaultTap,
                 )
               else
@@ -285,7 +285,7 @@ Widget addressCard(
               _ActionButton(
                 icon: Icons.edit_outlined,
                 label: "Edit",
-                color: theme.primary,
+                color: theme.navy,
                 onTap: onEdit,
               ),
               if (!isDefault)

@@ -223,7 +223,7 @@ class _DashboardView extends StatelessWidget {
         ),
         decoration: BoxDecoration(
           color: isSelected
-              ? theme.primary.withValues(alpha: 0.1)
+              ? theme.navy.withValues(alpha: 0.1)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(context.radius(16)),
         ),
@@ -244,7 +244,7 @@ class _DashboardView extends StatelessWidget {
                 style: TextStyle(
                   fontSize: context.sp(10.5),
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
-                  color: isSelected ? theme.primary : theme.textSecondary,
+                  color: isSelected ? theme.navy : theme.textSecondary,
                 ),
               ),
             ),

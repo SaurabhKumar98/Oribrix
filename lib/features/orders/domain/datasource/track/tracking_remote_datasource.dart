@@ -9,5 +9,6 @@ abstract class TrackingRemoteDatasource {
   Future<GeneralModel> cancelOrder({
     required String orderId,
     required String reason,
+    required String shipmentId,
   });
 }

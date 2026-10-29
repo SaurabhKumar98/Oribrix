@@ -6,15 +6,57 @@ import 'package:housizy/features/discover/presentation/bloc/discover/discover_st
 class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
   final DiscoverRepository discoverRepository;
 
+  static const int _limit = 20;
+
   DiscoverBloc(this.discoverRepository) : super(const DiscoverState()) {
     on<DiscoverInitialLoaded>(_onInitialLoaded);
     on<DiscoverCategorySelected>(_onCategorySelected);
     on<DiscoverRightLoaded>(_onRightLoaded);
     on<DiscoverRightItemSelected>(_onRightItemSelected);
-    on<DiscoverSearchChanged>(_onSearchChanged);
     on<DiscoverLoadMoreLeft>(_onLoadMoreLeft);
     on<DiscoverLoadMoreRight>(_onLoadMoreRight);
     on<DiscoverRightItemCountUpdated>(_onRightItemCountUpdated);
+  }
+
+  String _categoryName(String categoryId) {
+    for (final c in state.categories) {
+      if (c.id == categoryId) {
+        return c.name;
+      }
+    }
+    return '';
+  }
+
+List<String> _brandNames(List<String>? selected) {
+  final names = <String>[];
+  for (final value in selected ?? const <String>[]) {
+    var name = value;
+    for (final b in state.brands) {
+      if (b.brandId == value) {
+        name = b.brandName;
+        break;
+      }
+    }
+    names.add(name);
+  }
+  return names;
+}
+  bool _hasFilters({
+    List<String>? brands,
+    int? minPrice,
+    int? maxPrice,
+    int? rating,
+    bool? express,
+    String? search,
+    String? sortBy,
+  }) {
+    return (brands?.isNotEmpty ?? false) ||
+        minPrice != null ||
+        maxPrice != null ||
+        rating != null ||
+        express == true ||
+        (search?.trim().isNotEmpty ?? false) ||
+        (sortBy?.isNotEmpty ?? false);
   }
 
   Future<void> _onInitialLoaded(
@@ -29,14 +71,12 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
         leftPage: 1,
         leftHasMore: true,
         leftPaginationLoading: false,
-
         rightItems: const [],
         rightSelectedIndex: -1,
         rightCategoryId: null,
         rightPage: 1,
         rightHasMore: true,
         rightLoading: false,
-
         errorMessage: null,
       ),
     );
@@ -46,7 +86,6 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
 
       final categories = response.data.categories;
       final pagination = response.data.pagination;
-
       final firstCategory = categories.isNotEmpty ? categories.first : null;
 
       emit(
@@ -54,19 +93,13 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
           status: DiscoverStatus.success,
           categories: categories,
           selectedIndex: categories.isEmpty ? -1 : 0,
-
           leftPage: pagination.page,
           leftHasMore: pagination.page < pagination.totalPages,
           leftPaginationLoading: false,
-
           rightCategoryId: firstCategory?.id,
           errorMessage: null,
         ),
       );
-
-      if (firstCategory != null) {
-        add(DiscoverRightLoaded(categoryId: firstCategory.id));
-      }
     } catch (e) {
       emit(
         state.copyWith(
@@ -99,162 +132,88 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
         rightHasMore: true,
         rightPaginationLoading: false,
         rightLoading: true,
+        errorMessage: null,
+      ),
+    );
+  }
 
+  Future<void> _onRightLoaded(
+    DiscoverRightLoaded event,
+    Emitter<DiscoverState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        rightLoading: true,
+        rightItems: const [],
+        rightSelectedIndex: -1,
+        rightCategoryId: event.categoryId,
+        rightPage: 1,
+        rightHasMore: true,
+        rightPaginationLoading: false,
         errorMessage: null,
       ),
     );
 
-    add(DiscoverRightLoaded(categoryId: category.id));
-  }
-
- Future<void> _onRightLoaded(
-  DiscoverRightLoaded event,
-  Emitter<DiscoverState> emit,
-) async {
-  emit(
-    state.copyWith(
-      rightLoading: true,
-      rightItems: const [],
-      rightSelectedIndex: -1,
-      rightCategoryId: event.categoryId,
-      rightPage: 1,
-      rightHasMore: true,
-      rightPaginationLoading: false,
-      errorMessage: null,
-    ),
-  );
-
-  final hasFilters =
-      (event.brands?.isNotEmpty ?? false) ||
-      event.minPrice != null ||
-      event.maxPrice != null ||
-      event.rating != null ||
-      event.expressDelivery == true;
-
-  try {
-    final response = await discoverRepository.getProducts(
-      categoryId: event.categoryId,
+    final hasFilters = _hasFilters(
       brands: event.brands,
       minPrice: event.minPrice,
       maxPrice: event.maxPrice,
       rating: event.rating,
-      isExpressDelivery: event.expressDelivery,
-      page: 1,
-    );
-
-    final items = response.data.products;
-    final pagination = response.data.pagination;
-
-    emit(
-      state.copyWith(
-        rightLoading: false,
-        rightItems: items,
-        rightSelectedIndex: items.isEmpty ? -1 : 0,
-        rightCategoryId: event.categoryId,
-        rightPage: pagination.page,
-        rightHasMore: pagination.page < pagination.totalPages,
-        rightPaginationLoading: false,
-        // Keep the full brand list while filtering, so the sheet doesn't
-        // shrink to only the brands that matched the current filters.
-        brands: hasFilters ? state.brands : response.data.brands,
-        errorMessage: null,
-      ),
-    );
-  } catch (e) {
-    emit(
-      state.copyWith(
-        rightLoading: false,
-        rightPaginationLoading: false,
-        errorMessage: e.toString(),
-      ),
-    );
-  }
-}
-  void _onRightItemSelected(
-    DiscoverRightItemSelected event,
-    Emitter<DiscoverState> emit,
-  ) {
-    if (event.index < 0 || event.index >= state.rightItems.length) {
-      return;
-    }
-
-    emit(state.copyWith(rightSelectedIndex: event.index, errorMessage: null));
-  }
-
-  Future<void> _onSearchChanged(
-    DiscoverSearchChanged event,
-    Emitter<DiscoverState> emit,
-  ) async {
-    final query = event.query.trim();
-
-    emit(
-      state.copyWith(
-        searchQuery: query,
-        searchStatus: DiscoverSearchStatus.searching,
-
-        categories: const [],
-        selectedIndex: -1,
-
-        leftPage: 1,
-        leftHasMore: true,
-        leftPaginationLoading: false,
-
-        rightItems: const [],
-        rightSelectedIndex: -1,
-        rightCategoryId: null,
-        rightPage: 1,
-        rightHasMore: true,
-        rightLoading: false,
-        rightPaginationLoading: false,
-
-        errorMessage: null,
-      ),
+      express: event.expressDelivery,
+      search: event.search,
+      sortBy: event.sortBy,
     );
 
     try {
-      final response = await discoverRepository.getDiscoverData(
-        name: query.isNotEmpty ? query : null,
+      final response = await discoverRepository.filterProducts(
+        category: _categoryName(event.categoryId),
+        brands: _brandNames(event.brands),
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        express: event.expressDelivery,
+        search: event.search,
+        sortBy: event.sortBy,
         page: 1,
+        limit: _limit,
       );
-
-      final categories = response.data.categories;
-      final pagination = response.data.pagination;
-
-      final firstCategory = categories.isNotEmpty ? categories.first : null;
 
       emit(
         state.copyWith(
-          status: DiscoverStatus.success,
-          searchStatus: DiscoverSearchStatus.idle,
-
-          categories: categories,
-          selectedIndex: categories.isEmpty ? -1 : 0,
-
-          leftPage: pagination.page,
-          leftHasMore: pagination.page < pagination.totalPages,
-          leftPaginationLoading: false,
-
-          rightCategoryId: firstCategory?.id,
+          rightLoading: false,
+          rightItems: response.items,
+          rightSelectedIndex: response.items.isEmpty ? -1 : 0,
+          rightCategoryId: event.categoryId,
+          rightPage: 1,
+          rightHasMore:
+              response.items.length >= _limit &&
+              response.items.length < response.total,
+          rightPaginationLoading: false,
+          brands: hasFilters ? state.brands : response.brands,
           errorMessage: null,
         ),
       );
-
-      if (firstCategory != null) {
-        add(DiscoverRightLoaded(categoryId: firstCategory.id));
-      }
     } catch (e) {
       emit(
         state.copyWith(
-          status: DiscoverStatus.failure,
-          searchStatus: DiscoverSearchStatus.idle,
-          leftPaginationLoading: false,
           rightLoading: false,
+          rightPaginationLoading: false,
           errorMessage: e.toString(),
         ),
       );
     }
   }
 
+void _onRightItemSelected(
+  DiscoverRightItemSelected event,
+  Emitter<DiscoverState> emit,
+) {
+  if (event.index < 0 || event.index >= state.rightItems.length) {
+    return;
+  }
+
+  emit(state.copyWith(rightSelectedIndex: event.index, errorMessage: null));
+}
   Future<void> _onLoadMoreLeft(
     DiscoverLoadMoreLeft event,
     Emitter<DiscoverState> emit,
@@ -270,9 +229,6 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     try {
       final response = await discoverRepository.getDiscoverData(
         page: nextPage,
-        name: state.searchQuery.trim().isNotEmpty
-            ? state.searchQuery.trim()
-            : null,
       );
 
       final newCategories = response.data.categories;
@@ -301,7 +257,9 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     DiscoverLoadMoreRight event,
     Emitter<DiscoverState> emit,
   ) async {
-    if (state.rightPaginationLoading || !state.rightHasMore) {
+    if (state.rightLoading ||
+        state.rightPaginationLoading ||
+        !state.rightHasMore) {
       return;
     }
 
@@ -310,24 +268,27 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     emit(state.copyWith(rightPaginationLoading: true));
 
     try {
-   final response = await discoverRepository.getProducts(
-  categoryId: event.categoryId,
-  brands: event.brands,
-  minPrice: event.minPrice,
-  maxPrice: event.maxPrice,
-  rating: event.rating,
-  isExpressDelivery: event.expressDelivery,
-  page: nextPage,
-);
+      final response = await discoverRepository.filterProducts(
+        category: _categoryName(event.categoryId),
+        brands: _brandNames(event.brands),
+        minPrice: event.minPrice,
+        maxPrice: event.maxPrice,
+        rating: event.rating,
+        express: event.expressDelivery,
+        search: event.search,
+        sortBy: event.sortBy,
+        page: nextPage,
+        limit: _limit,
+      );
 
-      final newItems = response.data.products;
-      final pagination = response.data.pagination;
+      final merged = [...state.rightItems, ...response.items];
 
       emit(
         state.copyWith(
-          rightItems: [...state.rightItems, ...newItems],
-          rightPage: pagination.page,
-          rightHasMore: pagination.page < pagination.totalPages,
+          rightItems: merged,
+          rightPage: nextPage,
+          rightHasMore:
+              response.items.length >= _limit && merged.length < response.total,
           rightPaginationLoading: false,
           errorMessage: null,
         ),

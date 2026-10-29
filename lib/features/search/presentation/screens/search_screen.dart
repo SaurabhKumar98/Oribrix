@@ -281,8 +281,8 @@ class _SearchViewState extends State<_SearchView> {
   // ---------------------------------------------------------------------------
   Widget _buildSearchHeader(BuildContext context) {
     final theme = context.appTheme;
-    final Color top = theme.primary;
-    final Color bottom = Color.lerp(theme.primary, Colors.black, 0.38)!;
+    final Color top = theme.navy;
+    final Color bottom = Color.lerp(theme.navy, Colors.black, 0.38)!;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -340,7 +340,7 @@ class _SearchViewState extends State<_SearchView> {
                       autofocus: true,
                       onChanged: _onSearchChanged,
                       textInputAction: TextInputAction.search,
-                      cursorColor: theme.primary,
+                      cursorColor: theme.navy,
                       style: TextStyle(
                         fontSize: context.sp(14.5),
                         fontWeight: FontWeight.w500,
@@ -413,7 +413,7 @@ class _SearchViewState extends State<_SearchView> {
           width: 4,
           height: context.sp(16),
           decoration: BoxDecoration(
-            color: theme.primary,
+            color: theme.navy,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -483,10 +483,10 @@ class _SearchViewState extends State<_SearchView> {
       width: context.wp(20),
       height: context.wp(20),
       decoration: BoxDecoration(
-        color: theme.primary.withValues(alpha: 0.1),
+        color: theme.navy.withValues(alpha: 0.1),
         shape: BoxShape.circle,
       ),
-      child: Icon(icon, size: context.sp(34), color: theme.primary),
+      child: Icon(icon, size: context.sp(34), color: theme.navy),
     );
   }
 
@@ -642,7 +642,7 @@ class _SearchViewState extends State<_SearchView> {
                   style: TextStyle(
                     fontSize: context.sp(12.5),
                     fontWeight: FontWeight.w700,
-                    color: theme.primary,
+                    color: theme.navy,
                   ),
                 ),
               ),

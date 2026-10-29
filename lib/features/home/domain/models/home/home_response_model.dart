@@ -1,4 +1,7 @@
 import 'package:equatable/equatable.dart';
+import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
+import 'package:housizy/features/home/domain/models/home/home_category_wise_response_model.dart';
 
 class HomeResponseModel extends Equatable {
   final bool success;
@@ -53,68 +56,157 @@ class HomePagination extends Equatable {
 }
 
 class HomeData extends Equatable {
-  final LatestOrder latestOrder;
+  final LatestOrder? latestOrder;
+  final List<BroadCast> banners;
   final List<HomeCategory> categories;
+  final List<CategoryWiseProductModel> categoryWise;
   final List<TrendingProduct> trending;
-  final HomePagination categoriesPagination;
-  final HomePagination trendingPagination;
+  final List<BestSellerProduct> bestSellers;
+  final List<HomeMiniProduct> smallPrices;
+  final List<HomeMiniProduct> recommended;
+  final List<HomeMiniProduct> newArrivals;
 
   const HomeData({
-    required this.latestOrder,
-    required this.categories,
-    required this.trending,
-    this.categoriesPagination = const HomePagination(),
-    this.trendingPagination = const HomePagination(),
+    this.latestOrder,
+    this.banners = const [],
+    this.categories = const [],
+    this.categoryWise = const [],
+    this.trending = const [],
+    this.bestSellers = const [],
+    this.smallPrices = const [],
+    this.recommended = const [],
+    this.newArrivals = const [],
   });
 
   factory HomeData.fromJson(Map<String, dynamic> json) {
-    final trendingList =
-        (json['trendingNow'] ?? json['trending']) as List? ?? [];
+    final latest = json['latestOrder'];
+
+    final categoryWise =
+        ((json['categoryWise'] ?? json['categoryWiseProducts']) as List? ?? [])
+            .map((e) =>
+                CategoryWiseProductModel.fromJson(e as Map<String, dynamic>))
+            .toList();
+
+    final trending = ((json['trendingNow'] ?? json['trending']) as List? ?? [])
+        .map((e) => TrendingProduct.fromJson(e as Map<String, dynamic>))
+        .toList();
+
+    final Map<String, dynamic> productById = {};
+    for (final c in categoryWise) {
+      for (final p in c.products) {
+        productById[p.productId] = p;
+      }
+    }
+    final Map<String, int> stockById = {
+      for (final t in trending) t.productId: t.stockQuantity,
+    };
+
+    final bestSellers = (json['bestSellers'] as List? ?? []).map((e) {
+      final b = BestSellerProduct.fromJson(e as Map<String, dynamic>);
+      final dynamic p = productById[b.productId];
+
+      final int stock = b.stockQuantity > 0
+          ? b.stockQuantity
+          : (p?.stockQuantity as int? ?? stockById[b.productId] ?? 0);
+
+      return b.copyWith(
+        stockQuantity: stock,
+        itemCount: p != null ? (p.itemCount as int) : b.itemCount,
+        brandName: b.brandName.isEmpty
+            ? (p?.brandName as String? ?? '')
+            : b.brandName,
+        rating: (b.rating == '0' || b.rating.isEmpty)
+            ? (p?.rating as String? ?? '0')
+            : b.rating,
+        bulkPricing: b.bulkPricing.isEmpty && p != null
+            ? (p.bulkPricing as List)
+                .map((x) => BestSellerBulkPricingModel(
+                      minQty: x.minQty as int,
+                      price: x.price as double,
+                    ))
+                .toList()
+            : b.bulkPricing,
+      );
+    }).toList();
+
+    List<HomeMiniProduct> mini(String key) {
+      return (json[key] as List? ?? [])
+          .map((e) => HomeMiniProduct.fromJson(e as Map<String, dynamic>))
+          .toList();
+    }
 
     return HomeData(
-      latestOrder: LatestOrder.fromJson(
-        json['latestOrder'] as Map<String, dynamic>? ?? {},
-      ),
+      latestOrder: latest is Map<String, dynamic>
+          ? LatestOrder.fromJson(latest)
+          : null,
+      banners: (json['banners'] as List? ?? [])
+          .map((e) => BroadCast.fromJson(e as Map<String, dynamic>))
+          .toList(),
       categories: (json['categories'] as List? ?? [])
           .map((e) => HomeCategory.fromJson(e as Map<String, dynamic>))
           .toList(),
-      trending: trendingList
-          .map((e) => TrendingProduct.fromJson(e as Map<String, dynamic>))
-          .toList(),
-      categoriesPagination: _sectionPagination(json, 'categories'),
-      trendingPagination: _sectionPagination(json, 'trendingNow'),
+      categoryWise: categoryWise,
+      trending: trending,
+      bestSellers: bestSellers,
+      smallPrices: mini('smallPrices'),
+      recommended: mini('recommendedForYou'),
+      newArrivals: mini('newArrivals'),
     );
-  }
-
-  static HomePagination _sectionPagination(
-    Map<String, dynamic> json,
-    String id,
-  ) {
-    final sections = json['sections'];
-
-    if (sections is List) {
-      for (final section in sections) {
-        if (section is Map &&
-            section['id'] == id &&
-            section['pagination'] is Map) {
-          return HomePagination.fromJson(
-            Map<String, dynamic>.from(section['pagination'] as Map),
-          );
-        }
-      }
-    }
-
-    return const HomePagination();
   }
 
   @override
   List<Object?> get props => [
-    latestOrder,
-    categories,
-    trending,
-    categoriesPagination,
-    trendingPagination,
-  ];
+        latestOrder,
+        banners,
+        categories,
+        categoryWise,
+        trending,
+        bestSellers,
+        smallPrices,
+        recommended,
+        newArrivals,
+      ];
+}
+
+class HomeMiniProduct extends Equatable {
+  final String productId;
+  final String name;
+  final String image;
+  final String categoryName;
+  final double sellingPrice;
+  final double mrp;
+  final int stockQuantity;
+
+  const HomeMiniProduct({
+    required this.productId,
+    required this.name,
+    required this.image,
+    required this.categoryName,
+    required this.sellingPrice,
+    required this.mrp,
+    required this.stockQuantity,
+  });
+
+  int get discountPercent {
+    if (mrp <= 0 || sellingPrice <= 0 || sellingPrice >= mrp) return 0;
+    return (((mrp - sellingPrice) / mrp) * 100).round();
+  }
+
+  factory HomeMiniProduct.fromJson(Map<String, dynamic> json) {
+    return HomeMiniProduct(
+      productId: json['productId']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      image: (json['image'] ?? json['thumbnail'] ?? '').toString(),
+      categoryName: json['categoryName']?.toString() ?? '',
+      sellingPrice: _parseDouble(json['sellingPrice']),
+      mrp: _parseDouble(json['mrp']),
+      stockQuantity: _parseInt(json['stockQuantity']),
+    );
+  }
+
+  @override
+  List<Object?> get props =>
+      [productId, name, image, categoryName, sellingPrice, mrp, stockQuantity];
 }
 
 class LatestOrder extends Equatable {
@@ -152,14 +244,14 @@ class LatestOrder extends Equatable {
 
   @override
   List<Object?> get props => [
-    id,
-    orderId,
-    status,
-    driverName,
-    createdAt,
-    itemCount,
-    deliveryAddress,
-  ];
+        id,
+        orderId,
+        status,
+        driverName,
+        createdAt,
+        itemCount,
+        deliveryAddress,
+      ];
 }
 
 class DeliveryAddress extends Equatable {
@@ -195,14 +287,14 @@ class DeliveryAddress extends Equatable {
 
   @override
   List<Object?> get props => [
-    fullName,
-    mobileNo,
-    address,
-    landmark,
-    city,
-    state,
-    pinCode,
-  ];
+        fullName,
+        mobileNo,
+        address,
+        landmark,
+        city,
+        state,
+        pinCode,
+      ];
 }
 
 class HomeCategory extends Equatable {
@@ -277,40 +369,28 @@ class TrendingProduct extends Equatable {
 
   @override
   List<Object?> get props => [
-    vendorProductId,
-    productId,
-    name,
-    image,
-    sellingPrice,
-    mrp,
-    stockQuantity,
-    color,
-    backgroundColor,
-    textColor,
-    colors,
-  ];
+        vendorProductId,
+        productId,
+        name,
+        image,
+        sellingPrice,
+        mrp,
+        stockQuantity,
+        color,
+        backgroundColor,
+        textColor,
+        colors,
+      ];
 }
 
 int _parseInt(dynamic value) {
-  if (value is int) {
-    return value;
-  }
-
-  if (value is double) {
-    return value.toInt();
-  }
-
+  if (value is int) return value;
+  if (value is double) return value.toInt();
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
 double _parseDouble(dynamic value) {
-  if (value is double) {
-    return value;
-  }
-
-  if (value is int) {
-    return value.toDouble();
-  }
-
+  if (value is double) return value;
+  if (value is int) return value.toDouble();
   return double.tryParse(value?.toString() ?? '') ?? 0.0;
 }

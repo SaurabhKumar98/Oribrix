@@ -79,7 +79,7 @@ Future<void> showSiteOfferDialog(
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   elevation: 0,
-                  backgroundColor: theme.primary,
+                  backgroundColor: theme.navy,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(context.radius(12)),

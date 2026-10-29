@@ -66,7 +66,7 @@ class ProductInfoSection extends StatelessWidget {
                     _Badge(
                       icon: Icons.bolt_rounded,
                       label: 'Express delivery',
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                 ],
               ),
@@ -108,7 +108,7 @@ class _BrandRow extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(Icons.verified_rounded, size: context.sp(15), color: theme.primary),
+        Icon(Icons.verified_rounded, size: context.sp(15), color: theme.navy),
         SizedBox(width: context.wp(1.4)),
         Flexible(
           child: Text(
@@ -118,7 +118,7 @@ class _BrandRow extends StatelessWidget {
             style: TextStyle(
               fontSize: context.sp(12.5),
               fontWeight: FontWeight.w700,
-              color: theme.primary,
+              color: theme.navy,
             ),
           ),
         ),

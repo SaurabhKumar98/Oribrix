@@ -112,7 +112,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         color: theme.textSecondary.withValues(alpha: 0.6),
         fontSize: context.sp(14),
       ),
-      prefixIcon: Icon(icon, color: theme.primary, size: context.sp(20)),
+      prefixIcon: Icon(icon, color: theme.navy, size: context.sp(20)),
       filled: true,
       fillColor: theme.white,
       contentPadding: EdgeInsets.symmetric(
@@ -121,7 +121,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       ),
       enabledBorder: border(theme.border),
       disabledBorder: border(theme.border),
-      focusedBorder: border(theme.primary, width: 1.5),
+      focusedBorder: border(theme.navy, width: 1.5),
       errorBorder: border(Colors.red.shade400),
       focusedErrorBorder: border(Colors.red.shade400, width: 1.5),
     );
@@ -159,7 +159,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [theme.primary, theme.primary.withValues(alpha: 0.35)],
+                colors: [theme.navy, theme.navy.withValues(alpha: 0.35)],
               ),
             ),
             child: Container(
@@ -173,11 +173,11 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                   child: widget.photo.isNotEmpty
                       ? AppCachedImage(imageUrl: widget.photo, fit: BoxFit.cover)
                       : Container(
-                          color: theme.primary.withValues(alpha: 0.08),
+                          color: theme.navy.withValues(alpha: 0.08),
                           child: Icon(
                             Icons.person_rounded,
                             size: context.sp(44),
-                            color: theme.primary,
+                            color: theme.navy,
                           ),
                         ),
                 ),
@@ -192,7 +192,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               child: Container(
                 padding: EdgeInsets.all(context.wp(2)),
                 decoration: BoxDecoration(
-                  color: theme.primary,
+                  color: theme.navy,
                   shape: BoxShape.circle,
                   border: Border.all(color: theme.white, width: 2.5),
                 ),
@@ -362,10 +362,10 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                         child: ElevatedButton(
                           onPressed: isUpdating ? null : _submit,
                           style: ElevatedButton.styleFrom(
-                            backgroundColor: theme.primary,
+                            backgroundColor: theme.navy,
                             foregroundColor: theme.white,
                             disabledBackgroundColor:
-                                theme.primary.withValues(alpha: 0.6),
+                                theme.navy.withValues(alpha: 0.6),
                             elevation: 0,
                             shape: RoundedRectangleBorder(
                               borderRadius:

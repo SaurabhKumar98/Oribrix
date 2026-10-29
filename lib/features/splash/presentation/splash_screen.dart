@@ -12,6 +12,12 @@ class SplashScreen extends StatefulWidget {
 }
 
 class _SplashScreenState extends State<SplashScreen> {
+
+  static const Color _background = Color(0xFF00A3FF);
+
+
+  static const double _edgeCropScale = 1.08;
+
   late final VideoPlayerController _controller;
   Timer? _fallbackTimer;
   bool _navigated = false;
@@ -19,25 +25,41 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   void initState() {
     super.initState();
+    _controller = VideoPlayerController.asset(
+      'assets/video/Animation.mp4',
+      videoPlayerOptions: VideoPlayerOptions(mixWithOthers: true),
+    );
+    _start();
+  }
 
-    _controller = VideoPlayerController.asset('assets/video/Animation.mp4')
-      ..setLooping(false)
-      ..setVolume(0);
-
-    _controller.initialize().then((_) {
+  Future<void> _start() async {
+    try {
+      await _controller.initialize();
       if (!mounted) return;
-      setState(() {});
-      _controller.play();
+      await _controller.setLooping(false);
+      await _controller.setVolume(0);
       _controller.addListener(_onVideoUpdate);
-    });
-
-    // Safety net: if the video fails to load, still move on.
-    _fallbackTimer = Timer(const Duration(seconds: 8), _goNext);
+      setState(() {});
+      await _controller.play();
+      _fallbackTimer?.cancel();
+      _fallbackTimer = Timer(
+        _controller.value.duration + const Duration(seconds: 2),
+        _goNext,
+      );
+    } catch (_) {
+      _goNext();
+    }
   }
 
   void _onVideoUpdate() {
     final value = _controller.value;
-    if (value.isInitialized && value.position >= value.duration) {
+    if (value.hasError) {
+      _goNext();
+      return;
+    }
+    if (value.isInitialized &&
+        value.duration > Duration.zero &&
+        value.position >= value.duration) {
       _goNext();
     }
   }
@@ -59,18 +81,27 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.black,
-      body: SizedBox.expand(
-        child: _controller.value.isInitialized
-            ? FittedBox(
-                fit: BoxFit.cover,
-                child: SizedBox(
-                  width: _controller.value.size.width,
-                  height: _controller.value.size.height,
-                  child: VideoPlayer(_controller),
-                ),
-              )
-            : const SizedBox.shrink(),
+      backgroundColor: _background,
+      body: ColoredBox(
+        color: _background,
+        child: SizedBox.expand(
+          child: _controller.value.isInitialized
+              ? ClipRect(
+                  child: Transform.scale(
+                    scale: _edgeCropScale,
+                    child: FittedBox(
+                      fit: BoxFit.cover,
+                      clipBehavior: Clip.hardEdge,
+                      child: SizedBox(
+                        width: _controller.value.size.width,
+                        height: _controller.value.size.height,
+                        child: VideoPlayer(_controller),
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
       ),
     );
   }

@@ -1,57 +1,21 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_tone.dart';
 
-class _BannerPalette {
-  final Color start;
-  final Color end;
-  final Color chip;
-  final Color chipText;
-  final Color text;
-
-  const _BannerPalette({
-    required this.start,
-    required this.end,
-    required this.chip,
-    required this.chipText,
-    this.text = Colors.white,
-  });
-
-  Color cardColor(Color paper) {
-    return Color.alphaBlend(start.withValues(alpha: 0.8), paper);
-  }
-
-  Color get ink => Color.lerp(start, Colors.black, 0.6)!;
-}
-
 Color? _parseHex(String? value) {
-  if (value == null) {
-    return null;
-  }
+  if (value == null) return null;
 
   var hex = value.trim().replaceAll('#', '');
-
-  if (hex.length == 6) {
-    hex = 'FF$hex';
-  }
-
-  if (hex.length != 8) {
-    return null;
-  }
+  if (hex.length == 6) hex = 'FF$hex';
+  if (hex.length != 8) return null;
 
   final parsed = int.tryParse(hex, radix: 16);
-
   return parsed == null ? null : Color(parsed);
-}
-
-Color _onColor(Color background) {
-  return ThemeData.estimateBrightnessForColor(background) == Brightness.dark
-      ? Colors.white
-      : Colors.black;
 }
 
 class SiteStarterDealCard extends StatefulWidget {
@@ -69,152 +33,60 @@ class SiteStarterDealCard extends StatefulWidget {
 }
 
 class _SiteStarterDealCardState extends State<SiteStarterDealCard> {
-  final PageController _pageController = PageController(viewportFraction: 0.88);
+  static const Duration _autoPlayInterval = Duration(seconds: 4);
+  static const Duration _slideDuration = Duration(milliseconds: 450);
+  static const int _loopMultiplier = 1000;
+
+  static const LinearGradient _overlayGradient = LinearGradient(
+    begin: Alignment.topCenter,
+    end: Alignment.bottomCenter,
+    colors: [Color(0x1F000000), Color(0x59000000), Color(0xC7000000)],
+    stops: [0, 0.45, 1],
+  );
+
+  late final PageController _pageController;
+  final ValueNotifier<int> _indexNotifier = ValueNotifier<int>(0);
   Timer? _timer;
 
-  int _currentIndex = 0;
+  List<BroadCast> get _banners => widget.broadCastData ?? const [];
 
-  List<BroadCast> get _banners => widget.broadCastData ?? [];
-
-  List<_BannerPalette> _fallbackPalettes(BuildContext context) {
-    final theme = context.appTheme;
-
-    return [
-      _BannerPalette(
-        start: theme.primary,
-        end: Color.lerp(theme.primary, Colors.black, 0.4)!,
-        chip: const Color(0xFFFFC107),
-        chipText: Colors.black,
-      ),
-      const _BannerPalette(
-        start: Color(0xFF2563EB),
-        end: Color(0xFF1E1B4B),
-        chip: Color(0xFF38BDF8),
-        chipText: Color(0xFF0C1A3D),
-      ),
-      const _BannerPalette(
-        start: Color(0xFFF97316),
-        end: Color(0xFF9A3412),
-        chip: Color(0xFFFFFFFF),
-        chipText: Color(0xFF9A3412),
-      ),
-      const _BannerPalette(
-        start: Color(0xFF7C3AED),
-        end: Color(0xFF3B0764),
-        chip: Color(0xFFFDE047),
-        chipText: Color(0xFF3B0764),
-      ),
-      const _BannerPalette(
-        start: Color(0xFF0D9488),
-        end: Color(0xFF134E4A),
-        chip: Color(0xFFFCD34D),
-        chipText: Color(0xFF134E4A),
-      ),
-      const _BannerPalette(
-        start: Color(0xFFE11D48),
-        end: Color(0xFF881337),
-        chip: Color(0xFFFFE4E6),
-        chipText: Color(0xFF881337),
-      ),
-    ];
-  }
-
-  _BannerPalette _paletteFor(
-    BuildContext context,
-    BroadCast banner,
-    int index,
-  ) {
-    final fallbacks = _fallbackPalettes(context);
-    final fallback = fallbacks[index % fallbacks.length];
-
-    final base = _parseHex(banner.color);
-
-    if (base == null) {
-      return fallback;
-    }
-
-    return _BannerPalette(
-      start: base,
-      end: Color.lerp(base, Colors.black, 0.4)!,
-      chip: base,
-      chipText: _onColor(base),
-    );
-  }
+  Color _colorFor(BroadCast banner) =>
+      _parseHex(banner.color) ?? context.appTheme.primary;
 
   String _signature(List<BroadCast>? list) {
-    return (list ?? [])
+    return (list ?? const [])
         .map((b) => '${b.id}|${b.color}|${b.updatedAt}')
         .join(',');
-  }
-
-  void _publishTone() {
-    if (!mounted) {
-      return;
-    }
-
-    if (_banners.isEmpty) {
-      HomeTone.notifier.value = null;
-      return;
-    }
-
-    final index = _currentIndex.clamp(0, _banners.length - 1);
-    final palette = _paletteFor(context, _banners[index], index);
-
-    HomeTone.notifier.value = HomeTone(start: palette.start, end: palette.end);
-  }
-
-  void _publishToneAfterFrame() {
-    WidgetsBinding.instance.addPostFrameCallback((_) => _publishTone());
-  }
-
-  void _jumpToLoopStart() {
-    if (!mounted || !_pageController.hasClients || _banners.length <= 1) {
-      return;
-    }
-
-    _currentIndex = 0;
-    _pageController.jumpToPage(_banners.length * 1000);
   }
 
   @override
   void initState() {
     super.initState();
+    final count = _banners.length;
+    final initialPage = count > 1 ? count * _loopMultiplier : 0;
+    _pageController = PageController(initialPage: initialPage);
     _startAutoPlay();
-    _publishToneAfterFrame();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToLoopStart());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _publishTone());
   }
 
   @override
   void didUpdateWidget(covariant SiteStarterDealCard oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (_signature(oldWidget.broadCastData) !=
+    if (_signature(oldWidget.broadCastData) ==
         _signature(widget.broadCastData)) {
-      if (_currentIndex >= _banners.length) {
-        _currentIndex = 0;
-      }
-      _startAutoPlay();
-      _publishToneAfterFrame();
-      WidgetsBinding.instance.addPostFrameCallback((_) => _jumpToLoopStart());
-    }
-  }
-
-  void _startAutoPlay() {
-    _timer?.cancel();
-
-    if (_banners.length <= 1) {
       return;
     }
 
-    _timer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (!mounted || !_pageController.hasClients || !TickerMode.of(context)) {
-        return;
-      }
+    _indexNotifier.value = 0;
+    _startAutoPlay();
 
-      _pageController.nextPage(
-        duration: const Duration(milliseconds: 450),
-        curve: Curves.easeInOutCubic,
-      );
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (_pageController.hasClients && _banners.length > 1) {
+        _pageController.jumpToPage(_banners.length * _loopMultiplier);
+      }
+      _publishTone();
     });
   }
 
@@ -222,202 +94,266 @@ class _SiteStarterDealCardState extends State<SiteStarterDealCard> {
   void dispose() {
     _timer?.cancel();
     _pageController.dispose();
+    _indexNotifier.dispose();
     super.dispose();
+  }
+
+  void _publishTone() {
+    if (!mounted) return;
+
+    if (_banners.isEmpty) {
+      HomeTone.notifier.value = null;
+      return;
+    }
+
+    final index = _indexNotifier.value.clamp(0, _banners.length - 1);
+    final color = _colorFor(_banners[index]);
+    HomeTone.notifier.value = HomeTone(start: color, end: color);
+  }
+
+  void _startAutoPlay() {
+    _timer?.cancel();
+    if (_banners.length <= 1) return;
+
+    _timer = Timer.periodic(_autoPlayInterval, (_) {
+      if (!mounted || !_pageController.hasClients || !TickerMode.of(context)) {
+        return;
+      }
+      _pageController.nextPage(
+        duration: _slideDuration,
+        curve: Curves.easeInOutCubic,
+      );
+    });
+  }
+
+  bool _onScroll(ScrollNotification notification) {
+    if (notification.depth != 0) return false;
+
+    if (notification is ScrollStartNotification &&
+        notification.dragDetails != null) {
+      _timer?.cancel();
+    } else if (notification is ScrollEndNotification) {
+      _startAutoPlay();
+    }
+    return false;
+  }
+
+  void _onPageChanged(int page) {
+    _indexNotifier.value = page % _banners.length;
+    _publishTone();
   }
 
   @override
   Widget build(BuildContext context) {
-    if (_banners.isEmpty) {
-      return const SizedBox.shrink();
-    }
+    final banners = _banners;
+    if (banners.isEmpty) return const SizedBox.shrink();
 
-    final currentIndex = _currentIndex.clamp(0, _banners.length - 1);
-    final currentPalette = _paletteFor(
-      context,
-      _banners[currentIndex],
-      currentIndex,
-    );
+    final width = MediaQuery.sizeOf(context).width;
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    final cacheWidth = (width * dpr).round();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         SizedBox(
           width: double.infinity,
-          height: context.hp(22),
-          child: PageView.builder(
-            controller: _pageController,
-            clipBehavior: Clip.none,
-            itemCount: _banners.length > 1 ? null : 1,
-            onPageChanged: (page) {
-              setState(() {
-                _currentIndex = page % _banners.length;
-              });
-              _publishTone();
-            },
-            itemBuilder: (context, page) {
-              final index = page % _banners.length;
+          height: width / 2.1,
+          child: NotificationListener<ScrollNotification>(
+            onNotification: _onScroll,
+            child: PageView.builder(
+              controller: _pageController,
+              itemCount: banners.length > 1 ? null : 1,
+              onPageChanged: _onPageChanged,
+              itemBuilder: (context, page) {
+                final banner = banners[page % banners.length];
 
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: context.wp(1.2)),
-                child: _buildBannerCard(
-                  context,
-                  _banners[index],
-                  _paletteFor(context, _banners[index], index),
-                ),
-              );
-            },
+                return RepaintBoundary(
+                  child: _BannerCard(
+                    key: ValueKey(banner.id),
+                    banner: banner,
+                    color: _colorFor(banner),
+                    cacheWidth: cacheWidth,
+                    overlay: _overlayGradient,
+                    onTap: widget.onBannerTap,
+                  ),
+                );
+              },
+            ),
           ),
         ),
-        if (_banners.length > 1) ...[
+        if (banners.length > 1) ...[
           SizedBox(height: context.hp(1.2)),
-          _buildPageIndicator(context, currentPalette.start),
+          _PageIndicator(
+            count: banners.length,
+            indexListenable: _indexNotifier,
+            activeColorOf: (i) => _colorFor(banners[i]),
+          ),
         ],
       ],
     );
   }
+}
 
-  Widget _buildBannerCard(
-    BuildContext context,
-    BroadCast banner,
-    _BannerPalette palette,
-  ) {
-    final String title = banner.title.trim();
-    final String body = banner.body.trim();
+class _BannerCard extends StatelessWidget {
+  final BroadCast banner;
+  final Color color;
+  final int cacheWidth;
+  final LinearGradient overlay;
+  final ValueChanged<BroadCast>? onTap;
 
-    final String? imageUrl = banner.images.isNotEmpty
-        ? banner.images.first
-        : null;
+  const _BannerCard({
+    super.key,
+    required this.banner,
+    required this.color,
+    required this.cacheWidth,
+    required this.overlay,
+    required this.onTap,
+  });
 
-    final bool tappable = widget.onBannerTap != null && banner.hasAction;
-    final bool hasImage = imageUrl != null && imageUrl.isNotEmpty;
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final title = banner.title.trim();
+    final body = banner.body.trim();
+    final imageUrl = banner.images.isNotEmpty ? banner.images.first : '';
+    final hasImage = imageUrl.isNotEmpty;
+    final tappable = onTap != null && banner.hasAction;
 
     return GestureDetector(
-      onTap: tappable ? () => widget.onBannerTap!(banner) : null,
+      onTap: tappable ? () => onTap!(banner) : null,
       child: Container(
         width: double.infinity,
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          color: palette.cardColor(context.appTheme.white),
+          color: color,
           borderRadius: BorderRadius.circular(context.radius(20)),
         ),
-        child: Row(
+        child: Stack(
+          fit: StackFit.expand,
           children: [
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.fromLTRB(
-                  context.wp(4),
-                  context.hp(1.5),
-                  context.wp(2),
-                  context.hp(1.5),
-                ),
-                child: LayoutBuilder(
-                  builder: (context, constraints) => FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: SizedBox(
-                      width: constraints.maxWidth,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (title.isNotEmpty)
-                            Container(
-                              padding: EdgeInsets.symmetric(
-                                horizontal: context.wp(2.6),
-                                vertical: context.hp(0.5),
-                              ),
-                              decoration: BoxDecoration(
-                                color: palette.chip,
-                                borderRadius: BorderRadius.circular(
-                                  context.radius(20),
-                                ),
-                              ),
-                              child: Text(
-                                title.toUpperCase(),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: context.sp(10),
-                                  fontWeight: FontWeight.w900,
-                                  color: palette.chipText,
-                                  letterSpacing: 0.4,
-                                ),
-                              ),
+            if (hasImage)
+              Image.network(
+                imageUrl,
+                fit: BoxFit.cover,
+                cacheWidth: cacheWidth,
+                gaplessPlayback: true,
+                filterQuality: FilterQuality.low,
+                errorBuilder: (_, __, ___) => const SizedBox.shrink(),
+              ),
+            DecoratedBox(decoration: BoxDecoration(gradient: overlay)),
+            Padding(
+              padding: EdgeInsets.fromLTRB(
+                context.wp(5),
+                context.hp(1.6),
+                context.wp(4),
+                context.hp(1.8),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Expanded(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (title.isNotEmpty)
+                          Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.sp(9.5),
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.6,
+                              color: Colors.white.withValues(alpha: 0.85),
                             ),
-                          if (title.isNotEmpty)
-                            SizedBox(height: context.hp(1.4)),
-                          if (body.isNotEmpty)
-                            Text(
-                              body,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: context.sp(13),
-                                fontWeight: FontWeight.w800,
-                                height: 1.25,
-                                color: palette.ink,
-                              ),
+                          ),
+                        if (title.isNotEmpty && body.isNotEmpty)
+                          SizedBox(height: context.hp(0.6)),
+                        if (body.isNotEmpty)
+                          Text(
+                            body,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.sp(16),
+                              fontWeight: FontWeight.w400,
+                              height: 1.15,
+                              color: Colors.white,
                             ),
-                        ],
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (tappable) ...[
+                    SizedBox(width: context.wp(3)),
+                    Container(
+                      width: context.wp(11),
+                      height: context.wp(11),
+                      decoration: const BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.north_east_rounded,
+                        size: context.sp(18),
+                        color: theme.navy,
                       ),
                     ),
-                  ),
-                ),
+                  ],
+                ],
               ),
             ),
-            if (hasImage)
-              Padding(
-                padding: EdgeInsets.only(
-                  right: context.wp(3),
-                  top: context.hp(1.5),
-                  bottom: context.hp(1.5),
-                ),
-                child: Container(
-                  width: context.wp(30),
-                  height: context.wp(30),
-                  padding: EdgeInsets.all(context.wp(1.5)),
-                
-                  child: IgnorePointer(
-                    child: Image.network(
-                      imageUrl,
-                      fit: BoxFit.contain,
-                      alignment: Alignment.center,
-                      cacheHeight: 400,
-                      errorBuilder: (context, error, stackTrace) {
-                        return const SizedBox.shrink();
-                      },
-                    ),
-                  ),
-                ),
-              ),
           ],
         ),
       ),
     );
   }
+}
 
-  Widget _buildPageIndicator(BuildContext context, Color activeColor) {
-    final theme = context.appTheme;
+class _PageIndicator extends StatelessWidget {
+  final int count;
+  final ValueListenable<int> indexListenable;
+  final Color Function(int index) activeColorOf;
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: List.generate(_banners.length, (index) {
-        final bool isSelected = index == _currentIndex;
+  const _PageIndicator({
+    required this.count,
+    required this.indexListenable,
+    required this.activeColorOf,
+  });
 
-        return AnimatedContainer(
-          duration: const Duration(milliseconds: 250),
-          curve: Curves.easeOut,
-          margin: EdgeInsets.symmetric(horizontal: context.wp(0.8)),
-          width: isSelected ? context.wp(6) : context.wp(1.8),
-          height: context.wp(1.8),
-          decoration: BoxDecoration(
-            color: isSelected
-                ? activeColor
-                : theme.border.withValues(alpha: 0.9),
-            borderRadius: BorderRadius.circular(context.radius(10)),
-          ),
+  @override
+  Widget build(BuildContext context) {
+    final inactive = context.appTheme.border.withValues(alpha: 0.9);
+    final radius = BorderRadius.circular(context.radius(10));
+    final dotSize = context.wp(1.8);
+    final activeWidth = context.wp(6);
+    final margin = EdgeInsets.symmetric(horizontal: context.wp(0.8));
+
+    return ValueListenableBuilder<int>(
+      valueListenable: indexListenable,
+      builder: (context, current, _) {
+        final activeColor = activeColorOf(current.clamp(0, count - 1));
+
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: List.generate(count, (index) {
+            final selected = index == current;
+
+            return AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              margin: margin,
+              width: selected ? activeWidth : dotSize,
+              height: dotSize,
+              decoration: BoxDecoration(
+                color: selected ? activeColor : inactive,
+                borderRadius: radius,
+              ),
+            );
+          }),
         );
-      }),
+      },
     );
   }
 }

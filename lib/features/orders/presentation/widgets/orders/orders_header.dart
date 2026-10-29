@@ -1,18 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
-import 'package:housizy/core/widget/app_logo.dart';
 
 Widget ordersHeader(BuildContext context) {
   return Row(
     children: [
-      AppLogo(),
+      // AppLogo(),
 
-      SizedBox(width: context.wp(3)),
+      // SizedBox(width: context.wp(3)),
 
       Expanded(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Text(
               'My Orders',

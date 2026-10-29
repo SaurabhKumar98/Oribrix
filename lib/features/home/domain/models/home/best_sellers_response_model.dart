@@ -40,7 +40,9 @@ class BestSellersResponseModel {
 
 class BestSellerProduct {
   final String productId;
+  final String vendorProductId;
   final String name;
+  final String description;
   final String thumbnail;
   final String brandName;
   final String categoryName;
@@ -54,10 +56,13 @@ class BestSellerProduct {
   final int gstPercentage;
   final int itemCount;
   final int stockQuantity;
+  final int totalSold;
 
   const BestSellerProduct({
     required this.productId,
+    this.vendorProductId = '',
     required this.name,
+    this.description = '',
     required this.thumbnail,
     required this.brandName,
     required this.categoryName,
@@ -71,13 +76,18 @@ class BestSellerProduct {
     required this.gstPercentage,
     required this.itemCount,
     required this.stockQuantity,
+    this.totalSold = 0,
   });
 
   factory BestSellerProduct.fromJson(Map<String, dynamic> json) {
     return BestSellerProduct(
       productId: json['productId']?.toString() ?? '',
+      vendorProductId: json['vendorProductId']?.toString() ?? '',
       name: json['name']?.toString() ?? '',
-      thumbnail: json['thumbnail']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      // old best-sellers API sends "thumbnail", the /home API sends "image"
+      thumbnail:
+          (json['thumbnail'] ?? json['image'])?.toString() ?? '',
       brandName: json['brandName']?.toString() ?? '',
       categoryName: json['categoryName']?.toString() ?? '',
       subCategoryName: json['subCategoryName']?.toString() ?? '',
@@ -98,12 +108,15 @@ class BestSellerProduct {
       gstPercentage: (json['gstPercentage'] as num?)?.toInt() ?? 0,
       itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
       stockQuantity: (json['stockQuantity'] as num?)?.toInt() ?? 0,
+      totalSold: (json['totalSold'] as num?)?.toInt() ?? 0,
     );
   }
 
   BestSellerProduct copyWith({
     String? productId,
+    String? vendorProductId,
     String? name,
+    String? description,
     String? thumbnail,
     String? brandName,
     String? categoryName,
@@ -117,10 +130,13 @@ class BestSellerProduct {
     int? gstPercentage,
     int? itemCount,
     int? stockQuantity,
+    int? totalSold,
   }) {
     return BestSellerProduct(
       productId: productId ?? this.productId,
+      vendorProductId: vendorProductId ?? this.vendorProductId,
       name: name ?? this.name,
+      description: description ?? this.description,
       thumbnail: thumbnail ?? this.thumbnail,
       brandName: brandName ?? this.brandName,
       categoryName: categoryName ?? this.categoryName,
@@ -134,13 +150,16 @@ class BestSellerProduct {
       gstPercentage: gstPercentage ?? this.gstPercentage,
       itemCount: itemCount ?? this.itemCount,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      totalSold: totalSold ?? this.totalSold,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
       'productId': productId,
+      'vendorProductId': vendorProductId,
       'name': name,
+      'description': description,
       'thumbnail': thumbnail,
       'brandName': brandName,
       'categoryName': categoryName,
@@ -154,6 +173,7 @@ class BestSellerProduct {
       'gstPercentage': gstPercentage,
       'itemCount': itemCount,
       'stockQuantity': stockQuantity,
+      'totalSold': totalSold,
     };
   }
 }

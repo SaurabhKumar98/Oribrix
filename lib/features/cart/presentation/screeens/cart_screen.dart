@@ -130,7 +130,7 @@ class _CartViewState extends State<_CartView> {
         borderRadius: BorderRadius.circular(context.radius(16)),
         side: BorderSide(
           color: isApplied
-              ? theme.primary
+              ? theme.navy
               : theme.border.withValues(alpha: 0.6),
           width: isApplied ? 1.2 : 0.8,
         ),
@@ -151,12 +151,12 @@ class _CartViewState extends State<_CartView> {
                 width: context.wp(9.5),
                 height: context.wp(9.5),
                 decoration: BoxDecoration(
-                  color: theme.primary.withValues(alpha: 0.1),
+                  color: theme.navy.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(context.radius(10)),
                 ),
                 child: Icon(
                   Icons.local_offer_rounded,
-                  color: theme.primary,
+                  color: theme.navy,
                   size: context.sp(18),
                 ),
               ),
@@ -222,13 +222,13 @@ class _CartViewState extends State<_CartView> {
                       style: TextStyle(
                         fontSize: context.sp(12),
                         fontWeight: FontWeight.w700,
-                        color: theme.primary,
+                        color: theme.navy,
                       ),
                     ),
                     Icon(
                       Icons.chevron_right_rounded,
                       size: context.sp(19),
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                   ],
                 ),
@@ -249,7 +249,7 @@ class _CartViewState extends State<_CartView> {
             width: 4,
             height: context.sp(15),
             decoration: BoxDecoration(
-              color: theme.primary,
+              color: theme.navy,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -270,7 +270,7 @@ class _CartViewState extends State<_CartView> {
                 vertical: context.hp(0.2),
               ),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.1),
+                color: theme.navy.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(context.radius(20)),
               ),
               child: Text(
@@ -278,7 +278,7 @@ class _CartViewState extends State<_CartView> {
                 style: TextStyle(
                   fontSize: context.sp(11),
                   fontWeight: FontWeight.w800,
-                  color: theme.primary,
+                  color: theme.navy,
                 ),
               ),
             ),
@@ -324,7 +324,7 @@ class _CartViewState extends State<_CartView> {
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               elevation: 0,
-              backgroundColor: theme.primary,
+              backgroundColor: theme.navy,
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(context.radius(14)),

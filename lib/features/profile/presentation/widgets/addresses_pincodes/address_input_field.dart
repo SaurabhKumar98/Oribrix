@@ -67,7 +67,7 @@ Widget addressInputField(
         textCapitalization: textCapitalization,
         maxLines: maxLines,
         onChanged: onChanged,
-        cursorColor: theme.primary,
+        cursorColor: theme.navy,
         style: TextStyle(
           fontSize: context.sp(14),
           fontWeight: FontWeight.w600,
@@ -89,7 +89,7 @@ Widget addressInputField(
           border: border(hasError ? theme.error : theme.border),
           enabledBorder: border(hasError ? theme.error : theme.border),
           focusedBorder: border(
-            hasError ? theme.error : theme.primary,
+            hasError ? theme.error : theme.navy,
             width: 1.5,
           ),
         ),

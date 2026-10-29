@@ -263,10 +263,10 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
             width: context.wp(9.5),
             height: context.wp(9.5),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.12),
+              color: theme.navy.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(context.radius(10)),
             ),
-            child: Icon(icon, color: theme.primary, size: context.sp(19)),
+            child: Icon(icon, color: theme.navy, size: context.sp(19)),
           ),
           SizedBox(width: context.wp(3)),
           Expanded(
@@ -317,7 +317,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
     final done = _completedCount(state);
     final progress = done / _totalRequired;
     final complete = done == _totalRequired;
-    final color = complete ? theme.success : theme.primary;
+    final color = complete ? theme.success : theme.navy;
 
     return Container(
       width: double.infinity,
@@ -551,7 +551,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
             border: border(theme.border),
             enabledBorder: border(hasError ? theme.error : theme.border),
             focusedBorder: border(
-              hasError ? theme.error : theme.primary,
+              hasError ? theme.error : theme.navy,
               width: 1.4,
             ),
           ),
@@ -647,7 +647,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
     final hasFile = path != null && path.trim().isNotEmpty;
     final fileName = hasFile ? path.split(RegExp(r'[\\/]')).last : '';
     final isPdf = fileName.toLowerCase().endsWith('.pdf');
-    final accent = hasFile ? theme.success : theme.primary;
+    final accent = hasFile ? theme.success : theme.navy;
 
     return Material(
       color: hasFile ? theme.success.withValues(alpha: 0.06) : theme.background,
@@ -724,7 +724,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
                     vertical: context.hp(0.7),
                   ),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.1),
+                    color: theme.navy.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(context.radius(20)),
                   ),
                   child: Text(
@@ -732,7 +732,7 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
                     style: TextStyle(
                       fontSize: context.sp(12),
                       fontWeight: FontWeight.w700,
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                   ),
                 ),
@@ -778,8 +778,8 @@ class _AddGstDetailsViewState extends State<_AddGstDetailsView> {
                   onPressed: canSubmit ? _submit : null,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: theme.primary,
-                    disabledBackgroundColor: theme.primary.withValues(
+                    backgroundColor: theme.navy,
+                    disabledBackgroundColor: theme.navy.withValues(
                       alpha: 0.35,
                     ),
                     disabledForegroundColor: theme.white.withValues(alpha: 0.8),

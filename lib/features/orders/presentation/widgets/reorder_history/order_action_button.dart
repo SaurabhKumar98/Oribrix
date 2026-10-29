@@ -13,7 +13,7 @@ Widget orderActionButton(
   final radius = BorderRadius.circular(context.radius(12));
 
   return Material(
-    color: isPrimary ? theme.primary : theme.white,
+    color: isPrimary ? theme.navy : theme.white,
     borderRadius: radius,
     child: InkWell(
       onTap: isLoading ? null : onTap,
@@ -24,7 +24,7 @@ Widget orderActionButton(
           borderRadius: radius,
           border: isPrimary
               ? null
-              : Border.all(color: theme.primary.withValues(alpha: 0.5)),
+              : Border.all(color: theme.navy.withValues(alpha: 0.5)),
         ),
         child: Center(
           child: isLoading
@@ -33,7 +33,7 @@ Widget orderActionButton(
                   width: context.wp(4.5),
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: isPrimary ? theme.white : theme.primary,
+                    color: isPrimary ? theme.white : theme.navy,
                   ),
                 )
               : Row(
@@ -43,7 +43,7 @@ Widget orderActionButton(
                       isPrimary
                           ? Icons.refresh_rounded
                           : Icons.visibility_outlined,
-                      color: isPrimary ? theme.white : theme.primary,
+                      color: isPrimary ? theme.white : theme.navy,
                       size: context.sp(17),
                     ),
                     SizedBox(width: context.wp(1.8)),
@@ -52,7 +52,7 @@ Widget orderActionButton(
                       style: TextStyle(
                         fontSize: context.sp(13),
                         fontWeight: FontWeight.w700,
-                        color: isPrimary ? theme.white : theme.primary,
+                        color: isPrimary ? theme.white : theme.navy,
                       ),
                     ),
                   ],

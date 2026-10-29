@@ -17,7 +17,7 @@ Widget homeSectionTitlewithSubtitle(
         width: 4,
         height: context.sp(30),
         decoration: BoxDecoration(
-          color: theme.primary,
+          color: theme.navy,
           borderRadius: BorderRadius.circular(4),
         ),
       ),

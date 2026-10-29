@@ -100,7 +100,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(context.radius(16)),
-          side: BorderSide(color: theme.primary.withValues(alpha: 0.35)),
+          side: BorderSide(color: theme.navy.withValues(alpha: 0.35)),
         ),
         child: InkWell(
           onTap: () => _openAddAddress(context),
@@ -115,12 +115,12 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                   width: context.wp(11),
                   height: context.wp(11),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.12),
+                    color: theme.navy.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(context.radius(12)),
                   ),
                   child: Icon(
                     Icons.add_location_alt_rounded,
-                    color: theme.primary,
+                    color: theme.navy,
                     size: context.sp(22),
                   ),
                 ),
@@ -134,7 +134,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                         style: TextStyle(
                           fontSize: context.sp(15),
                           fontWeight: FontWeight.w700,
-                          color: theme.primary,
+                          color: theme.navy,
                         ),
                       ),
                       SizedBox(height: context.hp(0.3)),
@@ -173,7 +173,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
           width: 4,
           height: context.sp(16),
           decoration: BoxDecoration(
-            color: theme.primary,
+            color: theme.navy,
             borderRadius: BorderRadius.circular(4),
           ),
         ),
@@ -194,7 +194,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
               vertical: context.hp(0.3),
             ),
             decoration: BoxDecoration(
-              color: theme.primary.withValues(alpha: 0.1),
+              color: theme.navy.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(context.radius(20)),
             ),
             child: Text(
@@ -202,7 +202,7 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
               style: TextStyle(
                 fontSize: context.sp(11.5),
                 fontWeight: FontWeight.w800,
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
           ),

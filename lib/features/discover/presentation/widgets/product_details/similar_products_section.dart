@@ -297,7 +297,7 @@ class SimilarProductCard extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(10),
                 fontWeight: FontWeight.w700,
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
           SizedBox(height: context.hp(0.3)),

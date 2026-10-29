@@ -58,12 +58,12 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
               width: context.wp(11),
               height: context.wp(11),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.1),
+                color: theme.navy.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(context.radius(12)),
               ),
               child: Icon(
                 Icons.apartment_rounded,
-                color: theme.primary,
+                color: theme.navy,
                 size: context.sp(22),
               ),
             ),
@@ -166,7 +166,7 @@ Widget projectCard(BuildContext context, {required ProjectSiteModel project}) {
             chip(
               icon: Icons.group_outlined,
               text: '${project.members} Members',
-              color: theme.primary,
+              color: theme.navy,
             ),
           ],
         ),

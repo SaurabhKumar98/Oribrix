@@ -18,17 +18,18 @@ class TrackingRemoteDatasourceImpl implements TrackingRemoteDatasource {
     return apiClient.get(url: url, parser: OrderTrackingResponseModel.fromJson);
   }
 
-  @override
-  Future<GeneralModel> cancelOrder({
-    required String orderId,
-    required String reason,
-  }) {
-    final url = "${ApiConstants.orders}/$orderId/cancel";
+ @override
+Future<GeneralModel> cancelOrder({
+  required String orderId,
+  required String reason,
+  required String shipmentId,
+}) {
+  final url = "${ApiConstants.orders}/$orderId/cancel";
 
-    return apiClient.post(
-      url: url,
-      data: {"reason": reason},
-      parser: GeneralModel.fromJson,
-    );
-  }
+  return apiClient.post(
+    url: url,
+    data: {"reason": reason, "shipmentId": shipmentId},
+    parser: GeneralModel.fromJson,
+  );
+}
 }

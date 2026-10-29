@@ -81,7 +81,7 @@ class _OrderDetailsView extends StatelessWidget {
             if (order == null) {
               return _MessageState(
                 icon: Icons.receipt_long_rounded,
-                color: theme.primary,
+                color: theme.navy,
                 title: 'No order found',
                 message: 'We could not find the details for this order.',
               );
@@ -90,7 +90,7 @@ class _OrderDetailsView extends StatelessWidget {
             final sections = <Widget>[
               _SummaryCard(order: order, fallbackId: orderId),
               _AddressCard(order: order),
-              _ItemsCard(order: order, orderId: orderId,),
+              _ItemsCard(order: order, orderId: orderId),
               _BillCard(order: order),
             ];
 
@@ -162,12 +162,37 @@ String _date(dynamic v) {
   return '${d.day} ${m[d.month - 1]} ${d.year}, $h:$min $ap';
 }
 
+/// "OUT_FOR_DELIVERY" -> "Out for delivery"
+String _prettyStatus(String raw) {
+  final words = raw
+      .trim()
+      .toLowerCase()
+      .split(RegExp(r'[_\s]+'))
+      .where((w) => w.isNotEmpty)
+      .toList();
+  if (words.isEmpty) return raw;
+  words[0] = words[0][0].toUpperCase() + words[0].substring(1);
+  return words.join(' ');
+}
+
+/// Raw item status (upper-case) from an item, '' when not available.
+String _itemStatusRaw(dynamic item) {
+  return _pick([() => item.itemStatus])?.toString().trim().toUpperCase() ?? '';
+}
+
+bool _isItemCancelled(dynamic item) => _itemStatusRaw(item) == 'CANCELLED';
+
 IconData _statusIcon(String status) {
-  switch (status.toLowerCase().trim()) {
+  final lower = status.toLowerCase().trim();
+  if (lower.contains('return')) return Icons.assignment_return_rounded;
+
+  switch (lower) {
     case 'delivered':
       return Icons.check_circle_rounded;
     case 'cancelled':
       return Icons.cancel_rounded;
+    case 'partially cancelled':
+      return Icons.remove_circle_outline_rounded;
     case 'shipped':
     case 'out for delivery':
       return Icons.local_shipping_rounded;
@@ -180,10 +205,14 @@ IconData _statusIcon(String status) {
 }
 
 Color _statusBg(String status) {
-  switch (status.toLowerCase().trim()) {
+  final lower = status.toLowerCase().trim();
+  if (lower.contains('return')) return const Color(0xFFFFE9C7);
+
+  switch (lower) {
     case 'delivered':
       return const Color(0xFFDFF6E7);
     case 'cancelled':
+    case 'partially cancelled':
       return const Color(0xFFFFE2E2);
     case 'shipped':
     case 'out for delivery':
@@ -201,10 +230,14 @@ Color _statusBg(String status) {
 }
 
 Color _statusFg(String status) {
-  switch (status.toLowerCase().trim()) {
+  final lower = status.toLowerCase().trim();
+  if (lower.contains('return')) return const Color(0xFFB76500);
+
+  switch (lower) {
     case 'delivered':
       return const Color(0xFF16803A);
     case 'cancelled':
+    case 'partially cancelled':
       return const Color(0xFFD32F2F);
     case 'shipped':
     case 'out for delivery':
@@ -267,10 +300,10 @@ class _CardShell extends StatelessWidget {
                 width: context.wp(9),
                 height: context.wp(9),
                 decoration: BoxDecoration(
-                  color: theme.primary.withValues(alpha: 0.1),
+                  color: theme.navy.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(context.radius(12)),
                 ),
-                child: Icon(icon, size: context.sp(18), color: theme.primary),
+                child: Icon(icon, size: context.sp(18), color: theme.navy),
               ),
               SizedBox(width: context.wp(3)),
               Expanded(
@@ -306,12 +339,28 @@ class _SummaryCard extends StatelessWidget {
 
     final id = _pick([() => order.orderId, () => order.id])?.toString() ??
         fallbackId;
-    final status = _pick([
+
+    final rawStatus = _pick([
           () => order.displayStatus,
           () => order.status,
           () => order.orderStatus,
         ])?.toString() ??
         'Placed';
+
+    final items = _pick([() => order.items]);
+    final count = items is List ? items.length : null;
+    final cancelledCount =
+        items is List ? items.where(_isItemCancelled).length : 0;
+
+    final baseStatus = _prettyStatus(rawStatus);
+    final isFullyCancelled = baseStatus.toLowerCase() == 'cancelled';
+    final isPartial = !isFullyCancelled &&
+        cancelledCount > 0 &&
+        count != null &&
+        cancelledCount < count;
+
+    final status = isPartial ? 'Partially cancelled' : baseStatus;
+
     final date = _date(_pick([
       () => order.createdAt,
       () => order.orderDate,
@@ -333,8 +382,6 @@ class _SummaryCard extends StatelessWidget {
       () => order.grandTotal,
       () => order.total,
     ]));
-    final items = _pick([() => order.items]);
-    final count = items is List ? items.length : null;
 
     final fg = _statusFg(status);
     final bg = _statusBg(status);
@@ -376,7 +423,9 @@ class _SummaryCard extends StatelessWidget {
                       ),
                       SizedBox(height: context.hp(0.4)),
                       Text(
-                        date.isEmpty ? 'Order #$id' : date,
+                        isPartial
+                            ? '$cancelledCount of $count ${count == 1 ? 'item' : 'items'} cancelled'
+                            : (date.isEmpty ? 'Order #$id' : date),
                         style: TextStyle(
                           fontSize: context.sp(11.5),
                           fontWeight: FontWeight.w600,
@@ -471,7 +520,7 @@ class _Field extends StatelessWidget {
           style: TextStyle(
             fontSize: context.sp(strong ? 16 : 13),
             fontWeight: strong ? FontWeight.w800 : FontWeight.w700,
-            color: strong ? theme.primary : theme.textPrimary,
+            color: strong ? theme.navy : theme.textPrimary,
           ),
         ),
       ],
@@ -497,6 +546,7 @@ class _AddressCard extends StatelessWidget {
     final phone = _pick([
       () => a.phone,
       () => a.mobile,
+      () => a.mobileNo,
       () => a.phoneNumber,
     ])?.toString();
 
@@ -580,8 +630,8 @@ class _AddressCard extends StatelessWidget {
 
 class _ItemsCard extends StatelessWidget {
   final dynamic order;
-    final String orderId;
-  const _ItemsCard({required this.order, required this.orderId,});
+  final String orderId;
+  const _ItemsCard({required this.order, required this.orderId});
 
   @override
   Widget build(BuildContext context) {
@@ -589,6 +639,12 @@ class _ItemsCard extends StatelessWidget {
     final raw = _pick([() => order.items]);
     final items = raw is List ? raw : const [];
     if (items.isEmpty) return const SizedBox.shrink();
+
+    final orderStatus =
+        _pick([() => order.orderStatus])?.toString().trim().toUpperCase() ??
+            '';
+    final cancelledCount = items.where(_isItemCancelled).length;
+    final allCancelled = cancelledCount == items.length;
 
     return _CardShell(
       icon: Icons.shopping_bag_rounded,
@@ -612,9 +668,36 @@ class _ItemsCard extends StatelessWidget {
         ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (cancelledCount > 0 && !allCancelled) ...[
+            Container(
+              width: double.infinity,
+              padding: EdgeInsets.symmetric(
+                horizontal: context.wp(3),
+                vertical: context.hp(0.9),
+              ),
+              decoration: BoxDecoration(
+                color: const Color(0xFFFFE2E2),
+                borderRadius: BorderRadius.circular(context.radius(12)),
+              ),
+              child: Text(
+                '$cancelledCount of ${items.length} ${items.length == 1 ? 'item' : 'items'} cancelled',
+                style: TextStyle(
+                  fontSize: context.sp(11.5),
+                  fontWeight: FontWeight.w700,
+                  color: const Color(0xFFD32F2F),
+                ),
+              ),
+            ),
+            SizedBox(height: context.hp(1.4)),
+          ],
           for (int i = 0; i < items.length; i++) ...[
-            _ItemRow(item: items[i],  orderId: orderId,),
+            _ItemRow(
+              item: items[i],
+              orderId: orderId,
+              orderStatus: orderStatus,
+            ),
             if (i != items.length - 1)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: context.hp(1.4)),
@@ -632,8 +715,13 @@ class _ItemsCard extends StatelessWidget {
 
 class _ItemRow extends StatelessWidget {
   final dynamic item;
-   final String orderId;
-  const _ItemRow({required this.item,required this.orderId,});
+  final String orderId;
+  final String orderStatus;
+  const _ItemRow({
+    required this.item,
+    required this.orderId,
+    required this.orderStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -656,112 +744,144 @@ class _ItemRow extends StatelessWidget {
         ])) ??
         (unit != null ? unit * qty : null);
 
+    final itemRaw = _itemStatusRaw(item);
+    final isCancelled = itemRaw == 'CANCELLED';
+    // Show a badge only when the item differs from the overall order status.
+    final showBadge = itemRaw.isNotEmpty && itemRaw != orderStatus;
+    final badgeLabel = _prettyStatus(itemRaw);
+
+    final canReturn = item.isReturn == true && !isCancelled;
+
     final size = context.wp(17);
     final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: theme.background,
-            borderRadius: BorderRadius.circular(context.radius(16)),
-            border: Border.all(color: theme.border, width: 0.8),
+    return Opacity(
+      opacity: isCancelled ? 0.6 : 1,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: size,
+            height: size,
+            decoration: BoxDecoration(
+              color: theme.background,
+              borderRadius: BorderRadius.circular(context.radius(16)),
+              border: Border.all(color: theme.border, width: 0.8),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: image.isNotEmpty
+                ? Image.network(
+                    image,
+                    fit: BoxFit.cover,
+                    cacheWidth: cache,
+                    errorBuilder: (_, __, ___) => Icon(
+                      Icons.image_outlined,
+                      size: context.sp(22),
+                      color: theme.textSecondary,
+                    ),
+                  )
+                : Icon(Icons.image_outlined,
+                    size: context.sp(22), color: theme.textSecondary),
           ),
-          clipBehavior: Clip.antiAlias,
-          child: image.isNotEmpty
-              ? Image.network(
-                  image,
-                  fit: BoxFit.cover,
-                  cacheWidth: cache,
-                  errorBuilder: (_, __, ___) => Icon(
-                    Icons.image_outlined,
-                    size: context.sp(22),
+          SizedBox(width: context.wp(3.5)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w700,
+                    height: 1.3,
+                    color: theme.textPrimary,
+                    decoration:
+                        isCancelled ? TextDecoration.lineThrough : null,
+                  ),
+                ),
+                SizedBox(height: context.hp(0.6)),
+                Text(
+                  unit != null
+                      ? '${qty.toStringAsFixed(0)} × ${_money(unit)}'
+                      : 'Qty ${qty.toStringAsFixed(0)}',
+                  style: TextStyle(
+                    fontSize: context.sp(11.5),
+                    fontWeight: FontWeight.w500,
                     color: theme.textSecondary,
                   ),
-                )
-              : Icon(Icons.image_outlined,
-                  size: context.sp(22), color: theme.textSecondary),
-        ),
-        SizedBox(width: context.wp(3.5)),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w700,
-                  height: 1.3,
-                  color: theme.textPrimary,
                 ),
-              ),
-              SizedBox(height: context.hp(0.6)),
-              Text(
-                unit != null
-                    ? '${qty.toStringAsFixed(0)} × ${_money(unit)}'
-                    : 'Qty ${qty.toStringAsFixed(0)}',
-                style: TextStyle(
-                  fontSize: context.sp(11.5),
-                  fontWeight: FontWeight.w500,
-                  color: theme.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        if (lineTotal != null) ...[
-          SizedBox(width: context.wp(2)),
-          Text(
-            _money(lineTotal),
-            style: TextStyle(
-              fontSize: context.sp(13.5),
-              fontWeight: FontWeight.w800,
-              color: theme.textPrimary,
+                if (showBadge) ...[
+                  SizedBox(height: context.hp(0.6)),
+                  Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: context.wp(2.2),
+                      vertical: context.hp(0.25),
+                    ),
+                    decoration: BoxDecoration(
+                      color: _statusBg(badgeLabel),
+                      borderRadius: BorderRadius.circular(context.radius(10)),
+                    ),
+                    child: Text(
+                      badgeLabel,
+                      style: TextStyle(
+                        fontSize: context.sp(10),
+                        fontWeight: FontWeight.w800,
+                        color: _statusFg(badgeLabel),
+                      ),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
+          if (lineTotal != null) ...[
+            SizedBox(width: context.wp(2)),
+            Text(
+              _money(lineTotal),
+              style: TextStyle(
+                fontSize: context.sp(13.5),
+                fontWeight: FontWeight.w800,
+                color: theme.textPrimary,
+                decoration: isCancelled ? TextDecoration.lineThrough : null,
+              ),
+            ),
+          ],
+          if (canReturn) ...[
+            SizedBox(width: context.wp(2)),
+            TextButton.icon(
+              onPressed: () {
+                context.push(
+                  AppRoutes.returnClaim,
+                  extra: {
+                    'orderId': orderId,
+                    'itemId': item.id,
+                    'vendorProductId': item.vendorProduct?.id,
+                    'productName': item.productName,
+                    'productImage': item.productImage,
+                    'quantity': item.quantity,
+                  },
+                );
+              },
+              icon: const Icon(
+                Icons.keyboard_return_rounded,
+                size: 16,
+              ),
+              label: const Text('Return'),
+              style: TextButton.styleFrom(
+                foregroundColor: Colors.red.shade700,
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.wp(2),
+                  vertical: context.hp(0.5),
+                ),
+                minimumSize: Size.zero,
+                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              ),
+            ),
+          ],
         ],
-     if (item.isReturn == true) ...[
-  SizedBox(width: context.wp(2)),
-  TextButton.icon(
-   onPressed: () {
-  debugPrint('Return button clicked');
-  debugPrint('Route: ${AppRoutes.returnClaim}');
-
-  context.push(
-    AppRoutes.returnClaim,
-    extra: {
-      'orderId': orderId,
-      'itemId': item.id,
-      'vendorProductId': item.vendorProduct?.id,
-      'productName': item.productName,
-      'productImage': item.productImage,
-      'quantity': item.quantity,
-    },
-  );
-},
-    icon: const Icon(
-      Icons.keyboard_return_rounded,
-      size: 16,
-    ),
-    label: const Text('Return'),
-    style: TextButton.styleFrom(
-      foregroundColor: Colors.red.shade700,
-      padding: EdgeInsets.symmetric(
-        horizontal: context.wp(2),
-        vertical: context.hp(0.5),
       ),
-      minimumSize: Size.zero,
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-    ),
-  ),
-],   
-      ],
     );
   }
 }
@@ -855,7 +975,7 @@ class _BillCard extends StatelessWidget {
                 vertical: context.hp(1.6),
               ),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.08),
+                color: theme.navy.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(context.radius(16)),
               ),
               child: Row(
@@ -874,7 +994,7 @@ class _BillCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(18),
                       fontWeight: FontWeight.w900,
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                   ),
                 ],
@@ -986,7 +1106,7 @@ class _MessageState extends StatelessWidget {
                   onPressed: onAction,
                   style: ElevatedButton.styleFrom(
                     elevation: 0,
-                    backgroundColor: theme.primary,
+                    backgroundColor: theme.navy,
                     foregroundColor: Colors.white,
                     padding: EdgeInsets.symmetric(horizontal: context.wp(10)),
                     shape: RoundedRectangleBorder(

@@ -41,10 +41,11 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     );
 
     try {
-      final response = await repository.cancelOrder(
-        orderId: event.orderId,
-        reason: event.reason,
-      );
+     final response = await repository.cancelOrder(
+  orderId: event.orderId,
+  reason: event.reason,
+  shipmentId: event.shipmentId,
+);
 
       if (response.success) {
         emit(

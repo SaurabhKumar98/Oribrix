@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/core/shared/cubits/session/session_service.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/profile/domain/repository/logout/logout_repository.dart';
 import 'package:housizy/features/profile/presentation/bloc/logout/logout_event.dart';
@@ -25,10 +27,9 @@ class LogoutBloc extends Bloc<LogoutEvent, LogoutState> {
       );
 
       if (response.success) {
-        await AppPreferences.clearSession();
-
-        emit(state.copyWith(loading: false, success: response.message));
-      } else {
+  await sl<SessionService>().clearUserSession();
+  emit(state.copyWith(loading: false, success: response.message));
+} else {
         emit(state.copyWith(loading: false, error: response.message));
       }
     } catch (e) {

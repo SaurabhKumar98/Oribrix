@@ -240,7 +240,7 @@ class _ReturnClaimView extends StatelessWidget {
                             context.radius(12),
                           ),
                           borderSide: BorderSide(
-                            color: theme.primary,
+                            color: theme.navy,
                             width: 1.4,
                           ),
                         ),
@@ -328,7 +328,7 @@ class _SectionCard extends StatelessWidget {
                     vertical: context.hp(0.4),
                   ),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.1),
+                    color: theme.navy.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(context.radius(20)),
                   ),
                   child: Text(
@@ -336,7 +336,7 @@ class _SectionCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: context.sp(12),
                       fontWeight: FontWeight.w700,
-                      color: theme.primary,
+                      color: theme.navy,
                     ),
                   ),
                 ),
@@ -473,7 +473,7 @@ class _QuantityStepper extends StatelessWidget {
         width: context.wp(10.5),
         height: context.wp(10.5),
         decoration: BoxDecoration(
-          color: enabled ? theme.primary : theme.background,
+          color: enabled ? theme.navy : theme.background,
           borderRadius: BorderRadius.circular(context.radius(10)),
         ),
         child: Icon(
@@ -562,11 +562,11 @@ class _IssueTile extends StatelessWidget {
         padding: EdgeInsets.all(context.wp(3)),
         decoration: BoxDecoration(
           color: selected
-              ? theme.primary.withValues(alpha: 0.07)
+              ? theme.navy.withValues(alpha: 0.07)
               : theme.white,
           borderRadius: BorderRadius.circular(context.radius(14)),
           border: Border.all(
-            color: selected ? theme.primary : theme.border,
+            color: selected ? theme.navy : theme.border,
             width: selected ? 1.5 : 1,
           ),
         ),
@@ -582,21 +582,21 @@ class _IssueTile extends StatelessWidget {
                   height: context.wp(9),
                   decoration: BoxDecoration(
                     color: selected
-                        ? theme.primary
-                        : theme.primary.withValues(alpha: 0.1),
+                        ? theme.navy
+                        : theme.navy.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(context.radius(10)),
                   ),
                   child: Icon(
                     type.icon,
                     size: context.sp(18),
-                    color: selected ? theme.white : theme.primary,
+                    color: selected ? theme.white : theme.navy,
                   ),
                 ),
                 if (selected)
                   Icon(
                     Icons.check_circle_rounded,
                     size: context.sp(20),
-                    color: theme.primary,
+                    color: theme.navy,
                   ),
               ],
             ),
@@ -690,10 +690,10 @@ class _AddImageBox extends StatelessWidget {
       borderRadius: BorderRadius.circular(context.radius(14)),
       child: Container(
         decoration: BoxDecoration(
-          color: theme.primary.withValues(alpha: 0.05),
+          color: theme.navy.withValues(alpha: 0.05),
           borderRadius: BorderRadius.circular(context.radius(14)),
           border: Border.all(
-            color: theme.primary.withValues(alpha: 0.35),
+            color: theme.navy.withValues(alpha: 0.35),
             width: 1.2,
           ),
         ),
@@ -703,7 +703,7 @@ class _AddImageBox extends StatelessWidget {
             Icon(
               Icons.add_a_photo_outlined,
               size: context.sp(24),
-              color: theme.primary,
+              color: theme.navy,
             ),
             SizedBox(height: context.hp(0.6)),
             Text(
@@ -711,7 +711,7 @@ class _AddImageBox extends StatelessWidget {
               style: TextStyle(
                 fontSize: context.sp(11.5),
                 fontWeight: FontWeight.w700,
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
           ],
@@ -838,9 +838,9 @@ class _SubmitBar extends StatelessWidget {
                   child: ElevatedButton(
                     onPressed: isSubmitting ? null : onPressed,
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: theme.primary,
+                      backgroundColor: theme.navy,
                       foregroundColor: theme.white,
-                      disabledBackgroundColor: theme.primary.withValues(
+                      disabledBackgroundColor: theme.navy.withValues(
                         alpha: 0.5,
                       ),
                       elevation: 0,

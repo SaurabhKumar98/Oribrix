@@ -234,7 +234,7 @@ class _SuggestedCard extends StatelessWidget {
                 vertical: context.hp(0.25),
               ),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.08),
+                color: theme.navy.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(context.radius(6)),
               ),
               child: Text(
@@ -244,7 +244,7 @@ class _SuggestedCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: context.sp(10),
                   fontWeight: FontWeight.w600,
-                  color: theme.primary,
+                  color: theme.navy,
                 ),
               ),
             ),
@@ -269,10 +269,10 @@ class _SuggestedCard extends StatelessWidget {
         ),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: theme.primary.withValues(alpha: enabled ? 0.08 : 0.03),
+          color: theme.navy.withValues(alpha: enabled ? 0.08 : 0.03),
           borderRadius: BorderRadius.circular(context.radius(8)),
           border: Border.all(
-            color: theme.primary.withValues(alpha: enabled ? 1 : 0.3),
+            color: theme.navy.withValues(alpha: enabled ? 1 : 0.3),
             width: 1.2,
           ),
         ),
@@ -282,7 +282,7 @@ class _SuggestedCard extends StatelessWidget {
                 height: context.sp(12),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: theme.primary,
+                  color: theme.navy,
                 ),
               )
             : Text(
@@ -290,7 +290,7 @@ class _SuggestedCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: context.sp(11),
                   fontWeight: FontWeight.w800,
-                  color: theme.primary.withValues(alpha: enabled ? 1 : 0.4),
+                  color: theme.navy.withValues(alpha: enabled ? 1 : 0.4),
                 ),
               ),
       ),

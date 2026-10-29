@@ -83,6 +83,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
   int? _maxPrice;
   int? _rating;
   bool? _expressDelivery;
+  String? _sortBy;
 
   bool _isPopping = false;
 
@@ -155,6 +156,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
             maxPrice: _maxPrice,
             rating: _rating,
             expressDelivery: _expressDelivery,
+            sortBy: _sortBy,
           ),
         );
       }
@@ -188,6 +190,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         maxPrice: _maxPrice,
         rating: _rating,
         expressDelivery: _expressDelivery,
+        sortBy: _sortBy,
       ),
     );
   }
@@ -209,12 +212,14 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
     required int? maxPrice,
     required int? rating,
     required bool expressDelivery,
+    required String? sortBy,
   }) {
     _selectedBrands = brands;
     _minPrice = minPrice;
     _maxPrice = maxPrice;
     _rating = rating;
     _expressDelivery = expressDelivery;
+    _sortBy = sortBy;
 
     context.read<DiscoverProductsBloc>().add(
       DiscoverProductsLoaded(
@@ -225,6 +230,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         maxPrice: _maxPrice,
         rating: _rating,
         expressDelivery: _expressDelivery,
+        sortBy: _sortBy,
       ),
     );
   }
@@ -235,6 +241,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
     _maxPrice = null;
     _rating = null;
     _expressDelivery = null;
+    _sortBy = null;
 
     context.read<DiscoverProductsBloc>().add(
       DiscoverProductsLoaded(
@@ -261,6 +268,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
           maxPrice: _maxPrice,
           selectedRating: _rating,
           expressDelivery: _expressDelivery ?? false,
+          selectedSortBy: _sortBy,
           onApply:
               ({
                 required List<String> brands,
@@ -268,6 +276,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                 required int? maxPrice,
                 required int? rating,
                 required bool expressDelivery,
+                required String? sortBy,
               }) {
                 _applyFilters(
                   brands: brands,
@@ -275,6 +284,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                   maxPrice: maxPrice,
                   rating: rating,
                   expressDelivery: expressDelivery,
+                  sortBy: sortBy,
                 );
               },
           onClear: _clearFilters,
@@ -387,124 +397,135 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
       );
     }
 
-    return GridView.builder(
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      padding: EdgeInsets.zero,
-      itemCount: state.products.length,
-      gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        crossAxisSpacing: context.wp(1.5),
-        mainAxisSpacing: context.hp(1.5),
-        mainAxisExtent: context.hp(23),
-      ),
-      itemBuilder: (context, index) {
-        final product = state.products[index];
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        const int columns = 3;
+        final double spacing = context.wp(1.5);
+        final double cellWidth =
+            (constraints.maxWidth - spacing * (columns - 1)) / columns;
+        final double cellHeight = discoverProductCardHeight(context, cellWidth);
 
-        return BlocProvider<QuantitySelectorBloc>(
-          key: ValueKey('${product.productId}_${product.itemCount}'),
-          create: (_) => sl<QuantitySelectorBloc>()
-            ..add(
-              QuantityInitialized(
-                productId: product.productId,
-                quantity: product.itemCount,
-              ),
-            ),
-          child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
-            listenWhen: (previous, current) {
-              return previous.itemCount != current.itemCount;
-            },
-            listener: (quantityContext, quantityState) {
-              if (quantityState.productId == null) {
-                return;
-              }
-
-              _updateProductCount(
-                productId: quantityState.productId ?? '',
-                itemCount: quantityState.itemCount,
-              );
-
-              context.read<DiscoverProductsBloc>().add(
-                DiscoverProductItemCountUpdated(
-                  productId: quantityState.productId!,
-                  itemCount: quantityState.itemCount,
-                ),
-              );
-
-              context.read<CartSummaryCubit>().refresh();
-            },
-            child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-              builder: (quantityContext, quantityState) {
-                return GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () async {
-                    final result = await context.push(
-                      AppRoutes.productDetails,
-                      extra: {'productId': product.productId},
-                    );
-
-                    if (!context.mounted) {
-                      return;
-                    }
-
-                    await context.read<CartSummaryCubit>().refresh();
-
-                    if (result is Map) {
-                      final updatedProductId = result['productId']?.toString();
-
-                      final updatedItemCountValue = result['itemCount'];
-
-                      final updatedItemCount = updatedItemCountValue is num
-                          ? updatedItemCountValue.toInt()
-                          : null;
-
-                      if (updatedProductId != null &&
-                          updatedItemCount != null) {
-                        _updateProductCount(
-                          productId: updatedProductId,
-                          itemCount: updatedItemCount,
-                        );
-
-                        context.read<DiscoverProductsBloc>().add(
-                          DiscoverProductItemCountUpdated(
-                            productId: updatedProductId,
-                            itemCount: updatedItemCount,
-                          ),
-                        );
-                      }
-                    }
-                  },
-                  child: discoverProductCard(
-                    quantityContext,
-                    product,
-                    itemCount: quantityState.itemCount,
-                    isQuantityLoading: quantityState.isLoading,
-                    onTap: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityAddPressed(productId: product.productId),
-                      );
-                    },
-                    onIncrement: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityIncrementPressed(
-                          productId: product.productId,
-                          currentQuantity: quantityState.itemCount,
-                        ),
-                      );
-                    },
-                    onDecrement: () {
-                      quantityContext.read<QuantitySelectorBloc>().add(
-                        QuantityDecrementPressed(
-                          productId: product.productId,
-                          currentQuantity: quantityState.itemCount,
-                        ),
-                      );
-                    },
-                  ),
-                );
-              },
-            ),
+        return GridView.builder(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          padding: EdgeInsets.zero,
+          itemCount: state.products.length,
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: columns,
+            crossAxisSpacing: spacing,
+            mainAxisSpacing: context.hp(1.5),
+            mainAxisExtent: cellHeight,
           ),
+          itemBuilder: (context, index) {
+            final product = state.products[index];
+
+            return BlocProvider<QuantitySelectorBloc>(
+              key: ValueKey('${product.productId}_${product.itemCount}'),
+              create: (_) => sl<QuantitySelectorBloc>()
+                ..add(
+                  QuantityInitialized(
+                    productId: product.productId,
+                    quantity: product.itemCount,
+                  ),
+                ),
+              child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
+                listenWhen: (previous, current) {
+                  return previous.itemCount != current.itemCount;
+                },
+                listener: (quantityContext, quantityState) {
+                  if (quantityState.productId == null) {
+                    return;
+                  }
+
+                  _updateProductCount(
+                    productId: quantityState.productId ?? '',
+                    itemCount: quantityState.itemCount,
+                  );
+
+                  context.read<DiscoverProductsBloc>().add(
+                    DiscoverProductItemCountUpdated(
+                      productId: quantityState.productId!,
+                      itemCount: quantityState.itemCount,
+                    ),
+                  );
+
+                  context.read<CartSummaryCubit>().refresh();
+                },
+                child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
+                  builder: (quantityContext, quantityState) {
+                    return GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () async {
+                        final result = await context.push(
+                          AppRoutes.productDetails,
+                          extra: {'productId': product.productId},
+                        );
+
+                        if (!context.mounted) {
+                          return;
+                        }
+
+                        await context.read<CartSummaryCubit>().refresh();
+
+                        if (result is Map) {
+                          final updatedProductId = result['productId']
+                              ?.toString();
+
+                          final updatedItemCountValue = result['itemCount'];
+
+                          final updatedItemCount = updatedItemCountValue is num
+                              ? updatedItemCountValue.toInt()
+                              : null;
+
+                          if (updatedProductId != null &&
+                              updatedItemCount != null) {
+                            _updateProductCount(
+                              productId: updatedProductId,
+                              itemCount: updatedItemCount,
+                            );
+
+                            context.read<DiscoverProductsBloc>().add(
+                              DiscoverProductItemCountUpdated(
+                                productId: updatedProductId,
+                                itemCount: updatedItemCount,
+                              ),
+                            );
+                          }
+                        }
+                      },
+                      child: discoverProductCard(
+                        quantityContext,
+                        product,
+                        itemCount: quantityState.itemCount,
+                        isQuantityLoading: quantityState.isLoading,
+                        onTap: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityAddPressed(productId: product.productId),
+                          );
+                        },
+                        onIncrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityIncrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                        onDecrement: () {
+                          quantityContext.read<QuantitySelectorBloc>().add(
+                            QuantityDecrementPressed(
+                              productId: product.productId,
+                              currentQuantity: quantityState.itemCount,
+                            ),
+                          );
+                        },
+                      ),
+                    );
+                  },
+                ),
+              ),
+            );
+          },
         );
       },
     );

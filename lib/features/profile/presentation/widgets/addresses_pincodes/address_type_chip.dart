@@ -36,10 +36,10 @@ Widget addressTypeChip(
         vertical: context.hp(1.3),
       ),
       decoration: BoxDecoration(
-        color: selected ? theme.primary.withValues(alpha: 0.08) : theme.white,
+        color: selected ? theme.navy.withValues(alpha: 0.08) : theme.white,
         borderRadius: BorderRadius.circular(context.radius(14)),
         border: Border.all(
-          color: selected ? theme.primary : theme.border,
+          color: selected ? theme.navy : theme.border,
           width: selected ? 1.5 : 1,
         ),
       ),
@@ -50,7 +50,7 @@ Widget addressTypeChip(
           Icon(
             icon ?? _defaultIconFor(title),
             size: context.sp(18),
-            color: selected ? theme.primary : theme.textSecondary,
+            color: selected ? theme.navy : theme.textSecondary,
           ),
           SizedBox(width: context.wp(1.8)),
           Text(
@@ -58,7 +58,7 @@ Widget addressTypeChip(
             style: TextStyle(
               fontSize: context.sp(13),
               fontWeight: FontWeight.w700,
-              color: selected ? theme.primary : theme.textPrimary,
+              color: selected ? theme.navy : theme.textPrimary,
             ),
           ),
         ],

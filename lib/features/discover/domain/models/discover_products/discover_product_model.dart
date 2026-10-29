@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 class DiscoverProductModel extends Equatable {
   final String productId;
   final String name;
+  final String description;
   final String thumbnail;
   final String brandName;
   final String brandId;
@@ -21,6 +22,7 @@ class DiscoverProductModel extends Equatable {
   const DiscoverProductModel({
     required this.productId,
     required this.name,
+    this.description = '',
     required this.thumbnail,
     required this.brandName,
     required this.brandId,
@@ -39,30 +41,33 @@ class DiscoverProductModel extends Equatable {
 
   factory DiscoverProductModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductModel(
-      productId: json['productId'] ?? '',
-      name: json['name'] ?? '',
-      thumbnail: json['thumbnail'] ?? '',
-      brandName: json['brandName'] ?? '',
-      brandId: json['brandId'] ?? '',
-      categoryName: json['categoryName'] ?? '',
-      subCategoryName: json['subCategoryName'] ?? '',
+      productId: json['productId']?.toString() ?? '',
+      name: json['name']?.toString() ?? '',
+      description: json['description']?.toString() ?? '',
+      thumbnail: json['thumbnail']?.toString() ?? '',
+      brandName: json['brandName']?.toString() ?? '',
+      brandId: json['brandId']?.toString() ?? '',
+      categoryName: json['categoryName']?.toString() ?? '',
+      subCategoryName: json['subCategoryName']?.toString() ?? '',
       rating: json['rating']?.toString() ?? '0',
       mrp: json['mrp']?.toString() ?? '0',
       sellingPrice: json['sellingPrice']?.toString() ?? '0',
-      priceType: json['priceType'] ?? '',
+      priceType: json['priceType']?.toString() ?? '',
       bulkPricing: (json['bulkPricing'] as List<dynamic>? ?? [])
           .map((e) => BulkPricingModel.fromJson(e as Map<String, dynamic>))
           .toList(),
-      isExpressDelivery: json['expressDelivery'] ?? false,
-      isBestSeller: json['bestSeller'] ?? false,
-      itemCount: json['itemCount'] ?? 0,
-      stockQuantity: json['stockQuantity'] ?? 0,
+      isExpressDelivery:
+          json['isExpressDelivery'] ?? json['expressDelivery'] ?? false,
+      isBestSeller: json['isBestSeller'] ?? json['bestSeller'] ?? false,
+      itemCount: _toInt(json['itemCount']),
+      stockQuantity: _toInt(json['stockQuantity']),
     );
   }
 
   DiscoverProductModel copyWith({
     String? productId,
     String? name,
+    String? description,
     String? thumbnail,
     String? brandName,
     String? brandId,
@@ -81,6 +86,7 @@ class DiscoverProductModel extends Equatable {
     return DiscoverProductModel(
       productId: productId ?? this.productId,
       name: name ?? this.name,
+      description: description ?? this.description,
       thumbnail: thumbnail ?? this.thumbnail,
       brandName: brandName ?? this.brandName,
       brandId: brandId ?? this.brandId,
@@ -102,6 +108,7 @@ class DiscoverProductModel extends Equatable {
   List<Object?> get props => [
     productId,
     name,
+    description,
     thumbnail,
     brandName,
     brandId,
@@ -119,6 +126,12 @@ class DiscoverProductModel extends Equatable {
   ];
 }
 
+int _toInt(dynamic v) {
+  if (v is int) return v;
+  if (v is num) return v.toInt();
+  return int.tryParse(v?.toString() ?? '') ?? 0;
+}
+
 class BulkPricingModel extends Equatable {
   final int minQty;
   final double price;
@@ -127,8 +140,8 @@ class BulkPricingModel extends Equatable {
 
   factory BulkPricingModel.fromJson(Map<String, dynamic> json) {
     return BulkPricingModel(
-      minQty: json['minQty'] ?? 0,
-      price: (json['price'] ?? 0).toDouble(),
+      minQty: _toInt(json['minQty']),
+      price: double.tryParse(json['price']?.toString() ?? '') ?? 0,
     );
   }
 

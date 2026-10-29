@@ -19,6 +19,8 @@ import 'package:housizy/features/profile/presentation/widgets/profile/edit_profi
 import 'package:housizy/features/profile/presentation/widgets/profile/profile_image_picker_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+const String _headerBackground = 'assets/images/profile_header_bg.jpg';
+
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
 
@@ -89,7 +91,6 @@ class _ProfileView extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       SizedBox(height: context.hp(2)),
-
                       Row(
                         children: [
                           Expanded(
@@ -119,9 +120,7 @@ class _ProfileView extends StatelessWidget {
                           ),
                         ],
                       ),
-
                       SizedBox(height: context.hp(2.2)),
-
                       _MenuCard(
                         title: 'Work space',
                         menus: state.businessMenus,
@@ -137,6 +136,9 @@ class _ProfileView extends StatelessWidget {
                           if (menu.title == 'Request a Quote (RFQ)') {
                             context.push(AppRoutes.rfq);
                           }
+                            if (menu.title == 'RFQ History') {
+      context.push(AppRoutes.rfqHistory); // same route the history icon uses in RfqScreen
+    }
                         },
                       ),
                       SizedBox(height: context.hp(2)),
@@ -159,7 +161,8 @@ class _ProfileView extends StatelessWidget {
                           if (menu.title == 'Claim Vouchers') {
                             context.push(AppRoutes.claimVoucher);
                           }
-                           if (menu.title == 'Return History') {
+
+                          if (menu.title == 'Return History') {
                             context.push(AppRoutes.returnHistory);
                           }
                         },
@@ -174,21 +177,6 @@ class _ProfileView extends StatelessWidget {
                           }
                         },
                       ),
-                      // SizedBox(height: context.hp(2)),
-                      // _MenuCard(
-                      //   title: 'Support',
-                      //   menus: state.supportMenus,
-                      //   onTap: (menu) {
-                      //     if (menu.title == 'Return History') {
-                      //       context.push(AppRoutes.returnHistory);
-                      //     }
-
-                      //     if (menu.title == 'Help & support · WhatsApp') {
-                      //       _openWhatsApp(context);
-                      //     }
-                      //   },
-                      // ),
-                 
                       SizedBox(height: context.hp(2)),
                       _MenuCard(
                         menus: state.logoutMenu,
@@ -271,10 +259,10 @@ class _QuickAction extends StatelessWidget {
                   width: context.wp(12),
                   height: context.wp(12),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.1),
+                    color: theme.navy.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: context.sp(24), color: theme.primary),
+                  child: Icon(icon, size: context.sp(24), color: theme.navy),
                 ),
                 SizedBox(height: context.hp(1)),
                 Text(
@@ -417,7 +405,7 @@ class _MenuCard extends StatelessWidget {
   Widget _row(BuildContext context, dynamic menu) {
     final theme = context.appTheme;
     final String menuTitle = menu.title.toString();
-    final Color accent = destructive ? theme.error : theme.primary;
+    final Color accent = destructive ? theme.error : theme.navy;
 
     return InkWell(
       onTap: () => onTap(menu),
@@ -474,165 +462,271 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final avatar = context.wp(27);
     final topInset = MediaQuery.of(context).padding.top;
-
-    final Color top = theme.primary;
-    final Color bottom = Color.lerp(theme.primary, Colors.black, 0.38)!;
+    final avatar = context.wp(16);
 
     final hasEmail =
         profile.email.trim().isNotEmpty &&
         profile.email.trim().toLowerCase() != 'not found';
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
-      child: Container(
-        width: double.infinity,
-        padding: EdgeInsets.fromLTRB(
-          context.wp(5),
-          topInset + context.hp(2),
-          context.wp(5),
-          context.hp(3),
-        ),
+    final hasPhoto = profile.photo.isNotEmpty;
+    final initial = profile.name.trim().isNotEmpty
+        ? profile.name.trim()[0].toUpperCase()
+        : 'U';
+
+    final Widget fallbackBackground = Image.asset(
+      _headerBackground,
+      fit: BoxFit.cover,
+      width: double.infinity,
+      height: double.infinity,
+      errorBuilder: (_, __, ___) => Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [bottom, top],
-          ),
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(context.radius(28)),
+            colors: [
+              Color.lerp(theme.navy, Colors.black, 0.38)!,
+              theme.navy,
+            ],
           ),
         ),
-        child: Column(
-          children: [
-            // avatar with camera badge
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Container(
-                  width: avatar,
-                  height: avatar,
-                  padding: EdgeInsets.all(context.wp(0.9)),
+      ),
+    );
+
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: ClipRRect(
+        borderRadius: BorderRadius.vertical(
+          bottom: Radius.circular(context.radius(28)),
+        ),
+        child: SizedBox(
+          width: double.infinity,
+          height: topInset + context.hp(24),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: hasPhoto
+                    ? AppCachedImage(
+                        imageUrl: profile.photo,
+                        width: double.infinity,
+                        height: double.infinity,
+                        fit: BoxFit.cover,
+                      )
+                    : fallbackBackground,
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
                   decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: Colors.white.withValues(alpha: 0.35),
-                  ),
-                  child: Container(
-                    padding: EdgeInsets.all(context.wp(0.8)),
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.35),
+                        Colors.black.withValues(alpha: 0.05),
+                        Colors.black.withValues(alpha: 0.8),
+                      ],
+                      stops: const [0, 0.45, 1],
                     ),
-                    child: ClipOval(
-                      child: SizedBox.expand(
-                        child: profile.photo.isNotEmpty
-                            ? AppCachedImage(
-                                imageUrl: profile.photo,
-                                fit: BoxFit.cover,
-                              )
-                            : Container(
-                                color: theme.primary.withValues(alpha: 0.08),
-                                child: Icon(
-                                  Icons.person_rounded,
-                                  size: context.sp(42),
-                                  color: theme.primary,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(4),
+                  topInset + context.hp(1.2),
+                  context.wp(4),
+                  context.hp(2),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        // _HeaderCircleButton(
+                        //   icon: Icons.arrow_back_rounded,
+                        //   onTap: () {
+                        //     if (context.canPop()) {
+                        //       context.pop();
+                        //     } else {
+                        //       context.read<DashboardCubit>().changeTab(0);
+                        //     }
+                        //   },
+                        // ),
+                        // Expanded(
+                        //   child: Text(
+                        //     'My Account',
+                        //     textAlign: TextAlign.center,
+                        //     style: TextStyle(
+                        //       fontSize: context.sp(15),
+                        //       fontWeight: FontWeight.w700,
+                        //       color: Colors.white,
+                        //     ),
+                        //   ),
+                        // ),
+                        // _HeaderCircleButton(
+                        //   icon: Icons.notifications_none_rounded,
+                        //   onTap: () {},
+                        // ),
+                      ],
+                    ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        if (!hasPhoto) ...[
+                          GestureDetector(
+                            onTap: () =>
+                                showProfileImageDialog(context, profile.photo),
+                            child: Container(
+                              width: avatar,
+                              height: avatar,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(
+                                color: theme.navy,
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(14),
+                                ),
+                                border: Border.all(
+                                  color: Colors.white.withValues(alpha: 0.9),
+                                  width: 2,
                                 ),
                               ),
-                      ),
+                              child: Text(
+                                initial,
+                                style: TextStyle(
+                                  fontSize: context.sp(26),
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                          SizedBox(width: context.wp(3.5)),
+                        ],
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                profile.name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: context.sp(20),
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              SizedBox(height: context.hp(0.3)),
+                              Text(
+                                profile.mobile,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: context.sp(12.5),
+                                  fontWeight: FontWeight.w500,
+                                  letterSpacing: 0.3,
+                                  color: Colors.white.withValues(alpha: 0.88),
+                                ),
+                              ),
+                              if (hasEmail)
+                                Text(
+                                  profile.email,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: context.sp(11),
+                                    color: Colors.white.withValues(alpha: 0.75),
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
+                        SizedBox(width: context.wp(2)),
+                        if (hasPhoto) ...[
+                          _HeaderCircleButton(
+                            icon: Icons.camera_alt_rounded,
+                            onTap: () =>
+                                showProfileImageDialog(context, profile.photo),
+                          ),
+                          SizedBox(width: context.wp(2)),
+                        ],
+                        GestureDetector(
+                          onTap: () {
+                            openEditProfileScreen(
+                              context,
+                              name: profile.name,
+                              email: profile.email,
+                              mobile: profile.mobile,
+                              photo: profile.photo,
+                            );
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: context.wp(3.2),
+                              vertical: context.hp(0.9),
+                            ),
+                            decoration: BoxDecoration(
+                              color: theme.navy,
+                              borderRadius: BorderRadius.circular(
+                                context.radius(20),
+                              ),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.edit_rounded,
+                                  size: context.sp(12),
+                                  color: Colors.white,
+                                ),
+                                SizedBox(width: context.wp(1.2)),
+                                Text(
+                                  'Edit',
+                                  style: TextStyle(
+                                    fontSize: context.sp(11.5),
+                                    fontWeight: FontWeight.w800,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                ),
-                Positioned(
-                  right: -2,
-                  bottom: -2,
-                  child: GestureDetector(
-                    onTap: () => showProfileImageDialog(context, profile.photo),
-                    child: Container(
-                      padding: EdgeInsets.all(context.wp(1.9)),
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: theme.primary, width: 2),
-                      ),
-                      child: Icon(
-                        Icons.camera_alt_rounded,
-                        color: theme.primary,
-                        size: context.sp(13),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: context.hp(1.8)),
-            Text(
-              profile.name,
-              maxLines: 2,
-              textAlign: TextAlign.center,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.sp(22),
-                fontWeight: FontWeight.w800,
-                color: Colors.white,
-              ),
-            ),
-            SizedBox(height: context.hp(0.5)),
-            Text(
-              profile.mobile,
-              style: TextStyle(
-                fontSize: context.sp(13.5),
-                fontWeight: FontWeight.w500,
-                letterSpacing: 0.5,
-                color: Colors.white.withValues(alpha: 0.85),
-              ),
-            ),
-            if (hasEmail) ...[
-              SizedBox(height: context.hp(0.3)),
-              Text(
-                profile.email,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(12),
-                  color: Colors.white.withValues(alpha: 0.75),
+                  ],
                 ),
               ),
             ],
-            SizedBox(height: context.hp(2)),
-            SizedBox(
-              height: context.hp(5.2),
-              child: ElevatedButton.icon(
-                onPressed: () {
-                  openEditProfileScreen(
-                    context,
-                    name: profile.name,
-                    email: profile.email,
-                    mobile: profile.mobile,
-                    photo: profile.photo,
-                  );
-                },
-                icon: Icon(Icons.edit_rounded, size: context.sp(16)),
-                label: Text(
-                  'Edit profile',
-                  style: TextStyle(
-                    fontSize: context.sp(13),
-                    fontWeight: FontWeight.w700,
-                  ),
-                ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.white,
-                  foregroundColor: theme.primary,
-                  elevation: 0,
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(8)),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(context.radius(30)),
-                  ),
-                ),
-              ),
-            ),
-          ],
+          ),
         ),
+      ),
+    );
+  }
+}
+
+class _HeaderCircleButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+
+  const _HeaderCircleButton({required this.icon, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final size = context.wp(10);
+
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: Colors.white.withValues(alpha: 0.92),
+          shape: BoxShape.circle,
+        ),
+        child: Icon(icon, size: context.sp(19), color: Colors.black87),
       ),
     );
   }

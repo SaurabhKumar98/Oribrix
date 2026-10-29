@@ -1,9 +1,8 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
@@ -18,31 +17,20 @@ Widget homeHeader(
   BuildContext context, {
   String notificationCount = '0',
   VoidCallback? onSearchTap,
-  List<String> searchHints = const [
-    'cement',
-    'bricks',
-    'paint',
-    'tiles',
-    'pipes',
-    'steel',
-  ],
 }) {
   return _HomeHeader(
     notificationCount: notificationCount,
     onSearchTap: onSearchTap,
-    searchHints: searchHints,
   );
 }
 
 class _HomeHeader extends StatefulWidget {
   final String notificationCount;
   final VoidCallback? onSearchTap;
-  final List<String> searchHints;
 
   const _HomeHeader({
     required this.notificationCount,
     required this.onSearchTap,
-    required this.searchHints,
   });
 
   @override
@@ -251,9 +239,9 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
               child: Padding(
                 padding: EdgeInsets.fromLTRB(
                   context.wp(4),
-                  context.hp(1),
+                  context.hp(0.8),
                   context.wp(4),
-                  context.hp(1.4),
+                  context.hp(1.2),
                 ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
@@ -267,7 +255,7 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
                         _bell(context, widget.notificationCount),
                       ],
                     ),
-                    SizedBox(height: context.hp(1.6)),
+                    SizedBox(height: context.hp(1.4)),
                     _searchBar(context, tone.start),
                   ],
                 ),
@@ -287,72 +275,50 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
       child: InkWell(
         onTap: _handleLocationTap,
         borderRadius: BorderRadius.circular(context.radius(10)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              'Delivering to',
-              style: TextStyle(
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w600,
-                color: theme.textSecondary,
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: context.hp(0.3)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Delivering to',
+                style: TextStyle(
+                  fontSize: context.sp(11.5),
+                  fontWeight: FontWeight.w500,
+                  letterSpacing: 0.2,
+                  color: theme.textSecondary,
+                ),
               ),
-            ),
-            SizedBox(height: context.hp(0.2)),
-            Row(
-              children: [
-                Flexible(
-                  child: Text(
-                    _getLocationText(),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.sp(19),
-                      fontWeight: FontWeight.w800,
-                      height: 1.15,
-                      color: theme.textPrimary,
+              SizedBox(height: context.hp(0.3)),
+              Row(
+                children: [
+                  Icon(
+                    Icons.location_on_rounded,
+                    size: context.sp(16),
+                    color: AppColors.navy,
+                  ),
+                  SizedBox(width: context.wp(1)),
+                  Flexible(
+                    child: Text(
+                      _getLocationText(),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(14.5),
+                        fontWeight: FontWeight.w600,
+                        height: 1.2,
+                        color: theme.textPrimary,
+                      ),
                     ),
                   ),
-                ),
-                SizedBox(width: context.wp(0.5)),
-                Icon(
-                  Icons.keyboard_arrow_down_rounded,
-                  size: context.sp(24),
-                  color: theme.textPrimary,
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _searchBar(BuildContext context, Color accent) {
-    final theme = context.appTheme;
-
-    return Material(
-      color: theme.white,
-      borderRadius: BorderRadius.circular(context.radius(16)),
-      child: InkWell(
-        onTap: _handleSearchTap,
-        borderRadius: BorderRadius.circular(context.radius(16)),
-        child: Container(
-          height: context.hp(6.2),
-          padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.radius(16)),
-            border: Border.all(color: theme.border, width: 1.2),
-          ),
-          child: Row(
-            children: [
-              Expanded(child: _RotatingSearchHint(hints: widget.searchHints)),
-              SizedBox(width: context.wp(2)),
-              Icon(
-                Icons.search_rounded,
-                size: context.sp(24),
-                color: theme.textPrimary,
+                  SizedBox(width: context.wp(0.5)),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: context.sp(20),
+                    color: AppColors.navy,
+                  ),
+                ],
               ),
             ],
           ),
@@ -361,9 +327,68 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
     );
   }
 
+  Widget _searchBar(BuildContext context, Color accent) {
+    final theme = context.appTheme;
+    final radius = BorderRadius.circular(context.radius(14));
+
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: radius,
+        boxShadow: [
+          BoxShadow(
+            color: theme.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Material(
+        color: theme.white,
+        borderRadius: radius,
+        child: InkWell(
+          onTap: _handleSearchTap,
+          borderRadius: radius,
+          child: Container(
+            height: context.hp(5.6),
+            padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+            decoration: BoxDecoration(
+              borderRadius: radius,
+              border: Border.all(
+                color: AppColors.navy.withValues(alpha: 0.18),
+                width: 1,
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  Icons.search_rounded,
+                  size: context.sp(21),
+                  color: AppColors.navy,
+                ),
+                SizedBox(width: context.wp(2.5)),
+                Expanded(
+                  child: Text(
+                    'Search for products',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: context.sp(14),
+                      fontWeight: FontWeight.w400,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
   Widget _bell(BuildContext context, String count) {
     final theme = context.appTheme;
-    final size = context.wp(11.5);
+    final size = context.wp(10.5);
     final hasCount = count != '0' && count.isNotEmpty;
     final parsed = int.tryParse(count);
     final label = parsed != null && parsed > 9 ? '9+' : count;
@@ -385,12 +410,15 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
               decoration: BoxDecoration(
                 color: theme.white,
                 shape: BoxShape.circle,
-                border: Border.all(color: theme.border, width: 1.2),
+                border: Border.all(
+                  color: AppColors.navy.withValues(alpha: 0.18),
+                  width: 1,
+                ),
               ),
               child: Icon(
                 Icons.notifications_none_rounded,
-                color: theme.textPrimary,
-                size: context.sp(24),
+                color: AppColors.navy,
+                size: context.sp(21),
               ),
             ),
             if (hasCount)
@@ -399,10 +427,10 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
                 right: -2,
                 child: Container(
                   constraints: BoxConstraints(
-                    minWidth: context.sp(17),
-                    minHeight: context.sp(17),
+                    minWidth: context.sp(16),
+                    minHeight: context.sp(16),
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(1.1)),
+                  padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: theme.error,
@@ -412,90 +440,14 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
                   child: Text(
                     label,
                     style: TextStyle(
-                      fontSize: context.sp(9.5),
-                      fontWeight: FontWeight.w800,
+                      fontSize: context.sp(9),
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
                     ),
                   ),
                 ),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _RotatingSearchHint extends StatefulWidget {
-  const _RotatingSearchHint({required this.hints});
-
-  final List<String> hints;
-
-  @override
-  State<_RotatingSearchHint> createState() => _RotatingSearchHintState();
-}
-
-class _RotatingSearchHintState extends State<_RotatingSearchHint> {
-  Timer? _timer;
-  int _index = 0;
-
-  @override
-  void initState() {
-    super.initState();
-
-    if (widget.hints.length > 1) {
-      _timer = Timer.periodic(const Duration(milliseconds: 2600), (_) {
-        if (!mounted || !TickerMode.of(context)) {
-          return;
-        }
-
-        setState(() {
-          _index = (_index + 1) % widget.hints.length;
-        });
-      });
-    }
-  }
-
-  @override
-  void dispose() {
-    _timer?.cancel();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final hints = widget.hints;
-    final hint = hints.isEmpty ? 'products' : hints[_index % hints.length];
-
-    return RepaintBoundary(
-      child: ClipRect(
-        child: AnimatedSwitcher(
-          duration: const Duration(milliseconds: 350),
-          transitionBuilder: (child, animation) {
-            final offset = Tween<Offset>(
-              begin: const Offset(0, 0.8),
-              end: Offset.zero,
-            ).animate(animation);
-
-            return SlideTransition(
-              position: offset,
-              child: FadeTransition(opacity: animation, child: child),
-            );
-          },
-          child: Align(
-            key: ValueKey(hint),
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'Search "$hint"',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: context.sp(14.5),
-                fontWeight: FontWeight.w500,
-                color: context.appTheme.textSecondary,
-              ),
-            ),
-          ),
         ),
       ),
     );

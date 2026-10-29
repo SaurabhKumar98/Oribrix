@@ -15,6 +15,14 @@ class TrackingLoaded extends TrackingEvent {
 class CancelOrder extends TrackingEvent {
   final String orderId;
   final String reason;
+  final String shipmentId;
 
-  CancelOrder({required this.orderId, required this.reason});
+  const CancelOrder({
+    required this.orderId,
+    required this.reason,
+    required this.shipmentId,
+  });
+
+  @override
+  List<Object?> get props => [orderId, reason, shipmentId];
 }

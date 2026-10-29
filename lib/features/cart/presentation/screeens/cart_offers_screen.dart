@@ -219,7 +219,7 @@ class CartOffersScreen extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.white,
         borderRadius: BorderRadius.circular(context.radius(16)),
-        border: Border.all(color: theme.primary, width: 1.2),
+        border: Border.all(color: theme.navy, width: 1.2),
         boxShadow: _softShadow,
       ),
       child: Column(
@@ -233,7 +233,7 @@ class CartOffersScreen extends StatelessWidget {
                   width: context.wp(19),
                   padding: EdgeInsets.symmetric(vertical: context.hp(1.4)),
                   decoration: BoxDecoration(
-                    color: theme.primary.withValues(alpha: 0.1),
+                    color: theme.navy.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(context.radius(12)),
                   ),
                   child: Column(
@@ -246,7 +246,7 @@ class CartOffersScreen extends StatelessWidget {
                           style: TextStyle(
                             fontSize: context.sp(22),
                             fontWeight: FontWeight.w800,
-                            color: theme.primary,
+                            color: theme.navy,
                           ),
                         ),
                       ),
@@ -256,7 +256,7 @@ class CartOffersScreen extends StatelessWidget {
                           fontSize: context.sp(11),
                           fontWeight: FontWeight.w700,
                           letterSpacing: 2,
-                          color: theme.primary,
+                          color: theme.navy,
                         ),
                       ),
                     ],

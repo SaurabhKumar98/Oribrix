@@ -118,7 +118,7 @@ class _AnimatedCartButtonState extends State<_AnimatedCartButton>
 
     final theme = context.appTheme;
     final buttonSize = context.wp(15);
-    final dark = Color.lerp(theme.primary, Colors.black, 0.3)!;
+    final dark = Color.lerp(theme.navy, Colors.black, 0.3)!;
 
     return AnimatedBuilder(
       animation: _controller,
@@ -166,7 +166,7 @@ class _AnimatedCartButtonState extends State<_AnimatedCartButton>
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [theme.primary, dark],
+                  colors: [theme.navy, dark],
                 ),
                 border: Border.all(
                   color: Colors.white.withValues(alpha: 0.9),
@@ -174,7 +174,7 @@ class _AnimatedCartButtonState extends State<_AnimatedCartButton>
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: theme.primary.withValues(alpha: 0.45),
+                    color: theme.navy.withValues(alpha: 0.45),
                     blurRadius: 18,
                     offset: const Offset(0, 8),
                   ),
@@ -218,7 +218,7 @@ class _AnimatedCartButtonState extends State<_AnimatedCartButton>
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(context.wp(3)),
-                      border: Border.all(color: theme.primary, width: 1.6),
+                      border: Border.all(color: theme.navy, width: 1.6),
                       boxShadow: [
                         BoxShadow(
                           color: Colors.black.withValues(alpha: 0.18),
@@ -231,7 +231,7 @@ class _AnimatedCartButtonState extends State<_AnimatedCartButton>
                       _countLabel,
                       maxLines: 1,
                       style: TextStyle(
-                        color: theme.primary,
+                        color: theme.navy,
                         fontSize: context.sp(11),
                         height: 1,
                         fontWeight: FontWeight.w800,

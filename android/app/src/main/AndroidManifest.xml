@@ -16,7 +16,7 @@
         android:fullBackupOnly="false">
         <meta-data
             android:name="com.google.android.geo.API_KEY"
-            android:value="AIzaSyBOeAmJF0NM4mtfRNsTSmfmxhaYTRxREz4"/>
+            android:value="AIzaSyCyqC9NBDv-nySXB88IiKYi3Kt0Vyb5QX8"/>
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -149,6 +149,9 @@ class ShipmentItemModel {
   final String image;
   final int quantity;
   final double price;
+  final double unitPrice;
+  final double totalAmount;
+  final double tax;
 
   const ShipmentItemModel({
     required this.productId,
@@ -156,24 +159,52 @@ class ShipmentItemModel {
     required this.image,
     required this.quantity,
     required this.price,
+    this.unitPrice = 0,
+    this.totalAmount = 0,
+    this.tax = 0,
   });
+
+  double get lineTotal {
+    if (totalAmount > 0) {
+      return totalAmount;
+    }
+
+    return unitPrice * (quantity > 0 ? quantity : 1);
+  }
+
+  double get priceExcludingTax {
+    final value = lineTotal - tax;
+
+    return value < 0 ? 0 : value;
+  }
 
   factory ShipmentItemModel.fromJson(Map<String, dynamic> json) {
     final product = _map(json['product']);
 
     return ShipmentItemModel(
-      productId: _str(json['productId'] ?? product['_id']),
+      productId: _str(json['productId'] ?? json['itemId'] ?? product['_id']),
       name: _str(json['name'] ?? json['productName'] ?? product['name']),
       image: _str(
-        json['image'] ??
+        json['productImage'] ??
+            json['image'] ??
             json['thumbnail'] ??
             product['image'] ??
             product['thumbnail'],
       ),
       quantity: _toInt(json['quantity'] ?? json['qty'] ?? json['itemCount']),
       price: _toDouble(
-        json['sellingPrice'] ?? json['price'] ?? json['totalPrice'],
+        json['sellingPrice'] ??
+            json['price'] ??
+            json['unitPrice'] ??
+            json['totalPrice'],
       ),
+      unitPrice: _toDouble(
+        json['unitPrice'] ?? json['price'] ?? json['sellingPrice'],
+      ),
+      totalAmount: _toDouble(
+        json['totalAmount'] ?? json['totalPrice'] ?? json['itemSubTotal'],
+      ),
+      tax: _toDouble(json['itemTax'] ?? json['tax'] ?? json['gst']),
     );
   }
 }

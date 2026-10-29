@@ -96,7 +96,7 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                   : state.projects.isEmpty
                   ? _emptyView(context)
                   : RefreshIndicator(
-                      color: theme.primary,
+                      color: theme.navy,
                       onRefresh: () async {
                         context.read<ProjectsBloc>().add(
                           const RefreshProjects(),
@@ -143,7 +143,7 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                                   width: context.wp(6),
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2.5,
-                                    color: theme.primary,
+                                    color: theme.navy,
                                   ),
                                 ),
                               ),
@@ -200,9 +200,9 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
                                 );
                               },
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: theme.primary,
+                          backgroundColor: theme.navy,
                           foregroundColor: theme.white,
-                          disabledBackgroundColor: theme.primary.withValues(
+                          disabledBackgroundColor: theme.navy.withValues(
                             alpha: 0.5,
                           ),
                           elevation: 0,
@@ -235,7 +235,7 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
     final theme = context.appTheme;
 
     return RefreshIndicator(
-      color: theme.primary,
+      color: theme.navy,
       onRefresh: () async {
         context.read<ProjectsBloc>().add(const RefreshProjects());
       },
@@ -248,13 +248,13 @@ class _ProjectsAndSitesViewState extends State<_ProjectsAndSitesView> {
               width: context.wp(26),
               height: context.wp(26),
               decoration: BoxDecoration(
-                color: theme.primary.withValues(alpha: 0.08),
+                color: theme.navy.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: Icon(
                 Icons.location_city_rounded,
                 size: context.sp(44),
-                color: theme.primary,
+                color: theme.navy,
               ),
             ),
           ),
