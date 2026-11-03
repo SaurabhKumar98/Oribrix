@@ -41,8 +41,10 @@ import 'package:housizy/features/profile/presentation/screens/policies/shipping_
 import 'package:housizy/features/profile/presentation/screens/policies/terms_and_conditions/terms_and_conditions_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/project_sites/projects_and_sites_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/refer_earn/refer_earn_screen.dart';
+import 'package:housizy/features/profile/domain/models/return_claim/return_history_response_model.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/return_claim/return_details_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
@@ -335,6 +337,21 @@ class AppRouter {
         name: AppRoutes.returnHistoryName,
         builder: (context, state) {
           return const ReturnHistoryScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.returnDetails,
+        name: AppRoutes.returnDetailsName,
+        builder: (context, state) {
+          final item = state.extra is ReturnHistoryModel
+              ? state.extra as ReturnHistoryModel
+              : null;
+
+          if (item == null) {
+            return const ReturnHistoryScreen();
+          }
+
+          return ReturnDetailsScreen(item: item);
         },
       ),
 

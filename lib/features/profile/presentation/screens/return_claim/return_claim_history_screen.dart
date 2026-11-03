@@ -107,126 +107,139 @@ class _ReturnHistoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: EdgeInsets.all(context.wp(4)),
-      decoration: BoxDecoration(
-        color: context.appTheme.white,
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
         borderRadius: BorderRadius.circular(context.radius(20)),
-        border: Border.all(color: context.appTheme.border),
-        boxShadow: [
-          BoxShadow(
-            color: context.appTheme.black.withValues(alpha: .04),
-            blurRadius: 12,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                width: context.wp(11),
-                height: context.wp(11),
-                decoration: BoxDecoration(
-                  color: context.appTheme.primary.withValues(alpha: .08),
-                  borderRadius: BorderRadius.circular(context.radius(12)),
-                ),
-                child: Icon(
-                  Icons.assignment_return_outlined,
-                  size: context.sp(20),
-                  color: context.appTheme.primary,
-                ),
-              ),
-
-              SizedBox(width: context.wp(3)),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'RETURN ID',
-                      style: TextStyle(
-                        fontSize: context.sp(10),
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: .8,
-                        color: context.appTheme.textSecondary,
-                      ),
-                    ),
-
-                    SizedBox(height: context.hp(.1)),
-
-                    Text(
-                      item.returnId,
-                      style: TextStyle(
-                        fontSize: context.sp(16),
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: .2,
-                        color: context.appTheme.textPrimary,
-                      ),
-                    ),
-                  ],
-                ),
+        onTap: () {
+          context.push(AppRoutes.returnDetails, extra: item);
+        },
+        child: Container(
+          padding: EdgeInsets.all(context.wp(4)),
+          decoration: BoxDecoration(
+            color: context.appTheme.white,
+            borderRadius: BorderRadius.circular(context.radius(20)),
+            border: Border.all(color: context.appTheme.border),
+            boxShadow: [
+              BoxShadow(
+                color: context.appTheme.black.withValues(alpha: .04),
+                blurRadius: 12,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
-
-          SizedBox(height: context.hp(1)),
-
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(context.radius(16)),
-                child: Image.network(
-                  item.productId.thumbnail,
-                  width: context.wp(18),
-                  height: context.wp(18),
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) {
-                    return Container(
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    width: context.wp(11),
+                    height: context.wp(11),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.primary.withValues(alpha: .08),
+                      borderRadius: BorderRadius.circular(context.radius(12)),
+                    ),
+                    child: Icon(
+                      Icons.assignment_return_outlined,
+                      size: context.sp(20),
+                      color: context.appTheme.primary,
+                    ),
+                  ),
+
+                  SizedBox(width: context.wp(3)),
+
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'RETURN ID',
+                          style: TextStyle(
+                            fontSize: context.sp(10),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: .8,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+
+                        SizedBox(height: context.hp(.1)),
+
+                        Text(
+                          item.returnId,
+                          style: TextStyle(
+                            fontSize: context.sp(16),
+                            fontWeight: FontWeight.w600,
+                            letterSpacing: .2,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    color: context.appTheme.textSecondary,
+                    size: context.sp(22),
+                  ),
+                ],
+              ),
+
+              SizedBox(height: context.hp(1)),
+
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(context.radius(16)),
+                    child: Image.network(
+                      item.productId.thumbnail,
                       width: context.wp(18),
                       height: context.wp(18),
-                      color: context.appTheme.border,
-                      child: Icon(
-                        Icons.image_not_supported_outlined,
-                        size: context.sp(18),
-                        color: context.appTheme.textSecondary,
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              SizedBox(width: context.wp(3)),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.productId.name,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: context.sp(15),
-                        fontWeight: FontWeight.bold,
-                        height: 1.3,
-                        color: context.appTheme.primary,
-                      ),
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) {
+                        return Container(
+                          width: context.wp(18),
+                          height: context.wp(18),
+                          color: context.appTheme.border,
+                          child: Icon(
+                            Icons.image_not_supported_outlined,
+                            size: context.sp(18),
+                            color: context.appTheme.textSecondary,
+                          ),
+                        );
+                      },
                     ),
+                  ),
 
-                    SizedBox(height: context.hp(1)),
+                  SizedBox(width: context.wp(3)),
 
-                    _StatusChip(status: item.status),
-                  ],
-                ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.productId.displayName,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(15),
+                            fontWeight: FontWeight.bold,
+                            height: 1.3,
+                            color: context.appTheme.primary,
+                          ),
+                        ),
+
+                        SizedBox(height: context.hp(1)),
+
+                        _StatusChip(status: item.displayStatus),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-            ],
-          ),
 
           SizedBox(height: context.hp(1.5)),
 
@@ -317,42 +330,44 @@ class _ReturnHistoryCard extends StatelessWidget {
             ),
           ],
 
-          if (item.adminComments.trim().isNotEmpty) ...[
-            SizedBox(height: context.hp(1.5)),
+              if (item.adminComments.trim().isNotEmpty) ...[
+                SizedBox(height: context.hp(1.5)),
 
-            Text(
-              'ADMIN RESPONSE',
-              style: TextStyle(
-                fontSize: context.sp(10),
-                fontWeight: FontWeight.w600,
-                letterSpacing: .8,
-                color: context.appTheme.textSecondary,
-              ),
-            ),
-
-            SizedBox(height: context.hp(.5)),
-
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.all(context.wp(3)),
-              decoration: BoxDecoration(
-                color: context.appTheme.primary.withValues(alpha: .06),
-                borderRadius: BorderRadius.circular(context.radius(14)),
-                border: Border.all(
-                  color: context.appTheme.primary.withValues(alpha: .12),
+                Text(
+                  'ADMIN RESPONSE',
+                  style: TextStyle(
+                    fontSize: context.sp(10),
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: .8,
+                    color: context.appTheme.textSecondary,
+                  ),
                 ),
-              ),
-              child: Text(
-                item.adminComments,
-                style: TextStyle(
-                  fontSize: context.sp(12),
-                  fontWeight: FontWeight.w500,
-                  color: context.appTheme.textPrimary,
+
+                SizedBox(height: context.hp(.5)),
+
+                Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.all(context.wp(3)),
+                  decoration: BoxDecoration(
+                    color: context.appTheme.primary.withValues(alpha: .06),
+                    borderRadius: BorderRadius.circular(context.radius(14)),
+                    border: Border.all(
+                      color: context.appTheme.primary.withValues(alpha: .12),
+                    ),
+                  ),
+                  child: Text(
+                    item.adminComments,
+                    style: TextStyle(
+                      fontSize: context.sp(12),
+                      fontWeight: FontWeight.w500,
+                      color: context.appTheme.textPrimary,
+                    ),
+                  ),
                 ),
-              ),
-            ),
-          ],
-        ],
+              ],
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -388,33 +403,33 @@ class _StatusChip extends StatelessWidget {
   }
 
   Color _statusColor(BuildContext context) {
-    switch (status) {
+    switch (status.toUpperCase()) {
+      case 'PENDING':
       case 'PENDING_APPROVAL':
+      case 'RETURN_REQUESTED':
         return Colors.orange;
 
       case 'APPROVED':
+      case 'REFUNDED':
+      case 'RESOLVED':
         return Colors.green;
 
       case 'REJECTED':
         return Colors.red;
 
       case 'PICKUP_SCHEDULED':
+      case 'SCHEDULED':
         return Colors.blue;
 
       case 'PICKED_UP':
         return Colors.indigo;
 
+      case 'DELIVERED_TO_WAREHOUSE':
       case 'RECEIVED':
         return Colors.teal;
 
-      case 'REFUNDED':
-        return Colors.green;
-
       case 'ESCALATED':
         return Colors.deepOrange;
-
-      case 'RESOLVED':
-        return Colors.green;
 
       default:
         return context.appTheme.primary;

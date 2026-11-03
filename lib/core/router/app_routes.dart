@@ -94,6 +94,9 @@ class AppRoutes {
   static const returnHistory = "/return-history";
   static const returnHistoryName = "return-history";
 
+  static const returnDetails = "/return-details";
+  static const returnDetailsName = "return-details";
+
   static const productReviews = '/product-reviews';
   static const productReviewsName = 'product-reviews';
 
