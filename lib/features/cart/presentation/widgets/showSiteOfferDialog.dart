@@ -64,7 +64,7 @@ Future<void> showSiteOfferDialog(
                 borderRadius: BorderRadius.circular(context.radius(12)),
               ),
               child: Text(
-                'You save ₹${offer.discountAmount.toStringAsFixed(0)} on this order',
+                'You save ₹${offer.discountAmount.toStringAsFixed(2)} on this order',
                 style: TextStyle(
                   fontSize: context.sp(13),
                   fontWeight: FontWeight.w700,

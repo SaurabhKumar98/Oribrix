@@ -55,16 +55,24 @@ class ReorderHistoryBloc
     LoadReorderHistory event,
     Emitter<ReorderHistoryState> emit,
   ) async {
-    await _loadReOrders(emit, page: 1, isInitialLoad: true);
+    await _loadReOrders(
+      emit,
+      page: 1,
+      isInitialLoad: true,
+      isRefresh: event.isRefresh && state.orders.isNotEmpty,
+    );
   }
 
   Future<void> _loadReOrders(
     Emitter<ReorderHistoryState> emit, {
     required int page,
     required bool isInitialLoad,
+    bool isRefresh = false,
   }) async {
     try {
-      if (isInitialLoad) {
+      if (isRefresh) {
+        emit(state.copyWith(errorMessage: ''));
+      } else if (isInitialLoad) {
         emit(state.copyWith(isLoading: true, errorMessage: ''));
       } else {
         emit(state.copyWith(isPaginationLoading: true, errorMessage: ''));
@@ -81,7 +89,7 @@ class ReorderHistoryBloc
 
       final bool hasMore = pagination.page < pagination.totalPages;
 
-      if (isInitialLoad) {
+      if (isInitialLoad || isRefresh) {
         emit(
           state.copyWith(
             isLoading: false,
@@ -96,9 +104,7 @@ class ReorderHistoryBloc
         emit(
           state.copyWith(
             isLoading: false,
-
             orders: [...state.orders, ...newOrders],
-
             page: page,
             hasMore: hasMore,
             isPaginationLoading: false,

@@ -7,6 +7,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_prefill.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
@@ -16,28 +17,82 @@ import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes
 import 'package:housizy/features/profile/presentation/widgets/projects_sites/show_add_site_bottomsheet.dart';
 
 class AddAddressScreen extends StatelessWidget {
-  const AddAddressScreen({super.key});
+  final AddAddressPrefill? prefill;
+
+  const AddAddressScreen({super.key, this.prefill});
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider(create: (_) => sl<AddressBloc>()..add(LoadSiteNames())),
+        BlocProvider(
+          create: (_) {
+            final bloc = sl<AddressBloc>()..add(LoadSiteNames());
+            final data = prefill;
+            if (data != null) {
+              bloc.add(
+                PrefillAddressFromLiveLocation(
+                  address: data.address,
+                  landmark: data.landmark,
+                  city: data.city,
+                  state: data.state,
+                  pincode: data.pincode,
+                  latitude: data.latitude,
+                  longitude: data.longitude,
+                ),
+              );
+            }
+            return bloc;
+          },
+        ),
         BlocProvider(create: (_) => sl<ProjectsBloc>()),
       ],
-      child: const _AddAddressView(),
+      child: _AddAddressView(prefill: prefill),
     );
   }
 }
 
 class _AddAddressView extends StatefulWidget {
-  const _AddAddressView();
+  final AddAddressPrefill? prefill;
+
+  const _AddAddressView({this.prefill});
 
   @override
   State<_AddAddressView> createState() => _AddAddressViewState();
 }
 
 class _AddAddressViewState extends State<_AddAddressView> {
+  late final TextEditingController _houseController;
+  late final TextEditingController _addressController;
+  late final TextEditingController _landmarkController;
+  late final TextEditingController _cityController;
+  late final TextEditingController _stateController;
+  late final TextEditingController _pincodeController;
+
+  @override
+  void initState() {
+    super.initState();
+    final p = widget.prefill;
+    // House / building intentionally empty — user fills manually.
+    _houseController = TextEditingController();
+    _addressController = TextEditingController(text: p?.address ?? '');
+    _landmarkController = TextEditingController(text: p?.landmark ?? '');
+    _cityController = TextEditingController(text: p?.city ?? '');
+    _stateController = TextEditingController(text: p?.state ?? '');
+    _pincodeController = TextEditingController(text: p?.pincode ?? '');
+  }
+
+  @override
+  void dispose() {
+    _houseController.dispose();
+    _addressController.dispose();
+    _landmarkController.dispose();
+    _cityController.dispose();
+    _stateController.dispose();
+    _pincodeController.dispose();
+    super.dispose();
+  }
+
   Future<void> _addSite() async {
     final result = await showAddSiteBottomsheet(
       context,
@@ -149,7 +204,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                               ),
                             ),
                           )
-                        : DropdownButtonFormField<SiteNameModel>(
+                        : DropdownButtonFormField<SiteNameModel?>(
                             initialValue: state.selectedSite,
                             isExpanded: true,
                             icon: Icon(
@@ -196,24 +251,33 @@ class _AddAddressViewState extends State<_AddAddressView> {
                                 ),
                               ),
                             ),
-                            items: state.sites
-                                .map(
-                                  (site) => DropdownMenuItem<SiteNameModel>(
-                                    value: site,
-                                    child: Text(
-                                      site.siteName,
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
-                                    ),
+                            items: [
+                              DropdownMenuItem<SiteNameModel?>(
+                                value: null,
+                                child: Text(
+                                  'No site',
+                                  style: TextStyle(
+                                    fontSize: context.sp(13.5),
+                                    fontWeight: FontWeight.w500,
+                                    color: theme.textSecondary,
                                   ),
-                                )
-                                .toList(),
+                                ),
+                              ),
+                              ...state.sites.map(
+                                (site) => DropdownMenuItem<SiteNameModel?>(
+                                  value: site,
+                                  child: Text(
+                                    site.siteName,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ),
+                              ),
+                            ],
                             onChanged: (value) {
-                              if (value != null) {
-                                context.read<AddressBloc>().add(
-                                  SiteChanged(value),
-                                );
-                              }
+                              context.read<AddressBloc>().add(
+                                SiteChanged(value),
+                              );
                             },
                           ),
                   ),
@@ -228,6 +292,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                       children: [
                         addressInputField(
                           context,
+                          controller: _houseController,
                           title: 'House / Building Number',
                           hint: 'Flat, house or building number',
                           requiredField: true,
@@ -241,6 +306,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                         SizedBox(height: context.hp(1.6)),
                         addressInputField(
                           context,
+                          controller: _addressController,
                           title: 'Address',
                           hint: 'Street, area, locality',
                           maxLines: 3,
@@ -255,6 +321,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                         SizedBox(height: context.hp(1.6)),
                         addressInputField(
                           context,
+                          controller: _landmarkController,
                           title: 'Landmark',
                           hint: 'Nearby landmark',
                           requiredField: true,
@@ -282,6 +349,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                             Expanded(
                               child: addressInputField(
                                 context,
+                                controller: _cityController,
                                 title: 'City',
                                 hint: 'Enter city',
                                 requiredField: true,
@@ -297,6 +365,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                             Expanded(
                               child: addressInputField(
                                 context,
+                                controller: _stateController,
                                 title: 'State',
                                 hint: 'Enter state',
                                 requiredField: true,
@@ -317,6 +386,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                             LengthLimitingTextInputFormatter(6),
                           ],
                           context,
+                          controller: _pincodeController,
                           title: 'Pincode',
                           hint: 'Enter 6 digit pincode',
                           keyboardType: TextInputType.number,

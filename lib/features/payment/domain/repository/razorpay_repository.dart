@@ -3,10 +3,11 @@ import 'package:housizy/features/payment/domain/models/razorpay_verify_payment_m
 
 abstract class RazorpayRepository {
   Future<RazorpayCreateOrderResponse> createOrder({
-  required String notes,
-  String? addressId,
-  String? couponId,
-});
+    required String notes,
+    String? addressId,
+    String? siteId,
+    String? couponId,
+  });
 
   Future<RazorpayVerifyPaymentResponse> verifyPayment({
     required String razorpayOrderId,

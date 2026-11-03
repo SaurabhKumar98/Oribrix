@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:math' as math;
-import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
@@ -55,6 +54,9 @@ class _OrderMapCardState extends State<OrderMapCard> {
   static const Color _arcColor = Color(0xFF111827);
   static const double _curvature = 0.28;
 
+  /// Google Maps often fails / over-zooms when bounds are tiny.
+  static const double _minSpanDegrees = 0.008; // ~0.9 km
+
   GoogleMapController? _controller;
 
   bool _iconsBuilt = false;
@@ -99,17 +101,24 @@ class _OrderMapCardState extends State<OrderMapCard> {
   void initState() {
     super.initState();
     _mapLog('[CARD] initState pickup=${widget.pickup} drop=${widget.drop} '
-        'hasBoth=$_hasBoth');
-    _rebuildGeometry();
+        'hasBoth=$_hasBoth dropAddress=${widget.dropAddress}');
 
-    // If the native map never reports back, it is almost always the API key,
-    // billing, or the Maps SDK for Android not being enabled.
+    // Show markers immediately with defaults — don't wait on custom icons.
+    _startIcon = BitmapDescriptor.defaultMarkerWithHue(
+      BitmapDescriptor.hueOrange,
+    );
+    _endIcon = BitmapDescriptor.defaultMarkerWithHue(
+      BitmapDescriptor.hueGreen,
+    );
+
+    _rebuildGeometry();
+    _rebuildMarkers();
+
     _watchdog = Timer(const Duration(seconds: 6), () {
       if (!mounted) return;
       if (!_mapCreated) {
         _mapLog('[WATCHDOG] ❌ onMapCreated NOT fired after 6s. '
-            'Native map failed to start. Check manifest key / Play services. '
-            'Run: adb logcat | grep -i "Google Android Maps"');
+            'Native map failed to start. Check manifest key / Play services.');
       } else if (!_cameraIdleOnce) {
         _mapLog('[WATCHDOG] ⚠️ map created but camera never went idle. '
             'Tiles are probably not loading (key/billing/network).');
@@ -131,12 +140,21 @@ class _OrderMapCardState extends State<OrderMapCard> {
   @override
   void didUpdateWidget(covariant OrderMapCard old) {
     super.didUpdateWidget(old);
-    if (old.pickup != widget.pickup || old.drop != widget.drop) {
-      _mapLog('[CARD] didUpdateWidget coords changed '
-          'pickup=${widget.pickup} drop=${widget.drop}');
-      _rebuildGeometry();
-      _rebuildMarkers();
-      _fitBounds();
+    final coordsChanged =
+        old.pickup != widget.pickup || old.drop != widget.drop;
+    final labelsChanged = old.pickupName != widget.pickupName ||
+        old.dropAddress != widget.dropAddress;
+
+    if (coordsChanged || labelsChanged) {
+      _mapLog('[CARD] didUpdateWidget coords=$coordsChanged '
+          'labels=$labelsChanged dropAddress=${widget.dropAddress}');
+      if (coordsChanged) {
+        _rebuildGeometry();
+        _rebuildMarkers();
+        _fitBounds();
+      } else if (labelsChanged && mounted) {
+        setState(() {});
+      }
     }
   }
 
@@ -219,14 +237,10 @@ class _OrderMapCardState extends State<OrderMapCard> {
       _mapLog('[ICON] ✅ icons built, markers=${_markers.length}');
     } catch (e, st) {
       _mapLog('[ICON] ❌ FAILED to build custom icons: $e\n$st');
-      // Fallback so the user still sees markers even if custom drawing fails.
+      // Defaults already set in initState — keep showing those.
       if (!mounted) return;
-      _startIcon = BitmapDescriptor.defaultMarkerWithHue(
-          BitmapDescriptor.hueOrange);
-      _endIcon =
-          BitmapDescriptor.defaultMarkerWithHue(BitmapDescriptor.hueGreen);
       setState(_rebuildMarkers);
-      _mapLog('[ICON] ↩️ using default markers, markers=${_markers.length}');
+      _mapLog('[ICON] ↩️ keeping default markers, markers=${_markers.length}');
     }
   }
 
@@ -238,7 +252,11 @@ class _OrderMapCardState extends State<OrderMapCard> {
           position: _start,
           icon: _startIcon!,
           anchor: const Offset(0.5, 0.9),
-          zIndex: 2,
+          zIndexInt: 2,
+          infoWindow: InfoWindow(
+            title: 'Pickup',
+            snippet: widget.pickupName ?? 'Warehouse',
+          ),
         ),
       if (_hasDrop && _endIcon != null)
         Marker(
@@ -246,9 +264,17 @@ class _OrderMapCardState extends State<OrderMapCard> {
           position: _end,
           icon: _endIcon!,
           anchor: const Offset(0.5, 0.9),
-          zIndex: 3,
+          zIndexInt: 3,
+          infoWindow: InfoWindow(
+            title: 'Delivery',
+            snippet: (widget.dropAddress ?? '').trim().isEmpty
+                ? 'Delivery address'
+                : widget.dropAddress!.trim(),
+          ),
         ),
     };
+    _mapLog('[MARKERS] rebuilt count=${_markers.length} '
+        'pickup=$_hasPickup drop=$_hasDrop');
   }
 
   Future<BitmapDescriptor> _pin(IconData icon, Color color) async {
@@ -265,7 +291,7 @@ class _OrderMapCardState extends State<OrderMapCard> {
     canvas.drawOval(
       Rect.fromCenter(center: const Offset(cx, h - 5), width: 20, height: 7),
       Paint()
-        ..color = Colors.black.withOpacity(0.28)
+        ..color = Colors.black.withValues(alpha: 0.28)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
 
@@ -280,7 +306,7 @@ class _OrderMapCardState extends State<OrderMapCard> {
       const Offset(cx, cy + 1.5),
       22,
       Paint()
-        ..color = Colors.black.withOpacity(0.22)
+        ..color = Colors.black.withValues(alpha: 0.22)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
     );
     canvas.drawCircle(const Offset(cx, cy), 22, Paint()..color = Colors.white);
@@ -310,8 +336,33 @@ class _OrderMapCardState extends State<OrderMapCard> {
     }
     final Uint8List data = bytes.buffer.asUint8List();
 
-    // Older google_maps_flutter (<2.10): use BitmapDescriptor.fromBytes(data)
     return BitmapDescriptor.bytes(data, imagePixelRatio: px);
+  }
+
+  LatLngBounds _expandedBounds(LatLngBounds raw) {
+    var south = raw.southwest.latitude;
+    var west = raw.southwest.longitude;
+    var north = raw.northeast.latitude;
+    var east = raw.northeast.longitude;
+
+    final latSpan = (north - south).abs();
+    final lngSpan = (east - west).abs();
+
+    if (latSpan < _minSpanDegrees) {
+      final mid = (north + south) / 2;
+      south = mid - _minSpanDegrees / 2;
+      north = mid + _minSpanDegrees / 2;
+    }
+    if (lngSpan < _minSpanDegrees) {
+      final mid = (east + west) / 2;
+      west = mid - _minSpanDegrees / 2;
+      east = mid + _minSpanDegrees / 2;
+    }
+
+    return LatLngBounds(
+      southwest: LatLng(south, west),
+      northeast: LatLng(north, east),
+    );
   }
 
   Future<void> _fitBounds() async {
@@ -328,27 +379,45 @@ class _OrderMapCardState extends State<OrderMapCard> {
         return;
       }
 
+      // Very close points (your log: 0.02 km) need a minimum camera span,
+      // otherwise Google Maps over-zooms / fails and the drop pin looks gone.
+      if (_distanceKm < 0.15) {
+        final mid = LatLng(
+          (_start.latitude + _end.latitude) / 2,
+          (_start.longitude + _end.longitude) / 2,
+        );
+        _mapLog('[FIT] points too close (${_distanceKm.toStringAsFixed(3)} km) '
+            '-> mid zoom 16');
+        await _controller?.animateCamera(CameraUpdate.newLatLngZoom(mid, 16));
+        return;
+      }
+
       final pts = <LatLng>[..._curvePoints, _start, _end];
       final lats = pts.map((p) => p.latitude);
       final lngs = pts.map((p) => p.longitude);
 
-      final bounds = LatLngBounds(
+      final raw = LatLngBounds(
         southwest: LatLng(lats.reduce(math.min), lngs.reduce(math.min)),
         northeast: LatLng(lats.reduce(math.max), lngs.reduce(math.max)),
       );
+      final bounds = _expandedBounds(raw);
 
       _mapLog('[FIT] fitting bounds sw=${bounds.southwest} '
           'ne=${bounds.northeast}');
       await _controller
-          ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 60));
+          ?.animateCamera(CameraUpdate.newLatLngBounds(bounds, 72));
     } catch (e, st) {
       _mapLog('[FIT] ❌ $e\n$st');
+      try {
+        await _controller
+            ?.animateCamera(CameraUpdate.newLatLngZoom(_focus, 14));
+      } catch (_) {}
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final panelSpace = context.hp(_hasBoth ? 17 : 10);
+    final panelSpace = context.hp(_hasBoth ? 18 : 11);
 
     return RepaintBoundary(
       child: Container(
@@ -356,7 +425,7 @@ class _OrderMapCardState extends State<OrderMapCard> {
           borderRadius: BorderRadius.circular(context.radius(28)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.08),
+              color: Colors.black.withValues(alpha: 0.08),
               blurRadius: 14,
               offset: const Offset(0, 6),
             ),
@@ -395,10 +464,13 @@ class _OrderMapCardState extends State<OrderMapCard> {
                     },
                     onMapCreated: (c) {
                       _mapCreated = true;
-                      _mapLog('[MAP] ✅ onMapCreated fired, native map is alive');
+                      _mapLog(
+                          '[MAP] ✅ onMapCreated fired, native map is alive');
                       _controller = c;
+                      // Rebuild markers after native map is ready, then fit.
+                      setState(_rebuildMarkers);
                       Future.delayed(
-                          const Duration(milliseconds: 300), _fitBounds);
+                          const Duration(milliseconds: 350), _fitBounds);
                     },
                     onCameraMoveStarted: () =>
                         _mapLog('[MAP] camera move started'),
@@ -410,8 +482,6 @@ class _OrderMapCardState extends State<OrderMapCard> {
                     },
                   ),
                 ),
-
-                // Controls
                 Positioned(
                   top: context.hp(1.6),
                   right: context.wp(3.5),
@@ -426,20 +496,47 @@ class _OrderMapCardState extends State<OrderMapCard> {
                         _controller?.animateCamera(CameraUpdate.zoomOut()),
                   ),
                 ),
-
-                // Info panel
                 Positioned(
                   left: context.wp(3),
                   right: context.wp(3),
                   bottom: context.wp(3),
-                  child: _InfoPanel(
-                    pickupName: widget.pickupName ?? 'Warehouse',
-                    dropAddress: widget.dropAddress,
-                    hasPickup: _hasPickup,
-                    hasDrop: _hasDrop,
-                    distanceKm: _distanceKm,
-                    pickupColor: _pickupColor,
-                    dropColor: _dropColor,
+                  child: Builder(
+                    builder: (context) {
+                      _mapLog(
+                        '[PANEL] building info panel '
+                        'hasPickup=$_hasPickup hasDrop=$_hasDrop '
+                        'dropAddress="${widget.dropAddress}" '
+                        'dropAddressEmpty=${(widget.dropAddress ?? '').trim().isEmpty} '
+                        'distanceKm=$_distanceKm',
+                      );
+
+                      if (!_hasDrop) {
+                        _mapLog(
+                          '[PANEL] ❌ DELIVERY address row HIDDEN because '
+                          'hasDrop=false (widget.drop is null / invalid coords)',
+                        );
+                      } else if ((widget.dropAddress ?? '').trim().isEmpty) {
+                        _mapLog(
+                          '[PANEL] ⚠️ DELIVERY row visible but address empty — '
+                          'showing placeholder "Delivery address"',
+                        );
+                      } else {
+                        _mapLog(
+                          '[PANEL] ✅ DELIVERY address should show: '
+                          '"${widget.dropAddress}"',
+                        );
+                      }
+
+                      return _InfoPanel(
+                        pickupName: widget.pickupName ?? 'Warehouse',
+                        dropAddress: widget.dropAddress,
+                        hasPickup: _hasPickup,
+                        hasDrop: _hasDrop,
+                        distanceKm: _distanceKm,
+                        pickupColor: _pickupColor,
+                        dropColor: _dropColor,
+                      );
+                    },
                   ),
                 ),
               ],
@@ -479,7 +576,7 @@ class _MapControls extends StatelessWidget {
     final divider = Container(
       height: 1,
       width: context.wp(6),
-      color: Colors.black.withOpacity(0.07),
+      color: Colors.black.withValues(alpha: 0.07),
     );
 
     return Material(
@@ -524,7 +621,7 @@ class _InfoPanel extends StatelessWidget {
         width: context.wp(9),
         height: context.wp(9),
         decoration: BoxDecoration(
-          color: color.withOpacity(0.14),
+          color: color.withValues(alpha: 0.14),
           shape: BoxShape.circle,
         ),
         child: Icon(icon, size: context.sp(17), color: color),
@@ -564,9 +661,27 @@ class _InfoPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
-    final drop = (dropAddress ?? '').trim().isEmpty
-        ? 'Delivery address'
-        : dropAddress!.trim();
+    final raw = (dropAddress ?? '').trim();
+    final usingPlaceholder = raw.isEmpty;
+    final drop = usingPlaceholder ? 'Delivery address' : raw;
+
+    _mapLog(
+      '[INFO] render hasPickup=$hasPickup hasDrop=$hasDrop '
+      'rawDropAddress="$dropAddress" showingText="$drop" '
+      'usingPlaceholder=$usingPlaceholder',
+    );
+
+    if (!hasDrop) {
+      _mapLog(
+        '[INFO] ❌ reason delivery address not showing: hasDrop=false '
+        '(drop LatLng was not passed to OrderMapCard)',
+      );
+    } else if (usingPlaceholder) {
+      _mapLog(
+        '[INFO] ⚠️ reason delivery text is placeholder: dropAddress '
+        'null/empty after parse',
+      );
+    }
 
     return Container(
       padding: EdgeInsets.symmetric(
@@ -578,7 +693,7 @@ class _InfoPanel extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.1),
+            color: Colors.black.withValues(alpha: 0.1),
             blurRadius: 12,
             offset: const Offset(0, 4),
           ),
@@ -615,7 +730,7 @@ class _InfoPanel extends StatelessWidget {
                             width: 3,
                             height: 3,
                             decoration: BoxDecoration(
-                              color: theme.textSecondary.withOpacity(0.5),
+                              color: theme.textSecondary.withValues(alpha: 0.5),
                               shape: BoxShape.circle,
                             ),
                           ),
@@ -625,6 +740,7 @@ class _InfoPanel extends StatelessWidget {
                   ),
                 if (hasDrop)
                   Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _node(context, Icons.home_rounded, dropColor),
                       SizedBox(width: context.wp(3)),
@@ -644,7 +760,7 @@ class _InfoPanel extends StatelessWidget {
                 vertical: context.hp(1.1),
               ),
               decoration: BoxDecoration(
-                color: theme.navy.withOpacity(0.1),
+                color: theme.navy.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Column(
@@ -654,7 +770,9 @@ class _InfoPanel extends StatelessWidget {
                       size: context.sp(16), color: theme.navy),
                   SizedBox(height: context.hp(0.4)),
                   Text(
-                    '≈ ${distanceKm.toStringAsFixed(1)} km',
+                    distanceKm < 0.1
+                        ? '< 0.1 km'
+                        : '≈ ${distanceKm.toStringAsFixed(1)} km',
                     style: TextStyle(
                       fontSize: context.sp(12),
                       fontWeight: FontWeight.w800,

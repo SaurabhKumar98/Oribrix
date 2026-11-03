@@ -45,8 +45,11 @@ class AddAddressModel extends Equatable {
   }
 
   Map<String, dynamic> toJson() {
+    final normalizedSiteId = siteId?.trim();
     return {
-      if (siteId != null) "siteId": siteId,
+      // Only include when user actually selected a site (optional).
+      if (normalizedSiteId != null && normalizedSiteId.isNotEmpty)
+        "siteId": normalizedSiteId,
       "mobileNo": mobileNo,
       "address": address,
       "landmark": landmark,

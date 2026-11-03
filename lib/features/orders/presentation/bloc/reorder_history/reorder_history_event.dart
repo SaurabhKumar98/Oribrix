@@ -8,7 +8,12 @@ abstract class ReorderHistoryEvent extends Equatable {
 }
 
 class LoadReorderHistory extends ReorderHistoryEvent {
-  const LoadReorderHistory();
+  final bool isRefresh;
+
+  const LoadReorderHistory({this.isRefresh = false});
+
+  @override
+  List<Object> get props => [isRefresh];
 }
 
 class ReOrder extends ReorderHistoryEvent {

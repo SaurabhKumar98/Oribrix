@@ -78,6 +78,30 @@ class HomeData extends Equatable {
     this.newArrivals = const [],
   });
 
+  HomeData copyWith({
+    LatestOrder? latestOrder,
+    List<BroadCast>? banners,
+    List<HomeCategory>? categories,
+    List<CategoryWiseProductModel>? categoryWise,
+    List<TrendingProduct>? trending,
+    List<BestSellerProduct>? bestSellers,
+    List<HomeMiniProduct>? smallPrices,
+    List<HomeMiniProduct>? recommended,
+    List<HomeMiniProduct>? newArrivals,
+  }) {
+    return HomeData(
+      latestOrder: latestOrder ?? this.latestOrder,
+      banners: banners ?? this.banners,
+      categories: categories ?? this.categories,
+      categoryWise: categoryWise ?? this.categoryWise,
+      trending: trending ?? this.trending,
+      bestSellers: bestSellers ?? this.bestSellers,
+      smallPrices: smallPrices ?? this.smallPrices,
+      recommended: recommended ?? this.recommended,
+      newArrivals: newArrivals ?? this.newArrivals,
+    );
+  }
+
   factory HomeData.fromJson(Map<String, dynamic> json) {
     final latest = json['latestOrder'];
 
@@ -130,9 +154,14 @@ class HomeData extends Equatable {
     }).toList();
 
     List<HomeMiniProduct> mini(String key) {
-      return (json[key] as List? ?? [])
-          .map((e) => HomeMiniProduct.fromJson(e as Map<String, dynamic>))
-          .toList();
+      return (json[key] as List? ?? []).map((e) {
+        final m = HomeMiniProduct.fromJson(e as Map<String, dynamic>);
+        final dynamic p = productById[m.productId];
+        if (p == null) return m;
+        final count = p.itemCount;
+        if (count is! int || count <= 0 || m.itemCount > 0) return m;
+        return m.copyWith(itemCount: count);
+      }).toList();
     }
 
     return HomeData(
@@ -176,6 +205,7 @@ class HomeMiniProduct extends Equatable {
   final double sellingPrice;
   final double mrp;
   final int stockQuantity;
+  final int itemCount;
 
   const HomeMiniProduct({
     required this.productId,
@@ -185,6 +215,7 @@ class HomeMiniProduct extends Equatable {
     required this.sellingPrice,
     required this.mrp,
     required this.stockQuantity,
+    this.itemCount = 0,
   });
 
   int get discountPercent {
@@ -201,12 +232,43 @@ class HomeMiniProduct extends Equatable {
       sellingPrice: _parseDouble(json['sellingPrice']),
       mrp: _parseDouble(json['mrp']),
       stockQuantity: _parseInt(json['stockQuantity']),
+      itemCount: _parseInt(json['itemCount']),
+    );
+  }
+
+  HomeMiniProduct copyWith({
+    String? productId,
+    String? name,
+    String? image,
+    String? categoryName,
+    double? sellingPrice,
+    double? mrp,
+    int? stockQuantity,
+    int? itemCount,
+  }) {
+    return HomeMiniProduct(
+      productId: productId ?? this.productId,
+      name: name ?? this.name,
+      image: image ?? this.image,
+      categoryName: categoryName ?? this.categoryName,
+      sellingPrice: sellingPrice ?? this.sellingPrice,
+      mrp: mrp ?? this.mrp,
+      stockQuantity: stockQuantity ?? this.stockQuantity,
+      itemCount: itemCount ?? this.itemCount,
     );
   }
 
   @override
-  List<Object?> get props =>
-      [productId, name, image, categoryName, sellingPrice, mrp, stockQuantity];
+  List<Object?> get props => [
+        productId,
+        name,
+        image,
+        categoryName,
+        sellingPrice,
+        mrp,
+        stockQuantity,
+        itemCount,
+      ];
 }
 
 class LatestOrder extends Equatable {

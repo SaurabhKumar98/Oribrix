@@ -146,7 +146,7 @@ Widget deliveryPreference(BuildContext context) {
                 icon: Icons.flash_on_rounded,
                 iconColor: Colors.orange,
                 title: 'Express Delivery',
-                subtitle: 'Get it within 2-4 hours',
+                subtitle: 'Get it within 60 minutes',
                 selected: isExpress,
                 onTap: () {
                   context.read<CartBloc>().add(

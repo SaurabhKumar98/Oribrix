@@ -18,6 +18,8 @@ class CartState extends Equatable {
   final DateTime? selectedDeliveryDate;
 
   final bool applyingCoupon;
+  /// Coupon currently being applied/removed — only that button shows loading.
+  final String? applyingCouponId;
 
   final bool placingOrder;
   final bool placeOrderSuccess;
@@ -36,6 +38,7 @@ class CartState extends Equatable {
     this.updatingAddress = false,
     this.isExpressDelivery = true,
     this.applyingCoupon = false,
+    this.applyingCouponId,
     this.placingOrder = false,
     this.placeOrderSuccess = false,
     this.placeOrderMessage,
@@ -67,6 +70,8 @@ class CartState extends Equatable {
     DateTime? selectedDeliveryDate,
 
     bool? applyingCoupon,
+    String? applyingCouponId,
+    bool clearApplyingCouponId = false,
 
     bool? placingOrder,
     bool? placeOrderSuccess,
@@ -93,6 +98,9 @@ class CartState extends Equatable {
       isExpressDelivery: isExpressDelivery ?? this.isExpressDelivery,
       selectedDeliveryDate: selectedDeliveryDate ?? this.selectedDeliveryDate,
       applyingCoupon: applyingCoupon ?? this.applyingCoupon,
+      applyingCouponId: clearApplyingCouponId
+          ? null
+          : applyingCouponId ?? this.applyingCouponId,
       placingOrder: placingOrder ?? this.placingOrder,
       placeOrderSuccess: placeOrderSuccess ?? this.placeOrderSuccess,
       placeOrderMessage: placeOrderMessage ?? this.placeOrderMessage,
@@ -115,6 +123,7 @@ class CartState extends Equatable {
     isExpressDelivery,
     selectedDeliveryDate,
     applyingCoupon,
+    applyingCouponId,
     placingOrder,
     placeOrderSuccess,
     placeOrderMessage,

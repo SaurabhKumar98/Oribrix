@@ -102,7 +102,7 @@ class SiteDiscountModel extends Equatable {
 
   String get label => discountType.toUpperCase() == 'PERCENTAGE'
       ? '${discountValue.toStringAsFixed(0)}% OFF'
-      : '₹${discountValue.toStringAsFixed(0)} OFF';
+      : '₹${discountValue.toStringAsFixed(2)} OFF';
 
   @override
   List<Object?> get props => [

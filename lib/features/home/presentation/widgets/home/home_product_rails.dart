@@ -7,10 +7,9 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/home/domain/models/home/home_response_model.dart';
-import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
-import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
@@ -19,8 +18,7 @@ enum RailIndicator { bar, dots }
 
 const Color _priceRed = Color(0xFFD32F2F);
 
-String _price(double v) =>
-    '₹${v == v.roundToDouble() ? v.toStringAsFixed(0) : v.toStringAsFixed(1)}';
+String _price(double v) => '₹${v.toStringAsFixed(2)}';
 
 class HomeProductRail extends StatefulWidget {
   final String title;
@@ -127,7 +125,9 @@ class _HomeProductRailState extends State<HomeProductRail> {
                 child: SizedBox(
                   width: cardWidth,
                   child: _MiniProductCard(
-                    key: ValueKey(product.productId),
+                    key: ValueKey(
+                      '${product.productId}_${product.itemCount}',
+                    ),
                     product: product,
                     showBadge: widget.indicator == RailIndicator.bar,
                   ),
@@ -243,8 +243,26 @@ class _MiniProductCardState extends State<_MiniProductCard> {
     super.initState();
     _bloc = sl<QuantitySelectorBloc>()
       ..add(
-        QuantityInitialized(productId: widget.product.productId, quantity: 0),
+        QuantityInitialized(
+          productId: widget.product.productId,
+          quantity: widget.product.itemCount,
+        ),
       );
+  }
+
+  @override
+  void didUpdateWidget(covariant _MiniProductCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final newCount = widget.product.itemCount;
+    if (oldWidget.product.itemCount != newCount &&
+        _bloc.state.itemCount != newCount) {
+      _bloc.add(
+        QuantityInitialized(
+          productId: widget.product.productId,
+          quantity: newCount,
+        ),
+      );
+    }
   }
 
   @override
@@ -266,9 +284,7 @@ class _MiniProductCardState extends State<_MiniProductCard> {
       final count = raw is num ? raw.toInt() : 0;
       if (id != null && id == widget.product.productId) {
         _bloc.add(QuantityInitialized(productId: id, quantity: count));
-        context.read<HomeBloc>().add(
-          HomeProductItemCountUpdated(productId: id, itemCount: count),
-        );
+        applyCartItemCount(context, productId: id, itemCount: count);
       }
     }
     if (!mounted) return;
@@ -289,11 +305,10 @@ class _MiniProductCardState extends State<_MiniProductCard> {
         listenWhen: (a, b) => a.itemCount != b.itemCount,
         listener: (_, state) {
           if (state.productId == null) return;
-          context.read<HomeBloc>().add(
-            HomeProductItemCountUpdated(
-              productId: state.productId!,
-              itemCount: state.itemCount,
-            ),
+          applyCartItemCount(
+            context,
+            productId: state.productId!,
+            itemCount: state.itemCount,
           );
           context.read<CartSummaryCubit>().refresh();
         },

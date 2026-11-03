@@ -70,6 +70,14 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
         onAddAddress: () async {
           await context.push<void>(AppRoutes.addAddress);
         },
+        onUseLiveLocation: (prefill) async {
+          final saved =
+              await context.push(AppRoutes.addAddress, extra: prefill);
+          if (!context.mounted) return;
+          if (saved == true) {
+            context.read<DiscoverBloc>().add(const DiscoverInitialLoaded());
+          }
+        },
         onAddressSelected: (address) {
           if (address == null || !context.mounted) {
             return;

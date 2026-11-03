@@ -366,6 +366,9 @@ void _startOnlinePayment(
       ? null
       : addresses.firstWhere((e) => e.isSelect, orElse: () => addresses.first);
 
+  // Only send site when the selected address has one linked.
+  final siteId = selectedAddress?.siteId;
+
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -377,8 +380,9 @@ void _startOnlinePayment(
           amount: state.cart?.cartTotal ?? 0, // remaining balance only
           notes: "Online payment",
           isRFQorder: false,
-          addressId: selectedAddress?.addressId, // NEW
-          couponId: state.cart?.appliedCouponId, // NEW
+          addressId: selectedAddress?.addressId,
+          siteId: siteId,
+          couponId: state.cart?.appliedCouponId,
         ),
       );
     },

@@ -17,9 +17,13 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     ProfileInitialLoaded event,
     Emitter<ProfileState> emit,
   ) async {
-    emit(
-      state.copyWith(isLoading: true, clearError: true, updateSuccess: false),
-    );
+    if (!event.isRefresh || state.profile == null) {
+      emit(
+        state.copyWith(isLoading: true, clearError: true, updateSuccess: false),
+      );
+    } else {
+      emit(state.copyWith(clearError: true, updateSuccess: false));
+    }
 
     try {
       final businessMenus = await repository.getBusinessMenus();

@@ -1,21 +1,20 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/core/services/notifications/notification_navigation.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
 import 'package:housizy/core/utils/app_see_all_button.dart';
 import 'package:housizy/core/widget/app_cart_summary.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
-import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
@@ -38,18 +37,8 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<HomeBloc>(
-          create: (_) =>
-              HomeBloc(sl<HomeRepository>())..add(const HomeInitialLoaded()),
-        ),
-        BlocProvider<CartSummaryCubit>(
-          create: (_) => sl<CartSummaryCubit>()..getCartSummary(),
-        ),
-      ],
-      child: const _HomeView(),
-    );
+    // HomeBloc is provided by DashboardScreen so Discover can update it too.
+    return const _HomeView();
   }
 }
 
@@ -67,15 +56,13 @@ class _HomeViewState extends State<_HomeView> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      NotificationNavigation.instance.markHomeReady();
       _checkInitialLocation();
     });
   }
 
-  @override
-  void dispose() {
-    NotificationNavigation.instance.markHomeNotReady();
-    super.dispose();
+  void _syncCartQuantitiesFromCart() {
+    if (!mounted) return;
+    context.read<HomeBloc>().add(const HomeCartQuantitiesSynced());
   }
 
   Future<void> _openWhatsApp() async {
@@ -104,9 +91,13 @@ class _HomeViewState extends State<_HomeView> {
 
     await AppDeliveryLocationBottomSheet.show(
       context,
-      onAddressSelected: (_) {
+      onAddAddress: () async {
         if (!mounted) return;
-        context.push(AppRoutes.addAddress);
+        await context.push(AppRoutes.addAddress);
+      },
+      onUseLiveLocation: (prefill) async {
+        if (!mounted) return;
+        await context.push(AppRoutes.addAddress, extra: prefill);
       },
     );
   }
@@ -125,8 +116,6 @@ class _HomeViewState extends State<_HomeView> {
   void _applyReturnedProducts(dynamic result) {
     if (result is! Map || result['products'] is! List) return;
 
-    final bloc = context.read<HomeBloc>();
-
     for (final item in result['products'] as List) {
       if (item is! Map) continue;
 
@@ -136,8 +125,14 @@ class _HomeViewState extends State<_HomeView> {
       final count = item['itemCount'];
       final itemCount = count is num ? count.toInt() : 0;
 
-      bloc.add(
-        HomeProductItemCountUpdated(productId: productId, itemCount: itemCount),
+      debugPrint(
+        'HOME APPLY CART => productId=$productId itemCount=$itemCount',
+      );
+
+      applyCartItemCount(
+        context,
+        productId: productId,
+        itemCount: itemCount,
       );
     }
   }
@@ -159,9 +154,7 @@ class _HomeViewState extends State<_HomeView> {
       final itemCount = count is num ? count.toInt() : 0;
 
       if (id != null && id.isNotEmpty) {
-        context.read<HomeBloc>().add(
-          HomeProductItemCountUpdated(productId: id, itemCount: itemCount),
-        );
+        applyCartItemCount(context, productId: id, itemCount: itemCount);
 
         if (id == productId &&
             quantityContext != null &&
@@ -550,17 +543,21 @@ class _HomeViewState extends State<_HomeView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<HomeBloc, HomeState>(
-      buildWhen: (p, c) =>
-          p.homeResponse != c.homeResponse ||
-          p.isLoading != c.isLoading ||
-          p.errorMessage != c.errorMessage,
-      builder: (context, state) {
-        return Scaffold(
-          backgroundColor: context.appTheme.background,
-          body: _buildBody(context, state),
-        );
-      },
+    return BlocListener<DashboardCubit, int>(
+      listenWhen: (prev, curr) => prev != 0 && curr == 0,
+      listener: (_, __) => _syncCartQuantitiesFromCart(),
+      child: BlocBuilder<HomeBloc, HomeState>(
+        buildWhen: (p, c) =>
+            p.homeResponse != c.homeResponse ||
+            p.isLoading != c.isLoading ||
+            p.errorMessage != c.errorMessage,
+        builder: (context, state) {
+          return Scaffold(
+            backgroundColor: context.appTheme.background,
+            body: _buildBody(context, state),
+          );
+        },
+      ),
     );
   }
 }

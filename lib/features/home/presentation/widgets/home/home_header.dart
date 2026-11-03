@@ -8,6 +8,7 @@ import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
@@ -109,6 +110,15 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
         onAddAddress: () async {
           await context.push(AppRoutes.addAddress);
         },
+        onUseLiveLocation: (prefill) async {
+          final saved =
+              await context.push(AppRoutes.addAddress, extra: prefill);
+          if (!context.mounted) return;
+          if (saved == true) {
+            context.read<HomeBloc>().add(const HomeRefreshed());
+            _refreshSavedLocation(null);
+          }
+        },
         onAddressSelected: (address) {
           if (address == null || !context.mounted) {
             return;
@@ -199,8 +209,6 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
       return;
     }
 
-    final homeBloc = context.read<HomeBloc>();
-
     for (final item in result['products'] as List) {
       if (item is! Map) {
         continue;
@@ -214,11 +222,10 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
         continue;
       }
 
-      homeBloc.add(
-        HomeProductItemCountUpdated(productId: productId, itemCount: itemCount),
-      );
-      homeBloc.add(
-        BestSellerItemCountUpdated(productId: productId, itemCount: itemCount),
+      applyCartItemCount(
+        context,
+        productId: productId,
+        itemCount: itemCount,
       );
     }
   }

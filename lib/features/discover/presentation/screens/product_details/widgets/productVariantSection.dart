@@ -174,10 +174,7 @@ class _VariantTile extends StatelessWidget {
     required this.onTap,
   });
 
-  String _money(double v) {
-    final whole = v == v.roundToDouble();
-    return '₹${whole ? v.toStringAsFixed(0) : v.toStringAsFixed(2)}';
-  }
+  String _money(double v) => '₹${v.toStringAsFixed(2)}';
 
   @override
   Widget build(BuildContext context) {

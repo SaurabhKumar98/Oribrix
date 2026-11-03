@@ -22,6 +22,9 @@ class NotificationNavigation {
     _router = router;
 
     debugPrint('[NotificationNavigation] Router initialized');
+
+    // Initial FCM/local taps may arrive before the router is wired.
+    _tryNavigatePendingNotification();
   }
 
   void markHomeReady() {
@@ -85,27 +88,32 @@ class NotificationNavigation {
       return;
     }
 
+    if (!_isHomeReady) {
+      debugPrint(
+        '[NotificationNavigation] '
+        'Home is not ready. Waiting...',
+      );
+
+      return;
+    }
+
     final target = _getTarget(notification);
 
     _isNavigating = true;
 
     try {
-      if (!_isHomeReady) {
-        debugPrint(
-          '[NotificationNavigation] '
-          'Home is not ready. Waiting...',
-        );
-
-        return;
-      }
+      // Small delay so the first dashboard frame is fully mounted after cold start.
+      await Future<void>.delayed(const Duration(milliseconds: 350));
 
       if (target.location == AppRoutes.dashboard) {
         if (target.extra != null) {
-          router.push(target.location, extra: target.extra);
+          router.go(target.location, extra: target.extra);
         } else {
-          router.push(target.location);
+          router.go(target.location);
         }
       } else {
+        router.go(AppRoutes.dashboard, extra: 0);
+        await Future<void>.delayed(const Duration(milliseconds: 150));
         router.push(target.location, extra: target.extra);
       }
 

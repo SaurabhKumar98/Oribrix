@@ -21,6 +21,7 @@ class FirebaseMessagingService {
   StreamSubscription<String>? _tokenRefreshSubscription;
 
   bool _initialized = false;
+  bool _initialMessageHandled = false;
 
   @pragma('vm:entry-point')
   static Future<void> backgroundHandler(RemoteMessage message) async {
@@ -58,24 +59,68 @@ class FirebaseMessagingService {
       'Background data: ${message.data}',
     );
   }
+
   Future<void> _fetchAndSaveToken() async {
-  await getToken();
-}
+    await getToken();
+  }
 
-Future<void> initialize() async {
-  if (_initialized) return;
+  Future<void> initialize() async {
+    if (_initialized) return;
 
-  await _requestPermission();
-  await _configureForegroundPresentation();
-  await _listenToMessages();
-  await _listenToTokenRefresh();
-  await _fetchAndSaveToken();      // NEW
-  await getToken();
-  await _handleInitialMessage();
+    await _requestPermission();
+    await _configureForegroundPresentation();
+    await _listenToMessages();
+    await _listenToTokenRefresh();
+    await _fetchAndSaveToken();
 
-  _initialized = true;
-  debugPrint('[FirebaseMessagingService] Initialized');
-}
+    _initialized = true;
+    debugPrint('[FirebaseMessagingService] Initialized');
+  }
+
+  /// Call AFTER router + NotificationNavigation are ready.
+  /// Handles app opened from a terminated state by tapping an FCM notification.
+  Future<void> handleInitialMessage() async {
+    if (_initialMessageHandled) {
+      return;
+    }
+
+    _initialMessageHandled = true;
+
+    try {
+      final message = await _messaging.getInitialMessage();
+
+      if (message == null) {
+        debugPrint(
+          '[FirebaseMessagingService] '
+          'Normal app launch - no notification tap',
+        );
+        return;
+      }
+
+      debugPrint(
+        '[FirebaseMessagingService] '
+        'App opened from terminated notification',
+      );
+
+      debugPrint(
+        '[FirebaseMessagingService] '
+        'Initial message ID: ${message.messageId}',
+      );
+
+      debugPrint(
+        '[FirebaseMessagingService] '
+        'Initial message data: ${message.data}',
+      );
+
+      NotificationHandler.instance.handleInitialMessage(message);
+    } catch (e) {
+      debugPrint(
+        '[FirebaseMessagingService] '
+        'Initial message error: $e',
+      );
+    }
+  }
+
   Future<void> _requestPermission() async {
     try {
       final settings = await _messaging.requestPermission(
@@ -235,68 +280,32 @@ Future<void> initialize() async {
     NotificationHandler.instance.handleMessageOpenedApp(message);
   }
 
-  Future<void> _handleInitialMessage() async {
+  Future<void> _listenToTokenRefresh() async {
+    _tokenRefreshSubscription = _messaging.onTokenRefresh.listen(
+      (token) async {
+        debugPrint('[FirebaseMessagingService] FCM token refreshed: $token');
+        await AppPreferences.saveFCMToken(token);
+      },
+      onError: (Object error) {
+        debugPrint('[FirebaseMessagingService] Token refresh error: $error');
+      },
+    );
+  }
+
+  Future<String?> getToken() async {
     try {
-      final message = await _messaging.getInitialMessage();
+      final token = await _messaging.getToken();
+      debugPrint('[FirebaseMessagingService] FCM token: $token');
 
-      if (message == null) {
-        debugPrint(
-          '[FirebaseMessagingService] '
-          'Normal app launch - no notification tap',
-        );
-
-        return;
+      if (token != null && token.isNotEmpty) {
+        await AppPreferences.saveFCMToken(token);
       }
-
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'App opened from terminated notification',
-      );
-
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'Initial message ID: ${message.messageId}',
-      );
-
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'Initial message data: ${message.data}',
-      );
-
-      NotificationHandler.instance.handleInitialMessage(message);
+      return token;
     } catch (e) {
-      debugPrint(
-        '[FirebaseMessagingService] '
-        'Initial message error: $e',
-      );
+      debugPrint('[FirebaseMessagingService] Token error: $e');
+      return null;
     }
   }
-
-Future<void> _listenToTokenRefresh() async {
-  _tokenRefreshSubscription = _messaging.onTokenRefresh.listen(
-    (token) async {
-      debugPrint('[FirebaseMessagingService] FCM token refreshed: $token');
-      await AppPreferences.saveFCMToken(token); // NEW
-    },
-    onError: (Object error) {
-      debugPrint('[FirebaseMessagingService] Token refresh error: $error');
-    },
-  );
-}
- Future<String?> getToken() async {
-  try {
-    final token = await _messaging.getToken();
-    debugPrint('[FirebaseMessagingService] FCM token: $token');
-
-    if (token != null && token.isNotEmpty) {
-      await AppPreferences.saveFCMToken(token); // NEW
-    }
-    return token;
-  } catch (e) {
-    debugPrint('[FirebaseMessagingService] Token error: $e');
-    return null;
-  }
-}
 
   Future<NotificationSettings> getNotificationSettings() async {
     final settings = await _messaging.getNotificationSettings();

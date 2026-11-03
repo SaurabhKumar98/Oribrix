@@ -8,7 +8,12 @@ abstract class DiscoverEvent extends Equatable {
 }
 
 class DiscoverInitialLoaded extends DiscoverEvent {
-  const DiscoverInitialLoaded();
+  final bool isRefresh;
+
+  const DiscoverInitialLoaded({this.isRefresh = false});
+
+  @override
+  List<Object?> get props => [isRefresh];
 }
 
 class DiscoverCategorySelected extends DiscoverEvent {
@@ -29,6 +34,7 @@ class DiscoverRightLoaded extends DiscoverEvent {
   final bool? expressDelivery;
   final String? search;
   final String? sortBy;
+  final bool isRefresh;
 
   const DiscoverRightLoaded({
     required this.categoryId,
@@ -39,6 +45,7 @@ class DiscoverRightLoaded extends DiscoverEvent {
     this.expressDelivery,
     this.search,
     this.sortBy,
+    this.isRefresh = false,
   });
 
   @override
@@ -51,6 +58,7 @@ class DiscoverRightLoaded extends DiscoverEvent {
     expressDelivery,
     search,
     sortBy,
+    isRefresh,
   ];
 }
 
@@ -121,4 +129,9 @@ class DiscoverRightItemCountUpdated extends DiscoverEvent {
 
   @override
   List<Object?> get props => [productId, itemCount];
+}
+
+/// Re-merge live cart quantities onto category product cards.
+class DiscoverCartQuantitiesSynced extends DiscoverEvent {
+  const DiscoverCartQuantitiesSynced();
 }

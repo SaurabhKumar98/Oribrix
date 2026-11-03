@@ -1,6 +1,7 @@
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
@@ -197,34 +198,65 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     }
   }
 
-   Future<void> _onUpdateCartInstructions(
+  /// Full checkout-options payload (no live lat/lng / useLiveLocation —
+  /// those go through save-address when user picks live location).
+  Map<String, dynamic> _buildCheckoutOptionsBody(UpdateCartInstructions event) {
+    final cart = state.cart;
+
+    final isExpressOpted = event.isExpressOpted ?? cart?.isExpressOpted ?? false;
+    final isReferralApplied =
+        event.isReferralApplied ?? cart?.isReferralApplied ?? false;
+    final gstSelected = event.isGSTSelected ?? cart?.gstSelected ?? false;
+
+    final selectedAddress = cart?.addresses.where((a) => a.isSelect).firstOrNull;
+    final addressId = event.addressId ??
+        selectedAddress?.addressId ??
+        AppPreferences.getSelectedAddressId();
+
+    // Same as add-address: only send siteId when the address actually has one.
+    // Never fall back to cart.activeSiteId / cart.siteId.
+    final siteId = event.addressId != null
+        ? event.siteId
+        : (event.siteId ?? selectedAddress?.siteId);
+
+    final body = <String, dynamic>{
+      'isExpressOpted': isExpressOpted,
+      'isReferralApplied': isReferralApplied,
+      'gstSelected': gstSelected,
+    };
+
+    // Clear coupon explicitly — empty string so backends that drop `null` still clear.
+    if (event.clearAppliedCoupon) {
+      body['appliedCouponId'] = '';
+    } else if (event.appliedCouponId != null &&
+        event.appliedCouponId!.isNotEmpty) {
+      body['appliedCouponId'] = event.appliedCouponId;
+    } else if (cart?.appliedCouponId != null &&
+        cart!.appliedCouponId!.isNotEmpty) {
+      body['appliedCouponId'] = cart.appliedCouponId;
+    }
+
+    if (addressId != null &&
+        addressId.isNotEmpty &&
+        addressId != 'current_location') {
+      body['addressId'] = addressId;
+    }
+    if (siteId != null && siteId.isNotEmpty) {
+      body['siteId'] = siteId;
+    }
+
+    log('CHECKOUT_OPTIONS => $body', name: 'CART_SITE_UPDATE');
+    return body;
+  }
+
+  Future<void> _onUpdateCartInstructions(
     UpdateCartInstructions event,
     Emitter<CartState> emit,
   ) async {
     emit(state.copyWith(updatingAddress: true, clearError: true));
 
     try {
-      final body = <String, dynamic>{};
-
-      if (event.addressId != null) {
-        body["addressId"] = event.addressId;
-      }
-
-      if (event.siteId != null) {
-        body["siteId"] = event.siteId;
-      }
-
-      if (event.isExpressOpted != null) {
-        body["isExpressOpted"] = event.isExpressOpted;
-      }
-
-      if (event.isReferralApplied != null) {
-        body["isReferralApplied"] = event.isReferralApplied;
-      }
-
-      if (event.isGSTSelected != null) {
-        body["gstSelected"] = event.isGSTSelected;
-      }
+      final body = _buildCheckoutOptionsBody(event);
 
       final previousSiteId = state.cart?.activeSiteId;
       final previousAddressId = state.cart?.addresses
@@ -266,6 +298,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
     }
   }
+
   Future<void> _onApplyCoupon(ApplyCoupon event, Emitter<CartState> emit) =>
       _setCoupon(event.appliedCouponId, emit);
 
@@ -273,15 +306,42 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       _setCoupon(null, emit);
 
   Future<void> _setCoupon(String? couponId, Emitter<CartState> emit) async {
-    emit(state.copyWith(applyingCoupon: true, clearError: true));
+    final trackingId = couponId ?? state.cart?.appliedCouponId ?? 'remove';
+
+    emit(
+      state.copyWith(
+        applyingCoupon: true,
+        applyingCouponId: trackingId,
+        clearError: true,
+      ),
+    );
 
     try {
-      await repository.updateCartInstructions({"appliedCouponId": couponId});
+      final body = _buildCheckoutOptionsBody(
+        UpdateCartInstructions(
+          appliedCouponId: couponId,
+          clearAppliedCoupon: couponId == null,
+        ),
+      );
+
+      await repository.updateCartInstructions(body);
       final fresh = await repository.getCart();
 
-      emit(state.copyWith(applyingCoupon: false, cart: fresh.data));
+      emit(
+        state.copyWith(
+          applyingCoupon: false,
+          clearApplyingCouponId: true,
+          cart: fresh.data,
+        ),
+      );
     } catch (e) {
-      emit(state.copyWith(applyingCoupon: false, errorMessage: e.toString()));
+      emit(
+        state.copyWith(
+          applyingCoupon: false,
+          clearApplyingCouponId: true,
+          errorMessage: e.toString(),
+        ),
+      );
     }
   }
 
@@ -307,9 +367,13 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         throw Exception("No voucher applied");
       }
 
+      // Only include site if this address was saved with a site (optional).
+      final siteId = selectedAddress.siteId;
+
       final body = <String, dynamic>{
         "addressId": selectedAddress.addressId,
         "paymentMethod": event.paymentMethod,
+        if (siteId != null && siteId.isNotEmpty) "siteId": siteId,
         if (couponId != null) "couponId": couponId,
       };
 
@@ -319,6 +383,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       if (event.notes != null && event.notes!.trim().isNotEmpty) {
         body["notes"] = event.notes!.trim();
       }
+
+      log('PLACE_ORDER => $body', name: 'CART_CHECKOUT');
 
       final message = await repository.placeOrder(body: body);
 

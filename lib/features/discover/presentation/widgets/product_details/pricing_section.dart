@@ -37,7 +37,7 @@ class PricingSection extends StatelessWidget {
               runSpacing: context.hp(0.3),
               children: [
                 Text(
-                  '₹${selling.toStringAsFixed(0)}',
+                  '₹${selling.toStringAsFixed(2)}',
                   style: TextStyle(
                     fontSize: context.sp(26),
                     height: 1.1,
@@ -47,7 +47,7 @@ class PricingSection extends StatelessWidget {
                 ),
                 if (hasDiscount)
                   Text(
-                    '₹${mrp.toStringAsFixed(0)}',
+                    '₹${mrp.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: context.sp(13.5),
                       fontWeight: FontWeight.w500,
@@ -80,7 +80,7 @@ class PricingSection extends StatelessWidget {
             if (hasDiscount) ...[
               SizedBox(height: context.hp(0.5)),
               Text(
-                'You save ₹${savings.toStringAsFixed(0)} on every unit',
+                'You save ₹${savings.toStringAsFixed(2)} on every unit',
                 style: TextStyle(
                   fontSize: context.sp(12),
                   fontWeight: FontWeight.w700,

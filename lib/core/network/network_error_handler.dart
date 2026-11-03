@@ -1,5 +1,6 @@
 import 'dart:io';
 import 'package:dio/dio.dart';
+import 'package:housizy/core/network/api_error_message.dart';
 import 'package:housizy/core/network/network_exception.dart';
 
 class NetworkErrorHandler {
@@ -47,68 +48,48 @@ class NetworkErrorHandler {
 
   static NetworkException _handleBadResponse(Response? response) {
     final statusCode = response?.statusCode;
-    final data = response?.data;
+    final extracted = extractApiErrorMessage(response?.data)?.trim();
 
-    String message = 'Something went wrong.';
-
-    if (data is Map<String, dynamic>) {
-      final serverMessage = data['message'];
-
-      if (serverMessage != null && serverMessage.toString().trim().isNotEmpty) {
-        message = serverMessage.toString();
-      }
+    // Always prefer what the server sent when we can read it.
+    if (extracted != null && extracted.isNotEmpty) {
+      return NetworkException(message: extracted, statusCode: statusCode);
     }
 
+    // Only if the body had nothing usable.
     switch (statusCode) {
-      case 400:
-        return NetworkException(message: message, statusCode: statusCode);
-
       case 401:
         return NetworkException(
-          message: message.isNotEmpty ? message : 'Session expired.',
+          message: 'Session expired.',
           statusCode: statusCode,
         );
-
       case 403:
         return NetworkException(
-          message: message.isNotEmpty
-              ? message
-              : 'You do not have permission to perform this action.',
+          message: 'You do not have permission to perform this action.',
           statusCode: statusCode,
         );
-
       case 404:
         return NetworkException(
-          message: message.isNotEmpty
-              ? message
-              : 'Requested resource not found.',
+          message: 'Requested resource not found.',
           statusCode: statusCode,
         );
-
-      case 422:
-        return NetworkException(message: message, statusCode: statusCode);
-
       case 429:
         return NetworkException(
-          message: message.isNotEmpty
-              ? message
-              : 'Too many requests. Please try again later.',
+          message: 'Too many requests. Please try again later.',
           statusCode: statusCode,
         );
-
       case 500:
       case 502:
       case 503:
       case 504:
         return NetworkException(
-          message: message.isNotEmpty
-              ? message
-              : 'Server error. Please try again later.',
+          message: 'Server error. Please try again later.',
           statusCode: statusCode,
         );
-
       default:
-        return NetworkException(message: message, statusCode: statusCode);
+        return NetworkException(
+          message: 'Something went wrong.',
+          statusCode: statusCode,
+        );
     }
   }
 

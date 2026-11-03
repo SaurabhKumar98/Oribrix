@@ -11,6 +11,19 @@ class OrdersBloc extends Bloc<OrdersEvent, OrdersState> {
     on<OrdersTabChanged>(_onTabChanged);
     on<OrdersLoadMore>(_onLoadMore);
     on<OrderDetailsLoaded>(_onOrderDetailsLoaded);
+    on<OrdersRefreshed>(_onRefreshed);
+  }
+
+  Future<void> _onRefreshed(
+    OrdersRefreshed event,
+    Emitter<OrdersState> emit,
+  ) async {
+    await _loadOrders(
+      emit,
+      tabIndex: state.selectedTab,
+      page: 1,
+      isInitialLoad: true,
+    );
   }
 
   Future<void> _onInitialLoaded(

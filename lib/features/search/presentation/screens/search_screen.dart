@@ -12,6 +12,7 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/widget/app_cart_summary.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/discover/presentation/widgets/discover_products/discover_product_card.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
@@ -27,17 +28,9 @@ class SearchScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<SearchBloc>(
-          create: (_) =>
-              SearchBloc(sl<SearchRepository>())
-                ..add(const SearchInitialLoaded()),
-        ),
-        BlocProvider<CartSummaryCubit>(
-          create: (_) => sl<CartSummaryCubit>()..refresh(),
-        ),
-      ],
+    return BlocProvider<SearchBloc>(
+      create: (_) =>
+          SearchBloc(sl<SearchRepository>())..add(const SearchInitialLoaded()),
       child: const _SearchView(),
     );
   }
@@ -58,6 +51,9 @@ class _SearchViewState extends State<_SearchView> {
   Timer? _debounce;
 
   final Map<String, int> _updatedProductCounts = {};
+
+  /// Bumped after cart/details return so product cards remount with fresh qty.
+  int _qtyRevision = 0;
 
   bool _isPopping = false;
 
@@ -121,15 +117,23 @@ class _SearchViewState extends State<_SearchView> {
 
       if (productId != null && productId.isNotEmpty && itemCount != null) {
         _updateProductCount(productId: productId, itemCount: itemCount);
+        applyCartItemCount(
+          context,
+          productId: productId,
+          itemCount: itemCount,
+        );
 
         if (productId == product.productId && quantityContext.mounted) {
           quantityContext.read<QuantitySelectorBloc>().add(
             QuantityInitialized(productId: productId, quantity: itemCount),
           );
         }
+
+        if (mounted) setState(() => _qtyRevision++);
       }
     }
 
+    if (!mounted) return;
     await context.read<CartSummaryCubit>().refresh();
   }
 
@@ -151,16 +155,28 @@ class _SearchViewState extends State<_SearchView> {
         final productId = item['productId']?.toString();
         final itemCountValue = item['itemCount'];
 
-        final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
+        // Missing count = removed from cart → clear card qty.
+        final itemCount =
+            itemCountValue is num ? itemCountValue.toInt() : 0;
 
-        if (productId == null || itemCount == null) {
+        if (productId == null || productId.isEmpty) {
           continue;
         }
 
-        _updateProductCount(productId: productId, itemCount: itemCount);
+        _updatedProductCounts[productId] = itemCount;
+        applyCartItemCount(
+          context,
+          productId: productId,
+          itemCount: itemCount,
+        );
+      }
+
+      if (mounted) {
+        setState(() => _qtyRevision++);
       }
     }
 
+    if (!mounted) return;
     await context.read<CartSummaryCubit>().refresh();
   }
 
@@ -741,19 +757,23 @@ class _SearchViewState extends State<_SearchView> {
   // Product card (logic unchanged)
   // ---------------------------------------------------------------------------
   Widget _buildProductCard(BuildContext context, dynamic product) {
+    final initialCount =
+        _updatedProductCounts[product.productId] ?? product.itemCount;
+
     return BlocProvider<QuantitySelectorBloc>(
+      key: ValueKey('${product.productId}_${initialCount}_$_qtyRevision'),
       create: (_) => sl<QuantitySelectorBloc>()
         ..add(
           QuantityInitialized(
             productId: product.productId,
-            quantity:
-                _updatedProductCounts[product.productId] ?? product.itemCount,
+            quantity: initialCount,
           ),
         ),
       child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
-        listenWhen: (previous, current) {
-          return previous.itemCount != current.itemCount;
-        },
+        listenWhen: (previous, current) =>
+            previous.isLoading &&
+            !current.isLoading &&
+            current.errorMessage == null,
         listener: (quantityContext, quantityState) {
           final productId = quantityState.productId;
 
@@ -765,6 +785,12 @@ class _SearchViewState extends State<_SearchView> {
             productId: productId,
             itemCount: quantityState.itemCount,
           );
+          applyCartItemCount(
+            context,
+            productId: productId,
+            itemCount: quantityState.itemCount,
+          );
+          quantityContext.read<CartSummaryCubit>().refresh();
         },
         child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
           builder: (quantityContext, quantityState) {

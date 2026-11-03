@@ -102,7 +102,8 @@ class LoadSiteNames extends AddressEvent {
 }
 
 class SiteChanged extends AddressEvent {
-  final SiteNameModel site;
+  /// null = user cleared / did not select a site
+  final SiteNameModel? site;
 
   const SiteChanged(this.site);
 
@@ -195,4 +196,36 @@ class HomeLiveLocationUpdated extends AddressEvent {
 
   @override
   List<Object?> get props => [lattitude, longitude];
+}
+
+/// Prefill add-address fields from GPS (house/building left empty).
+class PrefillAddressFromLiveLocation extends AddressEvent {
+  final String address;
+  final String landmark;
+  final String city;
+  final String state;
+  final String pincode;
+  final double latitude;
+  final double longitude;
+
+  const PrefillAddressFromLiveLocation({
+    required this.address,
+    required this.landmark,
+    required this.city,
+    required this.state,
+    required this.pincode,
+    required this.latitude,
+    required this.longitude,
+  });
+
+  @override
+  List<Object?> get props => [
+        address,
+        landmark,
+        city,
+        state,
+        pincode,
+        latitude,
+        longitude,
+      ];
 }

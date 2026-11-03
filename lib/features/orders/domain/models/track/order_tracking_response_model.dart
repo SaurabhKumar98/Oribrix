@@ -1,7 +1,46 @@
+import 'package:flutter/foundation.dart';
+
 double _toDouble(dynamic v) {
   if (v == null) return 0;
   if (v is num) return v.toDouble();
-  return double.tryParse(v.toString()) ?? 0;
+  return double.tryParse(v.toString().trim()) ?? 0;
+}
+
+/// Accept latitude/longitude under common API shapes.
+double _latFrom(Map<String, dynamic> json) {
+  final location = json['location'];
+  final coords = json['coordinates'];
+
+  if (location is Map) {
+    final m = Map<String, dynamic>.from(location);
+    final nested = _toDouble(m['latitude'] ?? m['lat']);
+    if (nested != 0) return nested;
+  }
+
+  if (coords is List && coords.length >= 2) {
+    // GeoJSON-style [lng, lat]
+    return _toDouble(coords[1]);
+  }
+
+  return _toDouble(json['latitude'] ?? json['lat']);
+}
+
+double _lngFrom(Map<String, dynamic> json) {
+  final location = json['location'];
+  final coords = json['coordinates'];
+
+  if (location is Map) {
+    final m = Map<String, dynamic>.from(location);
+    final nested = _toDouble(m['longitude'] ?? m['lng'] ?? m['lon']);
+    if (nested != 0) return nested;
+  }
+
+  if (coords is List && coords.length >= 2) {
+    // GeoJSON-style [lng, lat]
+    return _toDouble(coords[0]);
+  }
+
+  return _toDouble(json['longitude'] ?? json['lng'] ?? json['lon']);
 }
 
 int _toInt(dynamic v) {
@@ -69,9 +108,36 @@ class OrderTrackingModel {
       warehouse: json['warehouse'] == null
           ? null
           : WarehouseModel.fromJson(_map(json['warehouse'])),
-      destination: json['destination'] == null
-          ? null
-          : DestinationModel.fromJson(_map(json['destination'])),
+      destination: () {
+        final hasDestination = json['destination'] != null;
+        final hasUserLocation = json['userLocation'] != null;
+
+        debugPrint(
+          '🗺️ [PARSE] destination key present=$hasDestination, '
+          'userLocation key present=$hasUserLocation',
+        );
+
+        if (!hasDestination && !hasUserLocation) {
+          debugPrint(
+            '🗺️ [PARSE] ❌ destination address missing because '
+            'both destination and userLocation are null in API',
+          );
+          return null;
+        }
+
+        final source = hasDestination ? 'destination' : 'userLocation';
+        final raw = _map(json['destination'] ?? json['userLocation']);
+
+        debugPrint(
+          '🗺️ [PARSE] using $source raw keys=${raw.keys.toList()} '
+          'address=${raw['address']} fullName=${raw['fullName']} '
+          'city=${raw['city']} state=${raw['state']} '
+          'pinCode=${raw['pinCode']} pincode=${raw['pincode']} '
+          'lat=${raw['latitude']} lng=${raw['longitude']}',
+        );
+
+        return DestinationModel.fromJson(raw);
+      }(),
       logistics: json['logistics'] == null
           ? null
           : LogisticsModel.fromJson(_map(json['logistics'])),
@@ -232,8 +298,8 @@ class WarehouseModel {
       name: _str(json['name']),
       address: _str(json['address']),
       pincode: _str(json['pincode']),
-      latitude: _toDouble(json['latitude']),
-      longitude: _toDouble(json['longitude']),
+      latitude: _latFrom(json),
+      longitude: _lngFrom(json),
     );
   }
 }
@@ -260,16 +326,62 @@ class DestinationModel {
   });
 
   factory DestinationModel.fromJson(Map<String, dynamic> json) {
-    return DestinationModel(
+    final model = DestinationModel(
       fullName: _str(json['fullName']),
       mobileNo: _str(json['mobileNo']),
       address: _str(json['address']),
       city: _str(json['city']),
       state: _str(json['state']),
-      pinCode: _str(json['pinCode']),
-      latitude: _toDouble(json['latitude']),
-      longitude: _toDouble(json['longitude']),
+      pinCode: _str(json['pinCode'] ?? json['pincode']),
+      latitude: _latFrom(json),
+      longitude: _lngFrom(json),
     );
+
+    debugPrint(
+      '🗺️ [DEST] parsed fullName="${model.fullName}" '
+      'address="${model.address}" city="${model.city}" '
+      'state="${model.state}" pinCode="${model.pinCode}" '
+      'lat=${model.latitude} lng=${model.longitude} '
+      'displayAddress="${model.displayAddress}"',
+    );
+
+    if (model.address.trim().isEmpty) {
+      debugPrint(
+        '🗺️ [DEST] ⚠️ address field is empty — '
+        'UI will fall back to city/state/pin/fullName/default',
+      );
+    }
+
+    return model;
+  }
+
+  /// Prefer a readable delivery line for the map panel.
+  String get displayAddress {
+    final parts = <String>[
+      if (address.trim().isNotEmpty) address.trim(),
+      if (city.trim().isNotEmpty) city.trim(),
+      if (state.trim().isNotEmpty) state.trim(),
+      if (pinCode.trim().isNotEmpty) pinCode.trim(),
+    ];
+
+    if (parts.isNotEmpty) {
+      final value = parts.join(', ');
+      debugPrint('🗺️ [DEST] displayAddress from parts="$value"');
+      return value;
+    }
+
+    if (fullName.trim().isNotEmpty) {
+      debugPrint(
+        '🗺️ [DEST] displayAddress fallback to fullName="$fullName"',
+      );
+      return fullName.trim();
+    }
+
+    debugPrint(
+      '🗺️ [DEST] ❌ displayAddress empty — all fields blank, '
+      'using placeholder "Delivery address"',
+    );
+    return 'Delivery address';
   }
 }
 
@@ -277,26 +389,62 @@ class TrackingTimelineModel {
   final String stage;
   final String title;
   final String description;
-  final String timestamp;
   final bool isCompleted;
+  final String? completedAt;
+  final String? date;
+  final String? time;
+  final int? timestampMs;
 
   const TrackingTimelineModel({
     required this.stage,
     required this.title,
     required this.description,
-    required this.timestamp,
     required this.isCompleted,
+    this.completedAt,
+    this.date,
+    this.time,
+    this.timestampMs,
   });
 
+  /// Backend `date` + `time` when completed (e.g. "02 Nov 2026, 05:08 PM").
+  String? get displayDateTime {
+    if (!isCompleted) return null;
+    final d = date?.trim() ?? '';
+    final t = time?.trim() ?? '';
+    if (d.isNotEmpty && t.isNotEmpty) return '$d, $t';
+    if (d.isNotEmpty) return d;
+    if (t.isNotEmpty) return t;
+    final iso = completedAt?.trim() ?? '';
+    return iso.isEmpty ? null : iso;
+  }
+
   factory TrackingTimelineModel.fromJson(Map<String, dynamic> json) {
+    final rawTs = json['timestamp'];
+    int? tsMs;
+    if (rawTs is num) {
+      tsMs = rawTs.toInt();
+    } else if (rawTs != null) {
+      tsMs = int.tryParse(rawTs.toString());
+    }
+
+    final completed = json['isCompleted'] == true;
+
     return TrackingTimelineModel(
       stage: _str(json['stage']),
       title: _str(json['title']),
       description: _str(json['description']),
-      timestamp: _str(json['timestamp']),
-      isCompleted: json['isCompleted'] ?? false,
+      isCompleted: completed,
+      completedAt: completed ? _nullableStr(json['completedAt']) : null,
+      date: completed ? _nullableStr(json['date']) : null,
+      time: completed ? _nullableStr(json['time']) : null,
+      timestampMs: completed ? tsMs : null,
     );
   }
+}
+
+String? _nullableStr(dynamic v) {
+  final s = v?.toString().trim() ?? '';
+  return s.isEmpty ? null : s;
 }
 
 class LogisticsModel {

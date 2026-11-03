@@ -32,3 +32,7 @@ class OrderDetailsLoaded extends OrdersEvent {
 class OrdersLoadMore extends OrdersEvent {
   const OrdersLoadMore();
 }
+
+class OrdersRefreshed extends OrdersEvent {
+  const OrdersRefreshed();
+}

@@ -9,7 +9,12 @@ abstract class ProfileEvent extends Equatable {
 }
 
 class ProfileInitialLoaded extends ProfileEvent {
-  const ProfileInitialLoaded();
+  final bool isRefresh;
+
+  const ProfileInitialLoaded({this.isRefresh = false});
+
+  @override
+  List<Object?> get props => [isRefresh];
 }
 
 class UpdateProfileDetails extends ProfileEvent {

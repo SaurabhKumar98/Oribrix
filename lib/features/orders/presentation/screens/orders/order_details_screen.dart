@@ -59,7 +59,7 @@ class _OrderDetailsView extends StatelessWidget {
         ),
         body: BlocBuilder<OrdersBloc, OrdersState>(
           builder: (context, state) {
-            if (state.isLoading) {
+            if (state.isLoading && state.orderDetails == null) {
               return const _DetailsSkeleton();
             }
 
@@ -94,24 +94,35 @@ class _OrderDetailsView extends StatelessWidget {
               _BillCard(order: order),
             ];
 
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              padding: EdgeInsets.fromLTRB(
-                context.wp(4),
-                context.hp(1),
-                context.wp(4),
-                context.hp(4),
-              ),
-              child: Column(
-                children: [
-                  for (int i = 0; i < sections.length; i++)
-                    Padding(
-                      padding: EdgeInsets.only(
-                        bottom: i == sections.length - 1 ? 0 : context.hp(2),
+            return RefreshIndicator(
+              color: theme.primary,
+              backgroundColor: theme.background,
+              onRefresh: () async {
+                final bloc = context.read<OrdersBloc>();
+                bloc.add(OrderDetailsLoaded(orderId));
+                await bloc.stream.firstWhere((s) => !s.isLoading);
+              },
+              child: SingleChildScrollView(
+                physics: const AlwaysScrollableScrollPhysics(
+                  parent: BouncingScrollPhysics(),
+                ),
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(4),
+                  context.hp(1),
+                  context.wp(4),
+                  context.hp(4),
+                ),
+                child: Column(
+                  children: [
+                    for (int i = 0; i < sections.length; i++)
+                      Padding(
+                        padding: EdgeInsets.only(
+                          bottom: i == sections.length - 1 ? 0 : context.hp(2),
+                        ),
+                        child: _Reveal(delayMs: i * 70, child: sections[i]),
                       ),
-                      child: _Reveal(delayMs: i * 70, child: sections[i]),
-                    ),
-                ],
+                  ],
+                ),
               ),
             );
           },
@@ -137,10 +148,7 @@ double? _num(dynamic v) {
   return double.tryParse(v.toString().replaceAll(RegExp(r'[^0-9.\-]'), ''));
 }
 
-String _money(double v) {
-  final whole = v == v.roundToDouble();
-  return '₹${v.toStringAsFixed(whole ? 0 : 2)}';
-}
+String _money(double v) => '₹${v.toStringAsFixed(2)}';
 
 String _date(dynamic v) {
   if (v == null) return '';

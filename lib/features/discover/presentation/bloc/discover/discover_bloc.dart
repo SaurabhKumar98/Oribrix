@@ -1,14 +1,20 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
+import 'package:housizy/features/cart/domain/utils/cart_quantity_map.dart';
+import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
+import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
 
 class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
   final DiscoverRepository discoverRepository;
+  final CartRepository cartRepository;
 
   static const int _limit = 20;
 
-  DiscoverBloc(this.discoverRepository) : super(const DiscoverState()) {
+  DiscoverBloc(this.discoverRepository, this.cartRepository)
+      : super(const DiscoverState()) {
     on<DiscoverInitialLoaded>(_onInitialLoaded);
     on<DiscoverCategorySelected>(_onCategorySelected);
     on<DiscoverRightLoaded>(_onRightLoaded);
@@ -16,6 +22,7 @@ class DiscoverBloc extends Bloc<DiscoverEvent, DiscoverState> {
     on<DiscoverLoadMoreLeft>(_onLoadMoreLeft);
     on<DiscoverLoadMoreRight>(_onLoadMoreRight);
     on<DiscoverRightItemCountUpdated>(_onRightItemCountUpdated);
+    on<DiscoverCartQuantitiesSynced>(_onCartQuantitiesSynced);
   }
 
   String _categoryName(String categoryId) {
@@ -63,41 +70,67 @@ List<String> _brandNames(List<String>? selected) {
     DiscoverInitialLoaded event,
     Emitter<DiscoverState> emit,
   ) async {
-    emit(
-      state.copyWith(
-        status: DiscoverStatus.loading,
-        categories: const [],
-        selectedIndex: -1,
-        leftPage: 1,
-        leftHasMore: true,
-        leftPaginationLoading: false,
-        rightItems: const [],
-        rightSelectedIndex: -1,
-        rightCategoryId: null,
-        rightPage: 1,
-        rightHasMore: true,
-        rightLoading: false,
-        errorMessage: null,
-      ),
-    );
+    if (!event.isRefresh) {
+      emit(
+        state.copyWith(
+          status: DiscoverStatus.loading,
+          categories: const [],
+          selectedIndex: -1,
+          leftPage: 1,
+          leftHasMore: true,
+          leftPaginationLoading: false,
+          rightItems: const [],
+          rightSelectedIndex: -1,
+          rightCategoryId: null,
+          rightPage: 1,
+          rightHasMore: true,
+          rightLoading: false,
+          errorMessage: null,
+        ),
+      );
+    } else {
+      emit(state.copyWith(errorMessage: null));
+    }
 
     try {
       final response = await discoverRepository.getDiscoverData(page: 1);
 
       final categories = response.data.categories;
       final pagination = response.data.pagination;
-      final firstCategory = categories.isNotEmpty ? categories.first : null;
+
+      // Keep current category on refresh when it still exists.
+      int selectedIndex = 0;
+      if (event.isRefresh &&
+          state.rightCategoryId != null &&
+          categories.isNotEmpty) {
+        final existing = categories.indexWhere(
+          (c) => c.id == state.rightCategoryId,
+        );
+        selectedIndex = existing >= 0 ? existing : 0;
+      } else {
+        selectedIndex = categories.isEmpty ? -1 : 0;
+      }
+
+      final selectedCategory =
+          selectedIndex >= 0 && selectedIndex < categories.length
+          ? categories[selectedIndex]
+          : null;
 
       emit(
         state.copyWith(
           status: DiscoverStatus.success,
           categories: categories,
-          selectedIndex: categories.isEmpty ? -1 : 0,
+          selectedIndex: selectedIndex,
           leftPage: pagination.page,
-          leftHasMore: pagination.page < pagination.totalPages,
+          leftHasMore: _computeLeftHasMore(
+            pagination: pagination,
+            loadedCount: categories.length,
+            pageItemCount: categories.length,
+          ),
           leftPaginationLoading: false,
-          rightCategoryId: firstCategory?.id,
+          rightCategoryId: selectedCategory?.id,
           errorMessage: null,
+          revision: state.revision + 1,
         ),
       );
     } catch (e) {
@@ -107,6 +140,7 @@ List<String> _brandNames(List<String>? selected) {
           errorMessage: e.toString(),
           leftPaginationLoading: false,
           rightLoading: false,
+          revision: state.revision + 1,
         ),
       );
     }
@@ -141,11 +175,13 @@ List<String> _brandNames(List<String>? selected) {
     DiscoverRightLoaded event,
     Emitter<DiscoverState> emit,
   ) async {
+    // Pull-to-refresh keeps current products so only RefreshIndicator shows —
+    // don't blank the list into a full-page CircularProgressIndicator.
     emit(
       state.copyWith(
         rightLoading: true,
-        rightItems: const [],
-        rightSelectedIndex: -1,
+        rightItems: event.isRefresh ? state.rightItems : const [],
+        rightSelectedIndex: event.isRefresh ? state.rightSelectedIndex : -1,
         rightCategoryId: event.categoryId,
         rightPage: 1,
         rightHasMore: true,
@@ -178,11 +214,13 @@ List<String> _brandNames(List<String>? selected) {
         limit: _limit,
       );
 
+      final items = await _applyCartCounts(response.items);
+
       emit(
         state.copyWith(
           rightLoading: false,
-          rightItems: response.items,
-          rightSelectedIndex: response.items.isEmpty ? -1 : 0,
+          rightItems: items,
+          rightSelectedIndex: items.isEmpty ? -1 : 0,
           rightCategoryId: event.categoryId,
           rightPage: 1,
           rightHasMore:
@@ -191,6 +229,7 @@ List<String> _brandNames(List<String>? selected) {
           rightPaginationLoading: false,
           brands: hasFilters ? state.brands : response.brands,
           errorMessage: null,
+          revision: state.revision + 1,
         ),
       );
     } catch (e) {
@@ -199,9 +238,21 @@ List<String> _brandNames(List<String>? selected) {
           rightLoading: false,
           rightPaginationLoading: false,
           errorMessage: e.toString(),
+          revision: state.revision + 1,
         ),
       );
     }
+  }
+
+  Future<List<DiscoverProductModel>> _applyCartCounts(
+    List<DiscoverProductModel> items,
+  ) async {
+    if (items.isEmpty) return items;
+    final counts = await fetchCartQuantityMap(cartRepository);
+    if (counts == null) return items;
+    return items
+        .map((p) => p.copyWith(itemCount: counts[p.productId] ?? 0))
+        .toList();
   }
 
 void _onRightItemSelected(
@@ -214,6 +265,21 @@ void _onRightItemSelected(
 
   emit(state.copyWith(rightSelectedIndex: event.index, errorMessage: null));
 }
+  bool _computeLeftHasMore({
+    required PaginationModel pagination,
+    required int loadedCount,
+    required int pageItemCount,
+  }) {
+    if (pagination.totalPages > 0) {
+      return pagination.page < pagination.totalPages;
+    }
+    if (pagination.total > 0) {
+      return loadedCount < pagination.total;
+    }
+    // Fallback when API omits totals: a full page usually means more exists.
+    return pageItemCount > 0 && pageItemCount >= pagination.limit;
+  }
+
   Future<void> _onLoadMoreLeft(
     DiscoverLoadMoreLeft event,
     Emitter<DiscoverState> emit,
@@ -234,11 +300,22 @@ void _onRightItemSelected(
       final newCategories = response.data.categories;
       final pagination = response.data.pagination;
 
+      final seen = state.categories.map((c) => c.id).toSet();
+      final uniqueNew =
+          newCategories.where((c) => seen.add(c.id)).toList(growable: false);
+      final merged = [...state.categories, ...uniqueNew];
+
       emit(
         state.copyWith(
-          categories: [...state.categories, ...newCategories],
-          leftPage: pagination.page,
-          leftHasMore: pagination.page < pagination.totalPages,
+          categories: merged,
+          leftPage: pagination.page > 0 ? pagination.page : nextPage,
+          leftHasMore: uniqueNew.isEmpty
+              ? false
+              : _computeLeftHasMore(
+                  pagination: pagination,
+                  loadedCount: merged.length,
+                  pageItemCount: newCategories.length,
+                ),
           leftPaginationLoading: false,
           errorMessage: null,
         ),
@@ -281,7 +358,8 @@ void _onRightItemSelected(
         limit: _limit,
       );
 
-      final merged = [...state.rightItems, ...response.items];
+      final pageItems = await _applyCartCounts(response.items);
+      final merged = [...state.rightItems, ...pageItems];
 
       emit(
         state.copyWith(
@@ -316,5 +394,14 @@ void _onRightItemSelected(
     }).toList();
 
     emit(state.copyWith(rightItems: updatedItems));
+  }
+
+  Future<void> _onCartQuantitiesSynced(
+    DiscoverCartQuantitiesSynced event,
+    Emitter<DiscoverState> emit,
+  ) async {
+    if (state.rightItems.isEmpty) return;
+    final items = await _applyCartCounts(state.rightItems);
+    emit(state.copyWith(rightItems: items, revision: state.revision + 1));
   }
 }

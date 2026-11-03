@@ -100,6 +100,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
   Future<List<ProfileMenuModel>> getLogoutMenu() async {
     return const [
       ProfileMenuModel(
+        icon: Icons.delete_outline_rounded,
+        title: 'Delete Account',
+        subtitle: '',
+      ),
+      ProfileMenuModel(
         icon: Icons.logout_rounded,
         title: 'Logout',
         subtitle: '',

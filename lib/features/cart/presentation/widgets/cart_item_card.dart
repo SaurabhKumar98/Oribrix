@@ -28,7 +28,7 @@ Widget cartItemCard(
   final hasError = item.errorMessage.trim().isNotEmpty;
 
   final total = item.totalAmount;
-  final totalText = '₹${total.toStringAsFixed(total % 1 == 0 ? 0 : 2)}';
+  final totalText = '₹${total.toStringAsFixed(2)}';
 
   Widget chip({
     required Color color,

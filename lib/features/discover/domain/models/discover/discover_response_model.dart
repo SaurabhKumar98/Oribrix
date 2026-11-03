@@ -113,11 +113,20 @@ class PaginationModel extends Equatable {
   });
 
   factory PaginationModel.fromJson(Map<String, dynamic> json) {
+    final page = (json['page'] as num?)?.toInt() ?? 1;
+    final limit = (json['limit'] as num?)?.toInt() ?? 10;
+    final total = (json['total'] as num?)?.toInt() ?? 0;
+    final totalPages =
+        (json['totalPages'] as num?)?.toInt() ??
+        (json['totalPage'] as num?)?.toInt() ??
+        (json['pages'] as num?)?.toInt() ??
+        (limit > 0 && total > 0 ? (total / limit).ceil() : 0);
+
     return PaginationModel(
-      page: json['page'] ?? 1,
-      limit: json['limit'] ?? 10,
-      total: json['total'] ?? 0,
-      totalPages: json['totalPages'] ?? 0,
+      page: page,
+      limit: limit,
+      total: total,
+      totalPages: totalPages,
     );
   }
 

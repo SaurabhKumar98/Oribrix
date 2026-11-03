@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -5,6 +6,7 @@ import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
@@ -48,58 +50,51 @@ class _CartView extends StatefulWidget {
 }
 
 class _CartViewState extends State<_CartView> {
-  final Map<String, int> _initialProductCounts = {};
+  /// Every productId seen while this cart screen was open.
+  final Set<String> _seenProductIds = {};
   final Set<String> _removedProductIds = {};
 
-  bool _initialCountsCaptured = false;
-
-  void _captureInitialCounts(CartState state) {
-    if (_initialCountsCaptured || state.loading || state.cart == null) {
-      return;
-    }
-
-    for (final item in state.cart!.items) {
-      _initialProductCounts[item.productId] = item.quantity;
-    }
-
-    _initialCountsCaptured = true;
-  }
-
   void _handleItemRemoved(String productId) {
+    _seenProductIds.add(productId);
     _removedProductIds.add(productId);
   }
 
-  void _popWithCartResult(CartState state) {
-    final currentItems = state.cart?.items ?? [];
+  void _syncSeenProducts(CartState state) {
+    final currentIds =
+        state.cart?.items.map((e) => e.productId).toSet() ?? <String>{};
 
-    final currentProductCounts = <String, int>{
-      for (final item in currentItems) item.productId: item.quantity,
-    };
-
-    final products = <Map<String, dynamic>>[];
-
-    for (final productId in _removedProductIds) {
-      products.add({'productId': productId, 'itemCount': 0});
-    }
-
-    final allProductIds = <String>{
-      ..._initialProductCounts.keys,
-      ...currentProductCounts.keys,
-    };
-
-    for (final productId in allProductIds) {
-      if (_removedProductIds.contains(productId)) {
-        continue;
-      }
-
-      final initialCount = _initialProductCounts[productId] ?? 0;
-      final currentCount = currentProductCounts[productId] ?? 0;
-
-      if (initialCount != currentCount) {
-        products.add({'productId': productId, 'itemCount': currentCount});
+    // Anything that disappeared from cart (swipe delete OR qty -> 0) must
+    // go back to previous screens as itemCount: 0.
+    for (final id in _seenProductIds) {
+      if (!currentIds.contains(id)) {
+        _removedProductIds.add(id);
       }
     }
 
+    _seenProductIds.addAll(currentIds);
+  }
+
+  void _popWithCartResult([CartState? maybeState]) {
+    final state = maybeState ?? context.read<CartBloc>().state;
+    _syncSeenProducts(state);
+
+    final currentCounts = <String, int>{
+      for (final item in state.cart?.items ?? const [])
+        item.productId: item.quantity,
+    };
+
+    final allIds = <String>{..._seenProductIds, ..._removedProductIds};
+
+    final products = <Map<String, dynamic>>[
+      for (final productId in allIds)
+        {
+          'productId': productId,
+          // Missing from cart = removed → force previous screen qty to 0.
+          'itemCount': currentCounts[productId] ?? 0,
+        },
+    ];
+
+    debugPrint('CART POP RESULT => $products');
     context.pop({'products': products});
   }
 
@@ -119,9 +114,9 @@ class _CartViewState extends State<_CartView> {
         : 'Apply code';
 
     final subtitle = hasVoucher
-        ? 'You save ₹${saved.toStringAsFixed(0)} on this order'
+        ? 'You save ₹${saved.toStringAsFixed(2)} on this order'
         : hasSiteOffer
-        ? '${siteDiscount.label} for ${siteDiscount.siteName} • You save ₹${siteDiscount.discountAmount.toStringAsFixed(0)}'
+        ? '${siteDiscount.label} for ${siteDiscount.siteName} • You save ₹${siteDiscount.discountAmount.toStringAsFixed(2)}'
         : 'Apply a coupon to save more';
 
     return Material(
@@ -330,7 +325,7 @@ class _CartViewState extends State<_CartView> {
                 borderRadius: BorderRadius.circular(context.radius(14)),
               ),
             ),
-            onPressed: () => _popWithCartResult(state),
+            onPressed: () => _popWithCartResult(),
             child: Text(
               'Continue shopping',
               style: TextStyle(
@@ -385,7 +380,18 @@ class _CartViewState extends State<_CartView> {
                   showAddressBottomSheet(
                     context,
                     addresses: addresses,
-                    onSelect: (address) {
+                    onSelect: (address) async {
+                      await AppPreferences.saveLocation(
+                        addressId: address.addressId,
+                        fullAddress: address.address,
+                        stage: address.siteName ?? address.addressType,
+                        area: address.city,
+                        latitude: address.latitude ?? 0,
+                        longitude: address.longitude ?? 0,
+                      );
+
+                      if (!context.mounted) return;
+
                       context.read<CartBloc>().add(
                         UpdateCartInstructions(
                           addressId: address.addressId,
@@ -406,6 +412,22 @@ class _CartViewState extends State<_CartView> {
                         );
                       }
                     },
+                    onUseLiveLocation: (prefill) async {
+                      // GPS fetched → open Add Address with fields autofilled
+                      // (house / building number left blank for the user).
+                      final result = await context.push(
+                        AppRoutes.addAddress,
+                        extra: prefill,
+                      );
+
+                      if (!context.mounted) return;
+
+                      if (result == true) {
+                        context.read<CartBloc>().add(
+                          const CartInitialLoaded(),
+                        );
+                      }
+                    },
                   );
                 },
               ),
@@ -418,6 +440,50 @@ class _CartViewState extends State<_CartView> {
         ),
       ),
     );
+  }
+
+  /// Prefer cart `isSelect`. If none, use AppPreferences — never silently
+  /// fall back to `addresses.first` (that was showing the previous address).
+  CartAddressModel? _resolveSelectedAddress(List<CartAddressModel> addresses) {
+    final selected = addresses.where((a) => a.isSelect).toList();
+    if (selected.isNotEmpty) return selected.first;
+
+    final prefsId = AppPreferences.getSelectedAddressId();
+    final prefsLat = AppPreferences.getSelectedLatitude();
+    final prefsLng = AppPreferences.getSelectedLongitude();
+    final prefsAddress = AppPreferences.getSelectedFullAddress();
+
+    if (prefsId != null && prefsId.isNotEmpty) {
+      final match = addresses.where((a) => a.addressId == prefsId).toList();
+      if (match.isNotEmpty) return match.first;
+    }
+
+    // Live address id is not in cart.addresses after PATCH — show from prefs.
+    final isLive = prefsId == 'current_location' ||
+        (prefsId != null &&
+            prefsId.isNotEmpty &&
+            prefsLat != null &&
+            prefsLng != null &&
+            !addresses.any((a) => a.addressId == prefsId));
+
+    if (isLive && prefsLat != null && prefsLng != null) {
+      return CartAddressModel(
+        addressId: prefsId ?? 'current_location',
+        siteName: 'Live location',
+        mobileNo: '',
+        address: prefsAddress ?? 'Current location',
+        landmark: '',
+        city: '',
+        state: '',
+        pinCode: 0,
+        addressType: 'Live',
+        isSelect: true,
+        latitude: prefsLat,
+        longitude: prefsLng,
+      );
+    }
+
+    return null;
   }
 
   @override
@@ -455,8 +521,6 @@ class _CartViewState extends State<_CartView> {
           }
         },
         builder: (context, state) {
-          _captureInitialCounts(state);
-
           if (state.loading && state.cart == null) {
             return Scaffold(
               backgroundColor: context.appTheme.background,
@@ -473,13 +537,9 @@ class _CartViewState extends State<_CartView> {
               .toList();
 
           final addresses = state.cart?.addresses ?? [];
+          final selectedAddress = _resolveSelectedAddress(addresses);
 
-          final selectedAddress = addresses.isEmpty
-              ? null
-              : addresses.firstWhere(
-                  (e) => e.isSelect,
-                  orElse: () => addresses.first,
-                );
+          _syncSeenProducts(state);
 
           return PopScope(
             canPop: false,
@@ -488,13 +548,13 @@ class _CartViewState extends State<_CartView> {
                 return;
               }
 
-              _popWithCartResult(state);
+              _popWithCartResult();
             },
             child: Scaffold(
               appBar: AppAppBar(
                 title: 'My Cart',
                 onBackTap: () {
-                  _popWithCartResult(state);
+                  _popWithCartResult();
                 },
               ),
               backgroundColor: context.appTheme.background,
@@ -558,7 +618,7 @@ class _CartViewState extends State<_CartView> {
                                 onTap: (p) async {
                                   await context.push(
                                     AppRoutes.productDetails,
-                                    extra: p.productId,
+                                    extra: {'productId': p.productId},
                                   );
 
                                   if (!context.mounted) {

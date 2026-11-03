@@ -66,6 +66,8 @@ class UpdateCartInstructions extends CartEvent {
   final bool? isExpressOpted;
   final bool? isReferralApplied;
   final bool? isGSTSelected;
+  final String? appliedCouponId;
+  final bool clearAppliedCoupon;
 
   const UpdateCartInstructions({
     this.addressId,
@@ -73,16 +75,20 @@ class UpdateCartInstructions extends CartEvent {
     this.isExpressOpted,
     this.isReferralApplied,
     this.isGSTSelected,
+    this.appliedCouponId,
+    this.clearAppliedCoupon = false,
   });
 
   @override
   List<Object?> get props => [
-    addressId,
-    siteId,
-    isExpressOpted,
-    isReferralApplied,
-    isGSTSelected,
-  ];
+        addressId,
+        siteId,
+        isExpressOpted,
+        isReferralApplied,
+        isGSTSelected,
+        appliedCouponId,
+        clearAppliedCoupon,
+      ];
 }
 
 class ClearSiteOfferPopup extends CartEvent {

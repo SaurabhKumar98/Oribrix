@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/network/network_error_handler.dart';
 import 'package:housizy/core/utils/app_validator.dart';
@@ -17,7 +19,12 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     on<HomeLiveLocationUpdated>(_onHomeLiveLocationUpdated);
 
     on<SiteChanged>((event, emit) {
-      emit(state.copyWith(selectedSite: event.site));
+      emit(
+        state.copyWith(
+          selectedSite: event.site,
+          clearSelectedSite: event.site == null,
+        ),
+      );
     });
 
     on<SetDefaultAddress>(_onSetDefault);
@@ -76,6 +83,8 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
       emit(state.copyWith(type: event.value, typeError: error));
     });
+
+    on<PrefillAddressFromLiveLocation>(_onPrefillFromLiveLocation);
 
     on<SaveAddressPressed>(_onSaveAddressPressed);
 
@@ -202,6 +211,40 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     }
   }
 
+  void _onPrefillFromLiveLocation(
+    PrefillAddressFromLiveLocation event,
+    Emitter<AddressState> emit,
+  ) {
+    emit(
+      state.copyWith(
+        // House / building stays empty for the user to fill.
+        houseNumber: '',
+        houseNumberError: '',
+        address: event.address,
+        addressError: state.validateField(
+          field: 'address',
+          value: event.address,
+        ),
+        landmark: event.landmark,
+        landmarkError: state.validateField(
+          field: 'landmark',
+          value: event.landmark,
+        ),
+        city: event.city,
+        cityError: state.validateField(field: 'city', value: event.city),
+        stateName: event.state,
+        stateError: state.validateField(field: 'state', value: event.state),
+        pincode: event.pincode,
+        pincodeError: state.validateField(
+          field: 'pincode',
+          value: event.pincode,
+        ),
+        latitude: event.latitude,
+        longitude: event.longitude,
+      ),
+    );
+  }
+
   Future<void> _onSaveAddressPressed(
     SaveAddressPressed event,
     Emitter<AddressState> emit,
@@ -273,25 +316,45 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
       final completeAddress =
           '${state.houseNumber.trim()}, ${state.address.trim()}';
 
-      final latLng = await GeoCodingHelper.getLatLng(
-        address: completeAddress,
-        landmark: state.landmark,
-        city: state.city,
-        state: state.stateName,
-        pinCode: state.pincode,
-      );
+      double latitude = state.latitude ?? 0.0;
+      double longitude = state.longitude ?? 0.0;
+
+      // Prefer GPS coords from live-location prefill; otherwise geocode.
+      if (state.latitude == null || state.longitude == null) {
+        final latLng = await GeoCodingHelper.getLatLng(
+          address: completeAddress,
+          landmark: state.landmark,
+          city: state.city,
+          state: state.stateName,
+          pinCode: state.pincode,
+        );
+        latitude = latLng?.latitude ?? 0.0;
+        longitude = latLng?.longitude ?? 0.0;
+      }
+
+      // Site is optional — omit unless user explicitly selected one.
+      final selectedSiteId = state.selectedSite?.id.trim();
+      final siteId =
+          (selectedSiteId != null && selectedSiteId.isNotEmpty)
+              ? selectedSiteId
+              : null;
 
       final model = AddAddressModel(
-        siteId: state.selectedSite?.id,
+        siteId: siteId,
         mobileNo: state.mobile,
         address: completeAddress,
         landmark: state.landmark,
         city: state.city,
         state: state.stateName,
         pinCode: state.pincode,
-        lattitude: latLng?.latitude ?? 0.0,
-        longtitude: latLng?.longitude ?? 0.0,
+        lattitude: latitude,
+        longtitude: longitude,
         addressType: state.type,
+      );
+
+      log(
+        'SAVE_ADDRESS body => ${model.toJson()}',
+        name: 'ADD_ADDRESS',
       );
 
       await repository.saveAddress(model);
@@ -336,8 +399,11 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
           ),
         );
       }
+      final updateSiteId = event.siteId?.trim();
       final model = AddAddressModel(
-        siteId: event.siteId,
+        siteId: (updateSiteId != null && updateSiteId.isNotEmpty)
+            ? updateSiteId
+            : null,
         mobileNo: event.mobileNo,
         address: event.address,
         landmark: event.landmark,

@@ -9,23 +9,25 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
 
   RazorpayRemoteDatasourceImpl(this.apiClient);
 
-@override
-Future<RazorpayCreateOrderResponse> createOrder({
-  required String notes,
-  String? addressId,
-  String? couponId,
-}) async {
-  return await apiClient.post(
-    url: ApiConstants.orders,
-    data: {
-      'paymentMethod': 'ONLINE',
-      'notes': notes,
-      if (addressId != null) 'addressId': addressId,
-      if (couponId != null) 'couponId': couponId,
-    },
-    parser: RazorpayCreateOrderResponse.fromJson,
-  );
-}
+  @override
+  Future<RazorpayCreateOrderResponse> createOrder({
+    required String notes,
+    String? addressId,
+    String? siteId,
+    String? couponId,
+  }) async {
+    return await apiClient.post(
+      url: ApiConstants.orders,
+      data: {
+        'paymentMethod': 'ONLINE',
+        'notes': notes,
+        if (addressId != null) 'addressId': addressId,
+        if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
+        if (couponId != null) 'couponId': couponId,
+      },
+      parser: RazorpayCreateOrderResponse.fromJson,
+    );
+  }
 
   @override
   Future<RazorpayVerifyPaymentResponse> verifyPayment({

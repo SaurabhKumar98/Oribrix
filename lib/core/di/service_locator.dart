@@ -238,7 +238,9 @@ Future<void> _registerHome() async {
     () => HomeRepositoryImpl(sl<HomeRemoteDatasource>()),
   );
 
-  sl.registerFactory<HomeBloc>(() => HomeBloc(sl<HomeRepository>()));
+  sl.registerFactory<HomeBloc>(
+    () => HomeBloc(sl<HomeRepository>(), sl<CartRepository>()),
+  );
 }
 
 Future<void> _registerDiscover() async {
@@ -250,7 +252,9 @@ Future<void> _registerDiscover() async {
     () => DiscoverRepositoryImpl(sl()),
   );
 
-  sl.registerFactory(() => DiscoverBloc(sl<DiscoverRepository>()));
+  sl.registerFactory(
+    () => DiscoverBloc(sl<DiscoverRepository>(), sl<CartRepository>()),
+  );
 }
 
 Future<void> _registerCart() async {
@@ -264,7 +268,8 @@ Future<void> _registerCart() async {
 
   sl.registerFactory(() => CartBloc(sl<CartRepository>()));
 
-  sl.registerFactory<CartSummaryCubit>(
+  // Shared across home/discover/search so cart badge count stays in sync.
+  sl.registerLazySingleton<CartSummaryCubit>(
     () => CartSummaryCubit(sl<CartRepository>(), sl<CartCubit>()),
   );
 }

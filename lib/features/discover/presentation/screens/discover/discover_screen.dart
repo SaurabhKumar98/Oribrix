@@ -13,9 +13,10 @@ import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_cart_summary.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
+import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
-import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
@@ -30,17 +31,8 @@ class DiscoverScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (_) =>
-              DiscoverBloc(sl<DiscoverRepository>())
-                ..add(const DiscoverInitialLoaded()),
-        ),
-        BlocProvider(create: (_) => sl<CartSummaryCubit>()..refresh()),
-      ],
-      child: const _DiscoverView(),
-    );
+    // DiscoverBloc is provided by DashboardScreen so Home can update it too.
+    return const _DiscoverView();
   }
 }
 
@@ -103,11 +95,33 @@ class _DiscoverViewState extends State<_DiscoverView> {
   void _onCategoryScroll() {
     if (!_categoryScrollController.hasClients) return;
 
-    final position = _categoryScrollController.position;
+    final bloc = context.read<DiscoverBloc>();
+    final state = bloc.state;
+    if (!state.leftHasMore || state.leftPaginationLoading) return;
 
-    if (position.pixels >= position.maxScrollExtent - 150) {
-      context.read<DiscoverBloc>().add(const DiscoverLoadMoreLeft());
+    final position = _categoryScrollController.position;
+    if (position.pixels >= position.maxScrollExtent - 120) {
+      bloc.add(const DiscoverLoadMoreLeft());
     }
+  }
+
+  /// If categories fit on screen (no scroll), keep loading until they overflow
+  /// or there are no more pages.
+  void _maybeLoadMoreCategories(DiscoverState state) {
+    if (!state.leftHasMore || state.leftPaginationLoading) return;
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (!_categoryScrollController.hasClients) {
+        context.read<DiscoverBloc>().add(const DiscoverLoadMoreLeft());
+        return;
+      }
+
+      final maxExtent = _categoryScrollController.position.maxScrollExtent;
+      if (maxExtent <= 8) {
+        context.read<DiscoverBloc>().add(const DiscoverLoadMoreLeft());
+      }
+    });
   }
 
   void _onProductScroll() {
@@ -134,7 +148,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
     }
   }
 
-  void _loadProducts(String categoryId) {
+  void _loadProducts(String categoryId, {bool isRefresh = false}) {
     _selectedCategoryId = categoryId;
 
     context.read<DiscoverBloc>().add(
@@ -147,10 +161,11 @@ class _DiscoverViewState extends State<_DiscoverView> {
         expressDelivery: _expressDelivery,
         search: _search,
         sortBy: _sortBy,
+        isRefresh: isRefresh,
       ),
     );
 
-    if (_productScrollController.hasClients) {
+    if (!isRefresh && _productScrollController.hasClients) {
       _productScrollController.jumpTo(0);
     }
   }
@@ -316,6 +331,48 @@ class _DiscoverViewState extends State<_DiscoverView> {
     _loadProducts(categoryId);
   }
 
+  Future<void> _onRefresh() async {
+    final bloc = context.read<DiscoverBloc>();
+    final startRevision = bloc.state.revision;
+
+    bloc.add(const DiscoverInitialLoaded(isRefresh: true));
+
+    // Wait for categories reload (revision bump). Timeout so indicator
+    // never sticks if state is unchanged for any reason.
+    try {
+      await bloc.stream
+          .firstWhere(
+            (s) =>
+                s.revision > startRevision &&
+                (s.status == DiscoverStatus.success ||
+                    s.status == DiscoverStatus.failure),
+          )
+          .timeout(const Duration(seconds: 15));
+    } catch (_) {}
+
+    final categoryId = _selectedCategoryId ??
+        (bloc.state.categories.isNotEmpty
+            ? bloc.state.categories.first.id
+            : null);
+
+    if (categoryId != null && mounted) {
+      final beforeProducts = bloc.state.revision;
+      _loadProducts(categoryId, isRefresh: true);
+
+      try {
+        await bloc.stream
+            .firstWhere(
+              (s) => s.revision > beforeProducts && !s.rightLoading,
+            )
+            .timeout(const Duration(seconds: 20));
+      } catch (_) {}
+    }
+
+    if (mounted) {
+      await context.read<CartSummaryCubit>().refresh();
+    }
+  }
+
   Future<void> _openCart() async {
     final result = await context.push(AppRoutes.cart, extra: true);
 
@@ -330,17 +387,22 @@ class _DiscoverViewState extends State<_DiscoverView> {
         final productId = item['productId']?.toString();
         final itemCountValue = item['itemCount'];
 
-        final itemCount = itemCountValue is num ? itemCountValue.toInt() : null;
+        // Treat missing count as 0 so removals clear the card qty.
+        final itemCount =
+            itemCountValue is num ? itemCountValue.toInt() : 0;
 
-        if (productId == null || itemCount == null) {
+        if (productId == null || productId.isEmpty) {
           continue;
         }
 
-        context.read<DiscoverBloc>().add(
-          DiscoverRightItemCountUpdated(
-            productId: productId,
-            itemCount: itemCount,
-          ),
+        debugPrint(
+          'DISCOVER APPLY CART => productId=$productId itemCount=$itemCount',
+        );
+
+        applyCartItemCount(
+          context,
+          productId: productId,
+          itemCount: itemCount,
         );
       }
     }
@@ -350,19 +412,41 @@ class _DiscoverViewState extends State<_DiscoverView> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<DiscoverBloc, DiscoverState>(
-      listener: (context, state) {
-        if (state.status == DiscoverStatus.failure &&
-            (state.errorMessage?.isNotEmpty ?? false)) {
-          AppToast.error(context, state.errorMessage!);
-        }
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<DashboardCubit, int>(
+          listenWhen: (prev, curr) => prev != 1 && curr == 1,
+          listener: (context, _) {
+            context.read<DiscoverBloc>().add(
+              const DiscoverCartQuantitiesSynced(),
+            );
+          },
+        ),
+        BlocListener<DiscoverBloc, DiscoverState>(
+          listener: (context, state) {
+            if (state.status == DiscoverStatus.failure &&
+                (state.errorMessage?.isNotEmpty ?? false)) {
+              AppToast.error(context, state.errorMessage!);
+            }
 
-        if (state.status == DiscoverStatus.success &&
-            state.categories.isNotEmpty &&
-            _selectedCategoryId == null) {
-          _loadProducts(state.categories.first.id);
-        }
-      },
+            if (state.status == DiscoverStatus.success &&
+                state.categories.isNotEmpty &&
+                _selectedCategoryId == null) {
+              _loadProducts(state.categories.first.id);
+            }
+          },
+        ),
+        BlocListener<DiscoverBloc, DiscoverState>(
+          listenWhen: (p, c) =>
+              p.categories.length != c.categories.length ||
+              (p.leftPaginationLoading && !c.leftPaginationLoading),
+          listener: (context, state) {
+            if (state.status == DiscoverStatus.success) {
+              _maybeLoadMoreCategories(state);
+            }
+          },
+        ),
+      ],
       child: Scaffold(
         backgroundColor: context.appTheme.background,
         body: Stack(
@@ -786,7 +870,12 @@ class _DiscoverViewState extends State<_DiscoverView> {
             Expanded(
               child: state.rightLoading && state.rightItems.isEmpty
                   ? const Center(child: CircularProgressIndicator())
-                  : _buildProductsGrid(context, state),
+                  : RefreshIndicator(
+                      color: theme.primary,
+                      backgroundColor: theme.background,
+                      onRefresh: _onRefresh,
+                      child: _buildProductsGrid(context, state),
+                    ),
             ),
           ],
         );
@@ -798,13 +887,16 @@ class _DiscoverViewState extends State<_DiscoverView> {
     if (state.rightItems.isEmpty) {
       final filtered = _hasActiveFilters || _hasSearch;
 
-      return Center(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AppLottie(asset: AppLottieAssets.notFound, height: context.hp(20)),
-            SizedBox(height: context.hp(1)),
-            Text(
+      return ListView(
+        physics: const AlwaysScrollableScrollPhysics(
+          parent: BouncingScrollPhysics(),
+        ),
+        children: [
+          SizedBox(height: context.hp(8)),
+          AppLottie(asset: AppLottieAssets.notFound, height: context.hp(20)),
+          SizedBox(height: context.hp(1)),
+          Center(
+            child: Text(
               filtered
                   ? 'No products match your search'
                   : 'No products in this category',
@@ -814,8 +906,10 @@ class _DiscoverViewState extends State<_DiscoverView> {
                 color: context.appTheme.textPrimary,
               ),
             ),
-            SizedBox(height: context.hp(0.5)),
-            Text(
+          ),
+          SizedBox(height: context.hp(0.5)),
+          Center(
+            child: Text(
               filtered
                   ? 'Try changing or clearing filters.'
                   : 'Try another category.',
@@ -824,8 +918,8 @@ class _DiscoverViewState extends State<_DiscoverView> {
                 color: context.appTheme.textSecondary,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       );
     }
 
@@ -899,11 +993,10 @@ class _DiscoverViewState extends State<_DiscoverView> {
         listener: (quantityContext, quantityState) {
           quantityContext.read<CartSummaryCubit>().refresh();
 
-          context.read<DiscoverBloc>().add(
-            DiscoverRightItemCountUpdated(
-              productId: product.productId,
-              itemCount: quantityState.itemCount,
-            ),
+          applyCartItemCount(
+            context,
+            productId: product.productId,
+            itemCount: quantityState.itemCount,
           );
         },
         child: BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
@@ -937,11 +1030,10 @@ class _DiscoverViewState extends State<_DiscoverView> {
                       );
                     }
 
-                    context.read<DiscoverBloc>().add(
-                      DiscoverRightItemCountUpdated(
-                        productId: productId,
-                        itemCount: itemCount,
-                      ),
+                    applyCartItemCount(
+                      context,
+                      productId: productId,
+                      itemCount: itemCount,
                     );
                   }
                 }

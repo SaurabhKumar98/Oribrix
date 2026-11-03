@@ -13,12 +13,13 @@ class GeneralModel{
     Map<String, dynamic> json, {
     dynamic Function(dynamic json)? fromJsonT,
   }) {
+    final raw = json['data'];
     return GeneralModel(
       success: json['success'] ?? false,
       message: json['message'] ?? '',
-      data: json['data'] != null && fromJsonT != null
-          ? fromJsonT(json['data'])
-          : null,
+      data: raw == null
+          ? null
+          : (fromJsonT != null ? fromJsonT(raw) : raw),
     );
   }
 }

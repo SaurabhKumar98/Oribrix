@@ -81,36 +81,88 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
     }
   }
 
-  Widget _buildMap(OrderTrackingModel tracking, ShipmentModel? shipment) {
-  final w = shipment?.warehouse ?? tracking.warehouse;
-  final dest = tracking.destination;
-
-  debugPrint('🗺️ [SCREEN] warehouse: name=${w?.name} lat=${w?.latitude} lng=${w?.longitude}');
-  debugPrint('🗺️ [SCREEN] destination: lat=${dest?.latitude} lng=${dest?.longitude} addr=${dest?.address}');
-
-  final LatLng? pickup =
-      (w != null && OrderMapCard.isValid(w.latitude, w.longitude))
-      ? LatLng(w.latitude, w.longitude)
-      : null;
-  final LatLng? drop =
-      (dest != null && OrderMapCard.isValid(dest.latitude, dest.longitude))
-      ? LatLng(dest.latitude, dest.longitude)
-      : null;
-
-  debugPrint('🗺️ [SCREEN] pickup valid=${pickup != null}, drop valid=${drop != null}');
-
-  if (pickup == null && drop == null) {
-    debugPrint('🗺️ [SCREEN] ❌ BOTH INVALID, map card hidden');
-    return const SizedBox.shrink();
+  Future<void> _refreshTracking(BuildContext context) async {
+    final bloc = context.read<TrackingBloc>();
+    debugPrint('🗺️ [SCREEN] pull-to-refresh started');
+    bloc.add(TrackingLoaded(widget.orderId, isRefresh: true));
+    await bloc.stream.firstWhere((s) => !s.loading);
+    debugPrint(
+      '🗺️ [SCREEN] pull-to-refresh done '
+      'dest=${bloc.state.tracking?.destination?.displayAddress}',
+    );
   }
 
-  return OrderMapCard(
-    pickup: pickup,
-    pickupName: w?.name,
-    drop: drop,
-    dropAddress: dest?.address,
-  );
-}
+  Widget _buildMap(OrderTrackingModel tracking, ShipmentModel? shipment) {
+    final w = shipment?.warehouse ?? tracking.warehouse;
+    final dest = tracking.destination;
+
+    debugPrint(
+      '🗺️ [SCREEN] warehouse: name=${w?.name} '
+      'lat=${w?.latitude} lng=${w?.longitude}',
+    );
+    debugPrint(
+      '🗺️ [SCREEN] destination null=${dest == null} '
+      'lat=${dest?.latitude} lng=${dest?.longitude} '
+      'rawAddress="${dest?.address}" '
+      'displayAddress="${dest?.displayAddress}" '
+      'fullName="${dest?.fullName}" '
+      'city="${dest?.city}" state="${dest?.state}" '
+      'pinCode="${dest?.pinCode}"',
+    );
+
+    if (dest == null) {
+      debugPrint(
+        '🗺️ [SCREEN] ❌ destination object is null — '
+        'DELIVERY row cannot show address text from API',
+      );
+    }
+
+    final LatLng? pickup =
+        (w != null && OrderMapCard.isValid(w.latitude, w.longitude))
+        ? LatLng(w.latitude, w.longitude)
+        : null;
+
+    final bool dropCoordsValid =
+        dest != null && OrderMapCard.isValid(dest.latitude, dest.longitude);
+    final LatLng? drop = dropCoordsValid
+        ? LatLng(dest.latitude, dest.longitude)
+        : null;
+
+    if (dest != null && !dropCoordsValid) {
+      debugPrint(
+        '🗺️ [SCREEN] ❌ destination address/coords NOT showing as drop because '
+        'lat/lng invalid (lat=${dest.latitude}, lng=${dest.longitude}). '
+        'hasDrop will be false so DELIVERY UI row is hidden.',
+      );
+    }
+
+    debugPrint(
+      '🗺️ [SCREEN] pickup valid=${pickup != null}, '
+      'drop valid=${drop != null}, '
+      'willPassDropAddress="${dest?.displayAddress}"',
+    );
+
+    if (pickup == null && drop == null) {
+      debugPrint('🗺️ [SCREEN] ❌ BOTH INVALID, map card hidden');
+      return _MapUnavailableCard(
+        message: 'Location coordinates are not available for this order yet.',
+      );
+    }
+
+    if (drop == null) {
+      debugPrint(
+        '🗺️ [SCREEN] ⚠️ map will show WITHOUT delivery pin/address row '
+        '(drop is null). pickup-only mode.',
+      );
+    }
+
+    return OrderMapCard(
+      pickup: pickup,
+      pickupName: w?.name,
+      drop: drop,
+      dropAddress: dest?.displayAddress,
+    );
+  }
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<TrackingBloc, TrackingState>(
@@ -120,7 +172,7 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
           context.pushReplacement(AppRoutes.dashboard, extra: 2);
           return;
         }
-        if (state.errorMessage != null) {
+        if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
           AppToast.error(context, state.errorMessage!);
         }
       },
@@ -129,7 +181,7 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
           a.isCancelling != b.isCancelling ||
           a.tracking != b.tracking,
       builder: (context, state) {
-        if (state.loading || state.isCancelling) {
+        if ((state.loading && state.tracking == null) || state.isCancelling) {
           return Scaffold(
             backgroundColor: context.appTheme.background,
             body: const _TrackingSkeleton(),
@@ -146,17 +198,21 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
             ? null
             : shipments[index];
 
-        final List<TrackingTimelineModel> timeline =
+        final List<TrackingTimelineModel> rawTimeline =
             (shipment != null && shipment.trackingTimeline.isNotEmpty)
             ? shipment.trackingTimeline
             : (tracking?.trackingTimeline ?? const []);
 
+        // Cancelled orders: keep steps only up to CANCELLED (hide later stages).
+        final List<TrackingTimelineModel> timeline =
+            _timelineForDisplay(rawTimeline);
+
         final isPacked = timeline.any(
-          (s) => s.stage == 'PACKED' && s.isCompleted,
+          (s) => s.stage.toUpperCase() == 'PACKED' && s.isCompleted,
         );
-        final isCancelled = timeline.any(
-          (s) => s.stage == 'CANCELLED' && s.isCompleted,
-        );
+        final isCancelled = timeline.any(_isCancelledStep) ||
+            (tracking?.currentStatus.toUpperCase().contains('CANCEL') ??
+                false);
 
         final driverPhone =
             shipment?.logistics?.driverDetails?.phone ??
@@ -221,86 +277,111 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                         ),
                 ),
           body: tracking == null
-              ? Center(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
+              ? RefreshIndicator(
+                  color: context.appTheme.primary,
+                  backgroundColor: context.appTheme.background,
+                  onRefresh: () => _refreshTracking(context),
+                  child: ListView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
                     children: [
+                      SizedBox(height: context.hp(12)),
                       AppLottie(
                         height: context.hp(30),
                         asset: AppLottieAssets.notFound,
                       ),
-                      Text(
-                        'No Order Details Found',
-                        style: TextStyle(
-                          fontSize: context.sp(16),
-                          fontWeight: FontWeight.w600,
-                          color: context.appTheme.textPrimary,
+                      Center(
+                        child: Text(
+                          'No Order Details Found',
+                          style: TextStyle(
+                            fontSize: context.sp(16),
+                            fontWeight: FontWeight.w600,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
+                      ),
+                      SizedBox(height: context.hp(2)),
+                      Center(
+                        child: Text(
+                          'Pull down to refresh',
+                          style: TextStyle(
+                            fontSize: context.sp(12),
+                            color: context.appTheme.textSecondary,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 )
-              : SingleChildScrollView(
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.fromLTRB(
-                    context.wp(4),
-                    context.hp(1),
-                    context.wp(4),
-                    context.hp(3),
-                  ),
-                  child: Column(
-                    children: [
-                      _buildMap(tracking, shipment),
-                      SizedBox(height: context.hp(2)),
-                      if (multiple) ...[
-                        _ShipmentTabs(
-                          shipments: shipments,
-                          selected: index,
-                          onSelect: (i) {
-                            if (i != _selected) {
-                              setState(() => _selected = i);
-                            }
-                          },
-                        ),
+              : RefreshIndicator(
+                  color: context.appTheme.primary,
+                  backgroundColor: context.appTheme.background,
+                  onRefresh: () => _refreshTracking(context),
+                  child: SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(
+                      parent: BouncingScrollPhysics(),
+                    ),
+                    padding: EdgeInsets.fromLTRB(
+                      context.wp(4),
+                      context.hp(1),
+                      context.wp(4),
+                      context.hp(3),
+                    ),
+                    child: Column(
+                      children: [
+                        _buildMap(tracking, shipment),
                         SizedBox(height: context.hp(2)),
-                      ],
-                      AnimatedSwitcher(
-                        duration: const Duration(milliseconds: 250),
-                        switchInCurve: Curves.easeOut,
-                        child: SizedBox(
-                          key: ValueKey(index),
-                          width: double.infinity,
-                          child: Column(
-                            children: [
-                              if (hasDriverPhone) ...[
-                                _DriverCard(
-                                  phone: driverPhone,
-                                  onCall: () =>
-                                      _callDriver(context, driverPhone),
-                                ),
-                                SizedBox(height: context.hp(2)),
-                              ],
-                              if (shipment != null &&
-                                  shipment.items.isNotEmpty) ...[
-                                _ItemsCard(
+                        if (multiple) ...[
+                          _ShipmentTabs(
+                            shipments: shipments,
+                            selected: index,
+                            onSelect: (i) {
+                              if (i != _selected) {
+                                setState(() => _selected = i);
+                              }
+                            },
+                          ),
+                          SizedBox(height: context.hp(2)),
+                        ],
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          switchInCurve: Curves.easeOut,
+                          child: SizedBox(
+                            key: ValueKey(index),
+                            width: double.infinity,
+                            child: Column(
+                              children: [
+                                if (hasDriverPhone) ...[
+                                  _DriverCard(
+                                    phone: driverPhone,
+                                    onCall: () =>
+                                        _callDriver(context, driverPhone),
+                                  ),
+                                  SizedBox(height: context.hp(2)),
+                                ],
+                                if (shipment != null &&
+                                    shipment.items.isNotEmpty) ...[
+                                  _ItemsCard(
+                                    title: multiple
+                                        ? 'Items in Shipment ${index + 1}'
+                                        : 'Items in this order',
+                                    items: shipment.items,
+                                  ),
+                                  SizedBox(height: context.hp(2)),
+                                ],
+                                _TimelineCard(
                                   title: multiple
-                                      ? 'Items in Shipment ${index + 1}'
-                                      : 'Items in this order',
-                                  items: shipment.items,
+                                      ? 'Shipment ${index + 1} Tracking'
+                                      : 'Order Tracking',
+                                  steps: timeline,
                                 ),
-                                SizedBox(height: context.hp(2)),
                               ],
-                              _TimelineCard(
-                                title: multiple
-                                    ? 'Shipment ${index + 1} Tracking'
-                                    : 'Order Tracking',
-                                steps: timeline,
-                              ),
-                            ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
         );
@@ -615,6 +696,37 @@ class _DriverCard extends StatelessWidget {
   }
 }
 
+bool _isCancelledStep(TrackingTimelineModel step) {
+  final stage = step.stage.trim().toUpperCase();
+  final title = step.title.trim().toUpperCase();
+  return stage.contains('CANCEL') || title.contains('CANCEL');
+}
+
+/// Drop future statuses after a completed cancel so the rail ends on Cancel.
+List<TrackingTimelineModel> _timelineForDisplay(
+  List<TrackingTimelineModel> steps,
+) {
+  if (steps.isEmpty) return steps;
+
+  final cancelIndex = steps.indexWhere(
+    (s) => _isCancelledStep(s) && s.isCompleted,
+  );
+  if (cancelIndex < 0) {
+    // Fallback: cancel present but flag missing — still stop at cancel.
+    final softIndex = steps.indexWhere(_isCancelledStep);
+    if (softIndex < 0) return steps;
+    return [
+      ...steps.take(softIndex).where((s) => s.isCompleted),
+      steps[softIndex],
+    ];
+  }
+
+  return [
+    ...steps.take(cancelIndex).where((s) => s.isCompleted),
+    steps[cancelIndex],
+  ];
+}
+
 class _TimelineSteps extends StatelessWidget {
   final List<TrackingTimelineModel> steps;
   const _TimelineSteps({required this.steps});
@@ -641,26 +753,128 @@ class _TimelineCard extends StatelessWidget {
   final List<TrackingTimelineModel> steps;
   const _TimelineCard({required this.title, required this.steps});
 
+  TrackingTimelineModel? get _latestStatus {
+    if (steps.isEmpty) return null;
+    for (int i = steps.length - 1; i >= 0; i--) {
+      if (steps[i].isCompleted) return steps[i];
+    }
+    return steps.first;
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
+    final current = _latestStatus;
+
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.all(context.wp(5)),
-      decoration: _cardDecoration(context),
+      padding: EdgeInsets.fromLTRB(
+        context.wp(4),
+        context.hp(2),
+        context.wp(4),
+        context.hp(1.2),
+      ),
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(context.radius(16)),
+        border: Border.all(color: theme.border.withValues(alpha: 0.7)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: 10,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             title,
             style: TextStyle(
-              fontSize: context.sp(16),
+              fontSize: context.sp(15),
               fontWeight: FontWeight.w800,
               color: theme.textPrimary,
             ),
           ),
-          SizedBox(height: context.hp(2.5)),
+          if (current != null) ...[
+            SizedBox(height: context.hp(1.2)),
+            // _CurrentStatusBanner(step: current),
+            // SizedBox(height: context.hp(1.8)),
+            Divider(height: 1, color: theme.border.withValues(alpha: 0.8)),
+            SizedBox(height: context.hp(1.6)),
+          ] else
+            SizedBox(height: context.hp(1.6)),
           _TimelineSteps(steps: steps),
+        ],
+      ),
+    );
+  }
+}
+
+class _CurrentStatusBanner extends StatelessWidget {
+  final TrackingTimelineModel step;
+  const _CurrentStatusBanner({required this.step});
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final cancelled = _isCancelledStep(step);
+    final color = cancelled ? theme.error : theme.success;
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(3.2),
+        vertical: context.hp(1.2),
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(context.radius(10)),
+        border: Border.all(color: color.withValues(alpha: 0.18)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: context.wp(8),
+            height: context.wp(8),
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              cancelled ? Icons.close_rounded : Icons.check_rounded,
+              size: context.sp(14),
+              color: Colors.white,
+            ),
+          ),
+          SizedBox(width: context.wp(2.8)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  step.title,
+                  style: TextStyle(
+                    fontSize: context.sp(13.5),
+                    fontWeight: FontWeight.w800,
+                    color: color,
+                  ),
+                ),
+                if (step.displayDateTime != null) ...[
+                  SizedBox(height: context.hp(0.25)),
+                  Text(
+                    step.displayDateTime!,
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w600,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -684,102 +898,142 @@ class _TimelineRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final bool done = step.isCompleted;
-    final double dot = context.wp(8);
-    final double rail = dot + 8;
+    final bool cancelled = _isCancelledStep(step);
+    final double dot = context.wp(6.2);
+    final double rail = context.wp(7.5);
 
-    final IconData icon = step.stage == 'OUT_FOR_DELIVERY' && done
-        ? Icons.local_shipping_rounded
+    final Color trackColor = cancelled
+        ? theme.error
         : done
-        ? Icons.check_rounded
-        : Icons.circle_outlined;
+        ? theme.success
+        : theme.border;
 
-    final bool lineFilled = done && nextCompleted;
+    final bool lineFilled =
+        done && nextCompleted && !_isCancelledStep(step);
 
-    return Stack(
-      children: [
-        if (!isLast)
-          Positioned(
-            left: rail / 2 - 1.5,
-            top: dot + 3,
-            bottom: 3,
-            width: 3,
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: lineFilled ? theme.navy : theme.border,
-                borderRadius: BorderRadius.circular(3),
-              ),
-            ),
-          ),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: rail,
-              height: dot,
-              child: Stack(
-                alignment: Alignment.center,
-                clipBehavior: Clip.none,
-                children: [
-                  if (isActive) _PulseRing(size: dot + 8, color: theme.navy),
-                  Container(
-                    width: dot,
-                    height: dot,
-                    decoration: BoxDecoration(
-                      color: done ? theme.navy : theme.white,
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: done || isActive ? theme.navy : theme.border,
-                        width: 1.6,
-                      ),
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            width: rail,
+            child: Column(
+              children: [
+                Container(
+                  width: dot,
+                  height: dot,
+                  decoration: BoxDecoration(
+                    color: done ? trackColor : theme.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: done || isActive
+                          ? (cancelled
+                              ? theme.error
+                              : isActive && !done
+                              ? theme.navy
+                              : theme.success)
+                          : theme.border,
+                      width: 2,
                     ),
-                    child: Icon(
-                      icon,
-                      size: context.sp(17),
-                      color: done ? Colors.white : theme.textSecondary,
+                    boxShadow: done
+                        ? [
+                            BoxShadow(
+                              color: trackColor.withValues(alpha: 0.25),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: done
+                      ? Icon(
+                          cancelled
+                              ? Icons.close_rounded
+                              : Icons.check_rounded,
+                          size: context.sp(12),
+                          color: Colors.white,
+                        )
+                      : isActive
+                      ? Center(
+                          child: Container(
+                            width: context.wp(2),
+                            height: context.wp(2),
+                            decoration: BoxDecoration(
+                              color: theme.navy,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                        )
+                      : null,
+                ),
+                if (!isLast)
+                  Expanded(
+                    child: Container(
+                      width: 2,
+                      margin: EdgeInsets.symmetric(vertical: context.hp(0.35)),
+                      color: lineFilled
+                          ? theme.success.withValues(alpha: 0.85)
+                          : theme.border.withValues(alpha: 0.9),
                     ),
                   ),
-                ],
-              ),
+              ],
             ),
-            SizedBox(width: context.wp(3)),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.only(
-                  top: context.hp(0.5),
-                  bottom: context.hp(2.6),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
+          ),
+          SizedBox(width: context.wp(3)),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: isLast ? context.hp(0.8) : context.hp(2.4),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    step.title,
+                    style: TextStyle(
+                      fontSize: context.sp(13.5),
+                      fontWeight: FontWeight.w700,
+                      height: 1.2,
+                      color: cancelled
+                          ? theme.error
+                          : done || isActive
+                          ? theme.textPrimary
+                          : theme.textSecondary,
+                    ),
+                  ),
+                  if (step.displayDateTime != null) ...[
+                    SizedBox(height: context.hp(0.35)),
                     Text(
-                      step.title,
+                      step.displayDateTime!,
                       style: TextStyle(
-                        fontSize: context.sp(14),
-                        fontWeight: done || isActive
-                            ? FontWeight.w800
-                            : FontWeight.w600,
-                        color: done || isActive
-                            ? theme.navy
-                            : theme.textPrimary,
+                        fontSize: context.sp(11.5),
+                        fontWeight: FontWeight.w600,
+                        color: cancelled
+                            ? theme.error.withValues(alpha: 0.85)
+                            : const Color(0xFF878787),
                       ),
                     ),
-                    SizedBox(height: context.hp(0.4)),
+                  ],
+                  if (step.description.trim().isNotEmpty) ...[
+                    SizedBox(height: context.hp(0.35)),
                     Text(
                       step.description,
                       style: TextStyle(
                         fontSize: context.sp(11.5),
                         fontWeight: FontWeight.w500,
                         height: 1.35,
-                        color: theme.textSecondary,
+                        color: cancelled
+                            ? theme.error.withValues(alpha: 0.75)
+                            : theme.textSecondary.withValues(alpha: 0.9),
                       ),
                     ),
                   ],
-                ),
+                ],
               ),
             ),
-          ],
-        ),
-      ],
+          ),
+        ],
+      ),
     );
   }
 }
@@ -1028,6 +1282,56 @@ class _TrackingSkeletonState extends State<_TrackingSkeleton>
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+class _MapUnavailableCard extends StatelessWidget {
+  const _MapUnavailableCard({required this.message});
+
+  final String message;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+
+    return Container(
+      width: double.infinity,
+      height: context.hp(28),
+      padding: EdgeInsets.all(context.wp(5)),
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(context.radius(24)),
+        border: Border.all(color: theme.border.withValues(alpha: 0.7)),
+      ),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.map_outlined,
+            size: context.sp(36),
+            color: theme.textSecondary,
+          ),
+          SizedBox(height: context.hp(1.2)),
+          Text(
+            'Map unavailable',
+            style: TextStyle(
+              fontSize: context.sp(14),
+              fontWeight: FontWeight.w700,
+              color: theme.textPrimary,
+            ),
+          ),
+          SizedBox(height: context.hp(0.6)),
+          Text(
+            message,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: context.sp(12),
+              color: theme.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

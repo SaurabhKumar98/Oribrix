@@ -13,12 +13,16 @@ Future<void> openDocument(BuildContext context, String documentUrl) async {
 
   if (uri == null || !uri.hasScheme) {
     AppToast.error(context, "Invalid document URL");
-
     return;
   }
 
   try {
-    final launched = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    // Custom Tabs / SFSafariViewController — stays in-app, no WebView plugin.
+    var launched = await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+
+    if (!launched) {
+      launched = await launchUrl(uri, mode: LaunchMode.inAppWebView);
+    }
 
     if (!launched && context.mounted) {
       AppToast.error(context, 'Unable to open document');
@@ -26,8 +30,16 @@ Future<void> openDocument(BuildContext context, String documentUrl) async {
   } catch (e) {
     debugPrint('Open document error: $e');
 
-    if (context.mounted) {
-      AppToast.error(context, 'Unable to open document');
+    try {
+      final launched = await launchUrl(uri, mode: LaunchMode.inAppWebView);
+      if (!launched && context.mounted) {
+        AppToast.error(context, 'Unable to open document');
+      }
+    } catch (e2) {
+      debugPrint('Open document fallback error: $e2');
+      if (context.mounted) {
+        AppToast.error(context, 'Unable to open document');
+      }
     }
   }
 }

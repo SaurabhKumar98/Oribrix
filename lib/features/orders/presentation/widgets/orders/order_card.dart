@@ -225,7 +225,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
                     ),
                   ),
                   Text(
-                    '₹${order.payableAmount.toStringAsFixed(0)}',
+                    '₹${order.payableAmount.toStringAsFixed(2)}',
                     style: TextStyle(
                       fontSize: context.sp(16),
                       fontWeight: FontWeight.w800,

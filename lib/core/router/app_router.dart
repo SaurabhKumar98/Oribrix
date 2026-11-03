@@ -27,6 +27,7 @@ import 'package:housizy/features/onboarding/screens/onboarding_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/delivered/delivered_order_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/track/order_tracking_screen.dart';
 import 'package:housizy/features/payment/presentation/screens/order_placed_screen.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_prefill.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/add_address_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/addresses_pincodes/address_pincodes_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/claim_voucher/claim_voucher_screen.dart';
@@ -180,7 +181,12 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.addAddress,
         name: AppRoutes.addAddressName,
-        builder: (context, state) => const AddAddressScreen(),
+        builder: (context, state) {
+          final prefill = state.extra is AddAddressPrefill
+              ? state.extra as AddAddressPrefill
+              : null;
+          return AddAddressScreen(prefill: prefill);
+        },
       ),
       GoRoute(
         path: AppRoutes.gstBilling,
@@ -213,15 +219,19 @@ class AppRouter {
         path: AppRoutes.returnClaim,
         name: 'returnClaim',
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
+          final extra = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
 
           return ReturnClaimScreen(
-            orderId: extra['orderId'] as String,
-            itemId: extra['itemId'] as String,
-            vendorProductId: extra['vendorProductId'] as String,
-            productName: extra['productName'] as String,
-            productImage: extra['productImage'] as String,
-            quantity: extra['quantity'] as int,
+            orderId: extra['orderId']?.toString() ?? '',
+            itemId: extra['itemId']?.toString() ?? '',
+            vendorProductId: extra['vendorProductId']?.toString() ?? '',
+            productName: extra['productName']?.toString() ?? '',
+            productImage: extra['productImage']?.toString() ?? '',
+            quantity: extra['quantity'] is num
+                ? (extra['quantity'] as num).toInt()
+                : int.tryParse('${extra['quantity']}') ?? 0,
           );
         },
       ),
@@ -248,12 +258,14 @@ class AppRouter {
         path: AppRoutes.discoverProducts,
         name: AppRoutes.discoverProductsName,
         builder: (context, state) {
-          final data = state.extra as Map<String, dynamic>;
+          final data = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
 
           return DiscoverProductsScreen(
-            categoryId: data['categoryId'],
-            category: data['title'],
-            image: data['image'],
+            categoryId: data['categoryId']?.toString() ?? '',
+            category: data['title']?.toString() ?? '',
+            image: data['image']?.toString() ?? '',
           );
         },
       ),
@@ -261,8 +273,11 @@ class AppRouter {
       GoRoute(
         path: AppRoutes.productDetails,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
-          return ProductDetailsScreen(productId: extra['productId']);
+          final extra = state.extra;
+          final productId = extra is Map
+              ? extra['productId']?.toString() ?? ''
+              : extra?.toString() ?? '';
+          return ProductDetailsScreen(productId: productId);
         },
       ),
 
@@ -385,11 +400,13 @@ class AppRouter {
         path: AppRoutes.brandWiseProducts,
         name: AppRoutes.brandWiseProductsName,
         builder: (context, state) {
-          final extra = state.extra as Map<String, dynamic>;
+          final extra = state.extra is Map
+              ? Map<String, dynamic>.from(state.extra as Map)
+              : <String, dynamic>{};
 
           return BrandWiseProductsScreen(
-            brandId: extra['brandId'] as String,
-            brandName: extra['brandName'] as String,
+            brandId: extra['brandId']?.toString() ?? '',
+            brandName: extra['brandName']?.toString() ?? '',
           );
         },
       ),

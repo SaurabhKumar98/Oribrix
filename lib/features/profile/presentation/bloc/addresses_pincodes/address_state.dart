@@ -31,6 +31,8 @@ class AddressState extends Equatable {
   final String stateName;
   final String pincode;
   final String type;
+  final double? latitude;
+  final double? longitude;
 
   final String mobileError;
   final String houseNumberError;
@@ -66,6 +68,8 @@ class AddressState extends Equatable {
     this.stateName = '',
     this.pincode = '',
     this.type = 'Home',
+    this.latitude,
+    this.longitude,
     this.mobileError = '',
     this.houseNumberError = '',
     this.addressError = '',
@@ -168,6 +172,7 @@ class AddressState extends Equatable {
     List<AddressModel>? addresses,
     List<SiteNameModel>? sites,
     SiteNameModel? selectedSite,
+    bool clearSelectedSite = false,
     AddressModel? selectedAddress,
     bool clearSelectedAddress = false,
     String? fullName,
@@ -179,6 +184,9 @@ class AddressState extends Equatable {
     String? stateName,
     String? pincode,
     String? type,
+    double? latitude,
+    double? longitude,
+    bool clearCoordinates = false,
     String? mobileError,
     String? houseNumberError,
     String? addressError,
@@ -202,7 +210,9 @@ class AddressState extends Equatable {
           isLiveLocationUpdating ?? this.isLiveLocationUpdating,
       addresses: addresses ?? this.addresses,
       sites: sites ?? this.sites,
-      selectedSite: selectedSite ?? this.selectedSite,
+      selectedSite: clearSelectedSite
+          ? null
+          : selectedSite ?? this.selectedSite,
       selectedAddress: clearSelectedAddress
           ? null
           : selectedAddress ?? this.selectedAddress,
@@ -215,6 +225,8 @@ class AddressState extends Equatable {
       stateName: stateName ?? this.stateName,
       pincode: pincode ?? this.pincode,
       type: type ?? this.type,
+      latitude: clearCoordinates ? null : latitude ?? this.latitude,
+      longitude: clearCoordinates ? null : longitude ?? this.longitude,
       mobileError: mobileError ?? this.mobileError,
       houseNumberError: houseNumberError ?? this.houseNumberError,
       addressError: addressError ?? this.addressError,
@@ -250,6 +262,8 @@ class AddressState extends Equatable {
     stateName,
     pincode,
     type,
+    latitude,
+    longitude,
     mobileError,
     houseNumberError,
     addressError,

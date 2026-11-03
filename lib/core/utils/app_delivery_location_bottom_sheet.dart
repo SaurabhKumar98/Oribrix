@@ -7,6 +7,7 @@ import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_address_prefill.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/address_response_model.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_event.dart';
@@ -16,10 +17,12 @@ class AppDeliveryLocationBottomSheet extends StatefulWidget {
   const AppDeliveryLocationBottomSheet({
     super.key,
     this.onAddAddress,
+    this.onUseLiveLocation,
     this.onAddressSelected,
   });
 
   final Future<void> Function()? onAddAddress;
+  final Future<void> Function(AddAddressPrefill prefill)? onUseLiveLocation;
   final ValueChanged<AddressModel?>? onAddressSelected;
 
   static bool _isShowing = false;
@@ -27,6 +30,7 @@ class AppDeliveryLocationBottomSheet extends StatefulWidget {
   static Future<AddressModel?> show(
     BuildContext context, {
     Future<void> Function()? onAddAddress,
+    Future<void> Function(AddAddressPrefill prefill)? onUseLiveLocation,
     ValueChanged<AddressModel?>? onAddressSelected,
   }) async {
     if (_isShowing) {
@@ -55,6 +59,7 @@ class AppDeliveryLocationBottomSheet extends StatefulWidget {
             create: (_) => sl<AddressBloc>()..add(const AddressInitialLoaded()),
             child: AppDeliveryLocationBottomSheet(
               onAddAddress: onAddAddress,
+              onUseLiveLocation: onUseLiveLocation,
               onAddressSelected: onAddressSelected,
             ),
           );
@@ -385,91 +390,56 @@ class _AppDeliveryLocationBottomSheetState
   }
 
   Future<void> _selectCurrentLocation() async {
-    if (_currentPosition == null) {
-      await _enableCurrentLocation();
+    if (_isFetchingLocation) {
       return;
     }
 
-    final position = _currentPosition!;
+    final openAddAddress = widget.onUseLiveLocation;
 
-    if (!mounted) {
+    if (openAddAddress == null) {
+      setState(() {
+        _locationError = 'Unable to open add address.';
+      });
       return;
     }
-
-    final bloc = context.read<AddressBloc>();
 
     try {
+      // Fetch GPS first if needed, then open Add Address with prefill.
+      // Do NOT pop the sheet before push — that races with go_router and
+      // drops navigation (sheet closes, Add Address never opens).
+      if (_currentPosition == null) {
+        await _enableCurrentLocation();
+        if (!mounted || _currentPosition == null) {
+          return;
+        }
+      }
+
+      final position = _currentPosition!;
+
       setState(() {
         _isFetchingLocation = true;
         _locationError = null;
         _savedAddressError = null;
-        _selectedAddressId = null;
-        _failedAddressId = null;
       });
 
-      bloc.add(
-        HomeLiveLocationUpdated(
-          lattitude: position.latitude,
-          longitude: position.longitude,
-        ),
-      );
-
-      final state = await bloc.stream.firstWhere(
-        (state) => !state.isLiveLocationUpdating,
-      );
+      final prefill = await _buildLiveLocationPrefill(position);
 
       if (!mounted) {
         return;
       }
 
-      if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
-        setState(() {
-          _isFetchingLocation = false;
-          _locationError = _getUserFriendlyError(state.errorMessage!);
-        });
+      setState(() {
+        _isFetchingLocation = false;
+      });
 
+      // Same as "Add address": push on top, keep sheet underneath.
+      await openAddAddress(prefill);
+
+      if (!mounted) {
         return;
       }
 
-      final fullAddress = _currentLocationAddress.isEmpty
-          ? 'Current location'
-          : _currentLocationAddress;
-
-      await AppPreferences.saveLocation(
-        addressId: 'current_location',
-        fullAddress: fullAddress,
-        stage: _extractStage(fullAddress),
-        area: _extractArea(fullAddress),
-        latitude: position.latitude,
-        longitude: position.longitude,
-      );
-
-      final currentAddress = AddressModel(
-        addressId: 'current_location',
-        siteId: '',
-        siteName: 'Current location',
-        fullName: '',
-        mobileNo: '',
-        address: fullAddress,
-        landmark: '',
-        city: '',
-        state: '',
-        pinCode: 0,
-        addressType: 'Current',
-        isSelect: true,
-      );
-
-      setState(() {
-        _selectedAddress = currentAddress;
-        _isFetchingLocation = false;
-        _locationError = null;
-      });
-
-      widget.onAddressSelected?.call(currentAddress);
-
-      if (mounted) {
-        Navigator.of(context).pop(currentAddress);
-      }
+      context.read<AddressBloc>().add(const AddressInitialLoaded());
     } catch (e) {
       if (!mounted) {
         return;
@@ -480,6 +450,71 @@ class _AppDeliveryLocationBottomSheetState
         _locationError = _getUserFriendlyError(e.toString());
       });
     }
+  }
+
+  Future<AddAddressPrefill> _buildLiveLocationPrefill(Position position) async {
+    var address = '';
+    var landmark = '';
+    var city = '';
+    var state = '';
+    var pincode = '';
+
+    try {
+      final placemarks = await placemarkFromCoordinates(
+        position.latitude,
+        position.longitude,
+      );
+
+      if (placemarks.isNotEmpty) {
+        final p = placemarks.first;
+
+        // House / building number left blank for the user.
+        address = [
+          if ((p.thoroughfare ?? '').trim().isNotEmpty) p.thoroughfare!.trim(),
+          if ((p.subLocality ?? '').trim().isNotEmpty) p.subLocality!.trim(),
+        ].join(', ');
+
+        if (address.isEmpty) {
+          address = [
+            if ((p.name ?? '').trim().isNotEmpty) p.name!.trim(),
+            if ((p.street ?? '').trim().isNotEmpty) p.street!.trim(),
+          ].where((e) => e.isNotEmpty).join(', ');
+        }
+
+        landmark = (p.subLocality ?? '').trim().isNotEmpty
+            ? p.subLocality!.trim()
+            : ((p.name ?? '').trim().isNotEmpty
+                ? p.name!.trim()
+                : 'Near current location');
+
+        city = (p.locality ?? '').trim();
+        if (city.isEmpty) {
+          city = (p.subAdministrativeArea ?? '').trim();
+        }
+
+        state = (p.administrativeArea ?? '').trim();
+        pincode = (p.postalCode ?? '').trim();
+      }
+    } catch (_) {}
+
+    if (address.isEmpty) {
+      address = _currentLocationAddress.isNotEmpty
+          ? _currentLocationAddress
+          : 'Current location';
+    }
+    if (landmark.isEmpty) {
+      landmark = 'Near current location';
+    }
+
+    return AddAddressPrefill(
+      address: address,
+      landmark: landmark,
+      city: city,
+      state: state,
+      pincode: pincode,
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
   }
 
   Future<void> _selectAddress(AddressModel address) async {
@@ -776,11 +811,8 @@ class _AppDeliveryLocationBottomSheetState
     final hasLocation = _currentPosition != null;
 
     return InkWell(
-      onTap: _isFetchingLocation
-          ? null
-          : hasLocation
-          ? _selectCurrentLocation
-          : _enableCurrentLocation,
+      // One tap: fetch GPS if needed, then open Add Address with prefill.
+      onTap: _isFetchingLocation ? null : _selectCurrentLocation,
       borderRadius: BorderRadius.only(
         topLeft: Radius.circular(context.radius(16)),
         topRight: Radius.circular(context.radius(16)),

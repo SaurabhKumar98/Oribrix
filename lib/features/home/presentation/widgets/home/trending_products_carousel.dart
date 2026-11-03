@@ -178,7 +178,7 @@ class TrendingProductsCarousel extends StatelessWidget {
                       ),
                       SizedBox(width: context.wp(3)),
                       Text(
-                        '₹${product.sellingPrice.toStringAsFixed(0)}',
+                        '₹${product.sellingPrice.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: context.sp(16),
                           fontWeight: FontWeight.w800,
@@ -189,7 +189,7 @@ class TrendingProductsCarousel extends StatelessWidget {
                         SizedBox(width: context.wp(1.5)),
                         Flexible(
                           child: Text(
-                            '₹${product.mrp.toStringAsFixed(0)}',
+                            '₹${product.mrp.toStringAsFixed(2)}',
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(

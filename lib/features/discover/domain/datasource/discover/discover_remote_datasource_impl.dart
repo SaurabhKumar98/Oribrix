@@ -58,37 +58,45 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
     );
   }
 
-@override
-Future<FilterProductResponseModel> filterProducts({
-  required String category,
-  List<String>? brands,
-  int? minPrice,
-  int? maxPrice,
-  int? rating,
-  bool? express,
-  String? search,
-  String? sortBy,
-  int page = 1,
-  int limit = 20,
-}) {
-  return apiClient.post(
-    url: ApiConstants.filterProducts,
-    data: {
-      'category': category,
-      if (brands != null && brands.isNotEmpty) 'brand': brands,
-      if (minPrice != null || maxPrice != null)
-        'price': {
-          if (minPrice != null) 'min': minPrice,
-          if (maxPrice != null) 'max': maxPrice,
-        },
-      if (rating != null) 'rating': rating,
-      if (express == true) 'express': true,
-      if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
-      if (sortBy != null && sortBy.isNotEmpty) 'sortBy': sortBy,
+  @override
+  Future<FilterProductResponseModel> filterProducts({
+    required String category,
+    List<String>? brands,
+    int? minPrice,
+    int? maxPrice,
+    int? rating,
+    bool? express,
+    String? search,
+    String? sortBy,
+    int page = 1,
+    int limit = 20,
+  }) {
+    // Pagination + brand go in query params: ?brand=UltraTech&page=1&limit=10
+    final query = <String, dynamic>{
       'page': page,
       'limit': limit,
-    },
-    parser: FilterProductResponseModel.fromJson,
-  );
-}
+    };
+
+    if (brands != null && brands.isNotEmpty) {
+      query['brand'] = brands.length == 1 ? brands.first : brands.join(',');
+    }
+
+    return apiClient.post(
+      url: ApiConstants.filterProducts,
+      queryParameters: query,
+      data: {
+        'category': category,
+        if (minPrice != null || maxPrice != null)
+          'price': {
+            if (minPrice != null) 'min': minPrice,
+            if (maxPrice != null) 'max': maxPrice,
+          },
+        if (rating != null) 'rating': rating,
+        if (express == true) 'express': true,
+        if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
+        if (sortBy != null && sortBy.isNotEmpty) 'sortBy': sortBy,
+      },
+      parser: FilterProductResponseModel.fromJson,
+    );
+  }
 }

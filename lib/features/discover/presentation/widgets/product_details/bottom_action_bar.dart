@@ -17,13 +17,13 @@ import 'package:housizy/features/discover/presentation/bloc/product_details/prod
 import 'package:housizy/features/discover/presentation/screens/product_details/widgets/product_card.dart';
 
 String _money(double value) {
-  final fixed = value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+  final fixed = value.toStringAsFixed(2);
   final parts = fixed.split('.');
   final whole = parts[0].replaceAllMapped(
     RegExp(r'(\d)(?=(\d\d)+\d$)'),
     (m) => '${m[1]},',
   );
-  return parts.length > 1 ? '₹$whole.${parts[1]}' : '₹$whole';
+  return '₹$whole.${parts[1]}';
 }
 
 class BottomActionBar extends StatelessWidget {

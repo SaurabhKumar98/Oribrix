@@ -33,7 +33,11 @@ class DiscoverState extends Equatable {
   final bool rightHasMore;
   final bool rightPaginationLoading;
   final int rightPage;
-final List<BrandModel> brands;
+  final List<BrandModel> brands;
+
+  /// Bumped on each fetch so refresh listeners always get a new state.
+  final int revision;
+
   const DiscoverState({
     this.status = DiscoverStatus.initial,
     this.searchStatus = DiscoverSearchStatus.idle,
@@ -44,7 +48,7 @@ final List<BrandModel> brands;
     this.leftHasMore = true,
     this.leftPaginationLoading = false,
     this.leftPage = 1,
-this.brands = const [],
+    this.brands = const [],
     this.rightLoading = false,
     this.rightItems = const [],
     this.rightSelectedIndex = -1,
@@ -52,6 +56,7 @@ this.brands = const [],
     this.rightHasMore = true,
     this.rightPaginationLoading = false,
     this.rightPage = 1,
+    this.revision = 0,
   });
 
   DiscoverCategoryModel? get selectedCategory {
@@ -94,6 +99,7 @@ this.brands = const [],
     bool? rightPaginationLoading,
     int? rightPage,
     List<BrandModel>? brands,
+    int? revision,
   }) {
     return DiscoverState(
       status: status ?? this.status,
@@ -108,7 +114,7 @@ this.brands = const [],
       leftPaginationLoading:
           leftPaginationLoading ?? this.leftPaginationLoading,
       leftPage: leftPage ?? this.leftPage,
-brands: brands ?? this.brands,
+      brands: brands ?? this.brands,
       // RIGHT
       rightLoading: rightLoading ?? this.rightLoading,
       rightItems: rightItems ?? this.rightItems,
@@ -118,6 +124,7 @@ brands: brands ?? this.brands,
       rightPaginationLoading:
           rightPaginationLoading ?? this.rightPaginationLoading,
       rightPage: rightPage ?? this.rightPage,
+      revision: revision ?? this.revision,
     );
   }
 
@@ -144,5 +151,6 @@ brands: brands ?? this.brands,
     rightPaginationLoading,
     rightPage,
     brands,
+    revision,
   ];
 }

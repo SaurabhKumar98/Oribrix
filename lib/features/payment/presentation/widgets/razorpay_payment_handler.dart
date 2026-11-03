@@ -16,6 +16,7 @@ class RazorpayPaymentButton extends StatefulWidget {
   final String rfqId;
 
   final String? addressId;
+  final String? siteId;
   final String? couponId;
   const RazorpayPaymentButton({
     super.key,
@@ -24,6 +25,7 @@ class RazorpayPaymentButton extends StatefulWidget {
     this.notes = 'Online payment',
     this.rfqId = '',
     this.addressId,
+    this.siteId,
     this.couponId,
   });
 
@@ -76,6 +78,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
       CreateRazorpayOrder(
         notes: widget.notes,
         addressId: widget.addressId,
+        siteId: widget.siteId,
         couponId: widget.couponId,
       ),
     );

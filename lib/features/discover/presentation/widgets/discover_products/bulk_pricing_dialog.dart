@@ -140,7 +140,7 @@ class _BulkPricingDialog extends StatelessWidget {
                       ),
                       SizedBox(height: context.hp(0.4)),
                       Text(
-                        'Regular price ₹${selling.toStringAsFixed(selling % 1 == 0 ? 0 : 2)}',
+                        'Regular price ₹${selling.toStringAsFixed(2)}',
                         style: TextStyle(
                           fontSize: context.sp(12),
                           fontWeight: FontWeight.w500,
@@ -296,7 +296,7 @@ class _TierRow extends StatelessWidget {
                       textBaseline: TextBaseline.alphabetic,
                       children: [
                         Text(
-                          '₹${price.toStringAsFixed(price % 1 == 0 ? 0 : 2)}',
+                          '₹${price.toStringAsFixed(2)}',
                           style: TextStyle(
                             fontSize: context.sp(22),
                             fontWeight: FontWeight.w800,
@@ -318,7 +318,7 @@ class _TierRow extends StatelessWidget {
                       Padding(
                         padding: EdgeInsets.only(top: context.hp(0.3)),
                         child: Text(
-                          'Save ₹${saving.toStringAsFixed(saving % 1 == 0 ? 0 : 2)} per unit',
+                          'Save ₹${saving.toStringAsFixed(2)} per unit',
                           style: TextStyle(
                             fontSize: context.sp(11.5),
                             fontWeight: FontWeight.w700,

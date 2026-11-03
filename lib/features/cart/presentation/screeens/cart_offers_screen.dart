@@ -11,15 +11,38 @@ import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
 
-class CartOffersScreen extends StatelessWidget {
+class CartOffersScreen extends StatefulWidget {
   const CartOffersScreen({super.key});
+
+  @override
+  State<CartOffersScreen> createState() => _CartOffersScreenState();
+}
+
+class _CartOffersScreenState extends State<CartOffersScreen> {
+  /// Pop only after a successful *apply*, not after remove.
+  bool _popAfterCouponSuccess = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Fresh cart/offers from backend whenever this screen opens.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      context.read<CartBloc>().add(const CartInitialLoaded());
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocListener<CartBloc, CartState>(
       listenWhen: (p, c) => p.applyingCoupon && !c.applyingCoupon,
       listener: (context, state) {
-        if (state.errorMessage == null) {
+        if (state.errorMessage != null) {
+          _popAfterCouponSuccess = false;
+          return;
+        }
+        if (_popAfterCouponSuccess) {
+          _popAfterCouponSuccess = false;
           context.pop();
         }
       },
@@ -73,7 +96,9 @@ class CartOffersScreen extends StatelessWidget {
             ),
             body: SafeArea(
               top: false,
-              child: SingleChildScrollView(
+              child: Stack(
+                children: [
+                  SingleChildScrollView(
                 physics: const BouncingScrollPhysics(),
                 padding: EdgeInsets.fromLTRB(
                   context.wp(4),
@@ -88,7 +113,7 @@ class CartOffersScreen extends StatelessWidget {
                     SizedBox(height: context.hp(2.5)),
 
                     if (referralOffer != null) ...[
-                      _sectionTitle(context, "Referral Balance"),
+                      _sectionTitle(context, "Referral Offer"),
                       SizedBox(height: context.hp(1.2)),
                       _referralCard(context, referralOffer, cart),
                       SizedBox(height: context.hp(2.5)),
@@ -114,12 +139,27 @@ class CartOffersScreen extends StatelessWidget {
                             context,
                             offer,
                             cart,
-                            state.applyingCoupon,
+                            applyingCouponId: state.applyingCouponId,
+                            isBusy: state.applyingCoupon,
                           ),
                         ),
                       ),
                   ],
                 ),
+                  ),
+                  if (state.loading)
+                    Positioned(
+                      top: 0,
+                      left: 0,
+                      right: 0,
+                      child: LinearProgressIndicator(
+                        minHeight: 2,
+                        color: context.appTheme.navy,
+                        backgroundColor:
+                            context.appTheme.navy.withValues(alpha: 0.12),
+                      ),
+                    ),
+                ],
               ),
             ),
           );
@@ -212,7 +252,7 @@ class CartOffersScreen extends StatelessWidget {
 
     final discount = offer.discountType.toUpperCase() == 'PERCENTAGE'
         ? "${offer.discountValue.toStringAsFixed(0)}%"
-        : "₹${offer.discountValue.toStringAsFixed(0)}";
+        : "₹${offer.discountValue.toStringAsFixed(2)}";
 
     return Container(
       width: double.infinity,
@@ -287,7 +327,7 @@ class CartOffersScreen extends StatelessWidget {
                       _infoRow(
                         context,
                         Icons.savings_outlined,
-                        "You save ₹${offer.discountAmount.toStringAsFixed(0)}",
+                        "You save ₹${offer.discountAmount.toStringAsFixed(2)}",
                       ),
                     ],
                   ),
@@ -338,6 +378,16 @@ class CartOffersScreen extends StatelessWidget {
     CartDataModel cart,
   ) {
     final applied = cart.isReferralApplied;
+    final title = referralOffer.name.trim().isNotEmpty
+        ? referralOffer.name.trim()
+        : 'Referral offer';
+    final discountText = referralOffer.percentage != null
+        ? '${referralOffer.percentage!.toStringAsFixed(0)}% off'
+        : referralOffer.amount != null
+            ? '₹${referralOffer.amount!.toStringAsFixed(2)} off'
+            : referralOffer.discountAmount != null
+                ? '₹${referralOffer.discountAmount!.toStringAsFixed(2)} off'
+                : null;
 
     return Container(
       width: double.infinity,
@@ -360,7 +410,7 @@ class CartOffersScreen extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              Icons.account_balance_wallet_rounded,
+              Icons.card_giftcard_rounded,
               color: context.appTheme.primary,
               size: context.sp(22),
             ),
@@ -371,27 +421,31 @@ class CartOffersScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  "Wallet balance",
+                  title,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: context.sp(12.5),
-                    fontWeight: FontWeight.w500,
-                    color: context.appTheme.textSecondary,
-                  ),
-                ),
-                SizedBox(height: context.hp(.3)),
-                Text(
-                  "₹${referralOffer.walletBalance?.toStringAsFixed(0) ?? "0"}",
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    fontSize: context.sp(22),
+                    fontSize: context.sp(14),
+                    fontWeight: FontWeight.w700,
                     color: context.appTheme.black,
                   ),
                 ),
+                if (discountText != null) ...[
+                  SizedBox(height: context.hp(.3)),
+                  Text(
+                    discountText,
+                    style: TextStyle(
+                      fontWeight: FontWeight.w600,
+                      fontSize: context.sp(13),
+                      color: context.appTheme.primary,
+                    ),
+                  ),
+                ],
                 if (referralOffer.minCartValue != null)
                   Padding(
                     padding: EdgeInsets.only(top: context.hp(.3)),
                     child: Text(
-                      "Minimum cart ₹${referralOffer.minCartValue}",
+                      'Min cart ₹${referralOffer.minCartValue!.toStringAsFixed(2)}',
                       style: TextStyle(
                         fontSize: context.sp(11.5),
                         color: context.appTheme.textSecondary,
@@ -404,17 +458,22 @@ class CartOffersScreen extends StatelessWidget {
           SizedBox(width: context.wp(2)),
           _actionButton(
             context,
-            label: applied ? "Applied" : "Apply",
-            filled: true,
-            applied: applied,
-            onPressed: referralOffer.isUsable == true && !applied
+            label: applied ? 'Remove' : 'Apply',
+            filled: !applied,
+            onPressed: applied
                 ? () {
                     context.read<CartBloc>().add(
-                      const UpdateCartInstructions(isReferralApplied: true),
+                      const UpdateCartInstructions(isReferralApplied: false),
                     );
-                    context.pop();
                   }
-                : null,
+                : (referralOffer.isUsable == true
+                    ? () {
+                        context.read<CartBloc>().add(
+                          const UpdateCartInstructions(isReferralApplied: true),
+                        );
+                        context.pop();
+                      }
+                    : null),
           ),
         ],
       ),
@@ -424,20 +483,23 @@ class CartOffersScreen extends StatelessWidget {
   Widget _voucherCard(
     BuildContext context,
     ApplicableOfferModel offer,
-    CartDataModel cart,
-    bool busy,
-  ) {
+    CartDataModel cart, {
+    required String? applyingCouponId,
+    required bool isBusy,
+  }) {
     final isApplied =
         cart.appliedCouponId != null && cart.appliedCouponId == offer.couponId;
 
     final isUsable = cart.cartSubTotal >= offer.minOrderValue;
     final shortBy = offer.minOrderValue - cart.cartSubTotal;
-    final canTap = !busy && (isApplied || isUsable);
+    final isThisLoading =
+        isBusy && applyingCouponId != null && applyingCouponId == offer.couponId;
+    final canTap = !isBusy && (isApplied || isUsable);
     final active = isUsable || isApplied;
 
     final discount = offer.percentage != null
         ? "${offer.percentage!.toStringAsFixed(0)}%"
-        : "₹${(offer.amount ?? 0).toStringAsFixed(0)}";
+        : "₹${(offer.amount ?? 0).toStringAsFixed(2)}";
 
     final accent = active ? context.appTheme.primary : Colors.grey.shade500;
     final code = offer.uniqueId ?? "";
@@ -592,7 +654,7 @@ class CartOffersScreen extends StatelessWidget {
                             context,
                             Icons.shopping_bag_outlined,
                             offer.minOrderValue > 0
-                                ? "Min order ₹${offer.minOrderValue.toStringAsFixed(0)}"
+                                ? "Min order ₹${offer.minOrderValue.toStringAsFixed(2)}"
                                 : "No minimum order",
                           ),
                           if (offer.expiryDate != null) ...[
@@ -611,13 +673,16 @@ class CartOffersScreen extends StatelessWidget {
                       context,
                       label: isApplied ? "Remove" : "Apply",
                       filled: !isApplied,
+                      loading: isThisLoading,
                       onPressed: canTap
                           ? () {
                               if (isApplied) {
+                                _popAfterCouponSuccess = false;
                                 context.read<CartBloc>().add(
                                   const RemoveCoupon(),
                                 );
                               } else {
+                                _popAfterCouponSuccess = true;
                                 context.read<CartBloc>().add(
                                   ApplyCoupon(
                                     appliedCouponId: offer.couponId ?? "",
@@ -646,7 +711,7 @@ class CartOffersScreen extends StatelessWidget {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: Text(
-                      "Add ₹${shortBy.toStringAsFixed(0)} more to unlock",
+                      "Add ₹${shortBy.toStringAsFixed(2)} more to unlock",
                       style: TextStyle(
                         fontSize: context.sp(11.5),
                         fontWeight: FontWeight.w600,
@@ -718,6 +783,7 @@ class CartOffersScreen extends StatelessWidget {
     required bool filled,
     required VoidCallback? onPressed,
     bool applied = false,
+    bool loading = false,
   }) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(context.radius(12)),
@@ -728,7 +794,16 @@ class CartOffersScreen extends StatelessWidget {
     );
     const size = Size(88, 40);
 
-    final child = Text(label, maxLines: 1, softWrap: false, style: textStyle);
+    final child = loading
+        ? SizedBox(
+            width: 18,
+            height: 18,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: filled || applied ? Colors.white : context.appTheme.primary,
+            ),
+          )
+        : Text(label, maxLines: 1, softWrap: false, style: textStyle);
 
     if (applied) {
       return ElevatedButton(
@@ -761,7 +836,7 @@ class CartOffersScreen extends StatelessWidget {
           disabledForegroundColor: Colors.grey.shade600,
           shape: shape,
         ),
-        onPressed: onPressed,
+        onPressed: loading ? null : onPressed,
         child: child,
       );
     }
@@ -773,13 +848,13 @@ class CartOffersScreen extends StatelessWidget {
         tapTargetSize: MaterialTapTargetSize.shrinkWrap,
         foregroundColor: context.appTheme.primary,
         side: BorderSide(
-          color: onPressed == null
+          color: onPressed == null || loading
               ? Colors.grey.shade300
               : context.appTheme.primary,
         ),
         shape: shape,
       ),
-      onPressed: onPressed,
+      onPressed: loading ? null : onPressed,
       child: child,
     );
   }

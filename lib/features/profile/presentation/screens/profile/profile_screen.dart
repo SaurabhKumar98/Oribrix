@@ -55,13 +55,32 @@ class _ProfileView extends StatelessWidget {
     }
   }
 
+  Future<void> _openDeleteAccount(BuildContext context) async {
+    final uri = Uri.parse('https://oribrix.com/delete-myaccount');
+
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+
+      if (!launched && context.mounted) {
+        AppToast.error(context, 'Unable to open delete account page');
+      }
+    } catch (_) {
+      if (context.mounted) {
+        AppToast.error(context, 'Unable to open delete account page');
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProfileBloc, ProfileState>(
       builder: (context, state) {
         final theme = context.appTheme;
 
-        if (state.isLoading) {
+        if (state.isLoading && state.profile == null) {
           return Scaffold(
             backgroundColor: theme.background,
             body: const SafeArea(child: _ProfileSkeleton()),
@@ -79,8 +98,18 @@ class _ProfileView extends StatelessWidget {
 
         return Scaffold(
           backgroundColor: theme.background,
-          body: SingleChildScrollView(
-            physics: const BouncingScrollPhysics(),
+          body: RefreshIndicator(
+            color: theme.primary,
+            backgroundColor: theme.background,
+            onRefresh: () async {
+              final bloc = context.read<ProfileBloc>();
+              bloc.add(const ProfileInitialLoaded(isRefresh: true));
+              await bloc.stream.firstWhere((s) => !s.isLoading);
+            },
+            child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(
+              parent: BouncingScrollPhysics(),
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -182,6 +211,10 @@ class _ProfileView extends StatelessWidget {
                         menus: state.logoutMenu,
                         destructive: true,
                         onTap: (menu) {
+                          if (menu.title == 'Delete Account') {
+                            _openDeleteAccount(context);
+                          }
+
                           if (menu.title == 'Logout') {
                             showLogoutBottomsheet(context);
                           }
@@ -204,6 +237,7 @@ class _ProfileView extends StatelessWidget {
                   ),
                 ),
               ],
+            ),
             ),
           ),
         );
@@ -330,6 +364,9 @@ class _MenuCard extends StatelessWidget {
     }
     if (t.contains('help') || t.contains('support') || t.contains('whatsapp')) {
       return Icons.support_agent_rounded;
+    }
+    if (t.contains('delete') && t.contains('account')) {
+      return Icons.delete_outline_rounded;
     }
     if (t.contains('logout')) {
       return Icons.logout_rounded;

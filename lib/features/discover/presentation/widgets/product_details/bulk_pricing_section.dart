@@ -8,7 +8,7 @@ import 'package:housizy/features/discover/presentation/screens/product_details/w
 import 'package:housizy/features/discover/presentation/widgets/product_details/product_details_bulk_quantity_selector.dart';
 
 String _money(double value) {
-  return value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+  return value.toStringAsFixed(2);
 }
 
 class BulkPricingSection extends StatelessWidget {

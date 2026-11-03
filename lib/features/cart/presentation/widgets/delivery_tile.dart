@@ -3,6 +3,43 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 
+String _title(CartAddressModel address) {
+  // Only show site name when address is actually linked to a site.
+  final hasSite = address.siteId != null && address.siteId!.trim().isNotEmpty;
+  if (hasSite && address.siteName?.trim().isNotEmpty == true) {
+    return address.siteName!.trim();
+  }
+
+  final type = address.addressType.trim();
+  if (type.toLowerCase() == 'live') return 'Live location';
+  if (type.isNotEmpty) return type;
+  return 'Delivery Address';
+}
+
+String _subtitle(CartAddressModel address) {
+  final isLive = address.addressType.toLowerCase() == 'live' ||
+      address.addressId == 'current_location';
+
+  if (isLive) {
+    final parts = <String>[
+      if (address.address.trim().isNotEmpty) address.address.trim(),
+      if (address.latitude != null && address.longitude != null)
+        '${address.latitude!.toStringAsFixed(5)}, ${address.longitude!.toStringAsFixed(5)}',
+    ];
+    return parts.isEmpty ? 'Current GPS location' : parts.join(' • ');
+  }
+
+  final cityPin = [
+    if (address.city.trim().isNotEmpty) address.city.trim(),
+    if (address.pinCode > 0) address.pinCode.toString(),
+  ].join(' - ');
+
+  return [
+    if (address.address.trim().isNotEmpty) address.address.trim(),
+    if (cityPin.isNotEmpty) cityPin,
+  ].join(', ');
+}
+
 Widget deliveryCheckoutAddress(
   BuildContext context, {
   required CartAddressModel? selectedAddress,
@@ -81,7 +118,7 @@ Widget deliveryCheckoutAddress(
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                address.siteName ?? 'Delivery Address',
+                _title(address),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
@@ -92,8 +129,8 @@ Widget deliveryCheckoutAddress(
               ),
               SizedBox(height: context.hp(0.2)),
               Text(
-                '${address.address}, ${address.city} - ${address.pinCode}',
-                maxLines: 1,
+                _subtitle(address),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   fontSize: context.sp(11),

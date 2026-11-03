@@ -10,16 +10,18 @@ abstract class RazorpayEvent extends Equatable {
 class CreateRazorpayOrder extends RazorpayEvent {
   final String notes;
   final String? addressId;
+  final String? siteId;
   final String? couponId;
 
   const CreateRazorpayOrder({
     this.notes = 'Online payment',
     this.addressId,
+    this.siteId,
     this.couponId,
   });
 
   @override
-  List<Object?> get props => [notes, addressId, couponId];
+  List<Object?> get props => [notes, addressId, siteId, couponId];
 }
 
 class VerifyRazorpayPayment extends RazorpayEvent {

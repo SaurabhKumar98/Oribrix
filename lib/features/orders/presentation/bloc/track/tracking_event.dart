@@ -9,7 +9,12 @@ abstract class TrackingEvent extends Equatable {
 
 class TrackingLoaded extends TrackingEvent {
   final String orderId;
-  const TrackingLoaded(this.orderId);
+  final bool isRefresh;
+
+  const TrackingLoaded(this.orderId, {this.isRefresh = false});
+
+  @override
+  List<Object?> get props => [orderId, isRefresh];
 }
 
 class CancelOrder extends TrackingEvent {

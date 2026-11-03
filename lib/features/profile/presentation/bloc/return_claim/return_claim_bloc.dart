@@ -135,11 +135,7 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
       return;
     }
 
-    if (state.description.trim().isEmpty) {
-      emit(state.copyWith(errorMessage: 'Please enter comments.'));
-      return;
-    }
-
+   
     if (state.selectedImages.isEmpty) {
       emit(state.copyWith(errorMessage: 'Please upload at least one photo.'));
       return;

@@ -50,8 +50,11 @@ class _HousizyAppState extends State<HousizyApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ThemeCubit()),
-        BlocProvider(create: (_) => CartCubit()),
-        BlocProvider(create: (_) => sl<CartSummaryCubit>()..getCartSummary()),
+        // Use DI singletons so every tab shares the same cart badge state.
+        BlocProvider.value(value: sl<CartCubit>()),
+        BlocProvider.value(
+          value: sl<CartSummaryCubit>()..getCartSummary(),
+        ),
       ],
       child: BlocBuilder<ThemeCubit, ThemeState>(
         builder: (context, state) {

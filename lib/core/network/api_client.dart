@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:housizy/core/errors/app_exception.dart';
+import 'package:housizy/core/network/api_error_message.dart';
 import 'package:housizy/core/network/network_error_handler.dart';
 
 class ApiClient {
@@ -9,29 +10,17 @@ class ApiClient {
 
   Never _handleError(Object error) {
     if (error is DioException) {
-      String message = 'Something went wrong.';
-
       final response = error.response;
-
-      if (response?.data != null) {
-        final data = response!.data;
-
-        if (data is Map<String, dynamic>) {
-          message =
-              data['message']?.toString() ??
-              data['error']?.toString() ??
-              data['msg']?.toString() ??
-              data['detail']?.toString() ??
-              message;
-        } else if (data is String && data.trim().isNotEmpty) {
-          message = data;
-        }
-      }
-
+      final extracted = extractApiErrorMessage(response?.data);
       final networkException = NetworkErrorHandler.handle(error);
 
+      // Prefer the server's own message when we can read one cleanly.
+      final message = (extracted != null && extracted.trim().isNotEmpty)
+          ? extracted.trim()
+          : networkException.message;
+
       throw AppException(
-        message: message.isNotEmpty ? message : networkException.message,
+        message: message,
         statusCode: response?.statusCode ?? networkException.statusCode,
       );
     }
@@ -47,7 +36,11 @@ class ApiClient {
 
   Map<String, dynamic> _validateResponse(dynamic responseData) {
     if (responseData is! Map<String, dynamic>) {
-      throw const AppException(message: 'Invalid response format from server.');
+      // Nginx/proxy HTML (502 etc.) often arrives as a String body.
+      final extracted = extractApiErrorMessage(responseData);
+      throw AppException(
+        message: extracted ?? 'Invalid response format from server.',
+      );
     }
 
     return responseData;
@@ -74,11 +67,17 @@ class ApiClient {
   Future<T> post<T>({
     required String url,
     dynamic data,
+    Map<String, dynamic>? queryParameters,
     required T Function(Map<String, dynamic>) parser,
     Options? options,
   }) async {
     try {
-      final response = await dio.post(url, data: data, options: options);
+      final response = await dio.post(
+        url,
+        data: data,
+        queryParameters: queryParameters,
+        options: options,
+      );
 
       return parser(_validateResponse(response.data));
     } catch (e) {

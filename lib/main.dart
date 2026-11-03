@@ -19,6 +19,11 @@ Future<void> main() async {
   await NotificationService.instance.initialize();
   await FirebaseMessagingService.instance.initialize();
   await setupServiceLocator();
+
   NotificationNavigation.instance.initialize(router: AppRouter.router);
+
+  await FirebaseMessagingService.instance.handleInitialMessage();
+  await NotificationService.instance.handleAppLaunchDetails();
+
   runApp(const HousizyApp());
 }

@@ -9,10 +9,10 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
+import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
-import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
@@ -261,7 +261,9 @@ class _BestSellersCarouselState extends State<_BestSellersCarousel> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                   child: _BestSellerTile(
-                    key: ValueKey(product.productId),
+                    key: ValueKey(
+                      '${product.productId}_${product.itemCount}',
+                    ),
                     product: product,
                     rank: index + 1,
                   ),
@@ -333,9 +335,7 @@ class _BestSellerTileState extends State<_BestSellerTile> {
     final count = raw is num ? raw.toInt() : int.tryParse('$raw') ?? 0;
     if (id == null || id.isEmpty) return;
 
-    final home = context.read<HomeBloc>();
-    home.add(BestSellerItemCountUpdated(productId: id, itemCount: count));
-    home.add(HomeProductItemCountUpdated(productId: id, itemCount: count));
+    applyCartItemCount(context, productId: id, itemCount: count);
 
     if (id == widget.product.productId) {
       _bloc.add(QuantityInitialized(productId: id, quantity: count));
@@ -355,18 +355,10 @@ class _BestSellerTileState extends State<_BestSellerTile> {
         listenWhen: (p, c) => p.itemCount != c.itemCount,
         listener: (_, state) {
           if (state.productId == null) return;
-          final home = context.read<HomeBloc>();
-          home.add(
-            BestSellerItemCountUpdated(
-              productId: state.productId!,
-              itemCount: state.itemCount,
-            ),
-          );
-          home.add(
-            HomeProductItemCountUpdated(
-              productId: state.productId!,
-              itemCount: state.itemCount,
-            ),
+          applyCartItemCount(
+            context,
+            productId: state.productId!,
+            itemCount: state.itemCount,
           );
           context.read<CartSummaryCubit>().refresh();
         },
@@ -519,15 +511,7 @@ class _RankBadge extends StatelessWidget {
 
     final Color color;
     switch (rank) {
-      case 1:
-        color = const Color(0xFFF2A900);
-        break;
-      case 2:
-        color = const Color(0xFF8E99A6);
-        break;
-      case 3:
-        color = const Color(0xFFC4793A);
-        break;
+     
       default:
         color = theme.purple;
     }

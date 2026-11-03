@@ -12,7 +12,7 @@ import 'package:housizy/features/discover/presentation/widgets/discover_products
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 
 String _price(double value) {
-  return value.toStringAsFixed(value % 1 == 0 ? 0 : 2);
+  return value.toStringAsFixed(2);
 }
 
 const double _outerPad = 4; 

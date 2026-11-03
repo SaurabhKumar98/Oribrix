@@ -1,24 +1,70 @@
 import 'package:double_tap_to_exit/double_tap_to_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
+import 'package:housizy/core/services/notifications/notification_navigation.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
+import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
+import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
+import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/screens/discover/discover_screen.dart';
+import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
+import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
+import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/screens/home/home_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/orders/orders_screen.dart';
 import 'package:housizy/features/orders/presentation/screens/reorder_history/reorder_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/profile/profile_screen.dart';
 
-class DashboardScreen extends StatelessWidget {
+class DashboardScreen extends StatefulWidget {
   final int initialIndex;
 
   const DashboardScreen({super.key, this.initialIndex = 0});
 
   @override
+  State<DashboardScreen> createState() => _DashboardScreenState();
+}
+
+class _DashboardScreenState extends State<DashboardScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      NotificationNavigation.instance.markHomeReady();
+    });
+  }
+
+  @override
+  void dispose() {
+    NotificationNavigation.instance.markHomeNotReady();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (_) => DashboardCubit()..changeTab(initialIndex),
+    // Shared across IndexedStack tabs so cart qty on Home rails and
+    // Discover category cards stay in sync when changing either tab.
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => DashboardCubit()..changeTab(widget.initialIndex),
+        ),
+        BlocProvider(
+          create: (_) => HomeBloc(
+            sl<HomeRepository>(),
+            sl<CartRepository>(),
+          )..add(const HomeInitialLoaded()),
+        ),
+        BlocProvider(
+          create: (_) => DiscoverBloc(
+            sl<DiscoverRepository>(),
+            sl<CartRepository>(),
+          )..add(const DiscoverInitialLoaded()),
+        ),
+      ],
       child: const _DashboardView(),
     );
   }
@@ -90,7 +136,14 @@ class _DashboardView extends StatelessWidget {
                 backgroundColor: context.appTheme.background,
                 body: Stack(
                   children: [
-                    Positioned.fill(child: _screens[currentIndex]),
+                    // Keep tabs alive so home/discover cart qty on cards
+                    // is not reset when switching bottom navigation.
+                    Positioned.fill(
+                      child: IndexedStack(
+                        index: currentIndex,
+                        children: _screens,
+                      ),
+                    ),
                     Positioned(
                       left: context.wp(4),
                       right: context.wp(4),

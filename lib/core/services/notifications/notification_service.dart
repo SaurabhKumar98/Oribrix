@@ -5,6 +5,15 @@ import 'notification_constants.dart';
 import 'notification_models.dart';
 import 'notification_navigation.dart';
 
+@pragma('vm:entry-point')
+void notificationTapBackground(NotificationResponse response) {
+  // Required entry-point for background/terminated local notification taps.
+  // Foreground/cold-start payload handling is done in NotificationService.
+  debugPrint(
+    '[NotificationService] Background tap payload: ${response.payload}',
+  );
+}
+
 class NotificationService {
   NotificationService._();
 
@@ -14,6 +23,7 @@ class NotificationService {
       FlutterLocalNotificationsPlugin();
 
   bool _initialized = false;
+  bool _launchDetailsHandled = false;
 
   Future<void> initialize() async {
     if (_initialized) {
@@ -38,6 +48,7 @@ class NotificationService {
     await _localNotifications.initialize(
       settings: initializationSettings,
       onDidReceiveNotificationResponse: _onNotificationTapped,
+      onDidReceiveBackgroundNotificationResponse: notificationTapBackground,
     );
 
     await _createAndroidChannel();
@@ -47,6 +58,50 @@ class NotificationService {
     _initialized = true;
 
     debugPrint('[NotificationService] Initialized');
+  }
+
+  /// Handles the case where the app was launched by tapping a local notification
+  /// while the process was killed. `onDidReceiveNotificationResponse` is NOT
+  /// called for that launch — we must read launch details explicitly.
+  Future<void> handleAppLaunchDetails() async {
+    if (_launchDetailsHandled) {
+      return;
+    }
+
+    _launchDetailsHandled = true;
+
+    try {
+      if (!_initialized) {
+        await initialize();
+      }
+
+      final details =
+          await _localNotifications.getNotificationAppLaunchDetails();
+
+      if (details == null || !details.didNotificationLaunchApp) {
+        debugPrint(
+          '[NotificationService] App was not launched from a local notification',
+        );
+        return;
+      }
+
+      final response = details.notificationResponse;
+      final payload = response?.payload;
+
+      debugPrint(
+        '[NotificationService] App launched from local notification',
+      );
+
+      if (payload == null || payload.isEmpty) {
+        return;
+      }
+
+      _handlePayload(payload);
+    } catch (e) {
+      debugPrint(
+        '[NotificationService] Launch details error: $e',
+      );
+    }
   }
 
   Future<void> _createAndroidChannel() async {
@@ -109,6 +164,7 @@ class NotificationService {
       playSound: true,
       enableVibration: true,
       autoCancel: true,
+      category: AndroidNotificationCategory.message,
     );
 
     const iosDetails = DarwinNotificationDetails(
@@ -141,6 +197,10 @@ class NotificationService {
       return;
     }
 
+    _handlePayload(payload);
+  }
+
+  void _handlePayload(String payload) {
     try {
       final decoded = jsonDecode(payload);
 

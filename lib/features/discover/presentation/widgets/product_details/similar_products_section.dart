@@ -265,7 +265,7 @@ class SimilarProductCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '₹${selling.toStringAsFixed(0)}',
+                '₹${selling.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: context.sp(15),
                   fontWeight: FontWeight.w800,
@@ -276,7 +276,7 @@ class SimilarProductCard extends StatelessWidget {
                 SizedBox(width: context.wp(1)),
                 Flexible(
                   child: Text(
-                    '₹${mrp.toStringAsFixed(0)}',
+                    '₹${mrp.toStringAsFixed(2)}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(

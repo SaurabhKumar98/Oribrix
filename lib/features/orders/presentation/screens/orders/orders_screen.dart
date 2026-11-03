@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
-import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
@@ -116,40 +114,49 @@ class _OrdersViewState extends State<_OrdersView> {
       return _EmptyOrders();
     }
 
-    return ListView.builder(
-      controller: _scrollController,
-      physics: const BouncingScrollPhysics(
-        parent: AlwaysScrollableScrollPhysics(),
-      ),
-      padding: EdgeInsets.fromLTRB(
-        context.wp(4),
-        context.hp(0.5),
-        context.wp(4),
-        context.hp(12),
-      ),
-      itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
-      itemBuilder: (context, index) {
-        if (index == state.orders.length) {
-          return Padding(
-            padding: EdgeInsets.symmetric(vertical: context.hp(2)),
-            child: Center(
-              child: SizedBox(
-                height: context.wp(6),
-                width: context.wp(6),
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: context.appTheme.primary,
+    return RefreshIndicator(
+      color: context.appTheme.primary,
+      backgroundColor: context.appTheme.background,
+      onRefresh: () async {
+        final bloc = context.read<OrdersBloc>();
+        bloc.add(const OrdersRefreshed());
+        await bloc.stream.firstWhere((s) => !s.isLoading);
+      },
+      child: ListView.builder(
+        controller: _scrollController,
+        physics: const BouncingScrollPhysics(
+          parent: AlwaysScrollableScrollPhysics(),
+        ),
+        padding: EdgeInsets.fromLTRB(
+          context.wp(4),
+          context.hp(0.5),
+          context.wp(4),
+          context.hp(12),
+        ),
+        itemCount: state.orders.length + (state.isPaginationLoading ? 1 : 0),
+        itemBuilder: (context, index) {
+          if (index == state.orders.length) {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: context.hp(2)),
+              child: Center(
+                child: SizedBox(
+                  height: context.wp(6),
+                  width: context.wp(6),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: context.appTheme.primary,
+                  ),
                 ),
               ),
-            ),
-          );
-        }
+            );
+          }
 
-        return Padding(
-          padding: EdgeInsets.only(bottom: context.hp(1.8)),
-          child: orderCard(context, state.orders[index]),
-        );
-      },
+          return Padding(
+            padding: EdgeInsets.only(bottom: context.hp(1.8)),
+            child: orderCard(context, state.orders[index]),
+          );
+        },
+      ),
     );
   }
 }

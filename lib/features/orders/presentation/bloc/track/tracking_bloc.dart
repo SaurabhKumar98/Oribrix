@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/features/orders/domain/repository/track/tracking_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/track/tracking_event.dart';
@@ -15,7 +16,17 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     TrackingLoaded event,
     Emitter<TrackingState> emit,
   ) async {
-    emit(state.copyWith(loading: true, errorMessage: ''));
+    debugPrint(
+      '🗺️ [BLOC] TrackingLoaded orderId=${event.orderId} '
+      'isRefresh=${event.isRefresh}',
+    );
+
+    // Pull-to-refresh keeps current UI; first load shows skeleton.
+    if (!event.isRefresh) {
+      emit(state.copyWith(loading: true, errorMessage: ''));
+    } else {
+      emit(state.copyWith(errorMessage: ''));
+    }
 
     try {
       final response = await repository.getOrderTrackingDetails(
@@ -23,6 +34,10 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
       );
 
       if (response.success) {
+        debugPrint(
+          '🗺️ [BLOC] tracking refresh ok, '
+          'destination=${response.data?.destination?.displayAddress}',
+        );
         emit(state.copyWith(loading: false, tracking: response.data));
       } else {
         emit(state.copyWith(loading: false, errorMessage: response.message));
@@ -41,11 +56,11 @@ class TrackingBloc extends Bloc<TrackingEvent, TrackingState> {
     );
 
     try {
-     final response = await repository.cancelOrder(
-  orderId: event.orderId,
-  reason: event.reason,
-  shipmentId: event.shipmentId,
-);
+      final response = await repository.cancelOrder(
+        orderId: event.orderId,
+        reason: event.reason,
+        shipmentId: event.shipmentId,
+      );
 
       if (response.success) {
         emit(

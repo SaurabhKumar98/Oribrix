@@ -38,17 +38,10 @@ class DiscoverProductsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MultiBlocProvider(
-      providers: [
-        BlocProvider<DiscoverProductsBloc>(
-          create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
-            ..add(DiscoverSubCategoriesLoaded(categoryId))
-            ..add(DiscoverProductsLoaded(categoryId: categoryId)),
-        ),
-        BlocProvider<CartSummaryCubit>(
-          create: (_) => sl<CartSummaryCubit>()..getCartSummary(),
-        ),
-      ],
+    return BlocProvider<DiscoverProductsBloc>(
+      create: (_) => DiscoverProductsBloc(sl<DiscoverProductsRepository>())
+        ..add(DiscoverSubCategoriesLoaded(categoryId))
+        ..add(DiscoverProductsLoaded(categoryId: categoryId)),
       child: _DiscoverProductsView(
         categoryId: categoryId,
         category: category,
