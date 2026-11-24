@@ -319,6 +319,7 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                   backgroundColor: context.appTheme.background,
                   onRefresh: () => _refreshTracking(context),
                   child: SingleChildScrollView(
+                    clipBehavior: Clip.none,
                     physics: const AlwaysScrollableScrollPhysics(
                       parent: BouncingScrollPhysics(),
                     ),

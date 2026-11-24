@@ -177,7 +177,7 @@ class _OrderMapCardState extends State<OrderMapCard> {
               points: _curvePoints,
               width: 4,
               color: _arcColor,
-              patterns: [PatternItem.dot, PatternItem.gap(10)],
+              patterns:  [PatternItem.dash(2), PatternItem.gap(8)],
               startCap: Cap.roundCap,
               endCap: Cap.roundCap,
               jointType: JointType.round,
@@ -419,128 +419,126 @@ class _OrderMapCardState extends State<OrderMapCard> {
   Widget build(BuildContext context) {
     final panelSpace = context.hp(_hasBoth ? 18 : 11);
 
-    return RepaintBoundary(
-      child: Container(
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(context.radius(28)),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withValues(alpha: 0.08),
-              blurRadius: 14,
-              offset: const Offset(0, 6),
-            ),
-          ],
-        ),
-        child: ClipRRect(
-          clipBehavior: Clip.hardEdge,
-          borderRadius: BorderRadius.circular(context.radius(28)),
-          child: SizedBox(
-            height: context.hp(_hasBoth ? 46 : 38),
-            width: double.infinity,
-            child: Stack(
-              children: [
-                Positioned.fill(
-                  child: GoogleMap(
-                    initialCameraPosition: CameraPosition(
-                      target: _focus,
-                      zoom: _hasBoth ? 14 : 15,
-                    ),
-                    padding: EdgeInsets.only(bottom: panelSpace),
-                    style: _mapStyle,
-                    markers: _markers,
-                    polylines: _polylines,
-                    zoomControlsEnabled: false,
-                    myLocationButtonEnabled: false,
-                    mapToolbarEnabled: false,
-                    compassEnabled: false,
-                    rotateGesturesEnabled: false,
-                    tiltGesturesEnabled: false,
-                    buildingsEnabled: false,
-                    indoorViewEnabled: false,
-                    trafficEnabled: false,
-                    gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
-                      Factory<OneSequenceGestureRecognizer>(
-                          () => EagerGestureRecognizer()),
-                    },
-                    onMapCreated: (c) {
-                      _mapCreated = true;
-                      _mapLog(
-                          '[MAP] ✅ onMapCreated fired, native map is alive');
-                      _controller = c;
-                      // Rebuild markers after native map is ready, then fit.
-                      setState(_rebuildMarkers);
-                      Future.delayed(
-                          const Duration(milliseconds: 350), _fitBounds);
-                    },
-                    onCameraMoveStarted: () =>
-                        _mapLog('[MAP] camera move started'),
-                    onCameraIdle: () {
-                      if (!_cameraIdleOnce) {
-                        _cameraIdleOnce = true;
-                        _mapLog('[MAP] ✅ first camera idle, map rendered');
-                      }
-                    },
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(context.radius(28)),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.08),
+            blurRadius: 14,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        clipBehavior: Clip.hardEdge,
+        borderRadius: BorderRadius.circular(context.radius(28)),
+        child: SizedBox(
+          height: context.hp(_hasBoth ? 46 : 38),
+          width: double.infinity,
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: GoogleMap(
+                  initialCameraPosition: CameraPosition(
+                    target: _focus,
+                    zoom: _hasBoth ? 14 : 15,
                   ),
+                  padding: EdgeInsets.only(bottom: panelSpace),
+                  style: _mapStyle,
+                  markers: _markers,
+                  polylines: _polylines,
+                  zoomControlsEnabled: false,
+                  myLocationButtonEnabled: false,
+                  mapToolbarEnabled: false,
+                  compassEnabled: false,
+                  rotateGesturesEnabled: false,
+                  tiltGesturesEnabled: false,
+                  buildingsEnabled: false,
+                  indoorViewEnabled: false,
+                  trafficEnabled: false,
+                  gestureRecognizers: <Factory<OneSequenceGestureRecognizer>>{
+                    Factory<OneSequenceGestureRecognizer>(
+                        () => EagerGestureRecognizer()),
+                  },
+                  onMapCreated: (c) {
+                    _mapCreated = true;
+                    _mapLog(
+                        '[MAP] ✅ onMapCreated fired, native map is alive');
+                    _controller = c;
+                    // Rebuild markers after native map is ready, then fit.
+                    setState(_rebuildMarkers);
+                    Future.delayed(
+                        const Duration(milliseconds: 350), _fitBounds);
+                  },
+                  onCameraMoveStarted: () =>
+                      _mapLog('[MAP] camera move started'),
+                  onCameraIdle: () {
+                    if (!_cameraIdleOnce) {
+                      _cameraIdleOnce = true;
+                      _mapLog('[MAP] ✅ first camera idle, map rendered');
+                    }
+                  },
                 ),
-                Positioned(
-                  top: context.hp(1.6),
-                  right: context.wp(3.5),
-                  child: _MapControls(
-                    onRecenter: () {
-                      HapticFeedback.selectionClick();
-                      _fitBounds();
-                    },
-                    onZoomIn: () =>
-                        _controller?.animateCamera(CameraUpdate.zoomIn()),
-                    onZoomOut: () =>
-                        _controller?.animateCamera(CameraUpdate.zoomOut()),
-                  ),
+              ),
+              Positioned(
+                top: context.hp(1.6),
+                right: context.wp(3.5),
+                child: _MapControls(
+                  onRecenter: () {
+                    HapticFeedback.selectionClick();
+                    _fitBounds();
+                  },
+                  onZoomIn: () =>
+                      _controller?.animateCamera(CameraUpdate.zoomIn()),
+                  onZoomOut: () =>
+                      _controller?.animateCamera(CameraUpdate.zoomOut()),
                 ),
-                Positioned(
-                  left: context.wp(3),
-                  right: context.wp(3),
-                  bottom: context.wp(3),
-                  child: Builder(
-                    builder: (context) {
-                      _mapLog(
-                        '[PANEL] building info panel '
-                        'hasPickup=$_hasPickup hasDrop=$_hasDrop '
-                        'dropAddress="${widget.dropAddress}" '
-                        'dropAddressEmpty=${(widget.dropAddress ?? '').trim().isEmpty} '
-                        'distanceKm=$_distanceKm',
-                      );
+              ),
+              Positioned(
+                left: context.wp(3),
+                right: context.wp(3),
+                bottom: context.wp(3),
+                child: Builder(
+                  builder: (context) {
+                    _mapLog(
+                      '[PANEL] building info panel '
+                      'hasPickup=$_hasPickup hasDrop=$_hasDrop '
+                      'dropAddress="${widget.dropAddress}" '
+                      'dropAddressEmpty=${(widget.dropAddress ?? '').trim().isEmpty} '
+                      'distanceKm=$_distanceKm',
+                    );
 
-                      if (!_hasDrop) {
-                        _mapLog(
-                          '[PANEL] ❌ DELIVERY address row HIDDEN because '
-                          'hasDrop=false (widget.drop is null / invalid coords)',
-                        );
-                      } else if ((widget.dropAddress ?? '').trim().isEmpty) {
-                        _mapLog(
-                          '[PANEL] ⚠️ DELIVERY row visible but address empty — '
-                          'showing placeholder "Delivery address"',
-                        );
-                      } else {
-                        _mapLog(
-                          '[PANEL] ✅ DELIVERY address should show: '
-                          '"${widget.dropAddress}"',
-                        );
-                      }
-
-                      return _InfoPanel(
-                        pickupName: widget.pickupName ?? 'Warehouse',
-                        dropAddress: widget.dropAddress,
-                        hasPickup: _hasPickup,
-                        hasDrop: _hasDrop,
-                        distanceKm: _distanceKm,
-                        pickupColor: _pickupColor,
-                        dropColor: _dropColor,
+                    if (!_hasDrop) {
+                      _mapLog(
+                        '[PANEL] ❌ DELIVERY address row HIDDEN because '
+                        'hasDrop=false (widget.drop is null / invalid coords)',
                       );
-                    },
-                  ),
+                    } else if ((widget.dropAddress ?? '').trim().isEmpty) {
+                      _mapLog(
+                        '[PANEL] ⚠️ DELIVERY row visible but address empty — '
+                        'showing placeholder "Delivery address"',
+                      );
+                    } else {
+                      _mapLog(
+                        '[PANEL] ✅ DELIVERY address should show: '
+                        '"${widget.dropAddress}"',
+                      );
+                    }
+
+                    return _InfoPanel(
+                      pickupName: widget.pickupName ?? 'Warehouse',
+                      dropAddress: widget.dropAddress,
+                      hasPickup: _hasPickup,
+                      hasDrop: _hasDrop,
+                      distanceKm: _distanceKm,
+                      pickupColor: _pickupColor,
+                      dropColor: _dropColor,
+                    );
+                  },
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
