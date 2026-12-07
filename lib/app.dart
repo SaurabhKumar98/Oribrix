@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/router/app_router.dart';
@@ -50,7 +51,6 @@ class _HousizyAppState extends State<HousizyApp> {
     return MultiBlocProvider(
       providers: [
         BlocProvider(create: (_) => ThemeCubit()),
-        // Use DI singletons so every tab shares the same cart badge state.
         BlocProvider.value(value: sl<CartCubit>()),
         BlocProvider.value(
           value: sl<CartSummaryCubit>()..getCartSummary(),
@@ -64,9 +64,19 @@ class _HousizyAppState extends State<HousizyApp> {
             theme: AppTheme.lightTheme,
             routerConfig: AppRouter.router,
             builder: (context, child) {
-              return SafeArea(
-                top: false,
-                child: child ?? const SizedBox.shrink(),
+              final background = Theme.of(context).scaffoldBackgroundColor;
+              return AnnotatedRegion<SystemUiOverlayStyle>(
+                value: SystemUiOverlayStyle(
+                  statusBarColor: Colors.transparent,
+                  statusBarIconBrightness: Brightness.dark,
+                  statusBarBrightness: Brightness.light,
+                  systemNavigationBarColor: background,
+                  systemNavigationBarIconBrightness: Brightness.dark,
+                ),
+                child: ColoredBox(
+                  color: background,
+                  child: child ?? const SizedBox.shrink(),
+                ),
               );
             },
           );

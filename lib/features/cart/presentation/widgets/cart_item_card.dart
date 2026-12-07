@@ -25,7 +25,7 @@ Widget cartItemCard(
   final stockQuantity = item.stockQuantity;
   final canIncrease = item.quantity < stockQuantity;
   final canDecrease = item.quantity > 0;
-  final hasError = item.errorMessage.trim().isNotEmpty;
+  final hasError = item.issueMessage.isNotEmpty;
 
   final total = item.totalAmount;
   final totalText = '₹${total.toStringAsFixed(2)}';
@@ -269,6 +269,18 @@ Widget cartItemCard(
                             ],
                           ),
                         ),
+                        if (item.isRfqItem)
+                          chip(
+                            color: theme.primary,
+                            child: Text(
+                              'RFQ Price Applied',
+                              style: TextStyle(
+                                fontSize: context.sp(10),
+                                fontWeight: FontWeight.w700,
+                                color: theme.primary,
+                              ),
+                            ),
+                          ),
                         if (isExpressDelivery && item.isExpressEligible)
                           chip(
                             color: theme.warning,
@@ -336,7 +348,7 @@ Widget cartItemCard(
                   SizedBox(width: context.wp(1.5)),
                   Expanded(
                     child: Text(
-                      item.errorMessage.trim(),
+                      item.issueMessage,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(

@@ -27,6 +27,8 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
         addressId: event.addressId,
         siteId: event.siteId,
         couponId: event.couponId,
+        deliveryDate: event.deliveryDate,
+        rfqId: event.rfqId,
       );
 
       if (!response.success || response.data == null) {
@@ -81,11 +83,17 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
     emit(state.copyWith(verifying: true, clearError: true));
 
     try {
-      final response = await repository.verifyPayment(
-        razorpayOrderId: event.razorpayOrderId,
-        razorpayPaymentId: event.razorpayPaymentId,
-        razorpaySignature: event.razorpaySignature,
-      );
+      final response = event.isRfqPayment
+          ? await repository.verifyRfqPayment(
+              razorpayOrderId: event.razorpayOrderId,
+              razorpayPaymentId: event.razorpayPaymentId,
+              razorpaySignature: event.razorpaySignature,
+            )
+          : await repository.verifyPayment(
+              razorpayOrderId: event.razorpayOrderId,
+              razorpayPaymentId: event.razorpayPaymentId,
+              razorpaySignature: event.razorpaySignature,
+            );
 
       if (!response.success) {
         emit(
@@ -116,16 +124,39 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
     }
   }
 
-  void _onPaymentFailed(
+  Future<void> _onPaymentFailed(
     RazorpayPaymentFailed event,
     Emitter<RazorpayState> emit,
-  ) {
+  ) async {
+    final orderId = event.razorpayOrderId?.trim() ?? '';
+    var message = event.message.trim().isEmpty
+        ? 'Payment cancelled by user'
+        : event.message.trim();
+
+    if (event.reportRfqFailure && orderId.isNotEmpty) {
+      try {
+        final response = await repository.reportRfqPaymentFailed(
+          razorpayOrderId: orderId,
+          reason: message,
+        );
+        final backendMessage = response.displayMessage;
+        if (backendMessage.isNotEmpty) {
+          message = backendMessage;
+        }
+      } catch (e) {
+        final backendMessage = e.toString().trim();
+        if (backendMessage.isNotEmpty && backendMessage != 'null') {
+          message = backendMessage;
+        }
+      }
+    }
+
     emit(
       state.copyWith(
         loading: false,
         verifying: false,
         paymentSuccess: false,
-        errorMessage: event.message,
+        errorMessage: message,
       ),
     );
   }

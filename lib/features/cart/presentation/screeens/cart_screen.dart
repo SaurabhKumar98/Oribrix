@@ -8,6 +8,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/core/utils/cart_refresh_signal.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/widget/app_appbar.dart';
 import 'package:housizy/core/widget/app_toast.dart';
@@ -28,22 +29,33 @@ import 'package:housizy/features/cart/presentation/widgets/summary_card.dart';
 
 class CartScreen extends StatelessWidget {
   final bool isBackButton;
+  final String? rfqId;
 
-  const CartScreen({super.key, this.isBackButton = false});
+  const CartScreen({super.key, this.isBackButton = false, this.rfqId});
 
   @override
   Widget build(BuildContext context) {
+    final quotationId = rfqId?.trim() ?? '';
     return BlocProvider(
-      create: (_) => sl<CartBloc>()..add(const CartInitialLoaded()),
-      child: _CartView(isBackButton: isBackButton),
+      create: (_) => sl<CartBloc>()
+        ..add(
+          CartInitialLoaded(
+            rfqId: quotationId.isEmpty ? null : quotationId,
+          ),
+        ),
+      child: _CartView(
+        isBackButton: isBackButton,
+        rfqId: quotationId.isEmpty ? null : quotationId,
+      ),
     );
   }
 }
 
 class _CartView extends StatefulWidget {
   final bool isBackButton;
+  final String? rfqId;
 
-  const _CartView({required this.isBackButton});
+  const _CartView({required this.isBackButton, this.rfqId});
 
   @override
   State<_CartView> createState() => _CartViewState();
@@ -53,6 +65,28 @@ class _CartViewState extends State<_CartView> {
   /// Every productId seen while this cart screen was open.
   final Set<String> _seenProductIds = {};
   final Set<String> _removedProductIds = {};
+  CartSummaryCubit? _summaryCubit;
+
+  @override
+  void initState() {
+    super.initState();
+    _summaryCubit = context.read<CartSummaryCubit>();
+    CartRefreshSignal.instance.addListener(_onExternalCartRefresh);
+  }
+
+  void _onExternalCartRefresh() {
+    if (!mounted) return;
+    context.read<CartBloc>().add(const CartInitialLoaded());
+  }
+
+  @override
+  void dispose() {
+    CartRefreshSignal.instance.removeListener(_onExternalCartRefresh);
+    if ((widget.rfqId ?? '').isNotEmpty) {
+      _summaryCubit?.getCartSummary();
+    }
+    super.dispose();
+  }
 
   void _handleItemRemoved(String productId) {
     _seenProductIds.add(productId);
@@ -486,6 +520,37 @@ class _CartViewState extends State<_CartView> {
     return null;
   }
 
+  String _cartTitle(CartState state) {
+    if ((widget.rfqId ?? '').isEmpty) return 'My Cart';
+    final number = state.cart?.rfqExpiry?.rfqNumber.trim() ?? '';
+    return number.isNotEmpty ? number : 'Quotation';
+  }
+
+  Widget _expiryBanner(BuildContext context, RfqExpiry expiry) {
+    final expired = expiry.isExpired;
+    final color = expired ? context.appTheme.error : Colors.orange.shade800;
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.symmetric(
+        horizontal: context.wp(3.5),
+        vertical: context.hp(1.1),
+      ),
+      decoration: BoxDecoration(
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(context.radius(14)),
+        border: Border.all(color: color.withValues(alpha: 0.4)),
+      ),
+      child: Text(
+        expiry.expiryText ?? (expired ? 'Expired' : ''),
+        style: TextStyle(
+          fontSize: context.sp(13),
+          fontWeight: FontWeight.w700,
+          color: color,
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return MultiBlocListener(
@@ -495,7 +560,10 @@ class _CartViewState extends State<_CartView> {
               prev.cart?.items.length != curr.cart?.items.length ||
               prev.cart?.cartSubTotal != curr.cart?.cartSubTotal,
           listener: (context, state) {
-            context.read<CartSummaryCubit>().getCartSummary();
+            final quotationId = state.quotationRfqId.trim();
+            context.read<CartSummaryCubit>().getCartSummary(
+              rfqId: quotationId.isEmpty ? null : quotationId,
+            );
           },
         ),
         BlocListener<CartBloc, CartState>(
@@ -552,7 +620,7 @@ class _CartViewState extends State<_CartView> {
             },
             child: Scaffold(
               appBar: AppAppBar(
-                title: 'My Cart',
+                title: _cartTitle(state),
                 onBackTap: () {
                   _popWithCartResult();
                 },
@@ -571,6 +639,10 @@ class _CartViewState extends State<_CartView> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           SizedBox(height: context.hp(0.8)),
+                          if (state.cart?.rfqExpiry?.expiryText != null) ...[
+                            _expiryBanner(context, state.cart!.rfqExpiry!),
+                            SizedBox(height: context.hp(1.2)),
+                          ],
                           if (isCartEmpty)
                             _emptyView(context, state)
                           else ...[
@@ -631,10 +703,16 @@ class _CartViewState extends State<_CartView> {
                                 },
                               ),
                             ],
-                            SizedBox(height: context.hp(1.8)),
-                            _sectionHeader(context, 'Delivery'),
-                            SizedBox(height: context.hp(0.9)),
-                            deliveryPreference(context),
+                            if ((state.cart?.items.any(
+                                      (item) => item.isExpressEligible,
+                                    ) ??
+                                    false) ||
+                                state.cart?.expectedDelivery != null) ...[
+                              SizedBox(height: context.hp(1.8)),
+                              _sectionHeader(context, 'Delivery'),
+                              SizedBox(height: context.hp(0.9)),
+                              deliveryPreference(context),
+                            ],
                             SizedBox(height: context.hp(1.8)),
                             summaryCard(context, state),
                             SizedBox(height: context.hp(1.8)),

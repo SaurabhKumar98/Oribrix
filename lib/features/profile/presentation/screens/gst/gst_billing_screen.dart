@@ -33,9 +33,7 @@ class _GstBillingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: BlocBuilder<GstBloc, GstState>(
+    return BlocBuilder<GstBloc, GstState>(
         builder: (context, state) {
           if (state.isLoading) {
             return Center(child: CircularProgressIndicator());
@@ -284,7 +282,6 @@ class _GstBillingView extends StatelessWidget {
             ),
           );
         },
-      ),
     );
   }
 }

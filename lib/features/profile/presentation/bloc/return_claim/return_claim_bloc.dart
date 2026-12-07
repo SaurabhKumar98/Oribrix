@@ -12,6 +12,7 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
   final String orderId;
   final String itemId;
   final String vendorProductId;
+  final String productId;
   final int maxQuantity;
 
   final ImagePicker _imagePicker = ImagePicker();
@@ -21,6 +22,7 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
     required this.orderId,
     required this.itemId,
     required this.vendorProductId,
+    this.productId = '',
     required this.maxQuantity,
   }) : super(ReturnClaimState(returnQuantity: maxQuantity)) {
     on<ClaimTypeChanged>(_onClaimTypeChanged);
@@ -151,8 +153,11 @@ class ReturnClaimBloc extends Bloc<ReturnClaimEvent, ReturnClaimState> {
       );
 
       final formData = FormData.fromMap({
-        'vendorProductId': vendorProductId,
+        'orderId': orderId,
         'itemId': itemId,
+        if (productId.trim().isNotEmpty) 'productId': productId.trim(),
+        if (vendorProductId.trim().isNotEmpty)
+          'vendorProductId': vendorProductId.trim(),
         'returnQuantity': state.returnQuantity,
         'reason': state.selectedClaimType,
         'comments': state.description.trim(),

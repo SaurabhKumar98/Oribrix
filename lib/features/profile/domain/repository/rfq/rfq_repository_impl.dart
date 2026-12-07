@@ -30,12 +30,38 @@ class RfqRepositoryImpl implements RfqRepository {
   }
 
   @override
-  Future<RfqHistoryResponseModel> getRFQHistory({required int page}) {
-    return datasource.getRFQHistory(page: page);
+  Future<RfqHistoryResponseModel> getRFQHistory({
+    required int page,
+    int limit = 5,
+  }) {
+    return datasource.getRFQHistory(page: page, limit: limit);
+  }
+
+  @override
+  Future<RfqHistory> getRfqDetail({required String rfqId}) {
+    return datasource.getRfqDetail(rfqId: rfqId);
+  }
+
+  @override
+  Future<void> updatePendingRfq({
+    required String rfqId,
+    required String notes,
+    required List<RfqProductRequest> products,
+  }) {
+    return datasource.updatePendingRfq(
+      rfqId: rfqId,
+      notes: notes,
+      products: products,
+    );
   }
 
   @override
   Future<GeneralModel> placeCodOrder({required String rfqId}) {
     return datasource.placeCodOrder(rfqId: rfqId);
+  }
+
+  @override
+  Future<void> deleteRfq({required String rfqId}) {
+    return datasource.deleteRfq(rfqId: rfqId);
   }
 }

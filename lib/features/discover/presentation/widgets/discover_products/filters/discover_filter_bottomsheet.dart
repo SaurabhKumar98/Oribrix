@@ -31,6 +31,7 @@ class DiscoverFilterBottomSheet extends StatefulWidget {
   final int? selectedRating;
 
   final bool expressDelivery;
+  final bool expressAvailable;
 
   final void Function({
     required List<String> brands,
@@ -56,6 +57,7 @@ class DiscoverFilterBottomSheet extends StatefulWidget {
     required this.maxPrice,
     required this.selectedRating,
     required this.expressDelivery,
+    this.expressAvailable = true,
     required this.onApply,
     required this.onClear,
   });
@@ -110,7 +112,7 @@ class _DiscoverFilterBottomSheetState extends State<DiscoverFilterBottomSheet> {
 
     _selectedRating = widget.selectedRating;
 
-    _expressDelivery = widget.expressDelivery;
+    _expressDelivery = widget.expressAvailable && widget.expressDelivery;
 
     _selectedSection = _categoryEnabled ? _keyCategory : _keyBrands;
   }
@@ -154,11 +156,12 @@ class _DiscoverFilterBottomSheetState extends State<DiscoverFilterBottomSheet> {
         title: 'Rating',
         active: _hasRatingFilter,
       ),
-      _FilterSection(
-        key: _keyExpress,
-        title: 'Express',
-        active: _hasExpressFilter,
-      ),
+      if (widget.expressAvailable)
+        _FilterSection(
+          key: _keyExpress,
+          title: 'Express',
+          active: _hasExpressFilter,
+        ),
     ];
   }
 
@@ -174,7 +177,7 @@ class _DiscoverFilterBottomSheetState extends State<DiscoverFilterBottomSheet> {
       minPrice: _minPrice,
       maxPrice: _maxPrice,
       rating: _selectedRating,
-      expressDelivery: _expressDelivery,
+      expressDelivery: widget.expressAvailable && _expressDelivery,
       sortBy: _sortBy,
     );
 

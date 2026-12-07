@@ -20,6 +20,7 @@ void rfqPaymentMethodSheet(
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true, // keeps the sheet clear of the status bar
     backgroundColor: Colors.transparent,
     builder: (sheetContext) {
       return StatefulBuilder(
@@ -37,102 +38,108 @@ void rfqPaymentMethodSheet(
                 top: Radius.circular(sheetContext.radius(28)),
               ),
             ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Center(
-                  child: Container(
-                    width: sheetContext.wp(12),
-                    height: sheetContext.hp(.5),
-                    decoration: BoxDecoration(
-                      color: sheetContext.appTheme.border,
-                      borderRadius: BorderRadius.circular(20),
+            // SafeArea is inside the Container so the white background
+            // still extends behind the system navigation bar.
+            child: SafeArea(
+              top: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Center(
+                    child: Container(
+                      width: sheetContext.wp(12),
+                      height: sheetContext.hp(.5),
+                      decoration: BoxDecoration(
+                        color: sheetContext.appTheme.border,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
                   ),
-                ),
 
-                SizedBox(height: sheetContext.hp(2.5)),
+                  SizedBox(height: sheetContext.hp(2.5)),
 
-                Text(
-                  'Select Payment Method',
-                  style: TextStyle(
-                    fontSize: sheetContext.sp(15),
-                    fontWeight: FontWeight.bold,
-                    color: sheetContext.appTheme.textPrimary,
+                  Text(
+                    'Select Payment Method',
+                    style: TextStyle(
+                      fontSize: sheetContext.sp(15),
+                      fontWeight: FontWeight.bold,
+                      color: sheetContext.appTheme.textPrimary,
+                    ),
                   ),
-                ),
 
-                SizedBox(height: sheetContext.hp(2)),
+                  SizedBox(height: sheetContext.hp(2)),
 
-                _rfqPaymentOption(
-                  context: sheetContext,
-                  title: 'Pay Online',
-                  subtitle: 'Pay securely using Razorpay',
-                  icon: Icons.payment_rounded,
-                  value: 'ONLINE',
-                  selectedValue: selectedPaymentMethod,
-                  onTap: () {
-                    setSheetState(() {
-                      selectedPaymentMethod = 'ONLINE';
-                    });
-                  },
-                ),
-
-                SizedBox(height: sheetContext.hp(1.2)),
-
-                _rfqPaymentOption(
-                  context: sheetContext,
-                  title: 'Cash on Delivery',
-                  subtitle: 'Pay when your order is delivered',
-                  icon: Icons.local_shipping_outlined,
-                  value: 'COD',
-                  selectedValue: selectedPaymentMethod,
-                  onTap: () {
-                    setSheetState(() {
-                      selectedPaymentMethod = 'COD';
-                    });
-                  },
-                ),
-
-                SizedBox(height: sheetContext.hp(2.5)),
-
-                SizedBox(
-                  width: double.infinity,
-                  height: sheetContext.hp(6),
-                  child: ElevatedButton(
-                    onPressed: () {
-                      final paymentMethod = selectedPaymentMethod;
-
-                      Navigator.pop(sheetContext);
-
-                      if (paymentMethod == 'COD') {
-                        _placeRfqCodOrder(context, rfqBloc, rfqId);
-                      } else {
-                        _startRfqOnlinePayment(context, rfqId, amount);
-                      }
+                  _rfqPaymentOption(
+                    context: sheetContext,
+                    title: 'Pay Online',
+                    subtitle: 'Pay securely using Razorpay',
+                    icon: Icons.payment_rounded,
+                    value: 'ONLINE',
+                    selectedValue: selectedPaymentMethod,
+                    onTap: () {
+                      setSheetState(() {
+                        selectedPaymentMethod = 'ONLINE';
+                      });
                     },
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: sheetContext.appTheme.primary,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(
-                          sheetContext.radius(15),
+                  ),
+
+                  SizedBox(height: sheetContext.hp(1.2)),
+
+                  _rfqPaymentOption(
+                    context: sheetContext,
+                    title: 'Cash on Delivery',
+                    subtitle: 'Pay when your order is delivered',
+                    icon: Icons.local_shipping_outlined,
+                    value: 'COD',
+                    selectedValue: selectedPaymentMethod,
+                    onTap: () {
+                      setSheetState(() {
+                        selectedPaymentMethod = 'COD';
+                      });
+                    },
+                  ),
+
+                  SizedBox(height: sheetContext.hp(2.5)),
+
+                  SizedBox(
+                    width: double.infinity,
+                    height: sheetContext.hp(6),
+                    child: ElevatedButton(
+                      onPressed: () {
+                        final paymentMethod = selectedPaymentMethod;
+
+                        Navigator.pop(sheetContext);
+
+                        if (paymentMethod == 'COD') {
+                          _placeRfqCodOrder(context, rfqBloc, rfqId);
+                        } else {
+                          _startRfqOnlinePayment(
+                              context, rfqBloc, rfqId, amount);
+                        }
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: sheetContext.appTheme.primary,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(
+                            sheetContext.radius(15),
+                          ),
+                        ),
+                      ),
+                      child: Text(
+                        selectedPaymentMethod == 'COD'
+                            ? 'Place Order'
+                            : 'Proceed to Pay',
+                        style: TextStyle(
+                          fontSize: sheetContext.sp(15),
+                          fontWeight: FontWeight.w700,
+                          color: sheetContext.appTheme.white,
                         ),
                       ),
                     ),
-                    child: Text(
-                      selectedPaymentMethod == 'COD'
-                          ? 'Place Order'
-                          : 'Proceed to Pay',
-                      style: TextStyle(
-                        fontSize: sheetContext.sp(15),
-                        fontWeight: FontWeight.w700,
-                        color: sheetContext.appTheme.white,
-                      ),
-                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           );
         },
@@ -240,10 +247,16 @@ void _placeRfqCodOrder(BuildContext context, RfqBloc rfqBloc, String rfqId) {
   rfqBloc.add(RFQPlaceCODOrder(rfqId: rfqId));
 }
 
-void _startRfqOnlinePayment(BuildContext context, String rfqId, double amount) {
+void _startRfqOnlinePayment(
+  BuildContext context,
+  RfqBloc rfqBloc,
+  String rfqId,
+  double amount,
+) {
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
+    useSafeArea: true, // keeps the sheet clear of the status bar
     backgroundColor: Colors.transparent,
     builder: (context) {
       return BlocProvider.value(
@@ -256,11 +269,19 @@ void _startRfqOnlinePayment(BuildContext context, String rfqId, double amount) {
               top: Radius.circular(context.radius(28)),
             ),
           ),
-          child: RazorpayPaymentButton(
-            amount: amount,
-            notes: 'RFQ order',
-            isRFQorder: true,
-            rfqId: rfqId,
+          child: SafeArea(
+            top: false,
+            child: RazorpayPaymentButton(
+              amount: amount,
+              notes: 'RFQ order',
+              isRFQorder: true,
+              rfqId: rfqId,
+              onFinished: () {
+                if (!rfqBloc.isClosed) {
+                  rfqBloc.add(const RefreshRfqLists());
+                }
+              },
+            ),
           ),
         ),
       );

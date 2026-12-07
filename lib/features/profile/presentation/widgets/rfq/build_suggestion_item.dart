@@ -8,6 +8,9 @@ Widget buildSuggestionItem(
     BuildContext context, {
     required String? imageUrl,
     required String name,
+    double? price,
+    double? mrp,
+    String? availability,
   }) {
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -46,20 +49,64 @@ Widget buildSuggestionItem(
           SizedBox(width: context.wp(3)),
 
           Expanded(
-            child: Text(
-              name,
-
-              maxLines: 2,
-
-              overflow: TextOverflow.ellipsis,
-
-              style: TextStyle(
-                fontSize: context.sp(14),
-
-                fontWeight: FontWeight.w600,
-
-                color: context.appTheme.textPrimary,
-              ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(14),
+                    fontWeight: FontWeight.w600,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+                if (availability != null && availability.trim().isNotEmpty) ...[
+                  SizedBox(height: context.hp(0.2)),
+                  Text(
+                    availability,
+                    style: TextStyle(
+                      fontSize: context.sp(11.5),
+                      fontWeight: FontWeight.w700,
+                      color: availability == 'Out of stock'
+                          ? context.appTheme.error
+                          : context.appTheme.textSecondary,
+                    ),
+                  ),
+                ],
+                if ((price != null && price > 0) ||
+                    (mrp != null && mrp > 0)) ...[
+                  SizedBox(height: context.hp(0.3)),
+                  Row(
+                    children: [
+                      if (price != null && price > 0)
+                        Text(
+                          '₹${price.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: context.sp(12.5),
+                            fontWeight: FontWeight.w700,
+                            color: context.appTheme.primary,
+                          ),
+                        ),
+                      if (mrp != null && mrp > 0 && mrp != price) ...[
+                        SizedBox(width: context.wp(2)),
+                        Text(
+                          'MRP ₹${mrp.toStringAsFixed(2)}',
+                          style: TextStyle(
+                            fontSize: context.sp(11),
+                            fontWeight: FontWeight.w600,
+                            decoration: mrp > (price ?? 0)
+                                ? TextDecoration.lineThrough
+                                : null,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ],
+              ],
             ),
           ),
 

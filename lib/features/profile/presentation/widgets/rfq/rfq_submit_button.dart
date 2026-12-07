@@ -14,7 +14,8 @@ class RfqSubmitButton extends StatelessWidget {
     return BlocBuilder<RfqBloc, RfqState>(
       buildWhen: (previous, current) {
         return previous.addedItems != current.addedItems ||
-            previous.loading != current.loading;
+            previous.loading != current.loading ||
+            previous.hasOpenQuotation != current.hasOpenQuotation;
       },
       builder: (context, state) {
         return SafeArea(
@@ -33,7 +34,10 @@ class RfqSubmitButton extends StatelessWidget {
               height: context.hp(6.5),
               width: double.infinity,
               child: ElevatedButton(
-                onPressed: state.addedItems.isEmpty || state.loading
+                onPressed:
+                    state.addedItems.isEmpty ||
+                        state.loading ||
+                        state.hasOpenQuotation
                     ? null
                     : () {
                         context.read<RfqBloc>().add(const SubmitRfqPressed());

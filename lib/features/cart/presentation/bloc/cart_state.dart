@@ -26,6 +26,7 @@ class CartState extends Equatable {
   final String? placeOrderMessage;
 
   final SiteDiscountModel? siteOfferPopup;
+  final String quotationRfqId;
 
   CartState({
     this.loading = false,
@@ -43,6 +44,7 @@ class CartState extends Equatable {
     this.placeOrderSuccess = false,
     this.placeOrderMessage,
     this.siteOfferPopup,
+    this.quotationRfqId = '',
     DateTime? selectedDeliveryDate,
   }) : selectedDeliveryDate = selectedDeliveryDate ?? DateTime.now();
 
@@ -79,6 +81,7 @@ class CartState extends Equatable {
 
     SiteDiscountModel? siteOfferPopup,
     bool clearSiteOfferPopup = false,
+    String? quotationRfqId,
   }) {
     return CartState(
       loading: loading ?? this.loading,
@@ -107,6 +110,7 @@ class CartState extends Equatable {
       siteOfferPopup: clearSiteOfferPopup
           ? null
           : siteOfferPopup ?? this.siteOfferPopup,
+      quotationRfqId: quotationRfqId ?? this.quotationRfqId,
     );
   }
 
@@ -127,6 +131,7 @@ class CartState extends Equatable {
     placingOrder,
     placeOrderSuccess,
     placeOrderMessage,
+    quotationRfqId,
     siteOfferPopup,
   ];
 }

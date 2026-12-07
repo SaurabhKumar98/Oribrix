@@ -8,7 +8,12 @@ abstract class CartEvent extends Equatable {
 }
 
 class CartInitialLoaded extends CartEvent {
-  const CartInitialLoaded();
+  final String? rfqId;
+
+  const CartInitialLoaded({this.rfqId});
+
+  @override
+  List<Object?> get props => [rfqId];
 }
 
 class CartQuantityIncreased extends CartEvent {
@@ -121,7 +126,7 @@ class RemoveCoupon extends CartEvent {
 
 class PlaceOrder extends CartEvent {
   final String paymentMethod;
-  final DateTime? deliveryDate;
+  final String? deliveryDate;
   final String? notes;
 
   const PlaceOrder({

@@ -15,7 +15,10 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
     String? addressId,
     String? siteId,
     String? couponId,
+    String? deliveryDate,
+    String? rfqId,
   }) async {
+    final quotationId = rfqId?.trim() ?? '';
     return await apiClient.post(
       url: ApiConstants.orders,
       data: {
@@ -24,6 +27,9 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
         if (addressId != null) 'addressId': addressId,
         if (siteId != null && siteId.isNotEmpty) 'siteId': siteId,
         if (couponId != null) 'couponId': couponId,
+        if (deliveryDate != null && deliveryDate.trim().isNotEmpty)
+          'deliveryDate': deliveryDate.trim(),
+        if (quotationId.isNotEmpty) 'rfqId': quotationId,
       },
       parser: RazorpayCreateOrderResponse.fromJson,
     );
@@ -43,6 +49,40 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
         'razorpay_signature': razorpaySignature,
       },
       parser: RazorpayVerifyPaymentResponse.fromJson,
+    );
+  }
+
+  @override
+  Future<RazorpayVerifyPaymentResponse> verifyRfqPayment({
+    required String razorpayOrderId,
+    required String razorpayPaymentId,
+    required String razorpaySignature,
+  }) {
+    return apiClient.post(
+      url: ApiConstants.paymentVerify,
+      data: {
+        'razorpayOrderId': razorpayOrderId,
+        'razorpayPaymentId': razorpayPaymentId,
+        'razorpaySignature': razorpaySignature,
+      },
+      parser: RazorpayVerifyPaymentResponse.fromJson,
+    );
+  }
+
+  @override
+  Future<RazorpayPaymentFailedResponse> reportRfqPaymentFailed({
+    required String razorpayOrderId,
+    required String reason,
+  }) {
+    return apiClient.post(
+      url: ApiConstants.paymentFailed,
+      data: {
+        'razorpay_order_id': razorpayOrderId,
+        'razorpayOrderId': razorpayOrderId,
+        'orderId': razorpayOrderId,
+        'reason': reason,
+      },
+      parser: RazorpayPaymentFailedResponse.fromJson,
     );
   }
 

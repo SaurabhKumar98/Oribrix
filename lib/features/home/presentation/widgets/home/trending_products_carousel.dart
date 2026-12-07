@@ -83,7 +83,10 @@ class TrendingProductsCarousel extends StatelessWidget {
         ? (((product.mrp - product.sellingPrice) / product.mrp) * 100).round()
         : 0;
 
-    final String label = hasDiscount ? '$discountPercent% OFF' : 'TOP PICK';
+    final bool outOfStock = product.isOutOfStock;
+    final String label = outOfStock
+        ? 'OUT OF STOCK'
+        : (hasDiscount ? '$discountPercent% OFF' : 'TOP PICK');
     final bool hasImage = product.image.trim().isNotEmpty;
     final Color base = _baseColor(context, product);
 
@@ -119,15 +122,26 @@ class TrendingProductsCarousel extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
-                  Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: context.sp(9.5),
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.6,
-                      color: Colors.white.withValues(alpha: 0.85),
+                  Container(
+                    padding: outOfStock
+                        ? const EdgeInsets.symmetric(horizontal: 8, vertical: 4)
+                        : EdgeInsets.zero,
+                    decoration: outOfStock
+                        ? BoxDecoration(
+                            color: const Color(0xD1111111),
+                            borderRadius: BorderRadius.circular(20),
+                          )
+                        : null,
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: context.sp(9.5),
+                        fontWeight: FontWeight.w800,
+                        letterSpacing: 0.6,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   SizedBox(height: context.hp(0.6)),
@@ -196,11 +210,12 @@ class TrendingProductsCarousel extends StatelessWidget {
                               fontSize: context.sp(11),
                               color: Colors.white.withValues(alpha: 0.7),
                               decoration: TextDecoration.lineThrough,
-                              decorationColor:
-                                  Colors.white.withValues(alpha: 0.7),
+                              decorationColor: Colors.white.withValues(
+                                alpha: 0.7,
+                              ),
                             ),
                           ),
-                        ),
+                        ), 
                       ],
                     ],
                   ),

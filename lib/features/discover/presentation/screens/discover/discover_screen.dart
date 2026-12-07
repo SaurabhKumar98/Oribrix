@@ -17,6 +17,7 @@ import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
+import 'package:housizy/features/discover/domain/repository/discover/discover_repository.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_bloc.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_event.dart';
 import 'package:housizy/features/discover/presentation/bloc/discover/discover_state.dart';
@@ -274,8 +275,14 @@ class _DiscoverViewState extends State<_DiscoverView> {
     _scrollToCategory(index);
   }
 
-  void _showFilterBottomSheet() {
+  Future<void> _showFilterBottomSheet() async {
     final latest = context.read<DiscoverBloc>().state;
+    var expressAvailable = true;
+    try {
+      final options = await sl<DiscoverRepository>().getFilterOptions();
+      expressAvailable = options.expressAvailable;
+    } catch (_) {}
+    if (!mounted) return;
 
     showModalBottomSheet(
       context: context,
@@ -297,6 +304,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
             maxPrice: _maxPrice,
             selectedRating: _rating,
             expressDelivery: _expressDelivery ?? false,
+            expressAvailable: expressAvailable,
             onApply:
                 ({
                   required List<String> brands,
@@ -465,7 +473,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
             ),
             Positioned(
               right: context.wp(2.5),
-              bottom: context.wp(18) + context.hp(1.5),
+              bottom: cartFabBottomOffset(context),
               child: SizedBox(
                 width: context.wp(18),
                 child: BlocBuilder<CartSummaryCubit, CartSummaryState>(

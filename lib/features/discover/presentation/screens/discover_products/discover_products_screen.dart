@@ -558,9 +558,7 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
           }
         },
         builder: (context, state) {
-          return SafeArea(
-            top: false,
-            child: Scaffold(
+          return Scaffold(
               backgroundColor: context.appTheme.background,
               appBar: AppAppBar(
                 onBackTap: _popWithResult,
@@ -676,7 +674,6 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
                         ),
                       ],
                     ),
-            ),
           );
         },
       ),

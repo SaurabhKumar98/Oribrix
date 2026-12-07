@@ -56,6 +56,7 @@ class BestSellerProduct {
   final int gstPercentage;
   final int itemCount;
   final int stockQuantity;
+  final bool isOutOfStock;
   final int totalSold;
 
   const BestSellerProduct({
@@ -76,6 +77,7 @@ class BestSellerProduct {
     required this.gstPercentage,
     required this.itemCount,
     required this.stockQuantity,
+    this.isOutOfStock = false,
     this.totalSold = 0,
   });
 
@@ -107,7 +109,8 @@ class BestSellerProduct {
       sellingPrice: json['sellingPrice']?.toString() ?? '0',
       gstPercentage: (json['gstPercentage'] as num?)?.toInt() ?? 0,
       itemCount: (json['itemCount'] as num?)?.toInt() ?? 0,
-      stockQuantity: (json['stockQuantity'] as num?)?.toInt() ?? 0,
+      stockQuantity: _stockOf(json),
+      isOutOfStock: _outOfStock(json),
       totalSold: (json['totalSold'] as num?)?.toInt() ?? 0,
     );
   }
@@ -130,6 +133,7 @@ class BestSellerProduct {
     int? gstPercentage,
     int? itemCount,
     int? stockQuantity,
+    bool? isOutOfStock,
     int? totalSold,
   }) {
     return BestSellerProduct(
@@ -150,6 +154,7 @@ class BestSellerProduct {
       gstPercentage: gstPercentage ?? this.gstPercentage,
       itemCount: itemCount ?? this.itemCount,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      isOutOfStock: isOutOfStock ?? this.isOutOfStock,
       totalSold: totalSold ?? this.totalSold,
     );
   }
@@ -226,4 +231,40 @@ class BestSellersMetaModel {
       'totalPages': totalPages,
     };
   }
+}
+
+int _stockOf(Map<String, dynamic> json) {
+  for (final key in const [
+    'stockQuantity',
+    'stock',
+    'availableStock',
+    'availableQuantity',
+  ]) {
+    final value = json[key];
+    if (value == null) continue;
+    if (value is num) return value.toInt();
+    return int.tryParse(value.toString()) ?? 0;
+  }
+  return 0;
+}
+
+bool _outOfStock(Map<String, dynamic> json) {
+  final flag = json['isOutOfStock'] ?? json['outOfStock'];
+  if (flag is bool) return flag;
+  if (json['inStock'] == false || json['isInStock'] == false) return true;
+  final status = (json['stockStatus'] ?? json['availability'])
+      ?.toString()
+      .toLowerCase();
+  if (status != null &&
+      (status.contains('out of stock') || status == 'unavailable')) {
+    return true;
+  }
+  final hasStock = [
+    'stockQuantity',
+    'stock',
+    'availableStock',
+    'availableQuantity',
+  ].any((key) => json[key] != null);
+  if (!hasStock) return false;
+  return _stockOf(json) <= 0;
 }

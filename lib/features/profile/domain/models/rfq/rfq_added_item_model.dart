@@ -6,6 +6,8 @@ class RfqAddedItem extends Equatable {
   final int quantity;
   final String image;
   final String unit;
+  final double realPrice;
+  final double mrp;
 
   const RfqAddedItem({
     required this.productId,
@@ -13,8 +15,18 @@ class RfqAddedItem extends Equatable {
     required this.quantity,
     required this.image,
     required this.unit,
+    this.realPrice = 0,
+    this.mrp = 0,
   });
 
   @override
-  List<Object?> get props => [productId, productName, quantity, image, unit];
+  List<Object?> get props => [
+    productId,
+    productName,
+    quantity,
+    image,
+    unit,
+    realPrice,
+    mrp,
+  ];
 }

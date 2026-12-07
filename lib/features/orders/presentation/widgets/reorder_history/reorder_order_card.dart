@@ -222,7 +222,7 @@ debugOrderStatus('DETAILS', order);
                 ),
               ),
               Text(
-                '₹${order.payableAmount}',
+                '₹${order.payableAmount.toStringAsFixed(2)}',
                 style: TextStyle(
                   fontSize: context.sp(17),
                   fontWeight: FontWeight.w800,

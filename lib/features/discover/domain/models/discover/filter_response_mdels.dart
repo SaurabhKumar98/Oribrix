@@ -1,6 +1,23 @@
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_model.dart';
 import 'package:housizy/features/discover/domain/models/discover_products/discover_product_response_model.dart';
 
+class FilterOptionsModel {
+  final bool expressAvailable;
+
+  const FilterOptionsModel({required this.expressAvailable});
+
+  factory FilterOptionsModel.fromJson(Map<String, dynamic> json) {
+    final data = json['data'] is Map<String, dynamic>
+        ? json['data'] as Map<String, dynamic>
+        : json;
+    final express = data['express'];
+    if (express is Map && express.containsKey('available')) {
+      return FilterOptionsModel(expressAvailable: express['available'] == true);
+    }
+    return const FilterOptionsModel(expressAvailable: true);
+  }
+}
+
 class FilterProductResponseModel {
   final bool success;
   final String message;

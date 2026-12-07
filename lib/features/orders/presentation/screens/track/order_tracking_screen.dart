@@ -51,6 +51,7 @@ class _OrderTrackingView extends StatefulWidget {
 
 class _OrderTrackingViewState extends State<_OrderTrackingView> {
   int _selected = 0;
+  bool _userSelectedShipment = false;
 
   Future<void> _openWhatsApp(BuildContext context) async {
     const phoneNumber = '919044442306';
@@ -93,8 +94,20 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
   }
 
   Widget _buildMap(OrderTrackingModel tracking, ShipmentModel? shipment) {
-    final w = shipment?.warehouse ?? tracking.warehouse;
-    final dest = tracking.destination;
+    final shipmentWarehouse = shipment?.warehouse;
+    final rootWarehouse = tracking.warehouse;
+    final w =
+        (shipmentWarehouse != null &&
+            OrderMapCard.isValid(
+              shipmentWarehouse.latitude,
+              shipmentWarehouse.longitude,
+            ))
+        ? shipmentWarehouse
+        : rootWarehouse;
+    final dest = tracking.isReturnTrip
+        ? tracking.apiDestination
+        : tracking.destination;
+    final returnPickup = tracking.origin ?? tracking.userLocation;
 
     debugPrint(
       '🗺️ [SCREEN] warehouse: name=${w?.name} '
@@ -117,16 +130,36 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
       );
     }
 
-    final LatLng? pickup =
+    final LatLng? warehousePoint =
         (w != null && OrderMapCard.isValid(w.latitude, w.longitude))
         ? LatLng(w.latitude, w.longitude)
         : null;
 
+    final bool customerCoordsValid =
+        returnPickup != null &&
+        OrderMapCard.isValid(returnPickup.latitude, returnPickup.longitude);
+    final LatLng? customerPoint = customerCoordsValid
+        ? LatLng(returnPickup.latitude, returnPickup.longitude)
+        : null;
+
     final bool dropCoordsValid =
         dest != null && OrderMapCard.isValid(dest.latitude, dest.longitude);
-    final LatLng? drop = dropCoordsValid
+    final LatLng? destinationPoint = dropCoordsValid
         ? LatLng(dest.latitude, dest.longitude)
         : null;
+
+    final LatLng? pickup = tracking.isReturnTrip
+        ? customerPoint
+        : warehousePoint;
+    final LatLng? drop = tracking.isReturnTrip
+        ? (destinationPoint ?? warehousePoint)
+        : destinationPoint;
+    final String? pickupName = tracking.isReturnTrip
+        ? returnPickup?.displayAddress
+        : w?.name;
+    final String? dropAddress = tracking.isReturnTrip
+        ? (tracking.apiDestination?.displayAddress ?? w?.address)
+        : dest?.displayAddress;
 
     if (dest != null && !dropCoordsValid) {
       debugPrint(
@@ -158,11 +191,12 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
 
     return OrderMapCard(
       pickup: pickup,
-      pickupName: w?.name,
+      pickupName: pickupName,
       drop: drop,
-      dropAddress: dest?.displayAddress,
+      dropAddress: dropAddress,
     );
   }
+
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<TrackingBloc, TrackingState>(
@@ -191,9 +225,12 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
         final tracking = state.tracking;
         final shipments =
             tracking?.effectiveShipments ?? const <ShipmentModel>[];
+        final movingIndex = shipments.indexWhere(_shipmentStillMoving);
         final int index = shipments.isEmpty
             ? 0
-            : _selected.clamp(0, shipments.length - 1);
+            : (_userSelectedShipment
+                  ? _selected.clamp(0, shipments.length - 1)
+                  : (movingIndex >= 0 ? movingIndex : 0));
         final ShipmentModel? shipment = shipments.isEmpty
             ? null
             : shipments[index];
@@ -203,16 +240,23 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
             ? shipment.trackingTimeline
             : (tracking?.trackingTimeline ?? const []);
 
-        // Cancelled orders: keep steps only up to CANCELLED (hide later stages).
+        final shipmentCancelled =
+            shipment != null && _shipmentFullyCancelled(shipment);
+        final orderOnlyCancelled =
+            shipment == null &&
+            _isCancelledStatus(tracking?.currentStatus ?? '');
+        // A cancelled line item must not wipe the timeline of a product
+        // that is still out for delivery.
         final List<TrackingTimelineModel> timeline =
-            _timelineForDisplay(rawTimeline);
+            (shipmentCancelled || orderOnlyCancelled)
+            ? _timelineForDisplay(rawTimeline)
+            : rawTimeline;
 
         final isPacked = timeline.any(
           (s) => s.stage.toUpperCase() == 'PACKED' && s.isCompleted,
         );
-        final isCancelled = timeline.any(_isCancelledStep) ||
-            (tracking?.currentStatus.toUpperCase().contains('CANCEL') ??
-                false);
+        final isCancelled = shipmentCancelled || orderOnlyCancelled;
+        final isReturn = tracking?.isReturnTrip ?? false;
 
         final driverPhone =
             shipment?.logistics?.driverDetails?.phone ??
@@ -227,6 +271,17 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
           appBar: AppAppBar(title: '${tracking?.orderId}'),
           bottomNavigationBar: (isCancelled || tracking == null)
               ? const SizedBox()
+              : isReturn
+              ? (hasDriverPhone
+                    ? _BottomBar(
+                        child: _PressableButton(
+                          label: 'Call driver',
+                          icon: Icons.call_rounded,
+                          filled: true,
+                          onTap: () => _callDriver(context, driverPhone),
+                        ),
+                      )
+                    : const SizedBox())
               : _BottomBar(
                   child: isPacked
                       ? Row(
@@ -334,61 +389,104 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                         _buildMap(tracking, shipment),
                         SizedBox(height: context.hp(2)),
                         if (multiple) ...[
-                          _ShipmentTabs(
-                            shipments: shipments,
-                            selected: index,
-                            onSelect: (i) {
-                              if (i != _selected) {
-                                setState(() => _selected = i);
-                              }
-                            },
-                          ),
-                          SizedBox(height: context.hp(2)),
-                        ],
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 250),
-                          switchInCurve: Curves.easeOut,
-                          child: SizedBox(
-                            key: ValueKey(index),
-                            width: double.infinity,
-                            child: Column(
-                              children: [
-                                if (hasDriverPhone) ...[
-                                  _DriverCard(
-                                    phone: driverPhone,
-                                    onCall: () =>
-                                        _callDriver(context, driverPhone),
-                                  ),
-                                  SizedBox(height: context.hp(2)),
-                                ],
-                                if (shipment != null &&
-                                    shipment.items.isNotEmpty) ...[
-                                  _ItemsCard(
-                                    title: multiple
-                                        ? 'Items in Shipment ${index + 1}'
-                                        : 'Items in this order',
-                                    items: shipment.items,
-                                  ),
-                                  SizedBox(height: context.hp(2)),
-                                ],
-                                _TimelineCard(
-                                  title: multiple
-                                      ? 'Shipment ${index + 1} Tracking'
-                                      : 'Order Tracking',
-                                  steps: timeline,
+                                _ShipmentTabs(
+                                  shipments: shipments,
+                                  selected: index,
+                                  onSelect: (i) {
+                                    if (i != index || !_userSelectedShipment) {
+                                      setState(() {
+                                        _userSelectedShipment = true;
+                                        _selected = i;
+                                      });
+                                    }
+                                  },
                                 ),
+                                SizedBox(height: context.hp(2)),
                               ],
-                            ),
+                              AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 250),
+                                switchInCurve: Curves.easeOut,
+                                child: SizedBox(
+                                  key: ValueKey(index),
+                                  width: double.infinity,
+                                  child: Column(
+                                    children: [
+                                      if (hasDriverPhone) ...[
+                                        _DriverCard(
+                                          phone: driverPhone,
+                                          onCall: () =>
+                                              _callDriver(context, driverPhone),
+                                        ),
+                                        SizedBox(height: context.hp(2)),
+                                      ],
+                                      if (shipment != null &&
+                                          shipment.items.isNotEmpty) ...[
+                                        _ItemsCard(
+                                          title: multiple
+                                              ? 'Items in Shipment ${index + 1}'
+                                              : 'Items in this order',
+                                          items: shipment.items,
+                                        ),
+                                        SizedBox(height: context.hp(2)),
+                                      ],
+                                      _TimelineCard(
+                                        title: isReturn
+                                            ? 'Return tracking'
+                                            : multiple
+                                            ? 'Shipment ${index + 1} Tracking'
+                                            : 'Order Tracking',
+                                        steps: timeline,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
-                      ],
-                    ),
-                  ),
-                ),
+                      ),
         );
       },
     );
   }
+}
+
+String _statusKey(String raw) =>
+    raw.trim().toUpperCase().replaceAll(RegExp(r'[\s-]+'), '_');
+
+bool _isCancelledStatus(String raw) {
+  final key = _statusKey(raw);
+  return key == 'CANCELLED' || key == 'CANCELED';
+}
+
+bool _isDeliveredStatus(String raw) => _statusKey(raw) == 'DELIVERED';
+
+bool _isMovingStatus(String raw) =>
+    raw.trim().isNotEmpty &&
+    !_isCancelledStatus(raw) &&
+    !_isDeliveredStatus(raw);
+
+bool _shipmentStillMoving(ShipmentModel shipment) {
+  final itemStatuses = shipment.items
+      .map((item) => item.status.trim())
+      .where((status) => status.isNotEmpty)
+      .toList();
+  if (itemStatuses.isNotEmpty) {
+    return itemStatuses.any(_isMovingStatus);
+  }
+  if (shipment.status.trim().isEmpty) return true;
+  return _isMovingStatus(shipment.status);
+}
+
+bool _shipmentFullyCancelled(ShipmentModel shipment) {
+  final itemStatuses = shipment.items
+      .map((item) => item.status.trim())
+      .where((status) => status.isNotEmpty)
+      .toList();
+  if (itemStatuses.length == shipment.items.length && itemStatuses.isNotEmpty) {
+    return itemStatuses.every(_isCancelledStatus);
+  }
+  return _isCancelledStatus(shipment.status);
 }
 
 String _pretty(String value) {
@@ -571,55 +669,72 @@ class _ItemRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
     final double size = context.wp(15);
+    final statusLabel = _pretty(item.status);
+    final cancelled = _isCancelledStatus(item.status);
 
-    return Row(
-      children: [
-        Container(
-          width: size,
-          height: size,
-          padding: EdgeInsets.all(context.wp(1.2)),
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: theme.background,
-            borderRadius: BorderRadius.circular(context.radius(14)),
-            border: Border.all(color: theme.border, width: 0.6),
-          ),
-          child: AppCachedImage(
-            imageUrl: item.image,
+    return Opacity(
+      opacity: cancelled ? 0.6 : 1,
+      child: Row(
+        children: [
+          Container(
             width: size,
             height: size,
-            fit: BoxFit.contain,
+            padding: EdgeInsets.all(context.wp(1.2)),
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: theme.background,
+              borderRadius: BorderRadius.circular(context.radius(14)),
+              border: Border.all(color: theme.border, width: 0.6),
+            ),
+            child: AppCachedImage(
+              imageUrl: item.image,
+              width: size,
+              height: size,
+              fit: BoxFit.contain,
+            ),
           ),
-        ),
-        SizedBox(width: context.wp(3)),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                item.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w700,
-                  height: 1.25,
-                  color: theme.textPrimary,
+          SizedBox(width: context.wp(3)),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w700,
+                    height: 1.25,
+                    color: theme.textPrimary,
+                    decoration: cancelled ? TextDecoration.lineThrough : null,
+                  ),
                 ),
-              ),
-              SizedBox(height: context.hp(0.4)),
-              Text(
-                'Qty: ${item.quantity}',
-                style: TextStyle(
-                  fontSize: context.sp(11.5),
-                  fontWeight: FontWeight.w600,
-                  color: theme.textSecondary,
+                SizedBox(height: context.hp(0.4)),
+                Text(
+                  'Qty: ${item.quantity}',
+                  style: TextStyle(
+                    fontSize: context.sp(11.5),
+                    fontWeight: FontWeight.w600,
+                    color: theme.textSecondary,
+                  ),
                 ),
-              ),
-            ],
+                if (statusLabel.isNotEmpty) ...[
+                  SizedBox(height: context.hp(0.5)),
+                  Text(
+                    statusLabel,
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w800,
+                      color: cancelled ? theme.error : theme.navy,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 }
@@ -700,7 +815,15 @@ class _DriverCard extends StatelessWidget {
 bool _isCancelledStep(TrackingTimelineModel step) {
   final stage = step.stage.trim().toUpperCase();
   final title = step.title.trim().toUpperCase();
-  return stage.contains('CANCEL') || title.contains('CANCEL');
+  return stage.contains('CANCEL') ||
+      stage == 'RETURN_REJECTED' ||
+      title.contains('CANCEL');
+}
+
+String _stepTitle(TrackingTimelineModel step) {
+  final title = step.title.trim();
+  if (title.isNotEmpty) return title;
+  return _pretty(step.stage);
 }
 
 /// Drop future statuses after a completed cancel so the rail ends on Cancel.
@@ -839,10 +962,7 @@ class _CurrentStatusBanner extends StatelessWidget {
           Container(
             width: context.wp(8),
             height: context.wp(8),
-            decoration: BoxDecoration(
-              color: color,
-              shape: BoxShape.circle,
-            ),
+            decoration: BoxDecoration(color: color, shape: BoxShape.circle),
             child: Icon(
               cancelled ? Icons.close_rounded : Icons.check_rounded,
               size: context.sp(14),
@@ -909,8 +1029,7 @@ class _TimelineRow extends StatelessWidget {
         ? theme.success
         : theme.border;
 
-    final bool lineFilled =
-        done && nextCompleted && !_isCancelledStep(step);
+    final bool lineFilled = done && nextCompleted && !_isCancelledStep(step);
 
     return IntrinsicHeight(
       child: Row(
@@ -929,10 +1048,10 @@ class _TimelineRow extends StatelessWidget {
                     border: Border.all(
                       color: done || isActive
                           ? (cancelled
-                              ? theme.error
-                              : isActive && !done
-                              ? theme.navy
-                              : theme.success)
+                                ? theme.error
+                                : isActive && !done
+                                ? theme.navy
+                                : theme.success)
                           : theme.border,
                       width: 2,
                     ),
@@ -948,9 +1067,7 @@ class _TimelineRow extends StatelessWidget {
                   ),
                   child: done
                       ? Icon(
-                          cancelled
-                              ? Icons.close_rounded
-                              : Icons.check_rounded,
+                          cancelled ? Icons.close_rounded : Icons.check_rounded,
                           size: context.sp(12),
                           color: Colors.white,
                         )
@@ -990,7 +1107,7 @@ class _TimelineRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    step.title,
+                    _stepTitle(step),
                     style: TextStyle(
                       fontSize: context.sp(13.5),
                       fontWeight: FontWeight.w700,

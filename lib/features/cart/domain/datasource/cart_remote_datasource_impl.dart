@@ -11,9 +11,11 @@ class CartRemoteDatasourceImpl implements CartRemoteDatasource {
   CartRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<CartResponseModel> getCart() {
+  Future<CartResponseModel> getCart({String? rfqId}) {
+    final id = rfqId?.trim() ?? '';
     return apiClient.get(
       url: ApiConstants.getCart,
+      queryParameters: id.isEmpty ? null : {'rfqId': id},
       parser: CartResponseModel.fromJson,
     );
   }
@@ -57,14 +59,35 @@ class CartRemoteDatasourceImpl implements CartRemoteDatasource {
   }
 
   @override
-  Future<CartSummaryModel> getCartSummary() async {
+  Future<CartSummaryModel> getCartSummary({String? rfqId}) async {
+    final id = rfqId?.trim() ?? '';
     return apiClient.get(
       url: ApiConstants.cartSummary,
+      queryParameters: id.isEmpty ? null : {'rfqId': id},
       parser: (json) {
         final data = json['data'] as Map<String, dynamic>;
 
         return CartSummaryModel.fromJson(data);
       },
+    );
+  }
+
+  @override
+  Future<QuotationDeliveryUpdate> calculateDeliveryCharges({
+    required double lat,
+    required double lng,
+    required bool isExpressOpted,
+    required String rfqId,
+  }) {
+    return apiClient.post(
+      url: ApiConstants.cartDeliveryCharges,
+      data: {
+        'lat': lat,
+        'lng': lng,
+        'isExpressOpted': isExpressOpted,
+        'rfqId': rfqId,
+      },
+      parser: QuotationDeliveryUpdate.fromJson,
     );
   }
 }

@@ -136,6 +136,10 @@ class NotificationNavigation {
   }
 
   NotificationTarget _getTarget(AppNotificationModel notification) {
+    if (_opensRfqHistory(notification)) {
+      return const NotificationTarget(location: AppRoutes.rfqHistory);
+    }
+
     switch (notification.type) {
       case NotificationConstants.orderPlaced:
       case NotificationConstants.orderAccepted:
@@ -181,10 +185,6 @@ class NotificationNavigation {
       case NotificationConstants.couponRejected:
         return const NotificationTarget(location: AppRoutes.claimVoucher);
 
-      case NotificationConstants.rfqApproved:
-      case NotificationConstants.rfqRejected:
-        return const NotificationTarget(location: AppRoutes.rfqHistory);
-
       case NotificationConstants.offer:
       case NotificationConstants.info:
       case NotificationConstants.system:
@@ -200,6 +200,23 @@ class NotificationNavigation {
           extra: 0,
         );
     }
+  }
+
+  bool _opensRfqHistory(AppNotificationModel notification) {
+    final redirect = notification.data['redirectTo']
+        ?.toString()
+        .trim()
+        .toUpperCase();
+    if (redirect == 'RFQ_HISTORY') return true;
+
+    if (notification.type == NotificationConstants.rfqApproved ||
+        notification.type == NotificationConstants.rfqRejected) {
+      return true;
+    }
+
+    final rfqId = notification.rfqId?.trim() ?? '';
+    return notification.type == NotificationConstants.orderPlaced &&
+        rfqId.isNotEmpty;
   }
 
   bool _alreadyHandled(AppNotificationModel notification) {

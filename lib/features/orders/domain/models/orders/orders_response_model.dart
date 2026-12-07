@@ -191,7 +191,9 @@ class OrderModel {
       siteName: json["siteName"] ?? "",
 
       orderStatus: orderStatus,
-      displayStatus: orderStatusLabel(orderStatus, fallback: apiDisplayStatus),
+      displayStatus: apiDisplayStatus.trim().isNotEmpty
+          ? apiDisplayStatus.trim()
+          : orderStatusLabel(orderStatus),
       apiDisplayStatus: apiDisplayStatus,
 
       createdAt: DateTime.tryParse(json["createdAt"] ?? ""),
@@ -261,6 +263,7 @@ class OrderItemModel {
   final double itemTax;
   final double itemSubTotal;
   final double totalAmount;
+  final double refundAmount;
 
   OrderItemModel({
     this.id = '',
@@ -278,6 +281,7 @@ class OrderItemModel {
     required this.itemTax,
     required this.itemSubTotal,
     required this.totalAmount,
+    this.refundAmount = 0,
   });
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
@@ -294,7 +298,8 @@ class OrderItemModel {
       productName: json["productName"] ?? "",
       productImage: json["productImage"] ?? "",
       priceType: json["priceType"] ?? "",
-      itemStatus: (json["itemStatus"] ?? "").toString(),
+      itemStatus: (json["itemStatus"] ?? json["status"] ?? json["currentStatus"] ?? "")
+          .toString(),
 
       quantity: (json["quantity"] as num?)?.toInt() ?? 0,
 
@@ -303,6 +308,7 @@ class OrderItemModel {
       itemTax: (json["itemTax"] ?? 0).toDouble(),
       itemSubTotal: (json["itemSubTotal"] ?? 0).toDouble(),
       totalAmount: (json["totalAmount"] ?? 0).toDouble(),
+      refundAmount: (json["refundAmount"] ?? 0).toDouble(),
     );
   }
 }

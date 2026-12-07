@@ -49,7 +49,8 @@ class RfqRemoteDatasourceImpl implements RfqRemoteDatasource {
         request.productIds.map((product) => product.toJson()).toList(),
       ),
 
-      'needBy': request.needBy,
+      if (request.needBy != null)
+        'needBy': request.needBy!.toUtc().toIso8601String(),
 
       'notes': request.notes,
 
@@ -64,12 +65,44 @@ class RfqRemoteDatasourceImpl implements RfqRemoteDatasource {
   }
 
   @override
-  Future<RfqHistoryResponseModel> getRFQHistory({required int page}) {
+  Future<RfqHistoryResponseModel> getRFQHistory({
+    required int page,
+    int limit = 5,
+  }) {
     return apiClient.get(
       url: ApiConstants.RFQ,
-      queryParameters: {"page": page, "limit": 5},
+      queryParameters: {"page": page, "limit": limit},
       parser: RfqHistoryResponseModel.fromJson,
     );
+  }
+
+  @override
+  Future<RfqHistory> getRfqDetail({required String rfqId}) {
+    return apiClient.get(
+      url: '${ApiConstants.RFQ}/$rfqId',
+      parser: parseRfqDetail,
+    );
+  }
+
+  @override
+  Future<void> updatePendingRfq({
+    required String rfqId,
+    required String notes,
+    required List<RfqProductRequest> products,
+  }) async {
+    await apiClient.patch<bool>(
+      url: '${ApiConstants.RFQ}/$rfqId',
+      data: {
+        'notes': notes,
+        'productIds': products.map((product) => product.toJson()).toList(),
+      },
+      parser: (_) => true,
+    );
+  }
+
+  @override
+  Future<void> deleteRfq({required String rfqId}) {
+    return apiClient.deleteVoid(url: '${ApiConstants.RFQ}/$rfqId');
   }
 
   @override

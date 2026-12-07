@@ -15,10 +15,11 @@ import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_added_items_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_address_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_document_card.dart';
-import 'package:housizy/features/profile/presentation/widgets/rfq/build_needby_card.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/build_notes_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_container.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/build_suggestion_item.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/empty_suggestion.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/open_rfq_banner.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_submit_button.dart';
 
 class RfqScreen extends StatelessWidget {
@@ -30,7 +31,9 @@ class RfqScreen extends StatelessWidget {
       providers: [
         BlocProvider<RfqBloc>(
           create: (_) {
-            return sl<RfqBloc>()..add(const LoadRfqCategories());
+            return sl<RfqBloc>()
+              ..add(const LoadRfqCategories())
+              ..add(const CheckOpenRfq());
           },
         ),
         BlocProvider<AddressBloc>(
@@ -55,6 +58,7 @@ class _RfqViewState extends State<_RfqView> {
   final TextEditingController _categoryController = TextEditingController();
   final TextEditingController _productController = TextEditingController();
   final TextEditingController _quantityController = TextEditingController();
+  final TextEditingController _notesController = TextEditingController();
 
   final FocusNode _categoryFocusNode = FocusNode();
   final FocusNode _productFocusNode = FocusNode();
@@ -96,6 +100,7 @@ class _RfqViewState extends State<_RfqView> {
     _categoryController.dispose();
     _productController.dispose();
     _quantityController.dispose();
+    _notesController.dispose();
 
     _categoryFocusNode.dispose();
     _productFocusNode.dispose();
@@ -165,6 +170,22 @@ class _RfqViewState extends State<_RfqView> {
 
     if (quantityValue == null || quantityValue <= 0) {
       _showMessage('Please enter a valid quantity');
+      return;
+    }
+
+    final available =
+        context.read<RfqBloc>().state.selectedProduct?.availableQuantity ?? 0;
+    if (available <= 0) {
+      _showMessage('Out of stock');
+      return;
+    }
+    if (quantityValue > available) {
+      final unit = _selectedProductUnit?.trim() ?? '';
+      _showMessage(
+        unit.isEmpty
+            ? 'Only $available available'
+            : 'Only $available $unit available',
+      );
       return;
     }
 
@@ -398,6 +419,7 @@ class _RfqViewState extends State<_RfqView> {
               previous.errorMessage != current.errorMessage,
           listener: (context, state) {
             if (state.submitSuccess) {
+              _notesController.clear();
               AppToast.success(context, state.successMessage);
 
               context.push(AppRoutes.rfqHistory);
@@ -424,13 +446,17 @@ class _RfqViewState extends State<_RfqView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      if (state.hasOpenQuotation) ...[
+                        const OpenRfqBanner(),
+                        SizedBox(height: context.hp(2)),
+                      ],
                       _detailsCard(context, state),
                       if (state.addedItems.isNotEmpty) ...[
                         SizedBox(height: context.hp(2)),
                         buildAddedItemsCard(context, state),
                       ],
                       SizedBox(height: context.hp(2)),
-                      buildNeedByCard(context, state),
+                      buildNotesCard(context, controller: _notesController),
                       SizedBox(height: context.hp(2)),
                       buildAddressCard(context),
                       SizedBox(height: context.hp(2)),
@@ -590,11 +616,62 @@ class _RfqViewState extends State<_RfqView> {
                             context,
                             imageUrl: product.thumbnail,
                             name: product.name.toString(),
+                            price: product.displayPrice,
+                            mrp: product.mrp,
+                            availability: product.availabilityLabel,
                           ),
                         );
                       },
                     ),
                   ),
+          ),
+        ],
+        if (state.selectedProduct != null) ...[
+          SizedBox(height: context.hp(0.8)),
+          Text(
+            state.selectedProduct!.availabilityLabel,
+            style: TextStyle(
+              fontSize: context.sp(12.5),
+              fontWeight: FontWeight.w700,
+              color: state.selectedProduct!.availableQuantity <= 0
+                  ? theme.error
+                  : theme.textSecondary,
+            ),
+          ),
+        ],
+        if (state.selectedProduct != null &&
+            (state.selectedProduct!.displayPrice > 0 ||
+                state.selectedProduct!.mrp > 0)) ...[
+          SizedBox(height: context.hp(1)),
+          Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: context.wp(2),
+            children: [
+              if (state.selectedProduct!.displayPrice > 0)
+                Text(
+                  '₹${state.selectedProduct!.displayPrice.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontSize: context.sp(13),
+                    fontWeight: FontWeight.w800,
+                    color: theme.primary,
+                  ),
+                ),
+              if (state.selectedProduct!.mrp > 0 &&
+                  state.selectedProduct!.mrp !=
+                      state.selectedProduct!.displayPrice)
+                Text(
+                  'MRP ₹${state.selectedProduct!.mrp.toStringAsFixed(2)}',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w600,
+                    decoration: state.selectedProduct!.mrp >
+                            state.selectedProduct!.displayPrice
+                        ? TextDecoration.lineThrough
+                        : null,
+                    color: theme.textSecondary,
+                  ),
+                ),
+            ],
           ),
         ],
         if (_selectedProductId != null &&

@@ -128,9 +128,7 @@ class _DashboardView extends StatelessWidget {
               context.read<DashboardCubit>().changeTab(0);
             }
           },
-          child: SafeArea(
-            top: false,
-            child: DoubleTapToExit(
+          child: DoubleTapToExit(
               snackBar: _exitSnackBar(context),
               child: Scaffold(
                 backgroundColor: context.appTheme.background,
@@ -147,14 +145,15 @@ class _DashboardView extends StatelessWidget {
                     Positioned(
                       left: context.wp(4),
                       right: context.wp(4),
-                      bottom: context.hp(1),
+                      bottom:
+                          context.hp(1) +
+                          MediaQuery.paddingOf(context).bottom,
                       child: _floatingBar(context, currentIndex),
                     ),
                   ],
                 ),
               ),
             ),
-          ),
         );
       },
     );

@@ -81,7 +81,7 @@ Widget notificationTile(BuildContext context, NotificationItem item) {
           ],
         ),
 
-        if (item.orderId.isNotEmpty) ...[
+        if (_notificationActionLabel(item) != null) ...[
           SizedBox(height: context.hp(1)),
 
           Align(
@@ -101,7 +101,7 @@ Widget notificationTile(BuildContext context, NotificationItem item) {
                   borderRadius: BorderRadius.circular(context.radius(24)),
                 ),
                 child: Text(
-                  'View Details',
+                  _notificationActionLabel(item)!,
                   style: TextStyle(
                     fontSize: context.sp(12),
                     fontWeight: FontWeight.w700,
@@ -117,10 +117,22 @@ Widget notificationTile(BuildContext context, NotificationItem item) {
   );
 }
 
+bool _opensRfqHistory(NotificationItem item) {
+  if (item.redirectTo.trim().toUpperCase() == 'RFQ_HISTORY') return true;
+  final type = item.notificationType.trim().toUpperCase();
+  if (type == 'RFQ_APPROVED' || type == 'RFQ_REJECTED') return true;
+  return type == 'ORDER_PLACED' && item.rfqId.trim().isNotEmpty;
+}
+
 void _handleNotificationNavigation(
   BuildContext context,
   NotificationItem item,
 ) {
+  if (_opensRfqHistory(item)) {
+    context.push(AppRoutes.rfqHistory);
+    return;
+  }
+
   switch (item.notificationType) {
     case 'ORDER_PLACED':
     case 'ORDER_ACCEPTED':
@@ -140,6 +152,23 @@ void _handleNotificationNavigation(
 
     default:
       break;
+  }
+}
+
+String? _notificationActionLabel(NotificationItem item) {
+  if (_opensRfqHistory(item)) return 'View RFQ';
+
+  switch (item.notificationType) {
+    case 'ORDER_PLACED':
+    case 'ORDER_ACCEPTED':
+    case 'ORDER_PACKED':
+    case 'ORDER_SHIPPED':
+    case 'OUT_FOR_DELIVERY':
+    case 'ORDER_DELIVERED':
+    case 'ORDER_CANCELLED':
+      return item.orderId.isNotEmpty ? 'View Details' : null;
+    default:
+      return null;
   }
 }
 
@@ -187,6 +216,18 @@ Widget _notificationIcon(BuildContext context, String notificationType) {
 
     case 'ORDER_CANCELLED':
       icon = Icons.cancel_outlined;
+      backgroundColor = context.appTheme.error.withValues(alpha: 0.10);
+      iconColor = context.appTheme.error;
+      break;
+
+    case 'RFQ_APPROVED':
+      icon = Icons.request_quote_outlined;
+      backgroundColor = Colors.green.withValues(alpha: 0.10);
+      iconColor = Colors.green;
+      break;
+
+    case 'RFQ_REJECTED':
+      icon = Icons.request_quote_outlined;
       backgroundColor = context.appTheme.error.withValues(alpha: 0.10);
       iconColor = context.appTheme.error;
       break;

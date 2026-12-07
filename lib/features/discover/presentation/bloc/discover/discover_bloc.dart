@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/domain/utils/cart_quantity_map.dart';
 import 'package:housizy/features/discover/domain/models/discover/discover_response_model.dart';
@@ -203,11 +204,15 @@ List<String> _brandNames(List<String>? selected) {
     try {
       final response = await discoverRepository.filterProducts(
         category: _categoryName(event.categoryId),
+        categoryId: event.categoryId,
         brands: _brandNames(event.brands),
+        brandIds: event.brands,
         minPrice: event.minPrice,
         maxPrice: event.maxPrice,
         rating: event.rating,
         express: event.expressDelivery,
+        latitude: AppPreferences.getSelectedLatitude(),
+        longitude: AppPreferences.getSelectedLongitude(),
         search: event.search,
         sortBy: event.sortBy,
         page: 1,
@@ -347,11 +352,15 @@ void _onRightItemSelected(
     try {
       final response = await discoverRepository.filterProducts(
         category: _categoryName(event.categoryId),
+        categoryId: event.categoryId,
         brands: _brandNames(event.brands),
+        brandIds: event.brands,
         minPrice: event.minPrice,
         maxPrice: event.maxPrice,
         rating: event.rating,
         express: event.expressDelivery,
+        latitude: AppPreferences.getSelectedLatitude(),
+        longitude: AppPreferences.getSelectedLongitude(),
         search: event.search,
         sortBy: event.sortBy,
         page: nextPage,

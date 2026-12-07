@@ -16,13 +16,19 @@ abstract class DiscoverRepository {
     int page = 1,
   });
 
+Future<FilterOptionsModel> getFilterOptions();
+
 Future<FilterProductResponseModel> filterProducts({
   required String category,
+  String? categoryId,
   List<String>? brands,
+  List<String>? brandIds,
   int? minPrice,
   int? maxPrice,
   int? rating,
   bool? express,
+  double? latitude,
+  double? longitude,
   String? search,
   String? sortBy,
   int page = 1,

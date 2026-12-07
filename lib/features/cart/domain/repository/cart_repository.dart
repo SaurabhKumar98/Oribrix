@@ -3,7 +3,7 @@ import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
 abstract class CartRepository {
-  Future<CartResponseModel> getCart();
+  Future<CartResponseModel> getCart({String? rfqId});
 
   Future<CartResponseModel> updateCart({
     required UpdateCartRequestModel request,
@@ -15,5 +15,12 @@ abstract class CartRepository {
 
   Future<String> placeOrder({required Map<String, dynamic> body});
 
-  Future<CartSummaryModel> getCartSummary();
+  Future<CartSummaryModel> getCartSummary({String? rfqId});
+
+  Future<QuotationDeliveryUpdate> calculateDeliveryCharges({
+    required double lat,
+    required double lng,
+    required bool isExpressOpted,
+    required String rfqId,
+  });
 }

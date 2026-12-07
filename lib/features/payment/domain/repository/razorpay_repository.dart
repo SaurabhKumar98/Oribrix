@@ -7,6 +7,8 @@ abstract class RazorpayRepository {
     String? addressId,
     String? siteId,
     String? couponId,
+    String? deliveryDate,
+    String? rfqId,
   });
 
   Future<RazorpayVerifyPaymentResponse> verifyPayment({
@@ -16,4 +18,15 @@ abstract class RazorpayRepository {
   });
 
   Future<RazorpayCreateOrderResponse> createRFQorder({required String rfqId});
+
+  Future<RazorpayVerifyPaymentResponse> verifyRfqPayment({
+    required String razorpayOrderId,
+    required String razorpayPaymentId,
+    required String razorpaySignature,
+  });
+
+  Future<RazorpayPaymentFailedResponse> reportRfqPaymentFailed({
+    required String razorpayOrderId,
+    required String reason,
+  });
 }

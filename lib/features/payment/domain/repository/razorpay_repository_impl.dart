@@ -14,12 +14,16 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
     String? addressId,
     String? siteId,
     String? couponId,
+    String? deliveryDate,
+    String? rfqId,
   }) {
     return datasource.createOrder(
       notes: notes,
       addressId: addressId,
       siteId: siteId,
       couponId: couponId,
+      deliveryDate: deliveryDate,
+      rfqId: rfqId,
     );
   }
 
@@ -39,5 +43,29 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
   @override
   Future<RazorpayCreateOrderResponse> createRFQorder({required String rfqId}) {
     return datasource.createRFQorder(rfqId: rfqId);
+  }
+
+  @override
+  Future<RazorpayVerifyPaymentResponse> verifyRfqPayment({
+    required String razorpayOrderId,
+    required String razorpayPaymentId,
+    required String razorpaySignature,
+  }) {
+    return datasource.verifyRfqPayment(
+      razorpayOrderId: razorpayOrderId,
+      razorpayPaymentId: razorpayPaymentId,
+      razorpaySignature: razorpaySignature,
+    );
+  }
+
+  @override
+  Future<RazorpayPaymentFailedResponse> reportRfqPaymentFailed({
+    required String razorpayOrderId,
+    required String reason,
+  }) {
+    return datasource.reportRfqPaymentFailed(
+      razorpayOrderId: razorpayOrderId,
+      reason: reason,
+    );
   }
 }

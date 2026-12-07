@@ -6,6 +6,7 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_backbutton.dart';
+import 'package:housizy/features/orders/domain/models/orders/order_details_response_model.dart';
 import 'package:housizy/features/orders/domain/repository/orders/orders_repository.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_bloc.dart';
 import 'package:housizy/features/orders/presentation/bloc/orders/orders_event.dart';
@@ -34,9 +35,7 @@ class _OrderDetailsView extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = context.appTheme;
 
-    return SafeArea(
-      top: false,
-      child: Scaffold(
+    return Scaffold(
         backgroundColor: theme.background,
         appBar: AppBar(
           backgroundColor: theme.background,
@@ -127,7 +126,6 @@ class _OrderDetailsView extends StatelessWidget {
             );
           },
         ),
-      ),
     );
   }
 }
@@ -149,6 +147,17 @@ double? _num(dynamic v) {
 }
 
 String _money(double v) => '₹${v.toStringAsFixed(2)}';
+
+String _percent(double v) {
+  if (v == v.roundToDouble()) return '${v.toInt()}%';
+  return '${v.toStringAsFixed(2)}%';
+}
+
+double _productGst(OrderDetailsModel? order) {
+  if (order == null) return 0;
+  if (order.tax > 0) return order.tax;
+  return order.items.fold<double>(0, (sum, item) => sum + item.itemTax);
+}
 
 String _date(dynamic v) {
   if (v == null) return '';
@@ -353,21 +362,28 @@ class _SummaryCard extends StatelessWidget {
           () => order.status,
           () => order.orderStatus,
         ])?.toString() ??
-        'Placed';
+        '';
 
     final items = _pick([() => order.items]);
     final count = items is List ? items.length : null;
     final cancelledCount =
         items is List ? items.where(_isItemCancelled).length : 0;
 
-    final baseStatus = _prettyStatus(rawStatus);
-    final isFullyCancelled = baseStatus.toLowerCase() == 'cancelled';
-    final isPartial = !isFullyCancelled &&
+    final itemList = items is List ? items : const [];
+    final knownStatuses = itemList
+        .map(_itemStatusRaw)
+        .where((raw) => raw.isNotEmpty)
+        .toList();
+    final allDelivered = knownStatuses.isNotEmpty
+        ? knownStatuses.length == itemList.length &&
+            knownStatuses.every((raw) => raw == 'DELIVERED')
+        : rawStatus.trim().toUpperCase().replaceAll(RegExp(r'[\s-]+'), '_') ==
+            'DELIVERED';
+    final status = allDelivered ? 'Delivered' : '';
+    final isPartial = !allDelivered &&
         cancelledCount > 0 &&
         count != null &&
         cancelledCount < count;
-
-    final status = isPartial ? 'Partially cancelled' : baseStatus;
 
     final date = _date(_pick([
       () => order.createdAt,
@@ -422,11 +438,11 @@ class _SummaryCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        status,
+                        allDelivered ? 'Delivered' : 'Order #$id',
                         style: TextStyle(
                           fontSize: context.sp(17),
                           fontWeight: FontWeight.w800,
-                          color: fg,
+                          color: allDelivered ? fg : theme.textPrimary,
                         ),
                       ),
                       SizedBox(height: context.hp(0.4)),
@@ -648,9 +664,6 @@ class _ItemsCard extends StatelessWidget {
     final items = raw is List ? raw : const [];
     if (items.isEmpty) return const SizedBox.shrink();
 
-    final orderStatus =
-        _pick([() => order.orderStatus])?.toString().trim().toUpperCase() ??
-            '';
     final cancelledCount = items.where(_isItemCancelled).length;
     final allCancelled = cancelledCount == items.length;
 
@@ -704,7 +717,6 @@ class _ItemsCard extends StatelessWidget {
             _ItemRow(
               item: items[i],
               orderId: orderId,
-              orderStatus: orderStatus,
             ),
             if (i != items.length - 1)
               Padding(
@@ -724,11 +736,9 @@ class _ItemsCard extends StatelessWidget {
 class _ItemRow extends StatelessWidget {
   final dynamic item;
   final String orderId;
-  final String orderStatus;
   const _ItemRow({
     required this.item,
     required this.orderId,
-    required this.orderStatus,
   });
 
   @override
@@ -739,23 +749,32 @@ class _ItemRow extends StatelessWidget {
     final image =
         _pick([() => item.productImage, () => item.image])?.toString() ?? '';
     final qty = _num(_pick([() => item.quantity, () => item.qty])) ?? 1;
-    final unit = _num(_pick([
-      () => item.price,
-      () => item.unitPrice,
-      () => item.sellingPrice,
-      () => item.salePrice,
-    ]));
-    final lineTotal = _num(_pick([
-          () => item.totalPrice,
-          () => item.total,
-          () => item.subtotal,
+    final unit = _num(_pick([() => item.price]));
+    final lineTotal = _num(_pick([() => item.totalAmount]));
+    final shownTotal = lineTotal != null && lineTotal > 0
+        ? lineTotal
+        : (unit != null && unit > 0 ? unit : null);
+
+    final gstPercentage =
+        _num(_pick([() => item.gstPercentage, () => item.gst])) ?? 0;
+    final itemTax = _num(_pick([
+          () => item.itemTax,
+          () => item.tax,
+          () => item.gstAmount,
         ])) ??
-        (unit != null ? unit * qty : null);
+        0;
+    final priceType =
+        _pick([() => item.priceType])?.toString().toLowerCase() ?? '';
+    final gstInclusive = priceType.contains('inclusive');
+    final gstLabel = gstPercentage > 0
+        ? (gstInclusive
+            ? 'Inclusive of GST (${_percent(gstPercentage)})'
+            : 'GST (${_percent(gstPercentage)})')
+        : 'GST';
+    final showGst = gstPercentage > 0 || itemTax > 0;
 
     final itemRaw = _itemStatusRaw(item);
     final isCancelled = itemRaw == 'CANCELLED';
-    // Show a badge only when the item differs from the overall order status.
-    final showBadge = itemRaw.isNotEmpty && itemRaw != orderStatus;
     final badgeLabel = _prettyStatus(itemRaw);
 
     final canReturn = item.isReturn == true && !isCancelled;
@@ -820,7 +839,18 @@ class _ItemRow extends StatelessWidget {
                     color: theme.textSecondary,
                   ),
                 ),
-                if (showBadge) ...[
+                if (showGst) ...[
+                  SizedBox(height: context.hp(0.35)),
+                  Text(
+                    itemTax > 0 ? '$gstLabel · ${_money(itemTax)}' : gstLabel,
+                    style: TextStyle(
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w600,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ],
+                if (badgeLabel.isNotEmpty) ...[
                   SizedBox(height: context.hp(0.6)),
                   Container(
                     padding: EdgeInsets.symmetric(
@@ -844,10 +874,10 @@ class _ItemRow extends StatelessWidget {
               ],
             ),
           ),
-          if (lineTotal != null) ...[
+          if (shownTotal != null) ...[
             SizedBox(width: context.wp(2)),
             Text(
-              _money(lineTotal),
+              _money(shownTotal),
               style: TextStyle(
                 fontSize: context.sp(13.5),
                 fontWeight: FontWeight.w800,
@@ -866,9 +896,13 @@ class _ItemRow extends StatelessWidget {
                     'orderId': orderId,
                     'itemId': item.id,
                     'vendorProductId': item.vendorProduct?.id,
+                    'productId': item.product?.id,
                     'productName': item.productName,
                     'productImage': item.productImage,
                     'quantity': item.quantity,
+                    'itemPrice': item.price,
+                    'itemTotalAmount': item.totalAmount,
+                    'refundAmount': item.refundAmount,
                   },
                 );
               },
@@ -894,6 +928,34 @@ class _ItemRow extends StatelessWidget {
   }
 }
 
+class _BillWaveTopClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    const waveWidth = 14.0;
+    const amp = 4.0;
+    final path = Path()..moveTo(0, amp);
+    double x = 0;
+    while (x < size.width) {
+      path.quadraticBezierTo(x + waveWidth / 4, 0, x + waveWidth / 2, amp);
+      path.quadraticBezierTo(
+        x + waveWidth * 3 / 4,
+        amp * 2,
+        x + waveWidth,
+        amp,
+      );
+      x += waveWidth;
+    }
+    path
+      ..lineTo(size.width, size.height)
+      ..lineTo(0, size.height)
+      ..close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(covariant CustomClipper<Path> oldClipper) => false;
+}
+
 class _BillCard extends StatelessWidget {
   final dynamic order;
   const _BillCard({required this.order});
@@ -901,152 +963,378 @@ class _BillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = context.appTheme;
+    final accent = theme.navy;
+    final OrderDetailsModel? typed =
+        order is OrderDetailsModel ? order as OrderDetailsModel : null;
+    final bill = typed?.billDetails;
 
-    final subtotal = _num(_pick([
-      () => order.subTotal,
-      () => order.subtotal,
-      () => order.itemsTotal,
-      () => order.itemTotal,
-    ]));
-    final delivery = _num(_pick([
-      () => order.deliveryCharge,
-      () => order.deliveryFee,
-      () => order.deliveryCharges,
-      () => order.shippingCharge,
-      () => order.shippingFee,
-    ]));
-    final discount = _num(_pick([
-      () => order.discount,
-      () => order.discountAmount,
-      () => order.couponDiscount,
-    ]));
-    final tax = _num(_pick([
-      () => order.tax,
-      () => order.taxAmount,
-      () => order.gst,
-      () => order.gstAmount,
-    ]));
-    final total = _num(_pick([
-      () => order.payableAmount,
-      () => order.totalPayable,
-      () => order.grandTotal,
-      () => order.totalAmount,
-      () => order.total,
-    ]));
+    String money(double v) => '₹${v.toStringAsFixed(2)}';
 
-    final rows = <Widget>[
-      if (subtotal != null) _BillRow(label: 'Items total', value: _money(subtotal)),
-      if (delivery != null)
-        _BillRow(
-          label: 'Delivery charge',
-          value: delivery == 0 ? 'Free' : _money(delivery),
-          good: delivery == 0,
+    Widget valueText(String text, {Color? color, bool bold = false}) {
+      return Text(
+        text,
+        style: TextStyle(
+          fontSize: context.sp(bold ? 15 : 13),
+          fontWeight: bold ? FontWeight.w800 : FontWeight.w600,
+          color: color ?? theme.textPrimary,
         ),
-      if (tax != null && tax != 0) _BillRow(label: 'Taxes', value: _money(tax)),
-      if (discount != null && discount != 0)
-        _BillRow(
-          label: 'Discount',
-          value: '- ${_money(discount.abs())}',
-          good: true,
-        ),
-    ];
+      );
+    }
 
-    return _CardShell(
-      icon: Icons.receipt_long_rounded,
-      title: 'Payment summary',
-      child: Column(
-        children: [
-          for (int i = 0; i < rows.length; i++) ...[
-            rows[i],
-            SizedBox(height: context.hp(1.2)),
-          ],
-          if (rows.isNotEmpty)
-            Padding(
-              padding: EdgeInsets.only(bottom: context.hp(1.4)),
-              child: Row(
-                children: List.generate(
-                  28,
-                  (_) => Expanded(
-                    child: Container(
-                      height: 1.2,
-                      margin: const EdgeInsets.symmetric(horizontal: 2),
-                      color: theme.border,
-                    ),
+    Widget row(
+      String label,
+      Widget value, {
+      String? note,
+      bool header = false,
+      bool bold = false,
+      bool showDivider = true,
+    }) {
+      return Container(
+        padding: EdgeInsets.symmetric(vertical: context.hp(1.2)),
+        decoration: BoxDecoration(
+          border: showDivider
+              ? Border(
+                  bottom: BorderSide(
+                    color: theme.border.withValues(alpha: 0.5),
+                    width: 0.8,
                   ),
-                ),
-              ),
-            ),
-          if (total != null)
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: context.wp(4),
-                vertical: context.hp(1.6),
-              ),
-              decoration: BoxDecoration(
-                color: theme.navy.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(context.radius(16)),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                )
+              : null,
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Flexible(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Total payable',
+                    label,
                     style: TextStyle(
-                      fontSize: context.sp(13.5),
-                      fontWeight: FontWeight.w800,
+                      fontSize: context.sp(header || bold ? 14 : 13),
+                      fontWeight:
+                          header || bold ? FontWeight.w800 : FontWeight.w500,
                       color: theme.textPrimary,
                     ),
                   ),
-                  Text(
-                    _money(total),
-                    style: TextStyle(
-                      fontSize: context.sp(18),
-                      fontWeight: FontWeight.w900,
-                      color: theme.navy,
+                  if (note != null) ...[
+                    SizedBox(height: context.hp(0.2)),
+                    Text(
+                      note,
+                      style: TextStyle(
+                        fontSize: context.sp(10.5),
+                        fontWeight: FontWeight.w500,
+                        color: theme.textSecondary,
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
             ),
+            value,
+          ],
+        ),
+      );
+    }
+
+    final List<Widget> lineRows = [];
+
+    if (bill != null && bill.breakdown.isNotEmpty) {
+      final hasProductGst = bill.breakdown.any((item) {
+        final key = item.key.toLowerCase();
+        final label = item.label.toLowerCase();
+        if (key.contains('marketplace') || label.contains('marketplace')) {
+          return false;
+        }
+        return key.contains('gst') ||
+            key.contains('tax') ||
+            label.contains('gst') ||
+            label.contains('tax');
+      });
+      final productGst = _productGst(typed);
+      final rows = <OrderBillBreakdownItemModel>[...bill.breakdown];
+      if (!hasProductGst && productGst > 0) {
+        final totalIndex = rows.indexWhere((item) => item.isTotal);
+        final gstRow = OrderBillBreakdownItemModel(
+          label: 'GST on product',
+          key: 'tax',
+          value: productGst,
+          formattedValue: money(productGst),
+          isFree: false,
+          isTotal: false,
+        );
+        if (totalIndex >= 0) {
+          rows.insert(totalIndex, gstRow);
+        } else {
+          rows.add(gstRow);
+        }
+      }
+
+      final discountAmount = _orderDiscountAmount(typed, order, bill);
+      final hasDiscountRow = rows.any(_isDiscountRow);
+      if (!hasDiscountRow && discountAmount > 0) {
+        final couponDiscount = typed?.couponDiscount ?? 0;
+        final discountLabel = couponDiscount > 0 &&
+                (typed?.couponCode.trim().isNotEmpty ?? false)
+            ? 'Voucher discount (${typed!.couponCode})'
+            : (bill.discount?.label.trim().isNotEmpty == true
+                  ? bill.discount!.label.trim()
+                  : 'Discount');
+        final discountRow = OrderBillBreakdownItemModel(
+          label: discountLabel,
+          key: 'discount',
+          value: -discountAmount.abs(),
+          formattedValue: '-${money(discountAmount.abs())}',
+          isFree: false,
+          isTotal: false,
+        );
+        final totalIndex = rows.indexWhere((item) => item.isTotal);
+        if (totalIndex >= 0) {
+          rows.insert(totalIndex, discountRow);
+        } else {
+          rows.add(discountRow);
+        }
+      }
+
+      _placeProductGstAboveDiscount(rows);
+
+      for (var i = 0; i < rows.length; i++) {
+        final item = rows[i];
+        final isLast = i == rows.length - 1;
+        final isDiscount = _isDiscountRow(item) || item.value < 0;
+        final label = item.percentage != null && item.percentage! > 0
+            ? '${item.label} (${item.percentage!.toStringAsFixed(0)}%)'
+            : item.label;
+
+        final Color? valueColor = item.isFree
+            ? accent
+            : isDiscount
+            ? theme.success
+            : null;
+
+        final displayValue = item.isFree && item.formattedValue.trim().isNotEmpty
+            ? item.formattedValue.trim()
+            : isDiscount
+            ? (item.formattedValue.trim().isNotEmpty
+                  ? item.formattedValue.trim()
+                  : '-${money(item.value.abs())}')
+            : money(item.value);
+
+        lineRows.add(
+          row(
+            label,
+            valueText(
+              displayValue,
+              color: valueColor,
+              bold: item.isTotal || item.isFree,
+            ),
+            bold: item.isTotal,
+            showDivider: !isLast,
+          ),
+        );
+      }
+    } else {
+      final productPrice = typed?.subTotal ??
+          _num(_pick([
+            () => order.subTotal,
+            () => order.subtotal,
+            () => order.itemsTotal,
+          ])) ??
+          0;
+      final marketplaceFee = typed?.marketplaceFee ??
+          _num(_pick([() => order.marketplaceFee])) ??
+          0;
+      final delivery = typed?.deliveryCharge ??
+          _num(_pick([
+            () => order.deliveryCharge,
+            () => order.deliveryCharges,
+          ])) ??
+          0;
+      final gstOnFee = typed?.gstOnMarketplaceFee ??
+          _num(_pick([() => order.gstOnMarketplaceFee])) ??
+          0;
+      final tax = typed?.tax ??
+          _num(_pick([() => order.tax, () => order.gst])) ??
+          0;
+      final discount = _orderDiscountAmount(typed, order, bill);
+      final couponDiscount = typed?.couponDiscount ?? 0;
+      final total = typed?.payableAmount ??
+          _num(_pick([
+            () => order.payableAmount,
+            () => order.totalAmount,
+          ])) ??
+          0;
+
+      lineRows.addAll([
+        row('Product price', valueText(money(productPrice))),
+        if (tax > 0) row('GST on product', valueText(money(tax))),
+        row('Marketplace fee', valueText(money(marketplaceFee))),
+        row(
+          'Delivery charges',
+          delivery <= 0
+              ? valueText('FREE', color: accent, bold: true)
+              : valueText(money(delivery)),
+        ),
+        row('GST on marketplace fee', valueText(money(gstOnFee))),
+        if (discount > 0)
+          row(
+            couponDiscount > 0 &&
+                    (typed?.couponCode.trim().isNotEmpty ?? false)
+                ? 'Voucher discount (${typed!.couponCode})'
+                : 'Discount',
+            valueText('-${money(discount)}', color: theme.success),
+          ),
+        row(
+          'Total payable',
+          valueText(money(total), bold: true),
+          bold: true,
+          showDivider: false,
+        ),
+      ]);
+    }
+
+    final totalSavings = _orderDiscountAmount(typed, order, bill);
+
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        color: theme.white,
+        borderRadius: BorderRadius.circular(context.radius(20)),
+        boxShadow: [
+          BoxShadow(
+            color: theme.black.withValues(alpha: 0.05),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+            child: Column(
+              children: [
+                row(
+                  'Order line item',
+                  valueText('Amount', bold: true),
+                  header: true,
+                ),
+                ...lineRows,
+              ],
+            ),
+          ),
+          if (totalSavings > 0) ...[
+            SizedBox(height: context.hp(0.6)),
+            ClipPath(
+              clipper: _BillWaveTopClipper(),
+              child: Container(
+                width: double.infinity,
+                color: accent,
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(4),
+                  context.hp(2),
+                  context.wp(4),
+                  context.hp(1.6),
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Your total savings',
+                            style: TextStyle(
+                              fontSize: context.sp(15),
+                              fontWeight: FontWeight.w600,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: context.hp(0.3)),
+                          Text(
+                            typed?.couponCode.trim().isNotEmpty == true
+                                ? 'Includes savings from ${typed!.couponCode}'
+                                : 'Includes savings on this order',
+                            style: TextStyle(
+                              fontSize: context.sp(11.5),
+                              color: Colors.white.withValues(alpha: 0.85),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Text(
+                      money(totalSavings),
+                      style: TextStyle(
+                        fontSize: context.sp(16),
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class _BillRow extends StatelessWidget {
-  final String label;
-  final String value;
-  final bool good;
+double _orderDiscountAmount(
+  OrderDetailsModel? typed,
+  dynamic order,
+  OrderBillDetailsModel? bill,
+) {
+  final billDiscount = bill?.discount?.amount ?? 0;
+  if (billDiscount != 0) return billDiscount.abs();
 
-  const _BillRow({required this.label, required this.value, this.good = false});
+  final orderDiscount = typed?.discount ??
+      _num(_pick([
+        () => order.discount,
+        () => order.couponDiscount,
+      ])) ??
+      0;
+  if (orderDiscount != 0) return orderDiscount.abs();
 
-  @override
-  Widget build(BuildContext context) {
-    final theme = context.appTheme;
+  final coupon = typed?.couponDiscount ?? 0;
+  return coupon.abs();
+}
 
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Text(
-          label,
-          style: TextStyle(
-            fontSize: context.sp(12.5),
-            fontWeight: FontWeight.w500,
-            color: theme.textSecondary,
-          ),
-        ),
-        Text(
-          value,
-          style: TextStyle(
-            fontSize: context.sp(13),
-            fontWeight: FontWeight.w700,
-            color: good ? const Color(0xFF16803A) : theme.textPrimary,
-          ),
-        ),
-      ],
-    );
+bool _isProductGstRow(OrderBillBreakdownItemModel item) {
+  final key = item.key.toLowerCase();
+  final label = item.label.toLowerCase();
+  if (key.contains('marketplace') || label.contains('marketplace')) {
+    return false;
   }
+  return key.contains('gst') ||
+      key.contains('tax') ||
+      label.contains('gst') ||
+      label.contains('tax');
+}
+
+bool _isDiscountRow(OrderBillBreakdownItemModel item) {
+  final key = item.key.toLowerCase();
+  final label = item.label.toLowerCase();
+  return key.contains('discount') || label.contains('discount');
+}
+
+void _placeProductGstAboveDiscount(List<OrderBillBreakdownItemModel> rows) {
+  final gstIndex = rows.indexWhere(_isProductGstRow);
+  final discountIndex = rows.indexWhere(_isDiscountRow);
+  if (gstIndex < 0 || discountIndex < 0 || gstIndex < discountIndex) return;
+
+  final gst = rows.removeAt(gstIndex);
+  final insertAt = rows.indexWhere(_isDiscountRow);
+  if (insertAt < 0) {
+    rows.add(gst);
+    return;
+  }
+  rows.insert(insertAt, gst);
 }
 
 class _MessageState extends StatelessWidget {

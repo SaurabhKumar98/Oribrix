@@ -12,27 +12,40 @@ class CreateRazorpayOrder extends RazorpayEvent {
   final String? addressId;
   final String? siteId;
   final String? couponId;
+  final String? deliveryDate;
+  final String? rfqId;
 
   const CreateRazorpayOrder({
     this.notes = 'Online payment',
     this.addressId,
     this.siteId,
     this.couponId,
+    this.deliveryDate,
+    this.rfqId,
   });
 
   @override
-  List<Object?> get props => [notes, addressId, siteId, couponId];
+  List<Object?> get props => [
+    notes,
+    addressId,
+    siteId,
+    couponId,
+    deliveryDate,
+    rfqId,
+  ];
 }
 
 class VerifyRazorpayPayment extends RazorpayEvent {
   final String razorpayOrderId;
   final String razorpayPaymentId;
   final String razorpaySignature;
+  final bool isRfqPayment;
 
   const VerifyRazorpayPayment({
     required this.razorpayOrderId,
     required this.razorpayPaymentId,
     required this.razorpaySignature,
+    this.isRfqPayment = false,
   });
 
   @override
@@ -40,16 +53,23 @@ class VerifyRazorpayPayment extends RazorpayEvent {
     razorpayOrderId,
     razorpayPaymentId,
     razorpaySignature,
+    isRfqPayment,
   ];
 }
 
 class RazorpayPaymentFailed extends RazorpayEvent {
   final String message;
+  final String? razorpayOrderId;
+  final bool reportRfqFailure;
 
-  const RazorpayPaymentFailed(this.message);
+  const RazorpayPaymentFailed(
+    this.message, {
+    this.razorpayOrderId,
+    this.reportRfqFailure = false,
+  });
 
   @override
-  List<Object?> get props => [message];
+  List<Object?> get props => [message, razorpayOrderId, reportRfqFailure];
 }
 
 class CreateRFQOrder extends RazorpayEvent {

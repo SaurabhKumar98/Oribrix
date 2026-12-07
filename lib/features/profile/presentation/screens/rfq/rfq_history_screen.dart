@@ -10,6 +10,7 @@ import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/rfq/rfq_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/open_rfq_banner.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_history_card.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_history_empty.dart';
 import 'package:housizy/features/profile/presentation/widgets/rfq/rfq_history_error.dart';
@@ -19,7 +20,9 @@ class RfqHistoryScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
-      value: sl<RfqBloc>()..add(const LoadRfqHistory()),
+      value: sl<RfqBloc>()
+        ..add(const LoadRfqHistory())
+        ..add(const CheckOpenRfq()),
       child: const _RfqHistoryView(),
     );
   }
@@ -87,6 +90,10 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
   @override
   Widget build(BuildContext context) {
     return BlocConsumer<RfqBloc, RfqState>(
+      listenWhen: (previous, current) =>
+          previous.isPlaceOrderSuccess != current.isPlaceOrderSuccess ||
+          previous.errorMessage != current.errorMessage ||
+          previous.successMessage != current.successMessage,
       listener: (context, state) {
         if (state.isPlaceOrderSuccess) {
           context.go(AppRoutes.orderPlaced);
@@ -95,6 +102,10 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
 
         if (state.errorMessage.isNotEmpty) {
           AppToast.error(context, state.errorMessage);
+        }
+
+        if (state.successMessage.isNotEmpty) {
+          AppToast.success(context, state.successMessage);
         }
       },
       builder: (context, state) {
@@ -115,6 +126,10 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
           return const RfqHistoryEmpty();
         }
 
+        final showOpenBanner =
+            state.hasOpenQuotation ||
+            state.rfqHistory.any((rfq) => rfq.blocksNewRequest);
+
         return ListView.separated(
           controller: _scrollController,
           padding: EdgeInsets.fromLTRB(
@@ -124,12 +139,19 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
             context.hp(4),
           ),
           itemCount:
-              state.rfqHistory.length + (state.isPaginationLoading ? 1 : 0),
+              state.rfqHistory.length +
+              (showOpenBanner ? 1 : 0) +
+              (state.isPaginationLoading ? 1 : 0),
           separatorBuilder: (_, __) {
             return SizedBox(height: context.hp(1.5));
           },
           itemBuilder: (context, index) {
-            if (index == state.rfqHistory.length) {
+            if (showOpenBanner && index == 0) {
+              return const OpenRfqBanner();
+            }
+
+            final itemIndex = showOpenBanner ? index - 1 : index;
+            if (itemIndex == state.rfqHistory.length) {
               return Padding(
                 padding: EdgeInsets.symmetric(vertical: context.hp(2)),
                 child: Center(
@@ -144,7 +166,7 @@ class _RfqHistoryBodyState extends State<RfqHistoryBody> {
                 ),
               );
             }
-            final rfq = state.rfqHistory[index];
+            final rfq = state.rfqHistory[itemIndex];
 
             return RfqHistoryCard(rfq: rfq, state: state);
           },

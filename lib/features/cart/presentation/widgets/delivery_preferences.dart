@@ -5,7 +5,6 @@ import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
-import 'package:intl/intl.dart';
 
 Widget deliveryPreference(BuildContext context) {
   return BlocBuilder<CartBloc, CartState>(
@@ -16,24 +15,10 @@ Widget deliveryPreference(BuildContext context) {
           state.cart?.items.any((item) => item.isExpressEligible == true) ??
           false;
       final isExpress = state.cart?.isExpressOpted ?? false;
+      final expected = state.cart?.expectedDelivery;
 
-      Future<void> selectScheduledDelivery() async {
-        final now = DateTime.now();
-
-        final picked = await showDatePicker(
-          context: context,
-          initialDate: state.selectedDeliveryDate ?? now,
-          firstDate: now,
-          lastDate: now.add(const Duration(days: 7)),
-        );
-
-        if (picked != null && context.mounted) {
-          context.read<CartBloc>().add(SelectScheduledDelivery(picked));
-
-          context.read<CartBloc>().add(
-            UpdateCartInstructions(isExpressOpted: false),
-          );
-        }
+      if (!hasExpressDelivery && expected == null) {
+        return const SizedBox.shrink();
       }
 
       Widget radioDot(bool selected) {
@@ -57,6 +42,7 @@ Widget deliveryPreference(BuildContext context) {
         required String subtitle,
         required bool selected,
         required VoidCallback onTap,
+        String? badge,
       }) {
         return InkWell(
           borderRadius: BorderRadius.circular(context.radius(14)),
@@ -94,24 +80,53 @@ Widget deliveryPreference(BuildContext context) {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        title,
-                        style: TextStyle(
-                          fontSize: context.sp(13.5),
-                          fontWeight: FontWeight.w700,
-                          color: theme.textPrimary,
-                        ),
+                      Wrap(
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        spacing: context.wp(1.6),
+                        children: [
+                          Text(
+                            title,
+                            style: TextStyle(
+                              fontSize: context.sp(13.5),
+                              fontWeight: FontWeight.w700,
+                              color: theme.textPrimary,
+                            ),
+                          ),
+                          if (badge != null && badge.isNotEmpty)
+                            Container(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: context.wp(1.8),
+                                vertical: context.hp(0.15),
+                              ),
+                              decoration: BoxDecoration(
+                                color: theme.navy.withValues(alpha: 0.1),
+                                borderRadius: BorderRadius.circular(
+                                  context.radius(20),
+                                ),
+                              ),
+                              child: Text(
+                                badge,
+                                style: TextStyle(
+                                  fontSize: context.sp(9.5),
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.navy,
+                                ),
+                              ),
+                            ),
+                        ],
                       ),
+                      if (subtitle.isNotEmpty) ...[
                       SizedBox(height: context.hp(0.2)),
                       Text(
                         subtitle,
-                        maxLines: 1,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: context.sp(11.5),
                           color: theme.textSecondary,
                         ),
                       ),
+                      ],
                     ],
                   ),
                 ),
@@ -154,18 +169,24 @@ Widget deliveryPreference(BuildContext context) {
                   );
                 },
               ),
-              SizedBox(height: context.hp(1)),
+              if (expected != null) SizedBox(height: context.hp(1)),
             ],
-            option(
-              icon: Icons.calendar_month_rounded,
-              iconColor: theme.navy,
-              title: 'Schedule Delivery',
-              subtitle: DateFormat(
-                'dd MMM yyyy',
-              ).format(state.selectedDeliveryDate ?? DateTime.now()),
-              selected: !isExpress,
-              onTap: selectScheduledDelivery,
-            ),
+            if (expected != null)
+              option(
+                icon: Icons.local_shipping_outlined,
+                iconColor: theme.navy,
+                title: expected.title,
+                subtitle: expected.windowLabel,
+                badge: expected.isCargo ? 'Cargo Delivery' : null,
+                selected: !isExpress || !hasExpressDelivery,
+                onTap: () {
+                  if (isExpress) {
+                    context.read<CartBloc>().add(
+                      const UpdateCartInstructions(isExpressOpted: false),
+                    );
+                  }
+                },
+              ),
           ],
         ),
       );

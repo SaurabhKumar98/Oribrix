@@ -125,9 +125,7 @@ class _HomeProductRailState extends State<HomeProductRail> {
                 child: SizedBox(
                   width: cardWidth,
                   child: _MiniProductCard(
-                    key: ValueKey(
-                      '${product.productId}_${product.itemCount}',
-                    ),
+                    key: ValueKey('${product.productId}_${product.itemCount}'),
                     product: product,
                     showBadge: widget.indicator == RailIndicator.bar,
                   ),
@@ -343,7 +341,8 @@ class _MiniProductCardState extends State<_MiniProductCard> {
                           height: double.infinity,
                           fit: BoxFit.cover,
                         ),
-                        if (widget.showBadge && discount > 0)
+                        if (p.isOutOfStock) const HomeOutOfStockOverlay(),
+                        if (widget.showBadge && discount > 0 && !p.isOutOfStock)
                           Positioned(
                             top: 6,
                             left: 6,
@@ -366,32 +365,38 @@ class _MiniProductCardState extends State<_MiniProductCard> {
                               ),
                             ),
                           ),
-                        Positioned(
-                          right: 6,
-                          bottom: 6,
-                          child: BlocBuilder<QuantitySelectorBloc,
-                              QuantitySelectorState>(
-                            builder: (_, q) => _CartAction(
-                              count: q.itemCount,
-                              isLoading: q.isLoading,
-                              onAdd: () => _bloc.add(
-                                QuantityAddPressed(productId: p.productId),
-                              ),
-                              onIncrement: () => _bloc.add(
-                                QuantityIncrementPressed(
-                                  productId: p.productId,
-                                  currentQuantity: q.itemCount,
+                        if (!p.isOutOfStock)
+                          Positioned(
+                            right: 6,
+                            bottom: 6,
+                            child:
+                                BlocBuilder<
+                                  QuantitySelectorBloc,
+                                  QuantitySelectorState
+                                >(
+                                  builder: (_, q) => _CartAction(
+                                    count: q.itemCount,
+                                    isLoading: q.isLoading,
+                                    onAdd: () => _bloc.add(
+                                      QuantityAddPressed(
+                                        productId: p.productId,
+                                      ),
+                                    ),
+                                    onIncrement: () => _bloc.add(
+                                      QuantityIncrementPressed(
+                                        productId: p.productId,
+                                        currentQuantity: q.itemCount,
+                                      ),
+                                    ),
+                                    onDecrement: () => _bloc.add(
+                                      QuantityDecrementPressed(
+                                        productId: p.productId,
+                                        currentQuantity: q.itemCount,
+                                      ),
+                                    ),
+                                  ),
                                 ),
-                              ),
-                              onDecrement: () => _bloc.add(
-                                QuantityDecrementPressed(
-                                  productId: p.productId,
-                                  currentQuantity: q.itemCount,
-                                ),
-                              ),
-                            ),
                           ),
-                        ),
                       ],
                     ),
                   ),
@@ -567,6 +572,37 @@ class _CartAction extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class HomeOutOfStockOverlay extends StatelessWidget {
+  const HomeOutOfStockOverlay({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: Color(0xA6FFFFFF)),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(
+              color: const Color(0xD1111111),
+              borderRadius: BorderRadius.circular(20),
+            ),
+            child: Text(
+              'Out of stock',
+              style: TextStyle(
+                fontSize: context.sp(9.5),
+                fontWeight: FontWeight.w700,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

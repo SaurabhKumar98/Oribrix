@@ -1,7 +1,7 @@
 name: housizy
 description: "A new Flutter project."
 publish_to: "none"
-version: 1.0.0+6
+version: 1.0.0+12
 
 environment:
   sdk: ^3.10.3
@@ -51,7 +51,7 @@ dev_dependencies:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/applogofinal.png"
+  image_path: "assets/images/Icon-2-Logo.png"
   flutter_lints: ^6.0.0
 
 flutter:

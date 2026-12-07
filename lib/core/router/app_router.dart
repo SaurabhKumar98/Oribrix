@@ -46,6 +46,7 @@ import 'package:housizy/features/profile/presentation/screens/return_claim/retur
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_details_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
+import 'package:housizy/features/profile/presentation/screens/rfq/rfq_detail_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/team_approvals/team_and_approvals_screen.dart';
 import 'package:housizy/features/search/presentation/screens/search_screen.dart';
@@ -172,6 +173,14 @@ class AppRouter {
           return const RfqHistoryScreen();
         },
       ),
+      GoRoute(
+        path: AppRoutes.rfqDetail,
+        name: AppRoutes.rfqDetailName,
+        builder: (context, state) {
+          final id = state.extra?.toString() ?? '';
+          return RfqDetailScreen(rfqId: id);
+        },
+      ),
 
       GoRoute(
         path: AppRoutes.addressPincodes,
@@ -229,11 +238,21 @@ class AppRouter {
             orderId: extra['orderId']?.toString() ?? '',
             itemId: extra['itemId']?.toString() ?? '',
             vendorProductId: extra['vendorProductId']?.toString() ?? '',
+            productId: extra['productId']?.toString() ?? '',
             productName: extra['productName']?.toString() ?? '',
             productImage: extra['productImage']?.toString() ?? '',
             quantity: extra['quantity'] is num
                 ? (extra['quantity'] as num).toInt()
                 : int.tryParse('${extra['quantity']}') ?? 0,
+            itemPrice: extra['itemPrice'] is num
+                ? (extra['itemPrice'] as num).toDouble()
+                : double.tryParse('${extra['itemPrice']}') ?? 0,
+            itemTotalAmount: extra['itemTotalAmount'] is num
+                ? (extra['itemTotalAmount'] as num).toDouble()
+                : double.tryParse('${extra['itemTotalAmount']}') ?? 0,
+            refundAmount: extra['refundAmount'] is num
+                ? (extra['refundAmount'] as num).toDouble()
+                : double.tryParse('${extra['refundAmount']}') ?? 0,
           );
         },
       ),
@@ -302,8 +321,16 @@ class AppRouter {
         path: AppRoutes.cart,
         name: AppRoutes.cartName,
         builder: (context, state) {
-          final extra = state.extra as bool;
-          return CartScreen(isBackButton: extra);
+          final extra = state.extra;
+          if (extra is Map) {
+            final rawId = extra['rfqId']?.toString().trim() ?? '';
+            final back = extra['isBackButton'];
+            return CartScreen(
+              isBackButton: back is bool ? back : true,
+              rfqId: rawId.isEmpty ? null : rawId,
+            );
+          }
+          return CartScreen(isBackButton: extra is bool ? extra : true);
         },
       ),
       GoRoute(

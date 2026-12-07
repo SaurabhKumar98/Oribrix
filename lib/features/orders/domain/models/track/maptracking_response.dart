@@ -21,25 +21,66 @@ class MapTrackingResponseModel {
 }
 
 class MapTrackingModel {
+  final bool isReturn;
+  final String trackingType;
   final MapPointModel warehouse;
   final MapPointModel userLocation;
+  final MapPointModel? origin;
+  final MapPointModel? destination;
   final DriverLocationModel? driverLocation;
   final RouteInfoModel? route;
 
   const MapTrackingModel({
+    this.isReturn = false,
+    this.trackingType = '',
     required this.warehouse,
     required this.userLocation,
+    this.origin,
+    this.destination,
     this.driverLocation,
     this.route,
   });
 
+  bool get isReturnTrip =>
+      isReturn || trackingType.trim().toUpperCase() == 'RETURN';
+
+  /// Customer address is the start of a return. The warehouse is the start of a delivery.
+  MapPointModel get pickupPoint {
+    if (!isReturnTrip) return warehouse;
+    final start = origin ?? userLocation;
+    return start.hasCoordinates ? start : userLocation;
+  }
+
+  /// A return ends at the vendor warehouse. A delivery ends at the customer.
+  MapPointModel get dropPoint {
+    if (!isReturnTrip) return userLocation;
+    final end = destination;
+    if (end != null && end.hasCoordinates) return end;
+    return warehouse;
+  }
+
   factory MapTrackingModel.fromJson(Map<String, dynamic> json) {
+    final trackingType = (json['trackingType'] ?? '').toString();
+    final driver = json['driver'] ?? json['driverLocation'];
     return MapTrackingModel(
+      isReturn:
+          json['isReturn'] == true || trackingType.toUpperCase() == 'RETURN',
+      trackingType: trackingType,
       warehouse: MapPointModel.fromJson(json['warehouse'] ?? {}),
       userLocation: MapPointModel.fromJson(json['userLocation'] ?? {}),
-      driverLocation: json['driverLocation'] == null
-          ? null
-          : DriverLocationModel.fromJson(json['driverLocation']),
+      origin: json['origin'] is Map
+          ? MapPointModel.fromJson(
+              Map<String, dynamic>.from(json['origin'] as Map),
+            )
+          : null,
+      destination: json['destination'] is Map
+          ? MapPointModel.fromJson(
+              Map<String, dynamic>.from(json['destination'] as Map),
+            )
+          : null,
+      driverLocation: driver is Map
+          ? DriverLocationModel.fromJson(Map<String, dynamic>.from(driver))
+          : null,
       route: json['route'] == null ? null : RouteInfoModel.fromJson(json['route']),
     );
   }
@@ -58,6 +99,11 @@ class MapPointModel {
     required this.latitude,
     required this.longitude,
   });
+
+  bool get hasCoordinates =>
+      !(latitude == 0 && longitude == 0) &&
+      latitude.abs() <= 90 &&
+      longitude.abs() <= 180;
 
   factory MapPointModel.fromJson(Map<String, dynamic> json) {
     return MapPointModel(

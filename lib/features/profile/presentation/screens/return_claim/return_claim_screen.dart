@@ -19,18 +19,26 @@ class ReturnClaimScreen extends StatelessWidget {
   final String orderId;
   final String itemId;
   final String vendorProductId;
+  final String productId;
   final String productName;
   final String productImage;
   final int quantity;
+  final double itemPrice;
+  final double itemTotalAmount;
+  final double refundAmount;
 
   const ReturnClaimScreen({
     super.key,
     required this.orderId,
     required this.itemId,
     required this.vendorProductId,
+    this.productId = '',
     required this.productName,
     required this.productImage,
     required this.quantity,
+    this.itemPrice = 0,
+    this.itemTotalAmount = 0,
+    this.refundAmount = 0,
   });
 
   @override
@@ -41,12 +49,16 @@ class ReturnClaimScreen extends StatelessWidget {
         orderId: orderId,
         itemId: itemId,
         vendorProductId: vendorProductId,
+        productId: productId,
         maxQuantity: quantity,
       ),
       child: _ReturnClaimView(
         productName: productName,
         productImage: productImage,
         quantity: quantity,
+        itemPrice: itemPrice,
+        itemTotalAmount: itemTotalAmount,
+        refundAmount: refundAmount,
       ),
     );
   }
@@ -64,11 +76,17 @@ class _ReturnClaimView extends StatelessWidget {
   final String productName;
   final String productImage;
   final int quantity;
+  final double itemPrice;
+  final double itemTotalAmount;
+  final double refundAmount;
 
   const _ReturnClaimView({
     required this.productName,
     required this.productImage,
     required this.quantity,
+    required this.itemPrice,
+    required this.itemTotalAmount,
+    required this.refundAmount,
   });
 
   // Labels must stay exactly the same, the bloc/API uses them as values.
@@ -146,6 +164,9 @@ class _ReturnClaimView extends StatelessWidget {
                     productName: productName,
                     productImage: productImage,
                     quantity: quantity,
+                    itemPrice: itemPrice,
+                    itemTotalAmount: itemTotalAmount,
+                    refundAmount: refundAmount,
                   ),
                   SizedBox(height: context.hp(1.8)),
 
@@ -354,11 +375,17 @@ class _ProductCard extends StatelessWidget {
   final String productName;
   final String productImage;
   final int quantity;
+  final double itemPrice;
+  final double itemTotalAmount;
+  final double refundAmount;
 
   const _ProductCard({
     required this.productName,
     required this.productImage,
     required this.quantity,
+    required this.itemPrice,
+    required this.itemTotalAmount,
+    required this.refundAmount,
   });
 
   @override
@@ -423,6 +450,30 @@ class _ProductCard extends StatelessWidget {
                     color: theme.textPrimary,
                   ),
                 ),
+                if (itemTotalAmount > 0 || itemPrice > 0) ...[
+                  SizedBox(height: context.hp(0.4)),
+                  Text(
+                    itemTotalAmount > 0
+                        ? 'Paid ₹${itemTotalAmount.toStringAsFixed(2)}'
+                        : 'Price ₹${itemPrice.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: context.sp(12.5),
+                      fontWeight: FontWeight.w700,
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                ],
+                if (refundAmount > 0) ...[
+                  SizedBox(height: context.hp(0.3)),
+                  Text(
+                    'Refund ₹${refundAmount.toStringAsFixed(2)}',
+                    style: TextStyle(
+                      fontSize: context.sp(12.5),
+                      fontWeight: FontWeight.w800,
+                      color: theme.success,
+                    ),
+                  ),
+                ],
                 SizedBox(height: context.hp(0.8)),
                 Container(
                   padding: EdgeInsets.symmetric(

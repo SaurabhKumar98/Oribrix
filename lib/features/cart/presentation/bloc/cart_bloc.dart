@@ -64,14 +64,75 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       name: tag,
     );
   }
+  Future<CartResponseModel> _fetchCart() async {
+    final id = state.quotationRfqId.trim();
+    final response = await repository.getCart(rfqId: id.isEmpty ? null : id);
+    if (id.isEmpty) return response;
+    return _attachDeliveryCharges(response, id);
+  }
+
+  Future<CartResponseModel> _attachDeliveryCharges(
+    CartResponseModel response,
+    String rfqId,
+  ) async {
+    final cart = response.data;
+    if (cart == null) return response;
+
+    final selected = cart.addresses.where((address) => address.isSelect);
+    final address = selected.isNotEmpty
+        ? selected.first
+        : (cart.addresses.isNotEmpty ? cart.addresses.first : null);
+    final lat = address?.latitude;
+    final lng = address?.longitude;
+    if (lat == null || lng == null) return response;
+
+    try {
+      final update = await repository.calculateDeliveryCharges(
+        lat: lat,
+        lng: lng,
+        isExpressOpted: cart.isExpressOpted,
+        rfqId: rfqId,
+      );
+      final replacement = update.replacement?.data;
+      if (replacement != null &&
+          (replacement.items.isNotEmpty || replacement.cartId.isNotEmpty)) {
+        return update.replacement!;
+      }
+
+      return response.copyWith(
+        data: cart.copyWith(
+          deliveryCharges: update.deliveryCharges ?? cart.deliveryCharges,
+          payableAmount: update.payableAmount ?? cart.payableAmount,
+          cartTotal: update.cartTotal ?? cart.cartTotal,
+          rfqExpiry: update.rfqExpiry ?? cart.rfqExpiry,
+          isAllItemsAvailable:
+              update.isAllItemsAvailable ?? cart.isAllItemsAvailable,
+        ),
+      );
+    } catch (e) {
+      log('delivery charges failed: $e', name: 'CART_DELIVERY');
+      return response;
+    }
+  }
+
   Future<void> _onInitialLoaded(
     CartInitialLoaded event,
     Emitter<CartState> emit,
   ) async {
-    emit(state.copyWith(loading: true, clearError: true));
+    final incoming = event.rfqId?.trim() ?? '';
+    final quotationRfqId = incoming.isNotEmpty
+        ? incoming
+        : state.quotationRfqId;
+    emit(
+      state.copyWith(
+        loading: true,
+        clearError: true,
+        quotationRfqId: quotationRfqId,
+      ),
+    );
 
     try {
-      final response = await repository.getCart();
+      final response = await _fetchCart();
 
       _logSite('CART_SITE_LOAD', response.data);
 
@@ -155,7 +216,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     try {
       await repository.removeCartItem(event.cartItemId);
 
-      final cartResponse = await repository.getCart();
+      final cartResponse = await _fetchCart();
 
       emit(
         state.copyWith(cart: cartResponse.data, clearUpdatingCartItem: true),
@@ -183,7 +244,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         ),
       );
 
-      final fresh = await repository.getCart();
+      final fresh = await _fetchCart();
 
       emit(
         state.copyWith(cart: fresh.data, clearAddingSuggestedProduct: true),
@@ -266,7 +327,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
       await repository.updateCartInstructions(body);
 
-      final fresh = await repository.getCart();
+      final fresh = await _fetchCart();
 
       _logSite('CART_SITE_UPDATE', fresh.data);
 
@@ -325,7 +386,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
 
       await repository.updateCartInstructions(body);
-      final fresh = await repository.getCart();
+      final fresh = await _fetchCart();
 
       emit(
         state.copyWith(
@@ -377,11 +438,44 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         if (couponId != null) "couponId": couponId,
       };
 
-      if (event.deliveryDate != null) {
-        body["deliveryDate"] = event.deliveryDate!.toUtc().toIso8601String();
+      final deliveryDate = event.deliveryDate?.trim() ?? '';
+      if (deliveryDate.isNotEmpty) {
+        body["deliveryDate"] = deliveryDate;
       }
+      final quotationId = state.quotationRfqId.trim();
       if (event.notes != null && event.notes!.trim().isNotEmpty) {
         body["notes"] = event.notes!.trim();
+      } else if (quotationId.isNotEmpty) {
+        body["notes"] = "";
+      }
+      if (quotationId.isNotEmpty && cart != null) {
+        body["rfqId"] = quotationId;
+        final blocked =
+            cart.rfqExpiry?.isExpired == true ||
+            !cart.isAllItemsAvailable ||
+            cart.items.any(
+              (item) => item.isRfqExpired || item.issueMessage.isNotEmpty,
+            );
+        if (blocked) {
+          String? itemMessage;
+          for (final item in cart.items) {
+            if (item.issueMessage.isNotEmpty) {
+              itemMessage = item.issueMessage;
+              break;
+            }
+          }
+          emit(
+            state.copyWith(
+              placingOrder: false,
+              placeOrderSuccess: false,
+              errorMessage:
+                  itemMessage ??
+                  cart.rfqExpiry?.expiryText ??
+                  'This quotation has expired',
+            ),
+          );
+          return;
+        }
       }
 
       log('PLACE_ORDER => $body', name: 'CART_CHECKOUT');
@@ -411,7 +505,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     Emitter<CartState> emit,
   ) async {
     try {
-      final summary = await repository.getCartSummary();
+      final quotationId = state.quotationRfqId.trim();
+      final summary = await repository.getCartSummary(
+        rfqId: quotationId.isEmpty ? null : quotationId,
+      );
 
       emit(state.copyWith(cartSummary: summary));
     } catch (_) {}

@@ -6,41 +6,52 @@ double _toDouble(dynamic v) {
   return double.tryParse(v.toString().trim()) ?? 0;
 }
 
-/// Accept latitude/longitude under common API shapes.
-double _latFrom(Map<String, dynamic> json) {
-  final location = json['location'];
-  final coords = json['coordinates'];
+/// Accept latitude/longitude under common API shapes, including GeoJSON
+/// `location.coordinates` of `[lng, lat]`.
+double _latFrom(Map<String, dynamic> json) => _coordFrom(json, latitude: true);
 
-  if (location is Map) {
-    final m = Map<String, dynamic>.from(location);
-    final nested = _toDouble(m['latitude'] ?? m['lat']);
-    if (nested != 0) return nested;
+double _lngFrom(Map<String, dynamic> json) => _coordFrom(json, latitude: false);
+
+double _coordFrom(Map<String, dynamic> json, {required bool latitude}) {
+  double fromMap(Map<String, dynamic> source) {
+    final direct = latitude
+        ? _toDouble(source['latitude'] ?? source['lat'])
+        : _toDouble(
+            source['longitude'] ??
+                source['lng'] ??
+                source['lon'] ??
+                source['long'],
+          );
+    if (direct != 0) return direct;
+
+    final coords = source['coordinates'];
+    if (coords is List && coords.length >= 2) {
+      // GeoJSON is [longitude, latitude].
+      return _toDouble(latitude ? coords[1] : coords[0]);
+    }
+    if (coords is Map) {
+      return fromMap(Map<String, dynamic>.from(coords));
+    }
+    return 0;
   }
 
-  if (coords is List && coords.length >= 2) {
-    // GeoJSON-style [lng, lat]
-    return _toDouble(coords[1]);
+  for (final key in const [
+    'location',
+    'geo',
+    'position',
+    'coordinates',
+    'address',
+  ]) {
+    final value = json[key];
+    if (value is Map) {
+      final nested = fromMap(Map<String, dynamic>.from(value));
+      if (nested != 0) return nested;
+    } else if (value is List && value.length >= 2) {
+      return _toDouble(latitude ? value[1] : value[0]);
+    }
   }
 
-  return _toDouble(json['latitude'] ?? json['lat']);
-}
-
-double _lngFrom(Map<String, dynamic> json) {
-  final location = json['location'];
-  final coords = json['coordinates'];
-
-  if (location is Map) {
-    final m = Map<String, dynamic>.from(location);
-    final nested = _toDouble(m['longitude'] ?? m['lng'] ?? m['lon']);
-    if (nested != 0) return nested;
-  }
-
-  if (coords is List && coords.length >= 2) {
-    // GeoJSON-style [lng, lat]
-    return _toDouble(coords[0]);
-  }
-
-  return _toDouble(json['longitude'] ?? json['lng'] ?? json['lon']);
+  return fromMap(json);
 }
 
 int _toInt(dynamic v) {
@@ -80,9 +91,14 @@ class OrderTrackingModel {
   final String orderId;
   final String currentStatus;
   final String estimatedDelivery;
+  final String trackingType;
+  final bool isReturn;
   final List<TrackingTimelineModel> trackingTimeline;
   final WarehouseModel? warehouse;
   final DestinationModel? destination;
+  final DestinationModel? origin;
+  final DestinationModel? userLocation;
+  final DestinationModel? apiDestination;
   final LogisticsModel? logistics;
   final List<ShipmentModel> shipments;
 
@@ -90,18 +106,41 @@ class OrderTrackingModel {
     required this.orderId,
     required this.currentStatus,
     required this.estimatedDelivery,
+    this.trackingType = '',
+    this.isReturn = false,
     required this.trackingTimeline,
     this.warehouse,
     this.destination,
+    this.origin,
+    this.userLocation,
+    this.apiDestination,
     this.logistics,
     this.shipments = const [],
   });
 
+  bool get isReturnTrip =>
+      isReturn || trackingType.trim().toUpperCase() == 'RETURN';
+
   factory OrderTrackingModel.fromJson(Map<String, dynamic> json) {
+    final trackingType = _str(json['trackingType']);
+    final isReturn =
+        json['isReturn'] == true || trackingType.toUpperCase() == 'RETURN';
+
     return OrderTrackingModel(
       orderId: _str(json['orderId']),
       currentStatus: _str(json['currentStatus']),
       estimatedDelivery: _str(json['estimatedDelivery']),
+      trackingType: trackingType,
+      isReturn: isReturn,
+      origin: json['origin'] is Map
+          ? DestinationModel.fromJson(_map(json['origin']))
+          : null,
+      userLocation: json['userLocation'] is Map
+          ? DestinationModel.fromJson(_map(json['userLocation']))
+          : null,
+      apiDestination: json['destination'] is Map
+          ? DestinationModel.fromJson(_map(json['destination']))
+          : null,
       trackingTimeline: (json['trackingTimeline'] as List? ?? [])
           .map((e) => TrackingTimelineModel.fromJson(_map(e)))
           .toList(),
@@ -109,24 +148,45 @@ class OrderTrackingModel {
           ? null
           : WarehouseModel.fromJson(_map(json['warehouse'])),
       destination: () {
-        final hasDestination = json['destination'] != null;
-        final hasUserLocation = json['userLocation'] != null;
+        final destination = json['destination'];
+        final userLocation = json['userLocation'];
+        final hasDestination = destination is Map;
+        final hasUserLocation = userLocation is Map;
 
         debugPrint(
           '🗺️ [PARSE] destination key present=$hasDestination, '
           'userLocation key present=$hasUserLocation',
         );
 
-        if (!hasDestination && !hasUserLocation) {
+        final deliveryAddress = json['deliveryAddress'];
+        final shippingAddress = json['shippingAddress'];
+        final hasDeliveryAddress = deliveryAddress is Map;
+        final hasShippingAddress = shippingAddress is Map;
+
+        if (!hasDestination &&
+            !hasUserLocation &&
+            !hasDeliveryAddress &&
+            !hasShippingAddress) {
           debugPrint(
             '🗺️ [PARSE] ❌ destination address missing because '
-            'both destination and userLocation are null in API',
+            'destination, userLocation, and delivery address are null',
           );
           return null;
         }
 
-        final source = hasDestination ? 'destination' : 'userLocation';
-        final raw = _map(json['destination'] ?? json['userLocation']);
+        final source = hasDestination
+            ? 'destination'
+            : hasUserLocation
+            ? 'userLocation'
+            : hasDeliveryAddress
+            ? 'deliveryAddress'
+            : 'shippingAddress';
+        final raw = _map(
+          (hasDestination ? destination : null) ??
+              (hasUserLocation ? userLocation : null) ??
+              (hasDeliveryAddress ? deliveryAddress : null) ??
+              (hasShippingAddress ? shippingAddress : null),
+        );
 
         debugPrint(
           '🗺️ [PARSE] using $source raw keys=${raw.keys.toList()} '
@@ -218,6 +278,7 @@ class ShipmentItemModel {
   final double unitPrice;
   final double totalAmount;
   final double tax;
+  final String status;
 
   const ShipmentItemModel({
     required this.productId,
@@ -228,6 +289,7 @@ class ShipmentItemModel {
     this.unitPrice = 0,
     this.totalAmount = 0,
     this.tax = 0,
+    this.status = '',
   });
 
   double get lineTotal {
@@ -235,7 +297,7 @@ class ShipmentItemModel {
       return totalAmount;
     }
 
-    return unitPrice * (quantity > 0 ? quantity : 1);
+    return price;
   }
 
   double get priceExcludingTax {
@@ -258,19 +320,13 @@ class ShipmentItemModel {
             product['thumbnail'],
       ),
       quantity: _toInt(json['quantity'] ?? json['qty'] ?? json['itemCount']),
-      price: _toDouble(
-        json['sellingPrice'] ??
-            json['price'] ??
-            json['unitPrice'] ??
-            json['totalPrice'],
-      ),
-      unitPrice: _toDouble(
-        json['unitPrice'] ?? json['price'] ?? json['sellingPrice'],
-      ),
-      totalAmount: _toDouble(
-        json['totalAmount'] ?? json['totalPrice'] ?? json['itemSubTotal'],
-      ),
+      price: _toDouble(json['price']),
+      unitPrice: _toDouble(json['price'] ?? json['unitPrice']),
+      totalAmount: _toDouble(json['totalAmount']),
       tax: _toDouble(json['itemTax'] ?? json['tax'] ?? json['gst']),
+      status: _str(
+        json['itemStatus'] ?? json['status'] ?? json['currentStatus'],
+      ),
     );
   }
 }
@@ -356,9 +412,12 @@ class DestinationModel {
   }
 
   /// Prefer a readable delivery line for the map panel.
+  /// The tracking `address` already includes city, state, and pin.
   String get displayAddress {
+    final rawAddress = address.trim();
+    if (rawAddress.isNotEmpty) return rawAddress;
+
     final parts = <String>[
-      if (address.trim().isNotEmpty) address.trim(),
       if (city.trim().isNotEmpty) city.trim(),
       if (state.trim().isNotEmpty) state.trim(),
       if (pinCode.trim().isNotEmpty) pinCode.trim(),
@@ -371,9 +430,7 @@ class DestinationModel {
     }
 
     if (fullName.trim().isNotEmpty) {
-      debugPrint(
-        '🗺️ [DEST] displayAddress fallback to fullName="$fullName"',
-      );
+      debugPrint('🗺️ [DEST] displayAddress fallback to fullName="$fullName"');
       return fullName.trim();
     }
 
@@ -465,9 +522,11 @@ class LogisticsModel {
       partnerName: _str(json['partnerName']),
       awbNumber: _str(json['awbNumber']),
       trackingUrl: _str(json['trackingUrl']),
-      driverDetails: json['driverDetails'] == null
-          ? null
-          : DriverDetailsModel.fromJson(_map(json['driverDetails'])),
+      driverDetails: json['driverDetails'] is Map
+          ? DriverDetailsModel.fromJson(_map(json['driverDetails']))
+          : json['driver'] is Map
+          ? DriverDetailsModel.fromJson(_map(json['driver']))
+          : null,
     );
   }
 }

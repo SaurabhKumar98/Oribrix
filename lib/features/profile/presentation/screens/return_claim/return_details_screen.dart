@@ -183,8 +183,8 @@ class _HeroCard extends StatelessWidget {
                       [
                         'Qty ${item.returnQuantity}',
                         if (product.unit.trim().isNotEmpty) product.unit,
-                        if (item.vendorProductId.price != null)
-                          '₹${item.vendorProductId.price!.toStringAsFixed(0)}',
+                        if (item.displayRefund > 0)
+                          'Refund ₹${item.displayRefund.toStringAsFixed(2)}',
                       ].join(' · '),
                       style: TextStyle(
                         fontSize: context.sp(12.5),

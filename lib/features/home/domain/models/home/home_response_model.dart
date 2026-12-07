@@ -126,15 +126,18 @@ class HomeData extends Equatable {
     };
 
     final bestSellers = (json['bestSellers'] as List? ?? []).map((e) {
-      final b = BestSellerProduct.fromJson(e as Map<String, dynamic>);
+      final map = Map<String, dynamic>.from(e as Map);
+      final b = BestSellerProduct.fromJson(map);
       final dynamic p = productById[b.productId];
+      final bool reportedStock = _hasStockSignal(map);
 
-      final int stock = b.stockQuantity > 0
+      final int stock = reportedStock || b.stockQuantity > 0
           ? b.stockQuantity
           : (p?.stockQuantity as int? ?? stockById[b.productId] ?? 0);
 
       return b.copyWith(
         stockQuantity: stock,
+        isOutOfStock: reportedStock ? b.isOutOfStock : false,
         itemCount: p != null ? (p.itemCount as int) : b.itemCount,
         brandName: b.brandName.isEmpty
             ? (p?.brandName as String? ?? '')
@@ -205,6 +208,7 @@ class HomeMiniProduct extends Equatable {
   final double sellingPrice;
   final double mrp;
   final int stockQuantity;
+  final bool isOutOfStock;
   final int itemCount;
 
   const HomeMiniProduct({
@@ -215,6 +219,7 @@ class HomeMiniProduct extends Equatable {
     required this.sellingPrice,
     required this.mrp,
     required this.stockQuantity,
+    this.isOutOfStock = false,
     this.itemCount = 0,
   });
 
@@ -231,7 +236,8 @@ class HomeMiniProduct extends Equatable {
       categoryName: json['categoryName']?.toString() ?? '',
       sellingPrice: _parseDouble(json['sellingPrice']),
       mrp: _parseDouble(json['mrp']),
-      stockQuantity: _parseInt(json['stockQuantity']),
+      stockQuantity: _readStock(json) ?? 0,
+      isOutOfStock: _isOutOfStock(json),
       itemCount: _parseInt(json['itemCount']),
     );
   }
@@ -244,6 +250,7 @@ class HomeMiniProduct extends Equatable {
     double? sellingPrice,
     double? mrp,
     int? stockQuantity,
+    bool? isOutOfStock,
     int? itemCount,
   }) {
     return HomeMiniProduct(
@@ -254,6 +261,7 @@ class HomeMiniProduct extends Equatable {
       sellingPrice: sellingPrice ?? this.sellingPrice,
       mrp: mrp ?? this.mrp,
       stockQuantity: stockQuantity ?? this.stockQuantity,
+      isOutOfStock: isOutOfStock ?? this.isOutOfStock,
       itemCount: itemCount ?? this.itemCount,
     );
   }
@@ -267,6 +275,7 @@ class HomeMiniProduct extends Equatable {
         sellingPrice,
         mrp,
         stockQuantity,
+        isOutOfStock,
         itemCount,
       ];
 }
@@ -390,6 +399,7 @@ class TrendingProduct extends Equatable {
   final double sellingPrice;
   final double mrp;
   final int stockQuantity;
+  final bool isOutOfStock;
   final String? color;
   final String? backgroundColor;
   final String? textColor;
@@ -403,6 +413,7 @@ class TrendingProduct extends Equatable {
     required this.sellingPrice,
     required this.mrp,
     required this.stockQuantity,
+    this.isOutOfStock = false,
     this.color,
     this.backgroundColor,
     this.textColor,
@@ -419,7 +430,8 @@ class TrendingProduct extends Equatable {
       image: json['image'] ?? json['thumbnail'] ?? '',
       sellingPrice: _parseDouble(json['sellingPrice']),
       mrp: _parseDouble(json['mrp']),
-      stockQuantity: _parseInt(json['stockQuantity']),
+      stockQuantity: _readStock(json) ?? 0,
+      isOutOfStock: _isOutOfStock(json),
       color: json['color']?.toString(),
       backgroundColor: json['backgroundColor']?.toString(),
       textColor: json['textColor']?.toString(),
@@ -438,6 +450,7 @@ class TrendingProduct extends Equatable {
         sellingPrice,
         mrp,
         stockQuantity,
+        isOutOfStock,
         color,
         backgroundColor,
         textColor,
@@ -445,9 +458,50 @@ class TrendingProduct extends Equatable {
       ];
 }
 
+int? _readStock(Map<String, dynamic> json) {
+  for (final key in const [
+    'stockQuantity',
+    'stock',
+    'availableStock',
+    'availableQuantity',
+  ]) {
+    if (json.containsKey(key) && json[key] != null) {
+      return _parseInt(json[key]);
+    }
+  }
+  return null;
+}
+
+bool _hasStockSignal(Map<String, dynamic> json) {
+  if (_readStock(json) != null) return true;
+  if (json['isOutOfStock'] is bool || json['outOfStock'] is bool) return true;
+  if (json['inStock'] is bool || json['isInStock'] is bool) return true;
+  final status =
+      (json['stockStatus'] ?? json['availability'])?.toString().trim() ?? '';
+  return status.isNotEmpty;
+}
+
+bool _isOutOfStock(Map<String, dynamic> json) {
+  final flag = json['isOutOfStock'] ?? json['outOfStock'];
+  if (flag is bool) return flag;
+  if (json['inStock'] == false || json['isInStock'] == false) return true;
+  final status =
+      (json['stockStatus'] ?? json['availability'])
+          ?.toString()
+          .toLowerCase()
+          .replaceAll('_', ' ')
+          .replaceAll('-', ' ') ??
+      '';
+  if (status.contains('out of stock') || status == 'unavailable') return true;
+  final stock = _readStock(json);
+  if (stock == null) return false;
+  return stock <= 0;
+}
+
 int _parseInt(dynamic value) {
   if (value is int) return value;
   if (value is double) return value.toInt();
+  if (value is bool) return value ? 1 : 0;
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 

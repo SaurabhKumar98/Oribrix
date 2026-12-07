@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/payment/domain/repository/razorpay_repository.dart';
 import 'package:housizy/features/payment/presentation/bloc/razorpay_bloc.dart';
 import 'package:housizy/features/payment/presentation/bloc/razorpay_event.dart';
 import 'package:housizy/features/payment/presentation/bloc/razorpay_state.dart';
@@ -18,6 +20,9 @@ class RazorpayPaymentButton extends StatefulWidget {
   final String? addressId;
   final String? siteId;
   final String? couponId;
+  final String? deliveryDate;
+  final String? quotationRfqId;
+  final VoidCallback? onFinished;
   const RazorpayPaymentButton({
     super.key,
     required this.amount,
@@ -27,6 +32,9 @@ class RazorpayPaymentButton extends StatefulWidget {
     this.addressId,
     this.siteId,
     this.couponId,
+    this.deliveryDate,
+    this.quotationRfqId,
+    this.onFinished,
   });
 
   @override
@@ -39,6 +47,8 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
   bool _orderRequested = false;
   bool _razorpayOpened = false;
   bool _paymentCancelled = false;
+  bool _outcomeHandled = false;
+  String? _razorpayOrderId;
 
   @override
   void initState() {
@@ -80,6 +90,8 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
         addressId: widget.addressId,
         siteId: widget.siteId,
         couponId: widget.couponId,
+        deliveryDate: widget.deliveryDate,
+        rfqId: widget.quotationRfqId,
       ),
     );
   }
@@ -105,6 +117,10 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     }
 
     _razorpayOpened = true;
+    final createdOrderId = orderData.razorpayOrderId.trim();
+    if (createdOrderId.isNotEmpty) {
+      _razorpayOrderId = createdOrderId;
+    }
 
     final amountInPaise = (widget.amount * 100).round();
     final userMobile = AppPreferences.getUserMobile();
@@ -134,12 +150,12 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
 
       _razorpayOpened = false;
       _paymentCancelled = true;
-
-      context.read<RazorpayBloc>().add(RazorpayPaymentFailed(e.toString()));
+      _reportRfqFailure(e.toString());
     }
   }
 
   void _handlePaymentSuccess(PaymentSuccessResponse response) {
+    if (!mounted) return;
     debugPrint("========== RAZORPAY SUCCESS ==========");
     debugPrint("Payment ID: ${response.paymentId}");
     debugPrint("Order ID: ${response.orderId}");
@@ -149,24 +165,30 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
         response.paymentId == null ||
         response.signature == null) {
       _paymentCancelled = true;
-
-      context.read<RazorpayBloc>().add(
-        const RazorpayPaymentFailed("Payment details are incomplete"),
-      );
-
+      _reportRfqFailure('Payment cancelled by user');
       return;
+    }
+
+    _outcomeHandled = true;
+    final orderId = response.orderId!.trim().isNotEmpty
+        ? response.orderId!.trim()
+        : (_razorpayOrderId ?? '');
+    if (orderId.isNotEmpty) {
+      _razorpayOrderId = orderId;
     }
 
     context.read<RazorpayBloc>().add(
       VerifyRazorpayPayment(
-        razorpayOrderId: response.orderId!,
+        razorpayOrderId: orderId,
         razorpayPaymentId: response.paymentId!,
         razorpaySignature: response.signature!,
+        isRfqPayment: widget.isRFQorder,
       ),
     );
   }
 
   void _handlePaymentError(PaymentFailureResponse response) {
+    if (!mounted) return;
     debugPrint("========== RAZORPAY FAILED ==========");
     debugPrint("Code: ${response.code}");
     debugPrint("Message: ${response.message}");
@@ -174,8 +196,26 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     _razorpayOpened = false;
     _paymentCancelled = true;
 
+    final message = response.message?.trim();
+    _reportRfqFailure(
+      message == null || message.isEmpty
+          ? 'Payment cancelled by user'
+          : message,
+    );
+  }
+
+  void _reportRfqFailure(String reason) {
+    if (_outcomeHandled) return;
+    if (!mounted) return;
+
+    final orderId = _razorpayOrderId?.trim() ?? '';
+    _outcomeHandled = true;
     context.read<RazorpayBloc>().add(
-      RazorpayPaymentFailed(response.message ?? "Payment failed"),
+      RazorpayPaymentFailed(
+        reason,
+        razorpayOrderId: orderId.isEmpty ? null : orderId,
+        reportRfqFailure: orderId.isNotEmpty,
+      ),
     );
   }
 
@@ -186,6 +226,17 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
   @override
   void dispose() {
     _razorpay.clear();
+    if (!_outcomeHandled) {
+      final orderId = _razorpayOrderId?.trim() ?? '';
+      if (orderId.isNotEmpty) {
+        _outcomeHandled = true;
+        sl<RazorpayRepository>().reportRfqPaymentFailed(
+          razorpayOrderId: orderId,
+          reason: 'Payment cancelled by user',
+        );
+        widget.onFinished?.call();
+      }
+    }
     super.dispose();
   }
 
@@ -195,7 +246,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
       listener: (context, state) {
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {
           AppToast.error(context, state.errorMessage!);
-
+          widget.onFinished?.call();
           context.pop();
           return;
         }
@@ -208,6 +259,7 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
         }
 
         if (state.paymentSuccess) {
+          widget.onFinished?.call();
           context.go(AppRoutes.orderPlaced);
         }
       },

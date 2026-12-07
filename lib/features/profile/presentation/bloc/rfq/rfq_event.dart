@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_sub_category_response_model.dart';
+import 'package:housizy/features/profile/domain/models/rfq/submit_rfq_request_model.dart';
 
 abstract class RfqEvent extends Equatable {
   const RfqEvent();
@@ -113,8 +114,25 @@ class LoadRfqHistory extends RfqEvent {
   const LoadRfqHistory();
 }
 
+class CheckOpenRfq extends RfqEvent {
+  const CheckOpenRfq();
+}
+
 class RfqHistoryLoadMore extends RfqEvent {
   const RfqHistoryLoadMore();
+}
+
+class RefreshRfqLists extends RfqEvent {
+  const RefreshRfqLists();
+}
+
+class DeleteRfq extends RfqEvent {
+  final String rfqId;
+
+  const DeleteRfq(this.rfqId);
+
+  @override
+  List<Object?> get props => [rfqId];
 }
 
 class RFQPlaceCODOrder extends RfqEvent {
@@ -123,4 +141,41 @@ class RFQPlaceCODOrder extends RfqEvent {
 
   @override
   List<Object?> get props => [rfqId];
+}
+
+class NotesChanged extends RfqEvent {
+  final String notes;
+
+  const NotesChanged(this.notes);
+
+  @override
+  List<Object?> get props => [notes];
+}
+
+class LoadRfqDetail extends RfqEvent {
+  final String rfqId;
+
+  const LoadRfqDetail(this.rfqId);
+
+  @override
+  List<Object?> get props => [rfqId];
+}
+
+class UpdatePendingRfq extends RfqEvent {
+  final String rfqId;
+  final String notes;
+  final List<RfqProductRequest> products;
+
+  const UpdatePendingRfq({
+    required this.rfqId,
+    required this.notes,
+    required this.products,
+  });
+
+  @override
+  List<Object?> get props => [rfqId, notes, products];
+}
+
+class ResetRfqUpdateSuccess extends RfqEvent {
+  const ResetRfqUpdateSuccess();
 }

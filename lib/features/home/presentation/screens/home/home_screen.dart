@@ -530,7 +530,7 @@ class _HomeViewState extends State<_HomeView> {
         ),
         Positioned(
           right: context.wp(2.5),
-          bottom: context.wp(18) + context.hp(1.5),
+          bottom: cartFabBottomOffset(context),
           child: _FloatingActions(
             showWhatsApp: !firstLoad,
             onWhatsApp: _openWhatsApp,

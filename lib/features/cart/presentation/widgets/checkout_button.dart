@@ -13,9 +13,15 @@ Widget checkoutButton(BuildContext context, CartState state) {
   final cartBloc = context.read<CartBloc>();
 
   final payableAmount = state.cart?.cartTotal ?? 0;
+  final cart = state.cart;
+  final quotationCart = state.quotationRfqId.trim().isNotEmpty;
   final hasCartItemError =
-      state.cart?.items.any((item) => item.errorMessage.trim().isNotEmpty) ??
-      false;
+      cart?.rfqExpiry?.isExpired == true ||
+      (quotationCart && cart?.isAllItemsAvailable == false) ||
+      (cart?.items.any(
+            (item) => item.isRfqExpired || item.issueMessage.isNotEmpty,
+          ) ??
+          false);
        final hasCoupon = state.cart?.appliedCouponId != null;
       final isFullyCovered = hasCoupon && payableAmount <= 0;
 
@@ -337,9 +343,13 @@ void _handlePayment(
   String paymentMethod,
   CartBloc cartBloc,
 ) {
-  final deliveryDate = state.cart?.isExpressOpted ?? false
-      ? null
-      : state.selectedDeliveryDate;
+  final expressAvailable =
+      state.cart?.items.any((item) => item.isExpressEligible) ?? false;
+  final isExpress = expressAvailable && (state.cart?.isExpressOpted ?? false);
+  final expectedDate = state.cart?.expectedDelivery?.toDate.trim() ?? '';
+  final deliveryDate = !isExpress && expectedDate.isNotEmpty
+      ? expectedDate
+      : null;
 
   if (paymentMethod == "COD" || paymentMethod == "VOUCHER") {
     cartBloc.add(
@@ -352,12 +362,13 @@ void _handlePayment(
     return;
   }
 
-  _startOnlinePayment(context, state, cartBloc);
+  _startOnlinePayment(context, state, cartBloc, deliveryDate);
 }
 void _startOnlinePayment(
   BuildContext context,
   CartState state,
   CartBloc cartBloc,
+  String? deliveryDate,
 ) {
   final razorpayBloc = sl<RazorpayBloc>();
 
@@ -383,6 +394,10 @@ void _startOnlinePayment(
           addressId: selectedAddress?.addressId,
           siteId: siteId,
           couponId: state.cart?.appliedCouponId,
+          deliveryDate: deliveryDate,
+          quotationRfqId: state.quotationRfqId.trim().isEmpty
+              ? null
+              : state.quotationRfqId.trim(),
         ),
       );
     },

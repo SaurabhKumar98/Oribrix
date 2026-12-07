@@ -37,14 +37,23 @@ class DiscoverRepositoryImpl implements DiscoverRepository {
     );
   }
 
- @override
+  @override
+  Future<FilterOptionsModel> getFilterOptions() {
+  return remoteDatasource.getFilterOptions();
+}
+
+@override
 Future<FilterProductResponseModel> filterProducts({
   required String category,
+  String? categoryId,
   List<String>? brands,
+  List<String>? brandIds,
   int? minPrice,
   int? maxPrice,
   int? rating,
   bool? express,
+  double? latitude,
+  double? longitude,
   String? search,
   String? sortBy,
   int page = 1,
@@ -52,11 +61,15 @@ Future<FilterProductResponseModel> filterProducts({
 }) {
   return remoteDatasource.filterProducts(
     category: category,
+    categoryId: categoryId,
     brands: brands,
+    brandIds: brandIds,
     minPrice: minPrice,
     maxPrice: maxPrice,
     rating: rating,
     express: express,
+    latitude: latitude,
+    longitude: longitude,
     search: search,
     sortBy: sortBy,
     page: page,

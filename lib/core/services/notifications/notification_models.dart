@@ -12,6 +12,9 @@ class AppNotificationModel {
   final String? productId;
   final String? categoryId;
   final String? rfqId;
+  final String? rfqNumber;
+  final String? adminRemarks;
+  final String? adminQuotedAmount;
 
   final Map<String, dynamic> data;
 
@@ -25,6 +28,9 @@ class AppNotificationModel {
     this.productId,
     this.categoryId,
     this.rfqId,
+    this.rfqNumber,
+    this.adminRemarks,
+    this.adminQuotedAmount,
     this.data = const {},
   });
 
@@ -51,6 +57,9 @@ class AppNotificationModel {
       productId: _readString(data[NotificationConstants.productIdKey]),
       categoryId: _readString(data[NotificationConstants.categoryIdKey]),
       rfqId: _readString(data['rfqId']),
+      rfqNumber: _readString(data['rfqNumber']),
+      adminRemarks: _readString(data['adminRemarks']),
+      adminQuotedAmount: _readString(data['adminQuotedAmount']),
       data: data,
     );
   }
@@ -73,6 +82,9 @@ class AppNotificationModel {
       productId: _readString(data[NotificationConstants.productIdKey]),
       categoryId: _readString(data[NotificationConstants.categoryIdKey]),
       rfqId: _readString(data['rfqId']),
+      rfqNumber: _readString(data['rfqNumber']),
+      adminRemarks: _readString(data['adminRemarks']),
+      adminQuotedAmount: _readString(data['adminQuotedAmount']),
       data: Map<String, dynamic>.from(data),
     );
   }
@@ -88,6 +100,9 @@ class AppNotificationModel {
       NotificationConstants.productIdKey: productId,
       NotificationConstants.categoryIdKey: categoryId,
       'rfqId': rfqId,
+      'rfqNumber': rfqNumber,
+      'adminRemarks': adminRemarks,
+      'adminQuotedAmount': adminQuotedAmount,
       ...data,
     };
   }

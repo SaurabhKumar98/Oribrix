@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/core/shared/cubits/session/session_service.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
@@ -11,15 +12,30 @@ import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
+import 'package:housizy/features/profile/domain/repository/rfq/rfq_repository.dart';
+import 'package:housizy/features/profile/presentation/widgets/rfq/open_rfq_banner.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_bloc.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_event.dart';
 import 'package:housizy/features/profile/presentation/bloc/profile/profile_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/logout/delete_account_sheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/logout/logout_bottomsheet.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/edit_profile_dialog.dart';
 import 'package:housizy/features/profile/presentation/widgets/profile/profile_image_picker_dialog.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 const String _headerBackground = 'assets/images/profile_header_bg.jpg';
+
+Future<bool> _hasOpenQuotation() async {
+  try {
+    final history = await sl<RfqRepository>().getRFQHistory(
+      page: 1,
+      limit: 50,
+    );
+    return history.rfqs.any((rfq) => rfq.blocksNewRequest);
+  } catch (_) {
+    return false;
+  }
+}
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -56,22 +72,13 @@ class _ProfileView extends StatelessWidget {
   }
 
   Future<void> _openDeleteAccount(BuildContext context) async {
-    final uri = Uri.parse('https://oribrix.com/delete-myaccount');
-
+    final confirmed = await showDeleteAccountSheet(context);
+    if (!confirmed || !context.mounted) return;
     try {
-      final launched = await launchUrl(
-        uri,
-        mode: LaunchMode.externalApplication,
-      );
-
-      if (!launched && context.mounted) {
-        AppToast.error(context, 'Unable to open delete account page');
-      }
-    } catch (_) {
-      if (context.mounted) {
-        AppToast.error(context, 'Unable to open delete account page');
-      }
-    }
+      await sl<SessionService>().clearUserSession();
+    } catch (_) {}
+    if (!context.mounted) return;
+    context.go(AppRoutes.login);
   }
 
   @override
@@ -153,7 +160,7 @@ class _ProfileView extends StatelessWidget {
                       _MenuCard(
                         title: 'Work space',
                         menus: state.businessMenus,
-                        onTap: (menu) {
+                        onTap: (menu) async {
                           if (menu.title == 'Projects & sites') {
                             context.push(AppRoutes.projectsAndSites);
                           }
@@ -163,11 +170,17 @@ class _ProfileView extends StatelessWidget {
                           }
 
                           if (menu.title == 'Request a Quote (RFQ)') {
+                            final open = await _hasOpenQuotation();
+                            if (!context.mounted) return;
+                            if (open) {
+                              AppToast.error(context, OpenRfqBanner.message);
+                              return;
+                            }
                             context.push(AppRoutes.rfq);
                           }
-                            if (menu.title == 'RFQ History') {
-      context.push(AppRoutes.rfqHistory); // same route the history icon uses in RfqScreen
-    }
+                          if (menu.title == 'RFQ History') {
+                            context.push(AppRoutes.rfqHistory);
+                          }
                         },
                       ),
                       SizedBox(height: context.hp(2)),

@@ -79,6 +79,7 @@ class ReturnHistoryModel {
   final ReturnLogisticsModel? logistics;
   final List<ReturnEventModel> timeline;
   final ReturnRefundModel? refund;
+  final double itemRefundAmount;
   final ReturnAddressModel? destination;
   final ReturnAddressModel? pickupAddress;
   final ReturnWarehouseModel? warehouse;
@@ -110,6 +111,7 @@ class ReturnHistoryModel {
     this.logistics,
     required this.timeline,
     this.refund,
+    this.itemRefundAmount = 0,
     this.destination,
     this.pickupAddress,
     this.warehouse,
@@ -121,6 +123,12 @@ class ReturnHistoryModel {
   String get displayStatus {
     final value = currentStatus.trim().isNotEmpty ? currentStatus : status;
     return value.trim();
+  }
+
+  double get displayRefund {
+    final nested = refund?.refundAmount ?? 0;
+    if (nested > 0) return nested;
+    return itemRefundAmount;
   }
 
   String? get displayDateTime {
@@ -208,6 +216,7 @@ class ReturnHistoryModel {
               Map<String, dynamic>.from(json['refund'] as Map),
             )
           : null,
+      itemRefundAmount: _asDouble(json['refundAmount']),
       destination: json['destination'] is Map
           ? ReturnAddressModel.fromJson(
               Map<String, dynamic>.from(json['destination'] as Map),

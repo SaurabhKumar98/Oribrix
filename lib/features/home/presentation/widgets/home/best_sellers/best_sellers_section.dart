@@ -12,6 +12,7 @@ import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_product_rails.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_bloc.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
@@ -38,15 +39,15 @@ class BestSellersSection extends StatelessWidget {
         return Container(
           width: double.infinity,
           margin: EdgeInsets.symmetric(horizontal: context.wp(3)),
-          padding: EdgeInsets.only(
-            top: context.hp(2),
-            bottom: context.hp(2),
-          ),
+          padding: EdgeInsets.only(top: context.hp(2), bottom: context.hp(2)),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
-              colors: [AppColors.primary.withValues(alpha: 0.5), AppColors.primary.withValues(alpha: 0.1)],
+              colors: [
+                AppColors.primary.withValues(alpha: 0.5),
+                AppColors.primary.withValues(alpha: 0.1),
+              ],
             ),
             borderRadius: BorderRadius.circular(context.radius(24)),
           ),
@@ -261,9 +262,7 @@ class _BestSellersCarouselState extends State<_BestSellersCarousel> {
                 child: Padding(
                   padding: EdgeInsets.symmetric(horizontal: context.wp(1)),
                   child: _BestSellerTile(
-                    key: ValueKey(
-                      '${product.productId}_${product.itemCount}',
-                    ),
+                    key: ValueKey('${product.productId}_${product.itemCount}'),
                     product: product,
                     rank: index + 1,
                   ),
@@ -390,6 +389,7 @@ class _BestSellerTileState extends State<_BestSellerTile> {
                         height: double.infinity,
                         fit: BoxFit.cover,
                       ),
+                      if (product.isOutOfStock) const HomeOutOfStockOverlay(),
                       Positioned(
                         top: 0,
                         left: 0,
@@ -467,27 +467,51 @@ class _BestSellerTileState extends State<_BestSellerTile> {
                             : const SizedBox.shrink(),
                       ),
                       SizedBox(height: context.hp(0.8)),
-                      BlocBuilder<QuantitySelectorBloc, QuantitySelectorState>(
-                        builder: (qContext, qState) => _CartButton(
-                          count: qState.itemCount,
-                          isLoading: qState.isLoading,
-                          onAdd: () => _bloc.add(
-                            QuantityAddPressed(productId: product.productId),
-                          ),
-                          onIncrement: () => _bloc.add(
-                            QuantityIncrementPressed(
-                              productId: product.productId,
-                              currentQuantity: qState.itemCount,
+                      if (product.isOutOfStock)
+                        Container(
+                          height: context.hp(3.7),
+                          width: double.infinity,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(
+                            color: theme.textSecondary.withValues(alpha: 0.12),
+                            borderRadius: BorderRadius.circular(
+                              context.radius(12),
                             ),
                           ),
-                          onDecrement: () => _bloc.add(
-                            QuantityDecrementPressed(
-                              productId: product.productId,
-                              currentQuantity: qState.itemCount,
+                          child: Text(
+                            'Out of stock',
+                            style: TextStyle(
+                              fontSize: context.sp(10),
+                              fontWeight: FontWeight.w700,
+                              color: theme.textSecondary,
+                            ),
+                          ),
+                        )
+                      else
+                        BlocBuilder<
+                          QuantitySelectorBloc,
+                          QuantitySelectorState
+                        >(
+                          builder: (qContext, qState) => _CartButton(
+                            count: qState.itemCount,
+                            isLoading: qState.isLoading,
+                            onAdd: () => _bloc.add(
+                              QuantityAddPressed(productId: product.productId),
+                            ),
+                            onIncrement: () => _bloc.add(
+                              QuantityIncrementPressed(
+                                productId: product.productId,
+                                currentQuantity: qState.itemCount,
+                              ),
+                            ),
+                            onDecrement: () => _bloc.add(
+                              QuantityDecrementPressed(
+                                productId: product.productId,
+                                currentQuantity: qState.itemCount,
+                              ),
                             ),
                           ),
                         ),
-                      ),
                     ],
                   ),
                 ),
@@ -511,7 +535,6 @@ class _RankBadge extends StatelessWidget {
 
     final Color color;
     switch (rank) {
-     
       default:
         color = theme.purple;
     }

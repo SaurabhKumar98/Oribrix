@@ -10,8 +10,8 @@ class CartRepositoryImpl implements CartRepository {
   CartRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<CartResponseModel> getCart() {
-    return remoteDatasource.getCart();
+  Future<CartResponseModel> getCart({String? rfqId}) {
+    return remoteDatasource.getCart(rfqId: rfqId);
   }
 
   @override
@@ -37,7 +37,22 @@ class CartRepositoryImpl implements CartRepository {
   }
 
   @override
-  Future<CartSummaryModel> getCartSummary() async {
-    return remoteDatasource.getCartSummary();
+  Future<CartSummaryModel> getCartSummary({String? rfqId}) async {
+    return remoteDatasource.getCartSummary(rfqId: rfqId);
+  }
+
+  @override
+  Future<QuotationDeliveryUpdate> calculateDeliveryCharges({
+    required double lat,
+    required double lng,
+    required bool isExpressOpted,
+    required String rfqId,
+  }) {
+    return remoteDatasource.calculateDeliveryCharges(
+      lat: lat,
+      lng: lng,
+      isExpressOpted: isExpressOpted,
+      rfqId: rfqId,
+    );
   }
 }

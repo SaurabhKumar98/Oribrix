@@ -25,13 +25,13 @@ class CartSummaryCubit extends Cubit<CartSummaryState> {
   final CartRepository _repository;
   final CartCubit _cartCubit;
 int _requestId = 0;
- Future<void> getCartSummary() async {
+ Future<void> getCartSummary({String? rfqId}) async {
   final int currentRequest = ++_requestId;
 
   try {
     emit(CartSummaryState(isLoading: true, data: state.data));
 
-    final result = await _repository.getCartSummary();
+    final result = await _repository.getCartSummary(rfqId: rfqId);
 
     if (currentRequest != _requestId) return; // newer request exists, ignore this one
 

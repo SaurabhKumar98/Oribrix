@@ -344,14 +344,14 @@ Widget discoverProductCard(
                     width: double.infinity,
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.star_rounded,
-                          size: context.sp(13),
-                          color: rating > 0
-                              ? kProductSuccess
-                              : theme.textSecondary,
-                        ),
-                        const SizedBox(width: 2),
+                        if (rating > 0) ...[
+                          Icon(
+                            Icons.star_rounded,
+                            size: context.sp(13),
+                            color: kProductSuccess,
+                          ),
+                          const SizedBox(width: 2),
+                        ],
                         Text(
                           rating > 0
                               ? rating.toStringAsFixed(

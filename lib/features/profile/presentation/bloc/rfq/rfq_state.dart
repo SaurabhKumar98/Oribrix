@@ -16,6 +16,7 @@ class RfqState extends Equatable {
 
   final String addressId;
   final String deliverTo;
+  final String notes;
 
   final List<RfqAddedItem> addedItems;
 
@@ -35,9 +36,18 @@ class RfqState extends Equatable {
   final bool rfqHistoryLoading;
   final String rfqHistoryError;
 
+  final RfqHistory? rfqDetail;
+  final bool rfqDetailLoading;
+  final String rfqDetailError;
+
+  final bool isUpdating;
+  final bool updateSuccess;
+
   final int page;
   final bool hasMore;
   final bool isPaginationLoading;
+  final bool hasOpenQuotation;
+  final bool rfqDeleted;
 
   const RfqState({
     this.categories = const [],
@@ -48,6 +58,7 @@ class RfqState extends Equatable {
     this.needBy,
     this.addressId = '',
     this.deliverTo = '',
+    this.notes = '',
     this.addedItems = const [],
     this.selectedDocument,
     this.loading = false,
@@ -64,9 +75,18 @@ class RfqState extends Equatable {
     this.rfqHistoryLoading = false,
     this.rfqHistoryError = '',
 
+    this.rfqDetail,
+    this.rfqDetailLoading = false,
+    this.rfqDetailError = '',
+
+    this.isUpdating = false,
+    this.updateSuccess = false,
+
     this.page = 1,
     this.hasMore = true,
     this.isPaginationLoading = false,
+    this.hasOpenQuotation = false,
+    this.rfqDeleted = false,
   });
 
   RfqState copyWith({
@@ -79,6 +99,7 @@ class RfqState extends Equatable {
     bool clearNeedBy = false,
     String? addressId,
     String? deliverTo,
+    String? notes,
     List<RfqAddedItem>? addedItems,
     PlatformFile? selectedDocument,
     bool clearSelectedDocument = false,
@@ -97,9 +118,19 @@ class RfqState extends Equatable {
     bool? rfqHistoryLoading,
     String? rfqHistoryError,
 
+    RfqHistory? rfqDetail,
+    bool clearRfqDetail = false,
+    bool? rfqDetailLoading,
+    String? rfqDetailError,
+
+    bool? isUpdating,
+    bool? updateSuccess,
+
     int? page,
     bool? hasMore,
     bool? isPaginationLoading,
+    bool? hasOpenQuotation,
+    bool? rfqDeleted,
   }) {
     return RfqState(
       categories: categories ?? this.categories,
@@ -113,6 +144,7 @@ class RfqState extends Equatable {
 
       addressId: addressId ?? this.addressId,
       deliverTo: deliverTo ?? this.deliverTo,
+      notes: notes ?? this.notes,
       addedItems: addedItems ?? this.addedItems,
       selectedDocument: clearSelectedDocument
           ? null
@@ -133,9 +165,18 @@ class RfqState extends Equatable {
 
       rfqHistoryError: rfqHistoryError ?? this.rfqHistoryError,
 
+      rfqDetail: clearRfqDetail ? null : rfqDetail ?? this.rfqDetail,
+      rfqDetailLoading: rfqDetailLoading ?? this.rfqDetailLoading,
+      rfqDetailError: rfqDetailError ?? this.rfqDetailError,
+
+      isUpdating: isUpdating ?? this.isUpdating,
+      updateSuccess: updateSuccess ?? this.updateSuccess,
+
       page: page ?? this.page,
       hasMore: hasMore ?? this.hasMore,
       isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
+      hasOpenQuotation: hasOpenQuotation ?? this.hasOpenQuotation,
+      rfqDeleted: rfqDeleted ?? this.rfqDeleted,
     );
   }
 
@@ -149,6 +190,7 @@ class RfqState extends Equatable {
     needBy,
     addressId,
     deliverTo,
+    notes,
     addedItems,
     selectedDocument,
     loading,
@@ -165,8 +207,16 @@ class RfqState extends Equatable {
     rfqHistoryLoading,
     rfqHistoryError,
 
+    rfqDetail,
+    rfqDetailLoading,
+    rfqDetailError,
+    isUpdating,
+    updateSuccess,
+
     page,
     hasMore,
     isPaginationLoading,
+    hasOpenQuotation,
+    rfqDeleted,
   ];
 }

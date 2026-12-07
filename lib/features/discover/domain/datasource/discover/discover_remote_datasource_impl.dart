@@ -59,13 +59,25 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
   }
 
   @override
+  Future<FilterOptionsModel> getFilterOptions() {
+    return apiClient.get(
+      url: ApiConstants.filterOptions,
+      parser: FilterOptionsModel.fromJson,
+    );
+  }
+
+  @override
   Future<FilterProductResponseModel> filterProducts({
     required String category,
+    String? categoryId,
     List<String>? brands,
+    List<String>? brandIds,
     int? minPrice,
     int? maxPrice,
     int? rating,
     bool? express,
+    double? latitude,
+    double? longitude,
     String? search,
     String? sortBy,
     int page = 1,
@@ -86,12 +98,21 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
       queryParameters: query,
       data: {
         'category': category,
+        if (categoryId != null && categoryId.isNotEmpty)
+          'categoryId': categoryId,
+        if (brandIds != null && brandIds.isNotEmpty)
+          'brandId': brandIds.length == 1 ? brandIds.first : brandIds,
+        if (minPrice != null) 'minPrice': minPrice,
+        if (maxPrice != null) 'maxPrice': maxPrice,
+        if (latitude != null) 'lat': latitude,
+        if (longitude != null) 'lng': longitude,
         if (minPrice != null || maxPrice != null)
           'price': {
             if (minPrice != null) 'min': minPrice,
             if (maxPrice != null) 'max': maxPrice,
           },
         if (rating != null) 'rating': rating,
+        'expressDelivery': express == true,
         if (express == true) 'express': true,
         if (search != null && search.trim().isNotEmpty) 'search': search.trim(),
         if (sortBy != null && sortBy.isNotEmpty) 'sortBy': sortBy,

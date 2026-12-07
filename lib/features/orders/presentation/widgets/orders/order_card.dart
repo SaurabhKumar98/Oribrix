@@ -7,6 +7,31 @@ import 'package:housizy/features/orders/domain/models/orders/orders_response_mod
 
 String _rawStatus(OrderModel order) => order.orderStatus;
 
+String _statusKey(String raw) =>
+    raw.trim().toUpperCase().replaceAll(RegExp(r'[\s-]+'), '_');
+
+bool _isCancelledStatus(String raw) {
+  final key = _statusKey(raw);
+  return key == 'CANCELLED' || key == 'CANCELED';
+}
+
+bool _isDeliveredStatus(String raw) => _statusKey(raw) == 'DELIVERED';
+
+const _returnStatuses = {
+  'RETURN_REQUESTED',
+  'RETURN_APPROVED',
+  'PICKUP_SCHEDULED',
+  'PICKED_UP',
+  'RETURN_RECEIVED',
+  'RETURNED',
+  'RETURN_ESCALATED',
+  'RETURN_RESOLVED',
+  'RETURN_REJECTED',
+  'REFUNDED',
+};
+
+bool _isReturnStatus(String raw) => _returnStatuses.contains(_statusKey(raw));
+
 String _prettyStatus(String raw) {
   final words = raw
       .trim()
@@ -28,24 +53,43 @@ Widget orderCard(BuildContext context, OrderModel order) {
   final theme = context.appTheme;
 
   final rawStatus = _rawStatus(order);
-  final isReturn = rawStatus.toUpperCase().contains('RETURN');
-
-  final baseLower = order.displayStatus.toLowerCase().trim();
-  final isDelivered = baseLower == 'delivered';
-  final isCancelled = baseLower == 'cancelled';
 
   final itemCount = order.items.length;
-  final cancelledCount = order.items
-      .where((i) => i.itemStatus.trim().toUpperCase() == 'CANCELLED')
+  final hasItemStatuses = order.items.any((i) => i.itemStatus.trim().isNotEmpty);
+  final cancelledCount =
+      order.items.where((i) => _isCancelledStatus(i.itemStatus)).length;
+  final movingCount = order.items
+      .where(
+        (i) =>
+            i.itemStatus.trim().isNotEmpty &&
+            !_isCancelledStatus(i.itemStatus) &&
+            !_isDeliveredStatus(i.itemStatus),
+      )
       .length;
-  final isPartiallyCancelled =
-      !isCancelled && cancelledCount > 0 && cancelledCount < itemCount;
 
-  final status = isReturn
-      ? _prettyStatus(rawStatus)
-      : isPartiallyCancelled
-          ? 'Partially cancelled'
-          : order.displayStatus;
+  final isCancelled = hasItemStatuses
+      ? cancelledCount == itemCount && itemCount > 0
+      : _isCancelledStatus(rawStatus) ||
+          order.displayStatus.toLowerCase().trim() == 'cancelled';
+
+  final hasReturn = _isReturnStatus(rawStatus) ||
+      _isReturnStatus(order.displayStatus) ||
+      order.items.any((item) => _isReturnStatus(item.itemStatus));
+
+  final isDelivered = !isCancelled && !hasReturn &&
+      (hasItemStatuses
+          ? movingCount == 0 &&
+              order.items.any((i) => _isDeliveredStatus(i.itemStatus))
+          : _isDeliveredStatus(rawStatus) ||
+              order.displayStatus.toLowerCase().trim() == 'delivered');
+
+  final allDelivered = hasItemStatuses
+      ? itemCount > 0 &&
+          order.items.every((i) => _isDeliveredStatus(i.itemStatus))
+      : _isDeliveredStatus(rawStatus) ||
+          order.displayStatus.toLowerCase().trim() == 'delivered';
+
+  final status = allDelivered ? 'Delivered' : '';
 
   final visibleItems = order.items.take(3).toList();
   final remaining = order.items.length - visibleItems.length;
@@ -57,10 +101,10 @@ Widget orderCard(BuildContext context, OrderModel order) {
   }
 
   void openAction() {
-    if (isDelivered) {
-      context.push(AppRoutes.deliveredOrder, extra: order.id);
-    } else {
+    if (hasReturn || !isDelivered) {
       context.push(AppRoutes.orderTracking, extra: order.id);
+    } else {
+      context.push(AppRoutes.deliveredOrder, extra: order.id);
     }
   }
 
@@ -132,49 +176,48 @@ Widget orderCard(BuildContext context, OrderModel order) {
                       ],
                     ),
                   ),
-                  SizedBox(width: context.wp(2)),
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: context.wp(2.8),
-                      vertical: context.hp(0.6),
-                    ),
-                    decoration: BoxDecoration(
-                      color: statusBg,
-                      borderRadius: BorderRadius.circular(context.radius(20)),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Container(
-                          width: 6,
-                          height: 6,
-                          decoration: BoxDecoration(
-                            color: statusFg,
-                            shape: BoxShape.circle,
+                  if (allDelivered) ...[
+                    SizedBox(width: context.wp(2)),
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: context.wp(2.8),
+                        vertical: context.hp(0.6),
+                      ),
+                      decoration: BoxDecoration(
+                        color: statusBg,
+                        borderRadius: BorderRadius.circular(context.radius(20)),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 6,
+                            height: 6,
+                            decoration: BoxDecoration(
+                              color: statusFg,
+                              shape: BoxShape.circle,
+                            ),
                           ),
-                        ),
-                        SizedBox(width: context.wp(1.5)),
-                        Text(
-                          status,
-                          style: TextStyle(
-                            fontSize: context.sp(10.5),
-                            fontWeight: FontWeight.w800,
-                            color: statusFg,
+                          SizedBox(width: context.wp(1.5)),
+                          Text(
+                            'Delivered',
+                            style: TextStyle(
+                              fontSize: context.sp(10.5),
+                              fontWeight: FontWeight.w800,
+                              color: statusFg,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
+                  ],
                 ],
               ),
               SizedBox(height: context.hp(1.6)),
               Container(height: 1, color: theme.border.withValues(alpha: 0.7)),
               SizedBox(height: context.hp(1.6)),
               for (int i = 0; i < visibleItems.length; i++) ...[
-                _OrderItemRow(
-                  item: visibleItems[i],
-                  orderStatus: order.orderStatus,
-                ),
+                _OrderItemRow(item: visibleItems[i]),
                 if (i != visibleItems.length - 1)
                   SizedBox(height: context.hp(1.2)),
               ],
@@ -304,8 +347,7 @@ Widget orderCard(BuildContext context, OrderModel order) {
 
 class _OrderItemRow extends StatelessWidget {
   final OrderItemModel item;
-  final String orderStatus;
-  const _OrderItemRow({required this.item, required this.orderStatus});
+  const _OrderItemRow({required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -314,12 +356,9 @@ class _OrderItemRow extends StatelessWidget {
     final size = context.wp(13);
     final cache = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
-    final itemRaw = item.itemStatus.trim().toUpperCase();
-    final isItemCancelled = itemRaw == 'CANCELLED';
-    // Show a badge only when the item differs from the overall order status.
-    final showBadge =
-        itemRaw.isNotEmpty && itemRaw != orderStatus.trim().toUpperCase();
-    final badgeLabel = _prettyStatus(orderStatusLabel(itemRaw));
+    final itemRaw = item.itemStatus.trim();
+    final isItemCancelled = _isCancelledStatus(itemRaw);
+    final badgeLabel = _prettyStatus(itemRaw);
 
     return Opacity(
       opacity: isItemCancelled ? 0.6 : 1,
@@ -374,14 +413,18 @@ class _OrderItemRow extends StatelessWidget {
                 Row(
                   children: [
                     Text(
-                      'Qty ${item.quantity}',
+                      item.totalAmount > 0
+                          ? 'Qty ${item.quantity} · ₹${item.totalAmount.toStringAsFixed(2)}'
+                          : item.price > 0
+                          ? 'Qty ${item.quantity} · ₹${item.price.toStringAsFixed(2)}'
+                          : 'Qty ${item.quantity}',
                       style: TextStyle(
                         fontSize: context.sp(11),
                         fontWeight: FontWeight.w500,
                         color: theme.textSecondary,
                       ),
                     ),
-                    if (showBadge) ...[
+                    if (badgeLabel.isNotEmpty) ...[
                       SizedBox(width: context.wp(2)),
                       Container(
                         padding: EdgeInsets.symmetric(

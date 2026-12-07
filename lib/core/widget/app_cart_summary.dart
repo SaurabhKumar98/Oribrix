@@ -4,6 +4,18 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 
+/// Space the cart button needs so it sits fully above the floating tab bar.
+double cartFabBottomOffset(BuildContext context) {
+  final safe = MediaQuery.paddingOf(context).bottom;
+  final barHeight =
+      context.hp(0.8) * 4 +
+      context.wp(6) +
+      context.hp(0.4) +
+      context.sp(14) +
+      context.hp(1);
+  return safe + barHeight + context.hp(1.6);
+}
+
 class AppCartSummary extends StatelessWidget {
   const AppCartSummary({super.key, required this.images, required this.onTap});
 

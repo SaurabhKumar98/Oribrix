@@ -39,61 +39,71 @@ Widget buildAddedItemsCard(BuildContext context, RfqState state) {
             border: Border.all(color: context.appTheme.border),
           ),
 
-          child: Row(
+          child: Column(
             children: [
-              Container(
-                height: context.wp(14),
-                width: context.wp(14),
-
-                decoration: BoxDecoration(
-                  color: context.appTheme.primary.withValues(alpha: 0.08),
-
-                  borderRadius: BorderRadius.circular(context.radius(12)),
-                  border: Border.all(color: context.appTheme.border),
-                ),
-
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(context.radius(12)),
-                  child: AppCachedImage(imageUrl: item.image),
-                ),
-              ),
-
-              SizedBox(width: context.wp(3)),
-
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-
-                  children: [
-                    Text(
-                      item.productName.toString(),
-
-                      maxLines: 2,
-
-                      overflow: TextOverflow.ellipsis,
-
-                      style: TextStyle(
-                        fontSize: context.sp(13),
-                        fontWeight: FontWeight.w600,
-                        color: context.appTheme.textPrimary,
-                      ),
+              Row(
+                children: [
+                  Container(
+                    height: context.wp(14),
+                    width: context.wp(14),
+                    decoration: BoxDecoration(
+                      color: context.appTheme.primary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(context.radius(12)),
+                      border: Border.all(color: context.appTheme.border),
                     ),
-
-                    SizedBox(height: context.hp(0.6)),
-
-                    Row(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(context.radius(12)),
+                      child: AppCachedImage(imageUrl: item.image),
+                    ),
+                  ),
+                  SizedBox(width: context.wp(3)),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          Icons.format_list_numbered,
-                          size: context.sp(13),
-                          color: context.appTheme.textSecondary,
-                        ),
-
-                        SizedBox(width: context.wp(1)),
-
                         Text(
-                          'Quantity: ${item.quantity} ${item.unit.isNotEmpty && item.quantity > 1 ? '${item.unit}s' : item.unit}',
-
+                          item.productName.toString(),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(13),
+                            fontWeight: FontWeight.w600,
+                            color: context.appTheme.textPrimary,
+                          ),
+                        ),
+                        if (item.realPrice > 0 || item.mrp > 0) ...[
+                          SizedBox(height: context.hp(0.3)),
+                          Wrap(
+                            spacing: context.wp(2),
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              if (item.realPrice > 0)
+                                Text(
+                                  '₹${item.realPrice.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontSize: context.sp(13),
+                                    fontWeight: FontWeight.w800,
+                                    color: context.appTheme.primary,
+                                  ),
+                                ),
+                              if (item.mrp > 0 && item.mrp != item.realPrice)
+                                Text(
+                                  'MRP ₹${item.mrp.toStringAsFixed(2)}',
+                                  style: TextStyle(
+                                    fontSize: context.sp(11),
+                                    fontWeight: FontWeight.w600,
+                                    decoration: item.mrp > item.realPrice
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                    color: context.appTheme.textSecondary,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ],
+                        SizedBox(height: context.hp(0.4)),
+                        Text(
+                          'Qty ${item.quantity}${item.unit.isEmpty ? '' : ' ${item.unit}'}',
                           style: TextStyle(
                             fontSize: context.sp(11),
                             fontWeight: FontWeight.w600,
@@ -102,16 +112,15 @@ Widget buildAddedItemsCard(BuildContext context, RfqState state) {
                         ),
                       ],
                     ),
-                  ],
-                ),
-              ),
-
-              IconButton(
-                onPressed: () {
-                  removeItem(index);
-                },
-
-                icon: Icon(Icons.delete_outline, color: context.appTheme.error),
+                  ),
+                  IconButton(
+                    onPressed: () => removeItem(index),
+                    icon: Icon(
+                      Icons.delete_outline,
+                      color: context.appTheme.error,
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

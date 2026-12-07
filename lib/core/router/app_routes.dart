@@ -40,6 +40,9 @@ class AppRoutes {
   static const rfqHistory = "/rfq-history";
   static const rfqHistoryName = "rfq-history";
 
+  static const rfqDetail = '/rfq-detail';
+  static const rfqDetailName = 'rfq-detail';
+
   static const addressPincodes = '/address-pincodes';
   static const addressPincodesName = "address-pincodes";
 

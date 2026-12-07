@@ -52,8 +52,12 @@ class OrderDetailsModel {
   final List<DeliveryBreakdownModel> deliveryBreakdown;
 
   final double discount;
+  final double marketplaceFee;
+  final double gstOnMarketplaceFee;
   final double totalAmount;
   final double payableAmount;
+
+  final OrderBillDetailsModel? billDetails;
 
   final String paymentMethod;
   final String paymentStatus;
@@ -97,8 +101,11 @@ class OrderDetailsModel {
     required this.deliveryCharge,
     required this.deliveryBreakdown,
     required this.discount,
+    required this.marketplaceFee,
+    required this.gstOnMarketplaceFee,
     required this.totalAmount,
     required this.payableAmount,
+    this.billDetails,
     required this.paymentMethod,
     required this.paymentStatus,
     required this.transactionId,
@@ -122,17 +129,19 @@ class OrderDetailsModel {
       orderId: json['orderId']?.toString() ?? '',
 
       items: (json['items'] as List? ?? [])
-          .whereType<Map<String, dynamic>>()
-          .map(OrderItemModel.fromJson)
+          .whereType<Map>()
+          .map((e) => OrderItemModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
 
-      address: json['addressId'] is Map<String, dynamic>
-          ? AddressModel.fromJson(json['addressId'] as Map<String, dynamic>)
+      address: json['addressId'] is Map
+          ? AddressModel.fromJson(
+              Map<String, dynamic>.from(json['addressId'] as Map),
+            )
           : null,
 
-      deliveryAddress: json['deliveryAddress'] is Map<String, dynamic>
+      deliveryAddress: json['deliveryAddress'] is Map
           ? DeliveryAddressModel.fromJson(
-              json['deliveryAddress'] as Map<String, dynamic>,
+              Map<String, dynamic>.from(json['deliveryAddress'] as Map),
             )
           : null,
 
@@ -151,16 +160,30 @@ class OrderDetailsModel {
 
       subTotal: _toDouble(json['subTotal']),
       tax: _toDouble(json['tax']),
-      deliveryCharge: _toDouble(json['deliveryCharge']),
+      deliveryCharge: _toDouble(
+        json['deliveryCharge'] ?? json['deliveryCharges'],
+      ),
 
       deliveryBreakdown: (json['deliveryBreakdown'] as List? ?? [])
-          .whereType<Map<String, dynamic>>()
-          .map(DeliveryBreakdownModel.fromJson)
+          .whereType<Map>()
+          .map(
+            (e) => DeliveryBreakdownModel.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
+          )
           .toList(),
 
-      discount: _toDouble(json['discount']),
+      discount: _moneyAmount(json['discount']),
+      marketplaceFee: _moneyAmount(json['marketplaceFee']),
+      gstOnMarketplaceFee: _moneyAmount(json['gstOnMarketplaceFee']),
       totalAmount: _toDouble(json['totalAmount']),
       payableAmount: _toDouble(json['payableAmount']),
+
+      billDetails: json['billDetails'] is Map
+          ? OrderBillDetailsModel.fromJson(
+              Map<String, dynamic>.from(json['billDetails'] as Map),
+            )
+          : null,
 
       paymentMethod: json['paymentMethod']?.toString() ?? '',
       paymentStatus: json['paymentStatus']?.toString() ?? '',
@@ -334,6 +357,7 @@ class OrderItemModel {
   final double itemTax;
   final double itemSubTotal;
   final double totalAmount;
+  final double refundAmount;
 
   final bool isReturn;
 
@@ -355,6 +379,7 @@ class OrderItemModel {
     required this.itemTax,
     required this.itemSubTotal,
     required this.totalAmount,
+    this.refundAmount = 0,
     required this.isReturn,
     this.itemStatus = '',
   });
@@ -388,10 +413,14 @@ class OrderItemModel {
       itemTax: _toDouble(json['itemTax']),
       itemSubTotal: _toDouble(json['itemSubTotal']),
       totalAmount: _toDouble(json['totalAmount']),
+      refundAmount: _toDouble(json['refundAmount']),
 
       isReturn: json['isReturn'] ?? false,
 
-      itemStatus: json['itemStatus']?.toString() ?? '',
+      itemStatus:
+          (json['itemStatus'] ?? json['status'] ?? json['currentStatus'])
+              ?.toString() ??
+          '',
     );
   }
 }
@@ -537,6 +566,132 @@ class DeliveryBreakdownModel {
   }
 }
 
+class OrderBillDetailsModel {
+  final double itemsTotal;
+  final double productPrice;
+  final String productPriceLabel;
+  final double deliveryCharges;
+  final OrderBillMoneyModel? deliveryCharge;
+  final OrderBillMoneyModel? marketplaceFee;
+  final OrderBillMoneyModel? gstOnMarketplaceFee;
+  final OrderBillMoneyModel? discount;
+  final List<OrderBillBreakdownItemModel> breakdown;
+
+  const OrderBillDetailsModel({
+    required this.itemsTotal,
+    required this.productPrice,
+    required this.productPriceLabel,
+    required this.deliveryCharges,
+    this.deliveryCharge,
+    this.marketplaceFee,
+    this.gstOnMarketplaceFee,
+    this.discount,
+    required this.breakdown,
+  });
+
+  factory OrderBillDetailsModel.fromJson(Map<String, dynamic> json) {
+    return OrderBillDetailsModel(
+      itemsTotal: _toDouble(json['itemsTotal']),
+      productPrice: _toDouble(json['productPrice'] ?? json['basePrice']),
+      productPriceLabel: json['productPriceLabel']?.toString() ?? 'Product price',
+      deliveryCharges: _toDouble(
+        json['deliveryCharges'] ??
+            (json['deliveryCharge'] is Map
+                ? json['deliveryCharge']['amount']
+                : json['deliveryCharge']),
+      ),
+      deliveryCharge: json['deliveryCharge'] is Map
+          ? OrderBillMoneyModel.fromJson(
+              Map<String, dynamic>.from(json['deliveryCharge'] as Map),
+            )
+          : null,
+      marketplaceFee: json['marketplaceFee'] is Map
+          ? OrderBillMoneyModel.fromJson(
+              Map<String, dynamic>.from(json['marketplaceFee'] as Map),
+            )
+          : null,
+      gstOnMarketplaceFee: json['gstOnMarketplaceFee'] is Map
+          ? OrderBillMoneyModel.fromJson(
+              Map<String, dynamic>.from(json['gstOnMarketplaceFee'] as Map),
+            )
+          : null,
+      discount: json['discount'] is Map
+          ? OrderBillMoneyModel.fromJson(
+              Map<String, dynamic>.from(json['discount'] as Map),
+            )
+          : json['discount'] != null
+          ? OrderBillMoneyModel(
+              label: 'Discount',
+              amount: _toDouble(json['discount']),
+            )
+          : null,
+      breakdown: (json['breakdown'] as List? ?? [])
+          .whereType<Map>()
+          .map(
+            (e) => OrderBillBreakdownItemModel.fromJson(
+              Map<String, dynamic>.from(e),
+            ),
+          )
+          .toList(),
+    );
+  }
+}
+
+class OrderBillMoneyModel {
+  final String label;
+  final double amount;
+  final double? percentage;
+  final String? display;
+
+  const OrderBillMoneyModel({
+    required this.label,
+    required this.amount,
+    this.percentage,
+    this.display,
+  });
+
+  factory OrderBillMoneyModel.fromJson(Map<String, dynamic> json) {
+    return OrderBillMoneyModel(
+      label: json['label']?.toString() ?? '',
+      amount: _toDouble(json['amount'] ?? json['value']),
+      percentage: _toNullableDouble(json['percentage']),
+      display: json['display']?.toString(),
+    );
+  }
+}
+
+class OrderBillBreakdownItemModel {
+  final String label;
+  final String key;
+  final double value;
+  final String formattedValue;
+  final double? percentage;
+  final bool isFree;
+  final bool isTotal;
+
+  const OrderBillBreakdownItemModel({
+    required this.label,
+    required this.key,
+    required this.value,
+    required this.formattedValue,
+    this.percentage,
+    required this.isFree,
+    required this.isTotal,
+  });
+
+  factory OrderBillBreakdownItemModel.fromJson(Map<String, dynamic> json) {
+    return OrderBillBreakdownItemModel(
+      label: json['label']?.toString() ?? '',
+      key: json['key']?.toString() ?? '',
+      value: _toDouble(json['value']),
+      formattedValue: json['formattedValue']?.toString() ?? '',
+      percentage: _toNullableDouble(json['percentage']),
+      isFree: json['isFree'] == true,
+      isTotal: json['isTotal'] == true,
+    );
+  }
+}
+
 double _toDouble(dynamic value) {
   if (value == null) return 0;
 
@@ -544,6 +699,17 @@ double _toDouble(dynamic value) {
     return value.toDouble();
   }
 
+  return double.tryParse(value.toString()) ?? 0;
+}
+
+/// Accepts a plain number or `{ amount|value: number }` money object.
+double _moneyAmount(dynamic value) {
+  if (value == null) return 0;
+  if (value is num) return value.toDouble();
+  if (value is Map) {
+    final map = Map<String, dynamic>.from(value);
+    return _toDouble(map['amount'] ?? map['value'] ?? map['discount']);
+  }
   return double.tryParse(value.toString()) ?? 0;
 }
 

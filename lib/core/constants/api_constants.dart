@@ -58,9 +58,12 @@ class ApiConstants {
   static const String removeItemFromCart = "/api/v1/cart/remove";
   static const String updateCartCheckOut = "/api/v1/cart/checkout-options";
   static const String cartSummary = "/api/v1/cart/summary";
+  static const String cartDeliveryCharges = "/api/v1/cart/delivery-charges";
   //orders
   static const String orders = "/api/v1/order";
   static const String verifyPayment = "/api/v1/order/verify-payment";
+  static const String paymentVerify = "/api/v1/payment/verify";
+  static const String paymentFailed = "/api/v1/payment/failed";
   //Splash
   static const String splashVideo = "/api/admin/v1/video";
   //RFQ
@@ -84,5 +87,6 @@ class ApiConstants {
       "/api/v1/vendor-product/clear-search-history";
   //Live location
   static const String userLiveLocation = "/api/customer/v1/add-liv-address";
-  static const String filterProducts = '/api/product/v1/filter';  
+  static const String filterProducts = '/api/product/v1/filter';
+  static const String filterOptions = '/api/v1/filter';  
 }

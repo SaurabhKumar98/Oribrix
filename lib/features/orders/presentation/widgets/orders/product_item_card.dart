@@ -58,9 +58,13 @@ class ProductItemCard extends StatelessWidget {
                           'orderId': orderId,
                           'itemId': item.id,
                           'vendorProductId': item.vendorProduct?.id,
+                          'productId': item.product?.id,
                           'productName': item.productName,
                           'productImage': item.productImage,
                           'quantity': item.quantity,
+                          'itemPrice': item.price,
+                          'itemTotalAmount': item.totalAmount,
+                          'refundAmount': item.refundAmount,
                         },
                       );
 

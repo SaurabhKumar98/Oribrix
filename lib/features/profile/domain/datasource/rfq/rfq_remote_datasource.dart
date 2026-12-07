@@ -14,7 +14,20 @@ abstract class RfqRemoteDatasource {
 
   Future<void> submitRFQ({required SubmitRfqRequestModel request});
 
-  Future<RfqHistoryResponseModel> getRFQHistory({required int page});
+  Future<RfqHistoryResponseModel> getRFQHistory({
+    required int page,
+    int limit = 5,
+  });
+
+  Future<RfqHistory> getRfqDetail({required String rfqId});
+
+  Future<void> updatePendingRfq({
+    required String rfqId,
+    required String notes,
+    required List<RfqProductRequest> products,
+  });
 
   Future<GeneralModel> placeCodOrder({required String rfqId});
+
+  Future<void> deleteRfq({required String rfqId});
 }

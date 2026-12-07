@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/errors/app_exception.dart';
 import 'package:housizy/core/utils/logger.dart';
 import 'package:housizy/features/profile/domain/models/rfq/rfq_added_item_model.dart';
 import 'package:housizy/features/profile/domain/models/rfq/submit_rfq_request_model.dart';
@@ -30,8 +31,22 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     on<SearchRfqProducts>(_onSearchProducts);
 
     on<LoadRfqHistory>(_onLoadRfqHistory);
+    on<CheckOpenRfq>(_onCheckOpenRfq);
     on<RfqHistoryLoadMore>(_onLoadMore);
     on<RFQPlaceCODOrder>(_onPlaceOrder);
+    on<RefreshRfqLists>(_onRefreshRfqLists);
+    on<DeleteRfq>(_onDeleteRfq);
+    on<NotesChanged>(_onNotesChanged);
+    on<LoadRfqDetail>(_onLoadRfqDetail);
+    on<UpdatePendingRfq>(_onUpdatePendingRfq);
+    on<ResetRfqUpdateSuccess>(_onResetUpdateSuccess);
+  }
+
+  String _message(Object error) {
+    if (error is AppException && error.message.trim().isNotEmpty) {
+      return error.message.trim();
+    }
+    return 'Something went wrong. Please try again.';
   }
 
   Future<void> _onLoadCategories(
@@ -106,6 +121,8 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
       quantity: quantity,
       image: product.thumbnail,
       unit: product.unit,
+      realPrice: product.displayPrice,
+      mrp: product.mrp,
     );
 
     final updatedItems = <RfqAddedItem>[...state.addedItems, newItem];
@@ -147,27 +164,27 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
       return;
     }
 
-    if (state.addressId.isEmpty) {
-      emit(state.copyWith(loading: false, errorMessage: "Address is Required"));
-      return;
-    }
-
-    if (state.needBy == null) {
+    if (state.hasOpenQuotation) {
       emit(
         state.copyWith(
-          errorMessage: 'When do you need it? is required',
           loading: false,
+          errorMessage:
+              'You already have a pending quotation request. Please wait for admin approval or rejection.',
         ),
       );
       return;
     }
 
-    emit(state.copyWith(loading: true, submitSuccess: false));
+    if (state.addressId.isEmpty) {
+      emit(state.copyWith(loading: false, errorMessage: "Address is Required"));
+      return;
+    }
+
+    emit(state.copyWith(loading: true, submitSuccess: false, errorMessage: ''));
 
     try {
       final request = SubmitRfqRequestModel(
         addressId: state.addressId,
-        needBy: state.needBy!,
 
         productIds: state.addedItems.map((item) {
           return RfqProductRequest(
@@ -176,8 +193,8 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
           );
         }).toList(),
 
-        notes: 'Bulk order quotation request',
-
+        notes: state.notes.trim(),
+        needBy: state.needBy,
         document: state.selectedDocument,
       );
 
@@ -193,6 +210,7 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
           addedItems: [],
           clearNeedBy: true,
           addressId: '',
+          notes: '',
           errorMessage: '',
           clearSelectedDocument: true,
         ),
@@ -200,7 +218,7 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     } catch (e) {
       AppLogger.error('RFQ Submit Error: $e');
 
-      emit(state.copyWith(loading: false, errorMessage: e.toString()));
+      emit(state.copyWith(loading: false, errorMessage: _message(e)));
     }
   }
 
@@ -216,6 +234,21 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
     Emitter<RfqState> emit,
   ) async {
     await _loadHistory(emit, page: 1, isInitialLoad: true);
+  }
+
+  Future<void> _onCheckOpenRfq(
+    CheckOpenRfq event,
+    Emitter<RfqState> emit,
+  ) async {
+    try {
+      final response = await repository.getRFQHistory(page: 1, limit: 50);
+      final open = response.rfqs.any((rfq) => rfq.blocksNewRequest);
+      emit(
+        state.copyWith(
+          hasOpenQuotation: open || state.rfqHistory.any((rfq) => rfq.blocksNewRequest),
+        ),
+      );
+    } catch (_) {}
   }
 
   Future<void> _loadHistory(
@@ -238,6 +271,10 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
 
       final bool hasMore = pagination.page < pagination.totalPages;
 
+      final combined = isInitialLoad
+          ? newData
+          : [...state.rfqHistory, ...newData];
+
       if (isInitialLoad) {
         emit(
           state.copyWith(
@@ -247,6 +284,9 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
             hasMore: hasMore,
             isPaginationLoading: false,
             rfqHistoryError: '',
+            hasOpenQuotation:
+                state.hasOpenQuotation ||
+                combined.any((rfq) => rfq.blocksNewRequest),
 
             isPlaceOrderSuccess: false,
             successMessage: '',
@@ -258,12 +298,15 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
           state.copyWith(
             rfqHistoryLoading: false,
 
-            rfqHistory: [...state.rfqHistory, ...newData],
+            rfqHistory: combined,
 
             page: page,
             hasMore: hasMore,
             isPaginationLoading: false,
             errorMessage: '',
+            hasOpenQuotation:
+                state.hasOpenQuotation ||
+                combined.any((rfq) => rfq.blocksNewRequest),
           ),
         );
       }
@@ -272,7 +315,8 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
         state.copyWith(
           rfqHistoryLoading: false,
           isPaginationLoading: false,
-          errorMessage: e.toString(),
+          rfqHistoryError: isInitialLoad ? _message(e) : state.rfqHistoryError,
+          errorMessage: isInitialLoad ? '' : _message(e),
         ),
       );
     }
@@ -402,6 +446,7 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
             successMessage: '',
           ),
         );
+        add(const RefreshRfqLists());
         return;
       }
 
@@ -418,10 +463,165 @@ class RfqBloc extends Bloc<RfqEvent, RfqState> {
         state.copyWith(
           isOrderPlacing: false,
           isPlaceOrderSuccess: false,
-          errorMessage: e.toString(),
+          errorMessage: _message(e),
           successMessage: '',
         ),
       );
+      add(const RefreshRfqLists());
     }
+  }
+
+  Future<void> _onDeleteRfq(DeleteRfq event, Emitter<RfqState> emit) async {
+    emit(
+      state.copyWith(
+        isUpdating: true,
+        errorMessage: '',
+        successMessage: '',
+        rfqDeleted: false,
+      ),
+    );
+
+    try {
+      await repository.deleteRfq(rfqId: event.rfqId);
+      final remaining = state.rfqHistory
+          .where(
+            (rfq) =>
+                rfq.id != event.rfqId &&
+                rfq.rfqId != event.rfqId &&
+                rfq.cartRfqId != event.rfqId,
+          )
+          .toList();
+      final detail = state.rfqDetail;
+      final deletedOpenDetail =
+          detail != null &&
+          (detail.id == event.rfqId ||
+              detail.rfqId == event.rfqId ||
+              detail.cartRfqId == event.rfqId);
+
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          rfqHistory: remaining,
+          hasOpenQuotation: remaining.any((rfq) => rfq.blocksNewRequest),
+          clearRfqDetail: deletedOpenDetail,
+          rfqDeleted: deletedOpenDetail,
+          successMessage: 'Quotation deleted',
+          errorMessage: '',
+        ),
+      );
+      if (!deletedOpenDetail) {
+        add(const LoadRfqHistory());
+      }
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          errorMessage: _message(e),
+          rfqDeleted: false,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onRefreshRfqLists(
+    RefreshRfqLists event,
+    Emitter<RfqState> emit,
+  ) async {
+    final detail = state.rfqDetail;
+    if (detail != null && detail.cartRfqId.isNotEmpty) {
+      try {
+        final rfq = await repository.getRfqDetail(rfqId: detail.cartRfqId);
+        emit(
+          state.copyWith(
+            rfqDetail: rfq,
+            rfqDetailLoading: false,
+            rfqDetailError: '',
+          ),
+        );
+      } catch (_) {}
+    }
+
+    if (state.rfqHistory.isNotEmpty) {
+      await _loadHistory(emit, page: 1, isInitialLoad: true);
+    }
+  }
+
+  void _onNotesChanged(NotesChanged event, Emitter<RfqState> emit) {
+    emit(state.copyWith(notes: event.notes));
+  }
+
+  Future<void> _onLoadRfqDetail(
+    LoadRfqDetail event,
+    Emitter<RfqState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        rfqDetailLoading: true,
+        rfqDetailError: '',
+        clearRfqDetail: true,
+      ),
+    );
+
+    try {
+      final rfq = await repository.getRfqDetail(rfqId: event.rfqId);
+      emit(
+        state.copyWith(
+          rfqDetailLoading: false,
+          rfqDetail: rfq,
+          rfqDetailError: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          rfqDetailLoading: false,
+          rfqDetailError: _message(e),
+          clearRfqDetail: true,
+        ),
+      );
+    }
+  }
+
+  Future<void> _onUpdatePendingRfq(
+    UpdatePendingRfq event,
+    Emitter<RfqState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        isUpdating: true,
+        updateSuccess: false,
+        errorMessage: '',
+      ),
+    );
+
+    try {
+      await repository.updatePendingRfq(
+        rfqId: event.rfqId,
+        notes: event.notes,
+        products: event.products,
+      );
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: true,
+          errorMessage: '',
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isUpdating: false,
+          updateSuccess: false,
+          errorMessage: _message(e),
+        ),
+      );
+    }
+  }
+
+  void _onResetUpdateSuccess(
+    ResetRfqUpdateSuccess event,
+    Emitter<RfqState> emit,
+  ) {
+    emit(state.copyWith(updateSuccess: false));
   }
 }

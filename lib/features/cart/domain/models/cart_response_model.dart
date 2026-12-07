@@ -117,6 +117,103 @@ class SiteDiscountModel extends Equatable {
   ];
 }
 
+class RfqExpiry {
+  final String rfqId;
+  final String rfqNumber;
+  final String? expiresAt;
+  final int? expiresInDays;
+  final bool isExpired;
+  final String? expiryText;
+
+  const RfqExpiry({
+    this.rfqId = '',
+    this.rfqNumber = '',
+    this.expiresAt,
+    this.expiresInDays,
+    this.isExpired = false,
+    this.expiryText,
+  });
+
+  factory RfqExpiry.fromJson(Map<String, dynamic> json) {
+    final text = json['expiryText']?.toString().trim() ?? '';
+    final expiresAt = json['expiresAt']?.toString().trim() ?? '';
+    return RfqExpiry(
+      rfqId: json['rfqId']?.toString() ?? '',
+      rfqNumber: json['rfqNumber']?.toString() ?? '',
+      expiresAt: expiresAt.isEmpty ? null : expiresAt,
+      expiresInDays: _nullableInt(json['expiresInDays']),
+      isExpired: json['isExpired'] == true,
+      expiryText: text.isEmpty ? null : text,
+    );
+  }
+}
+
+int? _nullableInt(dynamic value) {
+  if (value == null) return null;
+  if (value is int) return value;
+  if (value is num) return value.round();
+  return int.tryParse(value.toString());
+}
+
+class QuotationDeliveryUpdate {
+  final CartResponseModel? replacement;
+  final double? deliveryCharges;
+  final double? payableAmount;
+  final double? cartTotal;
+  final RfqExpiry? rfqExpiry;
+  final bool? isAllItemsAvailable;
+
+  const QuotationDeliveryUpdate({
+    this.replacement,
+    this.deliveryCharges,
+    this.payableAmount,
+    this.cartTotal,
+    this.rfqExpiry,
+    this.isAllItemsAvailable,
+  });
+
+  factory QuotationDeliveryUpdate.fromJson(Map<String, dynamic> json) {
+    final data = json['data'];
+    final map = data is Map
+        ? Map<String, dynamic>.from(data)
+        : json;
+    final expiryRaw = map['rfqExpiry'] ?? json['rfqExpiry'];
+    final expiry = expiryRaw is Map
+        ? RfqExpiry.fromJson(Map<String, dynamic>.from(expiryRaw))
+        : null;
+
+    if (map['items'] is List) {
+      final wrapped = data is Map
+          ? json
+          : <String, dynamic>{
+              'success': json['success'] ?? true,
+              'message': json['message']?.toString() ?? '',
+              'data': map,
+            };
+      return QuotationDeliveryUpdate(
+        replacement: CartResponseModel.fromJson(wrapped),
+        rfqExpiry: expiry,
+      );
+    }
+
+    return QuotationDeliveryUpdate(
+      deliveryCharges: map['deliveryCharges'] is num
+          ? (map['deliveryCharges'] as num).toDouble()
+          : null,
+      payableAmount: map['payableAmount'] is num
+          ? (map['payableAmount'] as num).toDouble()
+          : null,
+      cartTotal: map['cartTotal'] is num
+          ? (map['cartTotal'] as num).toDouble()
+          : null,
+      rfqExpiry: expiry,
+      isAllItemsAvailable: map['isAllItemsAvailable'] is bool
+          ? map['isAllItemsAvailable'] as bool
+          : null,
+    );
+  }
+}
+
 class CartDataModel {
   final String cartId;
   final String userId;
@@ -150,6 +247,9 @@ class CartDataModel {
   final SiteDiscountModel? siteDiscount;
   final SiteDiscountModel? siteOffer;
   final List<SiteDiscountModel> availableSites;
+  final ExpectedDeliveryModel? expectedDelivery;
+  final RfqExpiry? rfqExpiry;
+  final bool isAllItemsAvailable;
 
   const CartDataModel({
     required this.cartId,
@@ -178,6 +278,9 @@ class CartDataModel {
     this.siteDiscount,
     this.siteOffer,
     this.availableSites = const [],
+    this.expectedDelivery,
+    this.rfqExpiry,
+    this.isAllItemsAvailable = true,
   });
 
   String? get activeSiteId {
@@ -279,6 +382,17 @@ class CartDataModel {
           .whereType<Map>()
           .map((e) => SiteDiscountModel.fromJson(Map<String, dynamic>.from(e)))
           .toList(),
+      expectedDelivery: json['expectedDelivery'] is Map
+          ? ExpectedDeliveryModel.fromJson(
+              Map<String, dynamic>.from(json['expectedDelivery'] as Map),
+            )
+          : null,
+      rfqExpiry: json['rfqExpiry'] is Map
+          ? RfqExpiry.fromJson(
+              Map<String, dynamic>.from(json['rfqExpiry'] as Map),
+            )
+          : null,
+      isAllItemsAvailable: json['isAllItemsAvailable'] != false,
     );
   }
 
@@ -309,6 +423,18 @@ class CartDataModel {
       'siteDiscount': siteDiscount?.toJson(),
       'siteOffer': siteOffer?.toJson(),
       'availableSites': availableSites.map((e) => e.toJson()).toList(),
+      'expectedDelivery': expectedDelivery?.toJson(),
+      'rfqExpiry': rfqExpiry == null
+          ? null
+          : {
+              'rfqId': rfqExpiry!.rfqId,
+              'rfqNumber': rfqExpiry!.rfqNumber,
+              'expiresAt': rfqExpiry!.expiresAt,
+              'expiresInDays': rfqExpiry!.expiresInDays,
+              'isExpired': rfqExpiry!.isExpired,
+              'expiryText': rfqExpiry!.expiryText,
+            },
+      'isAllItemsAvailable': isAllItemsAvailable,
     };
   }
 
@@ -340,6 +466,9 @@ class CartDataModel {
     SiteDiscountModel? siteDiscount,
     SiteDiscountModel? siteOffer,
     List<SiteDiscountModel>? availableSites,
+    ExpectedDeliveryModel? expectedDelivery,
+    RfqExpiry? rfqExpiry,
+    bool? isAllItemsAvailable,
   }) {
     return CartDataModel(
       cartId: cartId ?? this.cartId,
@@ -370,7 +499,64 @@ class CartDataModel {
       siteDiscount: siteDiscount ?? this.siteDiscount,
       siteOffer: siteOffer ?? this.siteOffer,
       availableSites: availableSites ?? this.availableSites,
+      expectedDelivery: expectedDelivery ?? this.expectedDelivery,
+      rfqExpiry: rfqExpiry ?? this.rfqExpiry,
+      isAllItemsAvailable: isAllItemsAvailable ?? this.isAllItemsAvailable,
     );
+  }
+}
+
+class ExpectedDeliveryModel {
+  final String daysLabel;
+  final String fromDateTimeLabel;
+  final String toDateTimeLabel;
+  final String expectedWindowLabel;
+  final bool isCargo;
+  final String toDate;
+
+  const ExpectedDeliveryModel({
+    this.daysLabel = '',
+    this.fromDateTimeLabel = '',
+    this.toDateTimeLabel = '',
+    this.expectedWindowLabel = '',
+    this.isCargo = false,
+    this.toDate = '',
+  });
+
+  factory ExpectedDeliveryModel.fromJson(Map<String, dynamic> json) {
+    return ExpectedDeliveryModel(
+      daysLabel: json['daysLabel']?.toString() ?? '',
+      fromDateTimeLabel: json['fromDateTimeLabel']?.toString() ?? '',
+      toDateTimeLabel: json['toDateTimeLabel']?.toString() ?? '',
+      expectedWindowLabel: json['expectedWindowLabel']?.toString() ?? '',
+      isCargo: json['isCargo'] == true,
+      toDate: json['toDate']?.toString() ?? '',
+    );
+  }
+
+  Map<String, dynamic> toJson() => {
+    'daysLabel': daysLabel,
+    'fromDateTimeLabel': fromDateTimeLabel,
+    'toDateTimeLabel': toDateTimeLabel,
+    'expectedWindowLabel': expectedWindowLabel,
+    'isCargo': isCargo,
+    'toDate': toDate,
+  };
+
+  String get title {
+    final days = daysLabel.trim();
+    if (days.isEmpty) return 'Expected Delivery';
+    return 'Expected Delivery ($days)';
+  }
+
+  String get windowLabel {
+    final from = fromDateTimeLabel.trim();
+    final to = toDateTimeLabel.trim();
+    if (from.isNotEmpty && to.isNotEmpty) return '$from - $to';
+    final window = expectedWindowLabel.trim();
+    if (window.isNotEmpty) return window;
+    if (from.isNotEmpty) return from;
+    return to;
   }
 }
 class CartItemModel {
@@ -398,6 +584,13 @@ class CartItemModel {
   final String errorMessage;
   final bool isExpressEligible;
   final double productPrice;
+  final bool isRfqItem;
+  final String rfqId;
+  final String rfqNumber;
+  final String? rfqExpiresAt;
+  final int? rfqExpiresInDays;
+  final bool isRfqExpired;
+  final String? rfqExpiryText;
 
   const CartItemModel({
     required this.cartItemId,
@@ -419,7 +612,24 @@ class CartItemModel {
     required this.errorMessage,
     required this.isExpressEligible,
     this.productPrice = 0,
+    this.isRfqItem = false,
+    this.rfqId = '',
+    this.rfqNumber = '',
+    this.rfqExpiresAt,
+    this.rfqExpiresInDays,
+    this.isRfqExpired = false,
+    this.rfqExpiryText,
   });
+
+  String get issueMessage {
+    final message = errorMessage.trim();
+    if (message.isNotEmpty) return message;
+    if (isRfqExpired) {
+      final text = rfqExpiryText?.trim() ?? '';
+      return text.isNotEmpty ? text : 'This quotation has expired';
+    }
+    return '';
+  }
 
   factory CartItemModel.fromJson(Map<String, dynamic> json) {
     return CartItemModel(
@@ -442,6 +652,13 @@ class CartItemModel {
       isExpressEligible: json['isExpressEligible'] ?? false,
       errorMessage: json['errorMessage']?.toString() ?? '',
       productPrice: (json['productPrice'] ?? json['price'] ?? 0).toDouble(),
+      isRfqItem: json['isRfqItem'] == true,
+      rfqId: json['rfqId']?.toString() ?? '',
+      rfqNumber: json['rfqNumber']?.toString() ?? '',
+      rfqExpiresAt: json['rfqExpiresAt']?.toString(),
+      rfqExpiresInDays: _nullableInt(json['rfqExpiresInDays']),
+      isRfqExpired: json['isRfqExpired'] == true,
+      rfqExpiryText: json['rfqExpiryText']?.toString(),
     );
   }
 
@@ -465,6 +682,13 @@ class CartItemModel {
     'errorMessage': errorMessage,
     'isExpressEligible': isExpressEligible,
     'productPrice': productPrice,
+    'isRfqItem': isRfqItem,
+    'rfqId': rfqId,
+    'rfqNumber': rfqNumber,
+    'rfqExpiresAt': rfqExpiresAt,
+    'rfqExpiresInDays': rfqExpiresInDays,
+    'isRfqExpired': isRfqExpired,
+    'rfqExpiryText': rfqExpiryText,
   };
 
   CartItemModel copyWith({
@@ -487,6 +711,13 @@ class CartItemModel {
     String? errorMessage,
     bool? isExpressEligible,
     double? productPrice,
+    bool? isRfqItem,
+    String? rfqId,
+    String? rfqNumber,
+    String? rfqExpiresAt,
+    int? rfqExpiresInDays,
+    bool? isRfqExpired,
+    String? rfqExpiryText,
   }) {
     return CartItemModel(
       cartItemId: cartItemId ?? this.cartItemId,
@@ -508,6 +739,13 @@ class CartItemModel {
       errorMessage: errorMessage ?? this.errorMessage,
       isExpressEligible: isExpressEligible ?? this.isExpressEligible,
       productPrice: productPrice ?? this.productPrice,
+      isRfqItem: isRfqItem ?? this.isRfqItem,
+      rfqId: rfqId ?? this.rfqId,
+      rfqNumber: rfqNumber ?? this.rfqNumber,
+      rfqExpiresAt: rfqExpiresAt ?? this.rfqExpiresAt,
+      rfqExpiresInDays: rfqExpiresInDays ?? this.rfqExpiresInDays,
+      isRfqExpired: isRfqExpired ?? this.isRfqExpired,
+      rfqExpiryText: rfqExpiryText ?? this.rfqExpiryText,
     );
   }
 }
