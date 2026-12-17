@@ -7,6 +7,7 @@ import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
@@ -382,6 +383,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
   }
 
   Future<void> _openCart() async {
+    if (!await requireAccount(context) || !mounted) return;
     final result = await context.push(AppRoutes.cart, extra: true);
 
     if (!mounted) return;

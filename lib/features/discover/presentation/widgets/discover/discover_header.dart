@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
@@ -60,6 +61,10 @@ class _DiscoverHeaderState extends State<DiscoverHeader>
   Future<void> _openLocationSheet() async {
     if (!mounted || _isOpeningLocationSheet) {
       return;
+    }
+    if (!GuestAccess.isSignedIn) {
+      final signedIn = await requireAccount(context);
+      if (!signedIn || !mounted) return;
     }
 
     _isOpeningLocationSheet = true;

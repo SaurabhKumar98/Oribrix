@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_cart_button.dart';
 import 'package:housizy/core/widget/app_toast.dart';
@@ -147,6 +148,10 @@ class BottomActionBar extends StatelessWidget {
                     SizedBox(width: context.wp(3)),
                     PressableScale(
                       onTap: () async {
+                        if (!await requireAccount(context) ||
+                            !context.mounted) {
+                          return;
+                        }
                         await context.push(AppRoutes.cart, extra: true);
 
                         if (context.mounted) {

@@ -15,8 +15,11 @@ class DiscoverProductResponseModel extends Equatable {
   factory DiscoverProductResponseModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductResponseModel(
       success: json['success'] ?? false,
-      message: json['message'] ?? '',
-      data: DiscoverProductDataModel.fromJson(json['data'] ?? {}),
+      message: json['message']?.toString() ?? '',
+      data: DiscoverProductDataModel.fromPayload(
+        json['data'],
+        meta: json['meta'] ?? json['pagination'],
+      ),
     );
   }
 
@@ -37,16 +40,42 @@ class DiscoverProductDataModel extends Equatable {
 
   factory DiscoverProductDataModel.fromJson(Map<String, dynamic> json) {
     return DiscoverProductDataModel(
-      products: (json['products'] as List<dynamic>? ?? [])
-          .map((e) => DiscoverProductModel.fromJson(e as Map<String, dynamic>))
-          .toList(),
-
+      products: _productsFrom(json['products']),
       brands: (json['brands'] as List<dynamic>? ?? [])
-          .map((e) => BrandModel.fromJson(e as Map<String, dynamic>))
+          .map(
+            (e) => BrandModel.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
           .toList(),
-
-      pagination: PaginationModel.fromJson(json['pagination'] ?? {}),
+      pagination: PaginationModel.fromJson(
+        _asMap(json['pagination']),
+      ),
     );
+  }
+
+  /// Signed-in search returns `{products, brands, pagination}`.
+  /// Guest category-wise returns a list of categories, each with `products`,
+  /// and page info in the top-level `meta`.
+  factory DiscoverProductDataModel.fromPayload(dynamic raw, {dynamic meta}) {
+    if (raw is List) {
+      final products = <DiscoverProductModel>[];
+      for (final item in raw) {
+        if (item is! Map) continue;
+        final map = Map<String, dynamic>.from(item);
+        final nested = map['products'];
+        if (nested is List) {
+          products.addAll(_productsFrom(nested));
+        } else if (map['productId'] != null) {
+          products.add(DiscoverProductModel.fromJson(map));
+        }
+      }
+      return DiscoverProductDataModel(
+        products: products,
+        brands: const [],
+        pagination: PaginationModel.fromJson(_asMap(meta)),
+      );
+    }
+
+    return DiscoverProductDataModel.fromJson(_asMap(raw));
   }
 
   @override
@@ -85,13 +114,33 @@ class PaginationModel extends Equatable {
 
   factory PaginationModel.fromJson(Map<String, dynamic> json) {
     return PaginationModel(
-      page: json['page'] ?? 1,
-      limit: json['limit'] ?? 10,
-      total: json['total'] ?? 0,
-      totalPages: json['totalPages'] ?? 1,
+      page: _toInt(json['page'], 1),
+      limit: _toInt(json['limit'], 10),
+      total: _toInt(json['total'], 0),
+      totalPages: _toInt(json['totalPages'], 1),
     );
   }
 
   @override
   List<Object?> get props => [page, limit, total, totalPages];
+}
+
+Map<String, dynamic> _asMap(dynamic value) {
+  if (value is Map<String, dynamic>) return value;
+  if (value is Map) return Map<String, dynamic>.from(value);
+  return {};
+}
+
+List<DiscoverProductModel> _productsFrom(dynamic raw) {
+  if (raw is! List) return const [];
+  return raw
+      .whereType<Map>()
+      .map((e) => DiscoverProductModel.fromJson(Map<String, dynamic>.from(e)))
+      .toList();
+}
+
+int _toInt(dynamic value, int fallback) {
+  if (value is int) return value;
+  if (value is num) return value.toInt();
+  return int.tryParse(value?.toString() ?? '') ?? fallback;
 }

@@ -85,7 +85,16 @@ class SignupScreen extends StatelessWidget {
     if (state.successMessage != null) {
       final message = state.successMessage!;
 
-      context.pushNamed(AppRoutes.otpName, extra: state.phone);
+      context.pushNamed<bool>(AppRoutes.otpName, extra: state.phone).then((
+        verified,
+      ) {
+        if (verified != true || !context.mounted) return;
+        if (context.canPop()) {
+          context.pop(true);
+        } else {
+          context.go(AppRoutes.dashboard, extra: 0);
+        }
+      });
 
       Future.delayed(const Duration(milliseconds: 200), () {
         if (!context.mounted) return;

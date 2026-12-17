@@ -10,9 +10,10 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
   HomeRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<HomeResponseModel> getHomeData() {
+  Future<HomeResponseModel> getHomeData({int rmcPage = 1, int rmcLimit = 10}) {
     return apiClient.get(
       url: ApiConstants.home,
+      queryParameters: {'rmcPage': rmcPage, 'rmcLimit': rmcLimit},
       parser: HomeResponseModel.fromJson,
     );
   }

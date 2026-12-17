@@ -60,6 +60,8 @@ class NotificationItem {
   final String orderId;
   final String rfqId;
   final String redirectTo;
+  final String screen;
+  final String leadId;
   final String createdAt;
   final String updatedAt;
   final int version;
@@ -72,6 +74,8 @@ class NotificationItem {
     required this.orderId,
     this.rfqId = '',
     this.redirectTo = '',
+    this.screen = '',
+    this.leadId = '',
     required this.createdAt,
     required this.updatedAt,
     required this.version,
@@ -84,8 +88,10 @@ class NotificationItem {
       body: json['body'] ?? '',
       notificationType: json['notificationType'] ?? '',
       orderId: json['orderId']?.toString() ?? '',
-      rfqId: _readRfqId(json),
-      redirectTo: _readRedirect(json),
+      rfqId: _readNested(json, 'rfqId'),
+      redirectTo: _readNested(json, 'redirectTo'),
+      screen: _readNested(json, 'screen'),
+      leadId: _readNested(json, 'leadId'),
       createdAt: json['createdAt'] ?? '',
       updatedAt: json['updatedAt'] ?? '',
       version: json['__v'] ?? 0,
@@ -101,6 +107,8 @@ class NotificationItem {
       'orderId': orderId,
       'rfqId': rfqId,
       'redirectTo': redirectTo,
+      'screen': screen,
+      'leadId': leadId,
       'createdAt': createdAt,
       'updatedAt': updatedAt,
       '__v': version,
@@ -108,26 +116,13 @@ class NotificationItem {
   }
 }
 
-String _readRfqId(Map<String, dynamic> json) {
-  final direct = json['rfqId']?.toString().trim() ?? '';
+String _readNested(Map<String, dynamic> json, String key) {
+  final direct = json[key]?.toString().trim() ?? '';
   if (direct.isNotEmpty && direct.toLowerCase() != 'null') return direct;
 
   final data = json['data'];
   if (data is Map) {
-    final nested = data['rfqId']?.toString().trim() ?? '';
-    if (nested.isNotEmpty && nested.toLowerCase() != 'null') return nested;
-  }
-
-  return '';
-}
-
-String _readRedirect(Map<String, dynamic> json) {
-  final direct = json['redirectTo']?.toString().trim() ?? '';
-  if (direct.isNotEmpty && direct.toLowerCase() != 'null') return direct;
-
-  final data = json['data'];
-  if (data is Map) {
-    final nested = data['redirectTo']?.toString().trim() ?? '';
+    final nested = data[key]?.toString().trim() ?? '';
     if (nested.isNotEmpty && nested.toLowerCase() != 'null') return nested;
   }
 

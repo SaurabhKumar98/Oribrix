@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:video_player/video_player.dart';
 
 /// Crops a few pixels off every edge of the video, removing any dark
@@ -137,14 +136,7 @@ class _SplashAnimationScreenState extends State<SplashAnimationScreen> {
 
     if (!mounted || !_enableNavigation) return;
 
-    final token = AppPreferences.getAccessToken();
-    final bool isLoggedIn = token != null && token.isNotEmpty;
-
-    if (isLoggedIn) {
-      context.go(AppRoutes.dashboard, extra: 0);
-    } else {
-      context.go(AppRoutes.login);
-    }
+    context.go(AppRoutes.dashboard, extra: 0);
   }
 
   @override

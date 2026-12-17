@@ -536,7 +536,7 @@ class _RankBadge extends StatelessWidget {
     final Color color;
     switch (rank) {
       default:
-        color = theme.purple;
+        color = theme.navy;
     }
 
     return Container(

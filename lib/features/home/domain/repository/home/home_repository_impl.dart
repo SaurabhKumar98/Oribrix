@@ -8,5 +8,7 @@ class HomeRepositoryImpl implements HomeRepository {
   HomeRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<HomeResponseModel> getHomeData() => remoteDatasource.getHomeData();
+  Future<HomeResponseModel> getHomeData({int rmcPage = 1, int rmcLimit = 10}) {
+    return remoteDatasource.getHomeData(rmcPage: rmcPage, rmcLimit: rmcLimit);
+  }
 }

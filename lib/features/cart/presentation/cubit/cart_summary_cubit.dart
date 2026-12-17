@@ -1,4 +1,5 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
@@ -25,7 +26,17 @@ class CartSummaryCubit extends Cubit<CartSummaryState> {
   final CartRepository _repository;
   final CartCubit _cartCubit;
 int _requestId = 0;
+  void reset() {
+    _requestId++;
+    _cartCubit.setCartCount(0);
+    emit(const CartSummaryInitial());
+  }
+
  Future<void> getCartSummary({String? rfqId}) async {
+  if (!GuestAccess.isSignedIn) {
+    reset();
+    return;
+  }
   final int currentRequest = ++_requestId;
 
   try {

@@ -45,6 +45,9 @@ import 'package:housizy/features/profile/domain/models/return_claim/return_histo
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_history_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_claim_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/return_claim/return_details_screen.dart';
+import 'package:housizy/features/rmc/presentation/screens/rmc_listings_screen.dart';
+import 'package:housizy/features/rmc/presentation/screens/rmc_quote_screen.dart';
+import 'package:housizy/features/rmc/presentation/screens/rmc_requests_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/request_quote_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_detail_screen.dart';
 import 'package:housizy/features/profile/presentation/screens/rfq/rfq_history_screen.dart';
@@ -460,6 +463,31 @@ class AppRouter {
         name: AppRoutes.searchName,
         builder: (context, state) {
           return const SearchScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rmcListings,
+        name: AppRoutes.rmcListingsName,
+        builder: (context, state) {
+          return const RmcListingsScreen();
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rmcQuote,
+        name: AppRoutes.rmcQuoteName,
+        builder: (context, state) {
+          final id = state.extra?.toString() ?? '';
+          return RmcQuoteScreen(listingId: id);
+        },
+      ),
+      GoRoute(
+        path: AppRoutes.rmcRequests,
+        name: AppRoutes.rmcRequestsName,
+        builder: (context, state) {
+          final leadId = state.extra?.toString();
+          return RmcRequestsScreen(
+            highlightLeadId: leadId == null || leadId.isEmpty ? null : leadId,
+          );
         },
       ),
     ],

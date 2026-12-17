@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
@@ -36,6 +37,7 @@ class _LogoutBottomsheetView extends StatelessWidget {
       listener: (context, state) {
         if (state.successMessage.isNotEmpty) {
           AppToast.success(context, state.successMessage);
+          sl<CartSummaryCubit>().reset();
           context.go(AppRoutes.login);
         }
         if (state.errorMessage != null && state.errorMessage!.isNotEmpty) {

@@ -5,6 +5,7 @@ import 'package:housizy/core/constants/app_lottie_assets.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
@@ -548,6 +549,9 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         if (didPop) {
           return;
         }
+        if (ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
 
         _popWithResult();
       },
@@ -559,121 +563,118 @@ class _DiscoverProductsViewState extends State<_DiscoverProductsView> {
         },
         builder: (context, state) {
           return Scaffold(
-              backgroundColor: context.appTheme.background,
-              appBar: AppAppBar(
-                onBackTap: _popWithResult,
-                title: widget.category,
-                actions: [
-                  if (!state.loadingProducts)
-                    Padding(
-                      padding: EdgeInsets.only(right: context.wp(3)),
-                      child: IconButton(
-                        onPressed: () {
-                          showFilterBottomSheet(context, state);
-                        },
-                        icon: const Icon(Icons.tune_rounded),
-                      ),
+            backgroundColor: context.appTheme.background,
+            appBar: AppAppBar(
+              onBackTap: _popWithResult,
+              title: widget.category,
+              actions: [
+                if (!state.loadingProducts)
+                  Padding(
+                    padding: EdgeInsets.only(right: context.wp(3)),
+                    child: IconButton(
+                      onPressed: () {
+                        showFilterBottomSheet(context, state);
+                      },
+                      icon: const Icon(Icons.tune_rounded),
                     ),
-                ],
-              ),
-              body: state.loadingSubCategories
-                  ? const Center(child: CircularProgressIndicator())
-                  : Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        Positioned.fill(
-                          child: SingleChildScrollView(
-                            controller: _scrollController,
-                            padding: EdgeInsets.fromLTRB(
-                              context.wp(2.5),
-                              context.hp(1.5),
-                              context.wp(2.5),
-                              context.hp(12),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                _buildSubCategories(context, state),
-                                SizedBox(height: context.hp(2)),
-                                _buildProducts(context, state),
-                                if (state.productsPaginationLoading)
-                                  _buildProductPaginationLoader(context),
-                                SizedBox(height: context.hp(2)),
-                              ],
-                            ),
+                  ),
+              ],
+            ),
+            body: state.loadingSubCategories
+                ? const Center(child: CircularProgressIndicator())
+                : Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      Positioned.fill(
+                        child: SingleChildScrollView(
+                          controller: _scrollController,
+                          padding: EdgeInsets.fromLTRB(
+                            context.wp(2.5),
+                            context.hp(1.5),
+                            context.wp(2.5),
+                            context.hp(12),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _buildSubCategories(context, state),
+                              SizedBox(height: context.hp(2)),
+                              _buildProducts(context, state),
+                              if (state.productsPaginationLoading)
+                                _buildProductPaginationLoader(context),
+                              SizedBox(height: context.hp(2)),
+                            ],
                           ),
                         ),
-                        Positioned(
-                          left: context.wp(5),
-                          right: context.wp(5),
-                          bottom: context.hp(1.5),
-                          child:
-                              BlocBuilder<CartSummaryCubit, CartSummaryState>(
-                                builder: (context, cartState) {
-                                  if (cartState.productCount <= 0) {
-                                    return const SizedBox.shrink();
+                      ),
+                      Positioned(
+                        left: context.wp(5),
+                        right: context.wp(5),
+                        bottom: context.hp(1.5),
+                        child: BlocBuilder<CartSummaryCubit, CartSummaryState>(
+                          builder: (context, cartState) {
+                            if (cartState.productCount <= 0) {
+                              return const SizedBox.shrink();
+                            }
+
+                            return AppCartSummary(
+                              images: AppPreferences.getCartProductImages(),
+                              onTap: () async {
+                                if (!await requireAccount(context) ||
+                                    !context.mounted) {
+                                  return;
+                                }
+                                final result = await context.push(
+                                  AppRoutes.cart,
+                                  extra: true,
+                                );
+
+                                if (!context.mounted) {
+                                  return;
+                                }
+
+                                if (result is Map &&
+                                    result['products'] is List) {
+                                  final products = result['products'] as List;
+
+                                  for (final item in products) {
+                                    if (item is! Map) {
+                                      continue;
+                                    }
+
+                                    final productId = item['productId']
+                                        ?.toString();
+
+                                    final itemCountValue = item['itemCount'];
+
+                                    final itemCount = itemCountValue is num
+                                        ? itemCountValue.toInt()
+                                        : null;
+
+                                    if (productId == null ||
+                                        itemCount == null) {
+                                      continue;
+                                    }
+
+                                    context.read<DiscoverProductsBloc>().add(
+                                      DiscoverProductItemCountUpdated(
+                                        productId: productId,
+                                        itemCount: itemCount,
+                                      ),
+                                    );
                                   }
+                                }
 
-                                  return AppCartSummary(
-                                    images:
-                                        AppPreferences.getCartProductImages(),
-                                    onTap: () async {
-                                      final result = await context.push(
-                                        AppRoutes.cart,
-                                        extra: true,
-                                      );
-
-                                      if (!context.mounted) {
-                                        return;
-                                      }
-
-                                      if (result is Map &&
-                                          result['products'] is List) {
-                                        final products =
-                                            result['products'] as List;
-
-                                        for (final item in products) {
-                                          if (item is! Map) {
-                                            continue;
-                                          }
-
-                                          final productId = item['productId']
-                                              ?.toString();
-
-                                          final itemCountValue =
-                                              item['itemCount'];
-
-                                          final itemCount =
-                                              itemCountValue is num
-                                              ? itemCountValue.toInt()
-                                              : null;
-
-                                          if (productId == null ||
-                                              itemCount == null) {
-                                            continue;
-                                          }
-
-                                          context
-                                              .read<DiscoverProductsBloc>()
-                                              .add(
-                                                DiscoverProductItemCountUpdated(
-                                                  productId: productId,
-                                                  itemCount: itemCount,
-                                                ),
-                                              );
-                                        }
-                                      }
-
-                                      await context
-                                          .read<CartSummaryCubit>()
-                                          .refresh();
-                                    },
-                                  );
-                                },
-                              ),
+                                await context
+                                    .read<CartSummaryCubit>()
+                                    .refresh();
+                              },
+                            );
+                          },
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
+                  ),
           );
         },
       ),

@@ -1,5 +1,4 @@
 import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -35,7 +34,7 @@ class _HousizyAppState extends State<HousizyApp> {
         debugPrint('AUTO LOGOUT ERROR => $e');
       }
 
-      AppRouter.router.go(AppRoutes.login); // clears the whole stack
+      AppRouter.router.go(AppRoutes.login); 
       sl<SessionManager>().resetHandlingFlag();
     });
   }

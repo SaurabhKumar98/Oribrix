@@ -2,6 +2,7 @@ import 'package:double_tap_to_exit/double_tap_to_exit.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/services/notifications/notification_navigation.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
@@ -53,16 +54,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
           create: (_) => DashboardCubit()..changeTab(widget.initialIndex),
         ),
         BlocProvider(
-          create: (_) => HomeBloc(
-            sl<HomeRepository>(),
-            sl<CartRepository>(),
-          )..add(const HomeInitialLoaded()),
+          create: (_) =>
+              HomeBloc(sl<HomeRepository>(), sl<CartRepository>())
+                ..add(const HomeInitialLoaded()),
         ),
         BlocProvider(
-          create: (_) => DiscoverBloc(
-            sl<DiscoverRepository>(),
-            sl<CartRepository>(),
-          )..add(const DiscoverInitialLoaded()),
+          create: (_) =>
+              DiscoverBloc(sl<DiscoverRepository>(), sl<CartRepository>())
+                ..add(const DiscoverInitialLoaded()),
         ),
       ],
       child: const _DashboardView(),
@@ -123,37 +122,51 @@ class _DashboardView extends StatelessWidget {
             if (didPop) {
               return;
             }
+            if (ModalRoute.of(context)?.isCurrent != true) {
+              return;
+            }
 
             if (currentIndex != 0) {
               context.read<DashboardCubit>().changeTab(0);
             }
           },
           child: DoubleTapToExit(
-              snackBar: _exitSnackBar(context),
-              child: Scaffold(
-                backgroundColor: context.appTheme.background,
-                body: Stack(
-                  children: [
-                    // Keep tabs alive so home/discover cart qty on cards
-                    // is not reset when switching bottom navigation.
-                    Positioned.fill(
-                      child: IndexedStack(
-                        index: currentIndex,
-                        children: _screens,
-                      ),
+            snackBar: _exitSnackBar(context),
+            child: Scaffold(
+              backgroundColor: context.appTheme.background,
+              body: Stack(
+                children: [
+                  // Keep tabs alive so home/discover cart qty on cards
+                  // is not reset when switching bottom navigation.
+                  Positioned.fill(
+                    child: IndexedStack(
+                      index: currentIndex,
+                      children: [
+                        const HomeScreen(),
+                        const DiscoverScreen(),
+                        if (GuestAccess.isSignedIn) ...[
+                          const OrdersScreen(),
+                          const ReorderHistoryScreen(),
+                          const ProfileScreen(),
+                        ] else ...[
+                          const SizedBox.shrink(),
+                          const SizedBox.shrink(),
+                          const SizedBox.shrink(),
+                        ],
+                      ],
                     ),
-                    Positioned(
-                      left: context.wp(4),
-                      right: context.wp(4),
-                      bottom:
-                          context.hp(1) +
-                          MediaQuery.paddingOf(context).bottom,
-                      child: _floatingBar(context, currentIndex),
-                    ),
-                  ],
-                ),
+                  ),
+                  Positioned(
+                    left: context.wp(4),
+                    right: context.wp(4),
+                    bottom:
+                        context.hp(1) + MediaQuery.paddingOf(context).bottom,
+                    child: _floatingBar(context, currentIndex),
+                  ),
+                ],
               ),
             ),
+          ),
         );
       },
     );
@@ -247,7 +260,10 @@ class _DashboardView extends StatelessWidget {
                 context,
                 destination: _destinations[i],
                 isSelected: currentIndex == i,
-                onTap: () {
+                onTap: () async {
+                  final accountTab = i >= 2;
+                  if (accountTab && !await requireAccount(context)) return;
+                  if (!context.mounted) return;
                   context.read<DashboardCubit>().changeTab(i);
                 },
               ),
@@ -327,11 +343,3 @@ class _DashboardView extends StatelessWidget {
     );
   }
 }
-
-final List<Widget> _screens = [
-  const HomeScreen(),
-  const DiscoverScreen(),
-  const OrdersScreen(),
-  const ReorderHistoryScreen(),
-  const ProfileScreen(),
-];

@@ -47,6 +47,7 @@ class ApiConstants {
       "/api/v1/vendor-product/category-wise";
   //Categories
   static const String discover = '/api/product/v1/categories';
+  static const String publicCategories = '/api/product/v1/public/categories';
   static const String getSubCategories = '/api/v1/sub-category';
   static const String getProducts = '/api/v1/vendor-product/search';
   static const String getProductDetails = '/api/v1/vendor-product/details';
@@ -88,5 +89,10 @@ class ApiConstants {
   //Live location
   static const String userLiveLocation = "/api/customer/v1/add-liv-address";
   static const String filterProducts = '/api/product/v1/filter';
-  static const String filterOptions = '/api/v1/filter';  
+  static const String guestApplyFilters = '/api/v1/filter';
+  static const String filterOptions = '/api/v1/filter';
+
+  static const String rmcListings = '/api/v1/rmc/listings';
+  static const String rmcLeads = '/api/v1/rmc/leads';
+  static const String rmcMyLeads = '/api/v1/rmc/leads/mine';
 }

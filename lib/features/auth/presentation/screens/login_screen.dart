@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/widget/app_logo.dart';
 import 'package:housizy/core/widget/app_toast.dart';
 import 'package:housizy/features/auth/presentation/bloc/login/login_bloc.dart';
@@ -100,69 +101,72 @@ class _LoginViewState extends State<_LoginView> {
       data: base.copyWith(
         textTheme: GoogleFonts.dmSansTextTheme(base.textTheme),
       ),
-      child: AnnotatedRegion<SystemUiOverlayStyle>(
-        value: SystemUiOverlayStyle.light.copyWith(
-          statusBarColor: Colors.transparent,
-        ),
-        child: Scaffold(
-          backgroundColor: dark,
-          body: BlocConsumer<LoginBloc, LoginState>(
-            listener: (context, state) {
-              if (state.errorMessage != null) {
-                AppToast.error(context, state.errorMessage!);
-                context.read<LoginBloc>().add(const LoginMessagesCleared());
-              }
+      child: PopScope(
+        canPop: false,
+        child: AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light.copyWith(
+            statusBarColor: Colors.transparent,
+          ),
+          child: Scaffold(
+            backgroundColor: dark,
+            body: BlocConsumer<LoginBloc, LoginState>(
+              listener: (context, state) {
+                if (state.errorMessage != null) {
+                  AppToast.error(context, state.errorMessage!);
+                  context.read<LoginBloc>().add(const LoginMessagesCleared());
+                }
 
-              if (state.successMessage != null) {
-                AppToast.success(context, state.successMessage!);
-                context.read<LoginBloc>().add(const LoginMessagesCleared());
-              }
+                if (state.successMessage != null) {
+                  AppToast.success(context, state.successMessage!);
+                  context.read<LoginBloc>().add(const LoginMessagesCleared());
+                }
 
-              if (state.isAuthenticated) {
-                context.goNamed(AppRoutes.dashboardName, extra: 0);
-              }
-            },
-            builder: (context, state) {
-              return Container(
-                width: double.infinity,
-                height: double.infinity,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                    colors: [AppColors.primary, dark],
+                if (state.isAuthenticated) {
+                  finishSignIn(context);
+                }
+              },
+              builder: (context, state) {
+                return Container(
+                  width: double.infinity,
+                  height: double.infinity,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primary, dark],
+                    ),
                   ),
-                ),
-                child: Stack(
-                  children: [
-                    Positioned(
-                      right: -context.wp(14),
-                      top: -context.wp(10),
-                      child: _circle(context.wp(58), 0.08),
-                    ),
-                    Positioned(
-                      left: -context.wp(18),
-                      top: context.hp(14),
-                      child: _circle(context.wp(42), 0.05),
-                    ),
-                    Column(
-                      children: [
-                        SafeArea(
-                          bottom: false,
-                          child: AnimatedSize(
-                            duration: const Duration(milliseconds: 250),
-                            curve: Curves.easeOut,
-                            alignment: Alignment.topCenter,
-                            child: _buildHero(context, keyboardOpen),
+                  child: Stack(
+                    children: [
+                      Positioned(
+                        right: -context.wp(14),
+                        top: -context.wp(10),
+                        child: _circle(context.wp(58), 0.08),
+                      ),
+                      Positioned(
+                        left: -context.wp(18),
+                        top: context.hp(14),
+                        child: _circle(context.wp(42), 0.05),
+                      ),
+                      Column(
+                        children: [
+                          SafeArea(
+                            bottom: false,
+                            child: AnimatedSize(
+                              duration: const Duration(milliseconds: 250),
+                              curve: Curves.easeOut,
+                              alignment: Alignment.topCenter,
+                              child: _buildHero(context, keyboardOpen),
+                            ),
                           ),
-                        ),
-                        Expanded(child: _buildSheet(context, state)),
-                      ],
-                    ),
-                  ],
-                ),
-              );
-            },
+                          Expanded(child: _buildSheet(context, state)),
+                        ],
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
           ),
         ),
       ),
@@ -196,49 +200,49 @@ class _LoginViewState extends State<_LoginView> {
         width: double.infinity,
         child: Column(
           children: [
-            Container(
-              width: logoSize,
-              height: logoSize,
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(context.radius(22)),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.black.withValues(alpha: 0.22),
-                    blurRadius: 16,
-                    offset: const Offset(0, 8),
+                Container(
+                  width: logoSize,
+                  height: logoSize,
+                  decoration: BoxDecoration(
+                    color: AppColors.white,
+                    borderRadius: BorderRadius.circular(context.radius(22)),
+                    boxShadow: [
+                      BoxShadow(
+                        color: AppColors.black.withValues(alpha: 0.22),
+                        blurRadius: 16,
+                        offset: const Offset(0, 8),
+                      ),
+                    ],
+                  ),
+                  child: Center(
+                    child: AppLogo(
+                      size: compact ? context.wp(7.5) : context.wp(11),
+                    ),
+                  ),
+                ),
+                SizedBox(height: context.hp(compact ? 1 : 2.2)),
+                Text(
+                  'Welcome back',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: context.sp(compact ? 22 : 28),
+                    fontWeight: FontWeight.w800,
+                    height: 1.1,
+                    color: AppColors.white,
+                  ),
+                ),
+                if (!compact) ...[
+                  SizedBox(height: context.hp(0.9)),
+                  Text(
+                    'Everything your site needs, delivered fast.',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.white.withValues(alpha: 0.85),
+                    ),
                   ),
                 ],
-              ),
-              child: Center(
-                child: AppLogo(
-                  size: compact ? context.wp(7.5) : context.wp(11),
-                ),
-              ),
-            ),
-            SizedBox(height: context.hp(compact ? 1 : 2.2)),
-            Text(
-              'Welcome back',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: context.sp(compact ? 22 : 28),
-                fontWeight: FontWeight.w800,
-                height: 1.1,
-                color: AppColors.white,
-              ),
-            ),
-            if (!compact) ...[
-              SizedBox(height: context.hp(0.9)),
-              Text(
-                'Everything your site needs, delivered fast.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: context.sp(13),
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.white.withValues(alpha: 0.85),
-                ),
-              ),
-            ],
           ],
         ),
       ),
@@ -371,7 +375,18 @@ class _LoginViewState extends State<_LoginView> {
           ),
           child: InkWell(
             borderRadius: radius,
-            onTap: () => context.pushNamed(AppRoutes.signupName),
+            onTap: () async {
+              final created = await context.pushNamed<bool>(
+                AppRoutes.signupName,
+              );
+              if (created == true && context.mounted) {
+                if (context.canPop()) {
+                  context.pop(true);
+                } else {
+                  context.go(AppRoutes.dashboard, extra: 0);
+                }
+              }
+            },
             child: SizedBox(
               width: double.infinity,
               height: context.hp(6.2),
@@ -385,6 +400,25 @@ class _LoginViewState extends State<_LoginView> {
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+        SizedBox(height: context.hp(0.6)),
+        TextButton(
+          onPressed: () {
+            PendingCart.clear();
+            if (context.canPop()) {
+              context.pop(false);
+              return;
+            }
+            context.go(AppRoutes.dashboard, extra: 0);
+          },
+          child: Text(
+            'Continue as guest',
+            style: TextStyle(
+              fontSize: context.sp(15),
+              fontWeight: FontWeight.w700,
+              color: AppColors.primary,
             ),
           ),
         ),
@@ -414,10 +448,7 @@ class _LoginViewState extends State<_LoginView> {
             AnimatedSwitcher(
               duration: const Duration(milliseconds: 220),
               child: isPhone
-                  ? loginPhoneField(
-                      context,
-                      key: const ValueKey('phone_field'),
-                    )
+                  ? loginPhoneField(context, key: const ValueKey('phone_field'))
                   : loginEmailField(
                       context,
                       key: const ValueKey('email_field'),
@@ -505,9 +536,7 @@ class _LoginViewState extends State<_LoginView> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          canTap
-                              ? Icons.refresh_rounded
-                              : Icons.timer_outlined,
+                          canTap ? Icons.refresh_rounded : Icons.timer_outlined,
                           size: context.sp(14),
                           color: canTap
                               ? AppColors.primary
@@ -600,10 +629,7 @@ class _ModeSwitcher extends StatelessWidget {
   final bool isPhoneSelected;
   final ValueChanged<bool> onChanged;
 
-  const _ModeSwitcher({
-    required this.isPhoneSelected,
-    required this.onChanged,
-  });
+  const _ModeSwitcher({required this.isPhoneSelected, required this.onChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -619,8 +645,9 @@ class _ModeSwitcher extends StatelessWidget {
           AnimatedAlign(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOutCubic,
-            alignment:
-                isPhoneSelected ? Alignment.centerLeft : Alignment.centerRight,
+            alignment: isPhoneSelected
+                ? Alignment.centerLeft
+                : Alignment.centerRight,
             child: FractionallySizedBox(
               widthFactor: 0.5,
               heightFactor: 1,
@@ -778,8 +805,11 @@ class _PrimaryButton extends StatelessWidget {
                           ),
                         ),
                         SizedBox(width: context.wp(1.5)),
-                        Icon(Icons.arrow_forward_rounded,
-                            size: context.sp(18), color: fg),
+                        Icon(
+                          Icons.arrow_forward_rounded,
+                          size: context.sp(18),
+                          color: fg,
+                        ),
                       ],
                     ),
             ),

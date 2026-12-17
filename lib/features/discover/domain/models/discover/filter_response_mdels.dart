@@ -35,7 +35,8 @@ class FilterProductResponseModel {
 
   factory FilterProductResponseModel.fromJson(Map<String, dynamic> json) {
     final data = (json['data'] as Map<String, dynamic>?) ?? const {};
-    final rawItems = (data['items'] as List?) ?? const [];
+    final rawItems =
+        (data['items'] as List?) ?? (data['products'] as List?) ?? const [];
 
     final seen = <String>{};
     final brands = <BrandModel>[];

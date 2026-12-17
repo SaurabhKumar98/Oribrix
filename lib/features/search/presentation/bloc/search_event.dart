@@ -23,3 +23,7 @@ class SearchProductsRequested extends SearchEvent {
 class ClearSearchHistoryRequested extends SearchEvent {
   const ClearSearchHistoryRequested();
 }
+
+class SearchResultsLoadMore extends SearchEvent {
+  const SearchResultsLoadMore();
+}

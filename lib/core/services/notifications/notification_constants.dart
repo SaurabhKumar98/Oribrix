@@ -21,6 +21,20 @@ class NotificationConstants {
   static const String rfqApproved = 'RFQ_APPROVED';
   static const String rfqRejected = 'RFQ_REJECTED';
 
+  static const String rmcLeadSuccess = 'RMC_LEAD_SUCCESS';
+  static const String rmcRequests = 'RMC_REQUESTS';
+
+  static bool opensRmcRequests({
+    required String type,
+    String? screen,
+    String? redirectTo,
+  }) {
+    if (type.trim().toUpperCase() == rmcLeadSuccess) return true;
+    if (screen?.trim().toUpperCase() == rmcRequests) return true;
+    if (redirectTo?.trim().toUpperCase() == rmcRequests) return true;
+    return false;
+  }
+
   static const String typeKey = 'type';
   static const String notificationTypeKey = 'notificationType';
 

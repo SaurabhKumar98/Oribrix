@@ -125,6 +125,12 @@ class AppNotificationModel {
     return orderId != null && orderId!.trim().isNotEmpty;
   }
 
+  String? get leadId => _readString(data['leadId']);
+
+  String? get screen => _readString(data['screen']);
+
+  String? get redirectTo => _readString(data['redirectTo']);
+
   static String? _readString(dynamic value) {
     if (value == null) {
       return null;

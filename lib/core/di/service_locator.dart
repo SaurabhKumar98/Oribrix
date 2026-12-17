@@ -127,6 +127,13 @@ import 'package:housizy/features/quantity_selector/domain/datasource/quantity_se
 import 'package:housizy/features/quantity_selector/domain/repository/quantity_selector_repository.dart';
 import 'package:housizy/features/quantity_selector/domain/repository/quantity_selector_repository_impl.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
+import 'package:housizy/features/rmc/domain/datasource/rmc_remote_datasource.dart';
+import 'package:housizy/features/rmc/domain/datasource/rmc_remote_datasource_impl.dart';
+import 'package:housizy/features/rmc/domain/repository/rmc_repository.dart';
+import 'package:housizy/features/rmc/domain/repository/rmc_repository_impl.dart';
+import 'package:housizy/features/rmc/presentation/bloc/leads/rmc_leads_bloc.dart';
+import 'package:housizy/features/rmc/presentation/bloc/listings/rmc_listings_bloc.dart';
+import 'package:housizy/features/rmc/presentation/bloc/quote/rmc_quote_bloc.dart';
 import 'package:housizy/features/search/domain/datasource/search_remote_datasource.dart';
 import 'package:housizy/features/search/domain/datasource/search_remote_datasource_impl.dart';
 import 'package:housizy/features/search/domain/repository/search_repository.dart';
@@ -172,6 +179,7 @@ Future<void> setupServiceLocator() async {
   await registerNotifications();
   await registerRazorpay();
   await registerLegalAndPolicies();
+  await registerRmc();
 }
 
 Future<void> _registerCore() async {
@@ -516,6 +524,20 @@ Future<void> registerQuantitySelector() async {
 
   sl.registerFactory(
     () => QuantitySelectorBloc(repository: sl<QuantitySelectorRepository>()),
+  );
+}
+
+Future<void> registerRmc() async {
+  sl.registerLazySingleton<RmcRemoteDatasource>(
+    () => RmcRemoteDatasourceImpl(sl<ApiClient>()),
+  );
+  sl.registerLazySingleton<RmcRepository>(
+    () => RmcRepositoryImpl(sl<RmcRemoteDatasource>()),
+  );
+  sl.registerFactory(() => RmcListingsBloc(sl<RmcRepository>()));
+  sl.registerFactory(() => RmcLeadsBloc(sl<RmcRepository>()));
+  sl.registerFactory(
+    () => RmcQuoteBloc(sl<RmcRepository>(), sl<ProfileRepository>()),
   );
 }
 

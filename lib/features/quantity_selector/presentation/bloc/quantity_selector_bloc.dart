@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/navigator_key.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 import 'package:housizy/features/quantity_selector/domain/repository/quantity_selector_repository.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
@@ -86,6 +88,28 @@ class QuantitySelectorBloc
     emit(
       state.copyWith(isLoading: true, productId: productId, clearError: true),
     );
+
+    if (!GuestAccess.isSignedIn) {
+      PendingCart.remember(productId: productId, quantity: quantity);
+      final ctx = navigatorKey.currentContext;
+      final signedIn = ctx != null && await requireAccount(ctx);
+      if (isClosed) return;
+      if (!signedIn) {
+        PendingCart.clear();
+        emit(state.copyWith(isLoading: false));
+        return;
+      }
+      emit(
+        state.copyWith(
+          itemCount: quantity,
+          isLoading: false,
+          productId: productId,
+          quantity: quantity,
+          clearError: true,
+        ),
+      );
+      return;
+    }
 
     try {
       await repository.updateCart(

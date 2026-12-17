@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:housizy/features/home/domain/models/home/best_sellers_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_broadcast_response_model.dart';
 import 'package:housizy/features/home/domain/models/home/home_category_wise_response_model.dart';
+import 'package:housizy/features/rmc/domain/models/rmc_listing.dart';
+import 'package:housizy/features/rmc/domain/rmc_json.dart';
 
 class HomeResponseModel extends Equatable {
   final bool success;
@@ -65,6 +67,7 @@ class HomeData extends Equatable {
   final List<HomeMiniProduct> smallPrices;
   final List<HomeMiniProduct> recommended;
   final List<HomeMiniProduct> newArrivals;
+  final RmcListingsPage rmcListings;
 
   const HomeData({
     this.latestOrder,
@@ -76,6 +79,7 @@ class HomeData extends Equatable {
     this.smallPrices = const [],
     this.recommended = const [],
     this.newArrivals = const [],
+    this.rmcListings = RmcListingsPage.empty,
   });
 
   HomeData copyWith({
@@ -88,6 +92,7 @@ class HomeData extends Equatable {
     List<HomeMiniProduct>? smallPrices,
     List<HomeMiniProduct>? recommended,
     List<HomeMiniProduct>? newArrivals,
+    RmcListingsPage? rmcListings,
   }) {
     return HomeData(
       latestOrder: latestOrder ?? this.latestOrder,
@@ -99,6 +104,7 @@ class HomeData extends Equatable {
       smallPrices: smallPrices ?? this.smallPrices,
       recommended: recommended ?? this.recommended,
       newArrivals: newArrivals ?? this.newArrivals,
+      rmcListings: rmcListings ?? this.rmcListings,
     );
   }
 
@@ -183,6 +189,7 @@ class HomeData extends Equatable {
       smallPrices: mini('smallPrices'),
       recommended: mini('recommendedForYou'),
       newArrivals: mini('newArrivals'),
+      rmcListings: RmcListingsPage.fromData(rmcMap(json['rmcListings'])),
     );
   }
 
@@ -197,6 +204,7 @@ class HomeData extends Equatable {
         smallPrices,
         recommended,
         newArrivals,
+        rmcListings,
       ];
 }
 

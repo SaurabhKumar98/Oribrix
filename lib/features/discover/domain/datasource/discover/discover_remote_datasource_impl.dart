@@ -1,4 +1,5 @@
 import 'package:housizy/core/constants/api_constants.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/core/utils/base_datasource_handler.dart';
 import 'package:housizy/features/discover/domain/datasource/discover/discover_remote_datasource.dart';
@@ -18,8 +19,19 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
     int page = 1,
   }) async {
     return apiClient.get(
-      url: ApiConstants.discover,
-      parser: DiscoverResponseModel.fromJson,
+      url: GuestAccess.isSignedIn
+          ? ApiConstants.discover
+          : ApiConstants.publicCategories,
+      parser: (json) {
+        final data = json['data'];
+        if (data is List) {
+          return DiscoverResponseModel.fromJson({
+            ...json,
+            'data': {'categories': data},
+          });
+        }
+        return DiscoverResponseModel.fromJson(json);
+      },
       queryParameters: {
         if (name != null && name.isNotEmpty) 'name': name,
         'page': page,
@@ -94,7 +106,9 @@ class DiscoverRemoteDatasourceImpl extends BaseRemoteDatasource
     }
 
     return apiClient.post(
-      url: ApiConstants.filterProducts,
+      url: GuestAccess.isSignedIn
+          ? ApiConstants.filterProducts
+          : ApiConstants.guestApplyFilters,
       queryParameters: query,
       data: {
         'category': category,

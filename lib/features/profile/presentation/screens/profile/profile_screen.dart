@@ -9,6 +9,7 @@ import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_cached_image.dart';
 import 'package:housizy/core/widget/app_toast.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 import 'package:housizy/features/dashboard/cubit/dashboard_cubit.dart';
 import 'package:housizy/features/profile/domain/models/profile/profile_model.dart';
 import 'package:housizy/features/profile/domain/repository/profile/profile_repository.dart';
@@ -27,10 +28,7 @@ const String _headerBackground = 'assets/images/profile_header_bg.jpg';
 
 Future<bool> _hasOpenQuotation() async {
   try {
-    final history = await sl<RfqRepository>().getRFQHistory(
-      page: 1,
-      limit: 50,
-    );
+    final history = await sl<RfqRepository>().getRFQHistory(page: 1, limit: 50);
     return history.rfqs.any((rfq) => rfq.blocksNewRequest);
   } catch (_) {
     return false;
@@ -78,7 +76,8 @@ class _ProfileView extends StatelessWidget {
       await sl<SessionService>().clearUserSession();
     } catch (_) {}
     if (!context.mounted) return;
-    context.go(AppRoutes.login);
+    sl<CartSummaryCubit>().reset();
+    context.go(AppRoutes.dashboard, extra: 0);
   }
 
   @override
@@ -114,143 +113,149 @@ class _ProfileView extends StatelessWidget {
               await bloc.stream.firstWhere((s) => !s.isLoading);
             },
             child: SingleChildScrollView(
-            physics: const AlwaysScrollableScrollPhysics(
-              parent: BouncingScrollPhysics(),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _ProfileHeader(profile: profile),
-                Padding(
-                  padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      SizedBox(height: context.hp(2)),
-                      Row(
-                        children: [
-                          Expanded(
-                            child: _QuickAction(
-                              icon: Icons.inventory_2_outlined,
-                              label: 'Your orders',
-                              onTap: () {
-                                context.read<DashboardCubit>().changeTab(2);
-                              },
+              physics: const AlwaysScrollableScrollPhysics(
+                parent: BouncingScrollPhysics(),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _ProfileHeader(profile: profile),
+                  Padding(
+                    padding: EdgeInsets.symmetric(horizontal: context.wp(4)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(height: context.hp(2)),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: _QuickAction(
+                                icon: Icons.inventory_2_outlined,
+                                label: 'Your orders',
+                                onTap: () {
+                                  context.read<DashboardCubit>().changeTab(2);
+                                },
+                              ),
                             ),
-                          ),
-                          SizedBox(width: context.wp(3)),
-                          Expanded(
-                            child: _QuickAction(
-                              icon: Icons.card_giftcard_rounded,
-                              label: 'Refer & earn',
-                              onTap: () => context.push(AppRoutes.referEarn),
+                            SizedBox(width: context.wp(3)),
+                            Expanded(
+                              child: _QuickAction(
+                                icon: Icons.card_giftcard_rounded,
+                                label: 'Refer & earn',
+                                onTap: () => context.push(AppRoutes.referEarn),
+                              ),
                             ),
-                          ),
-                          SizedBox(width: context.wp(3)),
-                          Expanded(
-                            child: _QuickAction(
-                              icon: Icons.support_agent_rounded,
-                              label: 'Need help?',
-                              onTap: () => _openWhatsApp(context),
+                            SizedBox(width: context.wp(3)),
+                            Expanded(
+                              child: _QuickAction(
+                                icon: Icons.support_agent_rounded,
+                                label: 'Need help?',
+                                onTap: () => _openWhatsApp(context),
+                              ),
                             ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: context.hp(2.2)),
-                      _MenuCard(
-                        title: 'Work space',
-                        menus: state.businessMenus,
-                        onTap: (menu) async {
-                          if (menu.title == 'Projects & sites') {
-                            context.push(AppRoutes.projectsAndSites);
-                          }
-
-                          if (menu.title == 'Team & approvals') {
-                            context.push(AppRoutes.teamAndApprovals);
-                          }
-
-                          if (menu.title == 'Request a Quote (RFQ)') {
-                            final open = await _hasOpenQuotation();
-                            if (!context.mounted) return;
-                            if (open) {
-                              AppToast.error(context, OpenRfqBanner.message);
-                              return;
+                          ],
+                        ),
+                        SizedBox(height: context.hp(2.2)),
+                        _MenuCard(
+                          title: 'Work space',
+                          menus: state.businessMenus,
+                          onTap: (menu) async {
+                            if (menu.title == 'Projects & sites') {
+                              context.push(AppRoutes.projectsAndSites);
                             }
-                            context.push(AppRoutes.rfq);
-                          }
-                          if (menu.title == 'RFQ History') {
-                            context.push(AppRoutes.rfqHistory);
-                          }
-                        },
-                      ),
-                      SizedBox(height: context.hp(2)),
-                      _MenuCard(
-                        title: 'Your information',
-                        menus: state.accountMenus,
-                        onTap: (menu) {
-                          if (menu.title == 'Saved Addresses & Pincodes') {
-                            context.push(AppRoutes.addressPincodes);
-                          }
 
-                          if (menu.title == 'GST & Billing') {
-                            context.push(AppRoutes.gstBilling);
-                          }
+                            if (menu.title == 'Team & approvals') {
+                              context.push(AppRoutes.teamAndApprovals);
+                            }
 
-                          if (menu.title == 'Refer & Earn') {
-                            context.push(AppRoutes.referEarn);
-                          }
+                            if (menu.title == 'Request a Quote (RFQ)') {
+                              final open = await _hasOpenQuotation();
+                              if (!context.mounted) return;
+                              if (open) {
+                                AppToast.error(context, OpenRfqBanner.message);
+                                return;
+                              }
+                              context.push(AppRoutes.rfq);
+                            }
+                            if (menu.title == 'RFQ History') {
+                              context.push(AppRoutes.rfqHistory);
+                            }
+                            if (menu.title == 'RMC') {
+                              context.push(AppRoutes.rmcListings);
+                            }
+                            if (menu.title == 'RMC History') {
+                              context.push(AppRoutes.rmcRequests);
+                            }
+                          },
+                        ),
+                        SizedBox(height: context.hp(2)),
+                        _MenuCard(
+                          title: 'Your information',
+                          menus: state.accountMenus,
+                          onTap: (menu) {
+                            if (menu.title == 'Saved Addresses & Pincodes') {
+                              context.push(AppRoutes.addressPincodes);
+                            }
 
-                          if (menu.title == 'Claim Vouchers') {
-                            context.push(AppRoutes.claimVoucher);
-                          }
+                            if (menu.title == 'GST & Billing') {
+                              context.push(AppRoutes.gstBilling);
+                            }
 
-                          if (menu.title == 'Return History') {
-                            context.push(AppRoutes.returnHistory);
-                          }
-                        },
-                      ),
-                      SizedBox(height: context.hp(2)),
-                      _MenuCard(
-                        title: 'Policies',
-                        menus: state.policiesMenus,
-                        onTap: (menu) {
-                          if (menu.title == 'Legal & Policies') {
-                            context.push(AppRoutes.legalpolicies);
-                          }
-                        },
-                      ),
-                      SizedBox(height: context.hp(2)),
-                      _MenuCard(
-                        menus: state.logoutMenu,
-                        destructive: true,
-                        onTap: (menu) {
-                          if (menu.title == 'Delete Account') {
-                            _openDeleteAccount(context);
-                          }
+                            if (menu.title == 'Refer & Earn') {
+                              context.push(AppRoutes.referEarn);
+                            }
 
-                          if (menu.title == 'Logout') {
-                            showLogoutBottomsheet(context);
-                          }
-                        },
-                      ),
-                      SizedBox(height: context.hp(2.5)),
-                      Center(
-                        child: Text(
-                          'ORIBRIX v1.0.0',
-                          style: TextStyle(
-                            fontSize: context.sp(11),
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1,
-                            color: theme.textSecondary.withValues(alpha: 0.7),
+                            if (menu.title == 'Claim Vouchers') {
+                              context.push(AppRoutes.claimVoucher);
+                            }
+
+                            if (menu.title == 'Return History') {
+                              context.push(AppRoutes.returnHistory);
+                            }
+                          },
+                        ),
+                        SizedBox(height: context.hp(2)),
+                        _MenuCard(
+                          title: 'Policies',
+                          menus: state.policiesMenus,
+                          onTap: (menu) {
+                            if (menu.title == 'Legal & Policies') {
+                              context.push(AppRoutes.legalpolicies);
+                            }
+                          },
+                        ),
+                        SizedBox(height: context.hp(2)),
+                        _MenuCard(
+                          menus: state.logoutMenu,
+                          destructive: true,
+                          onTap: (menu) {
+                            if (menu.title == 'Delete Account') {
+                              _openDeleteAccount(context);
+                            }
+
+                            if (menu.title == 'Logout') {
+                              showLogoutBottomsheet(context);
+                            }
+                          },
+                        ),
+                        SizedBox(height: context.hp(2.5)),
+                        Center(
+                          child: Text(
+                            'ORIBRIX v1.0.0',
+                            style: TextStyle(
+                              fontSize: context.sp(11),
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 1,
+                              color: theme.textSecondary.withValues(alpha: 0.7),
+                            ),
                           ),
                         ),
-                      ),
-                      SizedBox(height: context.hp(4)),
-                    ],
+                        SizedBox(height: context.hp(4)),
+                      ],
+                    ),
                   ),
-                ),
-              ],
-            ),
+                ],
+              ),
             ),
           ),
         );
@@ -534,10 +539,7 @@ class _ProfileHeader extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color.lerp(theme.navy, Colors.black, 0.38)!,
-              theme.navy,
-            ],
+            colors: [Color.lerp(theme.navy, Colors.black, 0.38)!, theme.navy],
           ),
         ),
       ),

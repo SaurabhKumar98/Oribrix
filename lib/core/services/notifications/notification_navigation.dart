@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'notification_constants.dart';
+import 'package:housizy/core/services/notifications/notification_constants.dart';
 import 'notification_models.dart';
 
 class NotificationNavigation {
@@ -136,6 +136,17 @@ class NotificationNavigation {
   }
 
   NotificationTarget _getTarget(AppNotificationModel notification) {
+    if (NotificationConstants.opensRmcRequests(
+      type: notification.type,
+      screen: notification.screen,
+      redirectTo: notification.redirectTo,
+    )) {
+      return NotificationTarget(
+        location: AppRoutes.rmcRequests,
+        extra: notification.leadId,
+      );
+    }
+
     if (_opensRfqHistory(notification)) {
       return const NotificationTarget(location: AppRoutes.rfqHistory);
     }

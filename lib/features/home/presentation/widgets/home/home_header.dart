@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_colors.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
@@ -87,6 +88,7 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
     }
 
     _hasCheckedLocation = true;
+    if (!GuestAccess.isSignedIn) return;
 
     final String? localAddress = AppPreferences.getSelectedFullAddress();
 
@@ -100,6 +102,10 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
   Future<void> _openLocationSheet() async {
     if (!mounted || _isOpeningLocationSheet) {
       return;
+    }
+    if (!GuestAccess.isSignedIn) {
+      final signedIn = await requireAccount(context);
+      if (!signedIn || !mounted) return;
     }
 
     _isOpeningLocationSheet = true;
@@ -401,7 +407,8 @@ class _HomeHeaderState extends State<_HomeHeader> with WidgetsBindingObserver {
     final label = parsed != null && parsed > 9 ? '9+' : count;
 
     return GestureDetector(
-      onTap: () {
+      onTap: () async {
+        if (!await requireAccount(context) || !context.mounted) return;
         context.push(AppRoutes.notifications);
       },
       behavior: HitTestBehavior.opaque,

@@ -126,4 +126,13 @@ class AppRoutes {
 
   static const search = "/search";
   static const searchName = "search";
+
+  static const rmcListings = '/rmc';
+  static const rmcListingsName = 'rmc';
+
+  static const rmcQuote = '/rmc-quote';
+  static const rmcQuoteName = 'rmc-quote';
+
+  static const rmcRequests = '/rmc-requests';
+  static const rmcRequestsName = 'rmc-requests';
 }

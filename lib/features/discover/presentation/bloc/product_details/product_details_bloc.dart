@@ -1,4 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:housizy/core/constants/navigator_key.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_cubit.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 import 'package:housizy/features/discover/domain/repository/product_details/product_details_repository.dart';
@@ -55,6 +57,26 @@ class ProductDetailsBloc
     if (state.cartLoading) return;
 
     emit(state.copyWith(cartLoading: true));
+
+    if (!GuestAccess.isSignedIn) {
+      PendingCart.remember(productId: state.productId, quantity: quantity);
+      final ctx = navigatorKey.currentContext;
+      final signedIn = ctx != null && await requireAccount(ctx);
+      if (isClosed) return;
+      if (!signedIn) {
+        PendingCart.clear();
+        emit(state.copyWith(cartLoading: false));
+        return;
+      }
+      try {
+        final response = await repository.getProductDetails(state.productId);
+        emit(state.copyWith(cartLoading: false, product: response.data));
+        cartCubit.setCartCount(response.data?.cartCount ?? 0);
+      } catch (e) {
+        emit(state.copyWith(cartLoading: false, errorMessage: e.toString()));
+      }
+      return;
+    }
 
     try {
       await repository.updateCart(

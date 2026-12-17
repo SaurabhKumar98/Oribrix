@@ -36,10 +36,20 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         title: 'Request a Quote (RFQ)',
         subtitle: 'Bulk / custom orders',
       ),
-       ProfileMenuModel(
+      ProfileMenuModel(
         icon: Icons.request_quote_outlined,
         title: 'RFQ History',
         subtitle: 'Bulk / custom orders',
+      ),
+      ProfileMenuModel(
+        icon: Icons.foundation_outlined,
+        title: 'RMC',
+        subtitle: 'Ready-mix concrete',
+      ),
+      ProfileMenuModel(
+        icon: Icons.history_rounded,
+        title: 'RMC History',
+        subtitle: 'Ready-mix quote requests',
       ),
     ];
   }
@@ -70,11 +80,11 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
         title: 'Claim Vouchers',
         subtitle: '',
       ),
-       ProfileMenuModel(
-      icon: Icons.assignment_return_outlined,
-      title: 'Return History',
-      subtitle: '',
-    ),
+      ProfileMenuModel(
+        icon: Icons.assignment_return_outlined,
+        title: 'Return History',
+        subtitle: '',
+      ),
     ];
   }
 
@@ -91,9 +101,7 @@ class ProfileRemoteDatasourceImpl extends BaseRemoteDatasource
 
   @override
   Future<List<ProfileMenuModel>> getSupportMenus() async {
-    return const [
-        
-    ];
+    return const [];
   }
 
   @override

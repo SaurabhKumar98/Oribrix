@@ -8,8 +8,16 @@ class SearchRepositoryImpl implements SearchRepository {
   SearchRepositoryImpl(this.datasource);
 
   @override
-  Future<SearchResponseModel> getSearchProducts({required String query}) {
-    return datasource.getSearchProducts(searchQuery: query);
+  Future<SearchResponseModel> getSearchProducts({
+    required String query,
+    int page = 1,
+    int limit = 10,
+  }) {
+    return datasource.getSearchProducts(
+      searchQuery: query,
+      page: page,
+      limit: limit,
+    );
   }
 
   @override

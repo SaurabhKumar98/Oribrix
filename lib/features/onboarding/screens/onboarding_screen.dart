@@ -3,13 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
-import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/widget/app_button.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_cubit.dart';
 import 'package:housizy/features/onboarding/cubit/onboarding_state.dart';
 import 'package:housizy/features/onboarding/widgets/future_item.dart';
-import 'package:housizy/features/splash/presentation/screens/splash_video_screen.dart';
 
 class OnboardingScreen extends StatelessWidget {
   const OnboardingScreen({super.key});
@@ -267,25 +265,22 @@ class _OnboardingView extends StatelessWidget {
                               suffix: Icon(Icons.arrow_forward, size: 20),
                               text: 'Get Started',
                               onTap: () {
-                                final token = AppPreferences.getAccessToken();
-                                print("Access Token :$token");
-
-                                if (token != null && token.isNotEmpty) {
-                                  // context.goNamed(
-                                  //   AppRoutes.dashboardName,
-                                  //   extra: 0,
-                                  // );
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const SplashAnimationScreen(),
-                                    ),
-                                  );
-                                } else {
-                                  context.goNamed(AppRoutes.loginName);
-                                }
+                                context.goNamed(AppRoutes.loginName);
                               },
+                            ),
+                            SizedBox(height: context.spacing(12)),
+                            TextButton(
+                              onPressed: () {
+                                context.go(AppRoutes.dashboard, extra: 0);
+                              },
+                              child: Text(
+                                'Continue as guest',
+                                style: TextStyle(
+                                  fontSize: context.sp(15),
+                                  fontWeight: FontWeight.w700,
+                                  color: context.appTheme.primary,
+                                ),
+                              ),
                             ),
 
                             SizedBox(height: context.spacing(28)),

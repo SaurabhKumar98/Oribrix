@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_delivery_location_bottom_sheet.dart';
@@ -22,6 +23,7 @@ import 'package:housizy/features/home/presentation/widgets/home/best_sellers/bes
 import 'package:housizy/features/home/presentation/widgets/home/category_bento_grid.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_header.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_product_rails.dart';
+import 'package:housizy/features/home/presentation/widgets/home/home_rmc_section.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_title_subtitle.dart';
 import 'package:housizy/features/home/presentation/widgets/home/home_tone.dart';
 import 'package:housizy/features/home/presentation/widgets/home/order_delivery_card.dart';
@@ -85,8 +87,9 @@ class _HomeViewState extends State<_HomeView> {
   Future<void> _checkInitialLocation() async {
     if (!mounted || _locationSheetHandled) return;
 
-    final bool hasLocation = AppPreferences.hasSelectedLocation();
     _locationSheetHandled = true;
+    if (!GuestAccess.isSignedIn) return;
+    final bool hasLocation = AppPreferences.hasSelectedLocation();
     if (hasLocation) return;
 
     await AppDeliveryLocationBottomSheet.show(
@@ -171,6 +174,7 @@ class _HomeViewState extends State<_HomeView> {
   }
 
   Future<void> _openCart() async {
+    if (!await requireAccount(context) || !mounted) return;
     final result = await context.push(AppRoutes.cart, extra: true);
     if (!mounted) return;
 
@@ -475,6 +479,7 @@ class _HomeViewState extends State<_HomeView> {
           _buildSmallPrices(context),
           _buildRecommended(context),
           _buildWhyChooseUs(context),
+          const SliverToBoxAdapter(child: HomeRmcSection()),
           _buildNewArrivals(context),
           SliverToBoxAdapter(child: SizedBox(height: context.hp(16))),
         ],

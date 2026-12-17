@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/services/notifications/notification_constants.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/date_formatter.dart';
 import 'package:housizy/features/home/domain/models/notifications/notifications_response_model.dart';
@@ -128,6 +129,12 @@ void _handleNotificationNavigation(
   BuildContext context,
   NotificationItem item,
 ) {
+  if (_opensRmcRequests(item)) {
+    final leadId = item.leadId.trim();
+    context.push(AppRoutes.rmcRequests, extra: leadId.isEmpty ? null : leadId);
+    return;
+  }
+
   if (_opensRfqHistory(item)) {
     context.push(AppRoutes.rfqHistory);
     return;
@@ -155,7 +162,16 @@ void _handleNotificationNavigation(
   }
 }
 
+bool _opensRmcRequests(NotificationItem item) {
+  return NotificationConstants.opensRmcRequests(
+    type: item.notificationType,
+    screen: item.screen,
+    redirectTo: item.redirectTo,
+  );
+}
+
 String? _notificationActionLabel(NotificationItem item) {
+  if (_opensRmcRequests(item)) return 'View request';
   if (_opensRfqHistory(item)) return 'View RFQ';
 
   switch (item.notificationType) {
@@ -230,6 +246,12 @@ Widget _notificationIcon(BuildContext context, String notificationType) {
       icon = Icons.request_quote_outlined;
       backgroundColor = context.appTheme.error.withValues(alpha: 0.10);
       iconColor = context.appTheme.error;
+      break;
+
+    case 'RMC_LEAD_SUCCESS':
+      icon = Icons.foundation_outlined;
+      backgroundColor = context.appTheme.primary.withValues(alpha: 0.10);
+      iconColor = context.appTheme.primary;
       break;
 
     default:

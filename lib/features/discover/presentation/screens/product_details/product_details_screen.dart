@@ -153,6 +153,8 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
+        if (didPop) return;
+        if (ModalRoute.of(context)?.isCurrent != true) return;
         _popWithProductResult();
       },
       child: BlocListener<QuantitySelectorBloc, QuantitySelectorState>(
@@ -288,9 +290,7 @@ class _ProductDetailsViewState extends State<_ProductDetailsView>
           section(4, const SpecsTabSection()),
           section(
             5,
-            SimilarProductsSection(
-              products: details?.similarProducts ?? [],
-            ),
+            SimilarProductsSection(products: details?.similarProducts ?? []),
             padded: false,
           ),
           SizedBox(height: context.hp(2)),

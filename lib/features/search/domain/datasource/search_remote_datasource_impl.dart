@@ -10,10 +10,14 @@ class SearchRemoteDatasourceImpl implements SearchRemoteDatasource {
   SearchRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<SearchResponseModel> getSearchProducts({required String searchQuery}) {
+  Future<SearchResponseModel> getSearchProducts({
+    required String searchQuery,
+    int page = 1,
+    int limit = 10,
+  }) {
     return apiClient.get(
       url: ApiConstants.searchProducts,
-      queryParameters: {'q': searchQuery},
+      queryParameters: {'q': searchQuery, 'page': page, 'limit': limit},
       parser: SearchResponseModel.fromJson,
     );
   }

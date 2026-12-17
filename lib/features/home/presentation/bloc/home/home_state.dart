@@ -17,6 +17,7 @@ class HomeState extends Equatable {
   final bool hasMore;
   final bool isPaginationLoading;
   final bool isBestSellersLoading;
+  final bool isRmcLoadingMore;
 
   const HomeState({
     this.isLoading = false,
@@ -29,6 +30,7 @@ class HomeState extends Equatable {
     this.hasMore = false,
     this.isPaginationLoading = false,
     this.isBestSellersLoading = false,
+    this.isRmcLoadingMore = false,
   });
 
   HomeData? get data => homeResponse?.data;
@@ -46,6 +48,7 @@ class HomeState extends Equatable {
     String? successMessage,
     bool clearError = false,
     bool clearSuccess = false,
+    bool? isRmcLoadingMore,
   }) {
     return HomeState(
       isLoading: isLoading ?? this.isLoading,
@@ -59,6 +62,7 @@ class HomeState extends Equatable {
       hasMore: hasMore,
       isPaginationLoading: isPaginationLoading,
       isBestSellersLoading: isBestSellersLoading,
+      isRmcLoadingMore: isRmcLoadingMore ?? this.isRmcLoadingMore,
     );
   }
 
@@ -74,5 +78,6 @@ class HomeState extends Equatable {
         hasMore,
         isPaginationLoading,
         isBestSellersLoading,
+        isRmcLoadingMore,
       ];
 }

@@ -11,6 +11,7 @@ import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
 import 'package:housizy/core/router/app_routes.dart';
+import 'package:housizy/core/session/guest_access.dart';
 import 'package:housizy/core/widget/app_cart_summary.dart';
 import 'package:housizy/features/cart/domain/utils/apply_cart_item_count.dart';
 import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
@@ -18,6 +19,8 @@ import 'package:housizy/features/discover/presentation/widgets/discover_products
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_bloc.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_event.dart';
 import 'package:housizy/features/quantity_selector/presentation/bloc/quantity_selector_state.dart';
+import 'package:housizy/features/rmc/domain/rmc_rules.dart';
+import 'package:housizy/features/rmc/presentation/widgets/rmc_listing_tile.dart';
 import 'package:housizy/features/search/domain/repository/search_repository.dart';
 import 'package:housizy/features/search/presentation/bloc/search_bloc.dart';
 import 'package:housizy/features/search/presentation/bloc/search_event.dart';
@@ -44,8 +47,6 @@ class _SearchView extends StatefulWidget {
 }
 
 class _SearchViewState extends State<_SearchView> {
-  static const int _minChars = 4;
-
   final TextEditingController _searchController = TextEditingController();
 
   Timer? _debounce;
@@ -56,10 +57,6 @@ class _SearchViewState extends State<_SearchView> {
   int _qtyRevision = 0;
 
   bool _isPopping = false;
-
-  /// True when the text was filled from a recent-search chip, so short
-  /// queries (< 4 chars) still show results instead of the "keep typing" hint.
-  bool _fromRecent = false;
 
   @override
   void dispose() {
@@ -117,11 +114,7 @@ class _SearchViewState extends State<_SearchView> {
 
       if (productId != null && productId.isNotEmpty && itemCount != null) {
         _updateProductCount(productId: productId, itemCount: itemCount);
-        applyCartItemCount(
-          context,
-          productId: productId,
-          itemCount: itemCount,
-        );
+        applyCartItemCount(context, productId: productId, itemCount: itemCount);
 
         if (productId == product.productId && quantityContext.mounted) {
           quantityContext.read<QuantitySelectorBloc>().add(
@@ -138,6 +131,7 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   Future<void> _openCart() async {
+    if (!await requireAccount(context) || !mounted) return;
     final result = await context.push(AppRoutes.cart, extra: true);
 
     if (!mounted) {
@@ -156,19 +150,14 @@ class _SearchViewState extends State<_SearchView> {
         final itemCountValue = item['itemCount'];
 
         // Missing count = removed from cart → clear card qty.
-        final itemCount =
-            itemCountValue is num ? itemCountValue.toInt() : 0;
+        final itemCount = itemCountValue is num ? itemCountValue.toInt() : 0;
 
         if (productId == null || productId.isEmpty) {
           continue;
         }
 
         _updatedProductCounts[productId] = itemCount;
-        applyCartItemCount(
-          context,
-          productId: productId,
-          itemCount: itemCount,
-        );
+        applyCartItemCount(context, productId: productId, itemCount: itemCount);
       }
 
       if (mounted) {
@@ -181,15 +170,12 @@ class _SearchViewState extends State<_SearchView> {
   }
 
   void _onSearchChanged(String value) {
-    setState(() {
-      _fromRecent = false;
-    });
-
     _debounce?.cancel();
 
     final query = value.trim();
+    setState(() {});
 
-    if (query.length < _minChars) {
+    if (query.isEmpty) {
       context.read<SearchBloc>().add(const SearchProductsRequested(''));
       return;
     }
@@ -206,10 +192,7 @@ class _SearchViewState extends State<_SearchView> {
   void _clearSearch() {
     _debounce?.cancel();
     _searchController.clear();
-
-    setState(() {
-      _fromRecent = false;
-    });
+    setState(() {});
 
     context.read<SearchBloc>().add(const SearchProductsRequested(''));
   }
@@ -222,9 +205,7 @@ class _SearchViewState extends State<_SearchView> {
       offset: search.length,
     );
 
-    setState(() {
-      _fromRecent = true;
-    });
+    setState(() {});
 
     context.read<SearchBloc>().add(SearchProductsRequested(search));
   }
@@ -238,6 +219,9 @@ class _SearchViewState extends State<_SearchView> {
       canPop: false,
       onPopInvokedWithResult: (didPop, result) {
         if (didPop) {
+          return;
+        }
+        if (ModalRoute.of(context)?.isCurrent != true) {
           return;
         }
 
@@ -259,8 +243,8 @@ class _SearchViewState extends State<_SearchView> {
                         return _buildInitialContent(context, state);
                       }
 
-                      if (query.length < _minChars && !_fromRecent) {
-                        return _buildKeepTypingHint(context);
+                      if (state.searching || state.activeQuery != query) {
+                        return const Center(child: CircularProgressIndicator());
                       }
 
                       return _buildSearchingContent(context, state);
@@ -509,15 +493,6 @@ class _SearchViewState extends State<_SearchView> {
   // ---------------------------------------------------------------------------
   // States
   // ---------------------------------------------------------------------------
-  Widget _buildKeepTypingHint(BuildContext context) {
-    return _messageState(
-      context,
-      visual: _iconCircle(context, Icons.keyboard_alt_outlined),
-      title: 'Keep typing…',
-      subtitle: 'Enter at least $_minChars characters to search products.',
-    );
-  }
-
   Widget _buildInitialContent(BuildContext context, SearchState state) {
     if (state.loading) {
       return const Center(child: CircularProgressIndicator());
@@ -559,8 +534,17 @@ class _SearchViewState extends State<_SearchView> {
 
   Widget _buildSearchResults(BuildContext context, SearchState state) {
     final products = state.products;
+    final listings = state.rmcListings;
+    final productsHaveMore = rmcHasMore(
+      pagination: state.productPagination,
+      itemCount: products.length,
+    );
+    final listingsHaveMore = rmcHasMore(
+      pagination: state.rmcPagination,
+      itemCount: listings.length,
+    );
 
-    if (products.isEmpty) {
+    if (products.isEmpty && listings.isEmpty) {
       return _messageState(
         context,
         visual: AppLottie(
@@ -572,60 +556,112 @@ class _SearchViewState extends State<_SearchView> {
       );
     }
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        context.wp(3.5),
-        context.hp(1.6),
-        context.wp(3.5),
-        0,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionTitle(
-            context,
-            'Search results',
-            trailing: Text(
-              '${products.length} item${products.length == 1 ? '' : 's'}',
-              style: TextStyle(
-                fontSize: context.sp(12),
-                fontWeight: FontWeight.w600,
-                color: context.appTheme.textSecondary,
-              ),
-            ),
-          ),
-          SizedBox(height: context.hp(1.4)),
-          Expanded(
-            child: LayoutBuilder(
-              builder: (context, constraints) {
-                const crossAxisCount = 3;
-                final crossSpacing = context.wp(3);
-                final cellWidth =
-                    (constraints.maxWidth - crossSpacing * (crossAxisCount - 1)) /
-                    crossAxisCount;
-
-                return GridView.builder(
-                  physics: const BouncingScrollPhysics(),
-                  padding: EdgeInsets.only(bottom: context.hp(12)),
-                  itemCount: products.length,
-                  gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: crossAxisCount,
-                    crossAxisSpacing: crossSpacing,
-                    mainAxisSpacing: context.hp(1.2),
-                    mainAxisExtent: discoverProductCardHeight(
-                      context,
-                      cellWidth,
+    return NotificationListener<ScrollNotification>(
+      onNotification: (notification) {
+        if (notification.metrics.pixels <
+            notification.metrics.maxScrollExtent - 300) {
+          return false;
+        }
+        if ((!productsHaveMore && !listingsHaveMore) ||
+            state.isProductsLoadingMore ||
+            state.isRmcLoadingMore) {
+          return false;
+        }
+        context.read<SearchBloc>().add(const SearchResultsLoadMore());
+        return false;
+      },
+      child: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          if (products.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(3.5),
+                  context.hp(1.6),
+                  context.wp(3.5),
+                  context.hp(1.2),
+                ),
+                child: _sectionTitle(
+                  context,
+                  'Search results',
+                  trailing: Text(
+                    '${products.length} item${products.length == 1 ? '' : 's'}',
+                    style: TextStyle(
+                      fontSize: context.sp(12),
+                      fontWeight: FontWeight.w600,
+                      color: context.appTheme.textSecondary,
                     ),
                   ),
-                  itemBuilder: (context, index) {
-                    final product = products[index];
-
-                    return _buildProductCard(context, product);
-                  },
-                );
-              },
+                ),
+              ),
             ),
-          ),
+          if (products.isNotEmpty)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+              sliver: SliverLayoutBuilder(
+                builder: (context, constraints) {
+                  const crossAxisCount = 3;
+                  final crossSpacing = context.wp(3);
+                  final cellWidth =
+                      (constraints.crossAxisExtent -
+                          crossSpacing * (crossAxisCount - 1)) /
+                      crossAxisCount;
+                  return SliverGrid(
+                    gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                      crossAxisCount: crossAxisCount,
+                      crossAxisSpacing: crossSpacing,
+                      mainAxisSpacing: context.hp(1.2),
+                      mainAxisExtent: discoverProductCardHeight(
+                        context,
+                        cellWidth,
+                      ),
+                    ),
+                    delegate: SliverChildBuilderDelegate((context, index) {
+                      return _buildProductCard(context, products[index]);
+                    }, childCount: products.length),
+                  );
+                },
+              ),
+            ),
+          if (listings.isNotEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(
+                  context.wp(3.5),
+                  context.hp(2),
+                  context.wp(3.5),
+                  context.hp(1.2),
+                ),
+                child: _sectionTitle(context, 'Ready-mix concrete'),
+              ),
+            ),
+          if (listings.isNotEmpty)
+            SliverPadding(
+              padding: EdgeInsets.symmetric(horizontal: context.wp(3.5)),
+              sliver: SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: context.hp(1.1)),
+                    child: RmcListingTile(listing: listings[index]),
+                  );
+                }, childCount: listings.length),
+              ),
+            ),
+          if (state.isProductsLoadingMore || state.isRmcLoadingMore)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: context.hp(1.5)),
+                child: const Center(
+                  child: SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(strokeWidth: 2.4),
+                  ),
+                ),
+              ),
+            ),
+          SliverToBoxAdapter(child: SizedBox(height: context.hp(12))),
         ],
       ),
     );

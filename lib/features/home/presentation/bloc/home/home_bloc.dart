@@ -5,6 +5,7 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
+import 'package:housizy/features/rmc/domain/rmc_rules.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository homeRepository;
@@ -13,6 +14,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   HomeBloc(this.homeRepository, this.cartRepository) : super(const HomeState()) {
     on<HomeInitialLoaded>(_load);
     on<HomeRefreshed>(_load);
+    on<HomeRmcLoadMore>(_loadMoreRmc);
     on<HomeCartQuantitiesSynced>((e, emit) => _syncCartQuantities(emit));
     on<HomeMessagesCleared>(
       (e, emit) => emit(state.copyWith(clearError: true, clearSuccess: true)),
@@ -54,6 +56,68 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
       emit(
         state.copyWith(
           isLoading: false,
+          errorMessage: e is Exception ? e.toString() : '$e',
+        ),
+      );
+    }
+  }
+
+  Future<void> _loadMoreRmc(
+    HomeRmcLoadMore event,
+    Emitter<HomeState> emit,
+  ) async {
+    final current = state.data?.rmcListings;
+    if (current == null || state.isLoading || state.isRmcLoadingMore) return;
+    if (!rmcHasMore(
+      pagination: current.pagination,
+      itemCount: current.listings.length,
+    )) {
+      return;
+    }
+
+    emit(state.copyWith(isRmcLoadingMore: true, clearError: true));
+
+    try {
+      final limit = current.pagination.limit > 0 ? current.pagination.limit : 10;
+      final result = await homeRepository.getHomeData(
+        rmcPage: current.pagination.page + 1,
+        rmcLimit: limit,
+      );
+      final existing = state.homeResponse;
+      if (existing == null) {
+        emit(state.copyWith(isRmcLoadingMore: false));
+        return;
+      }
+
+      final incoming = result.data.rmcListings;
+      final seen = existing.data.rmcListings.listings.map((item) => item.id).toSet();
+      final merged = [
+        ...existing.data.rmcListings.listings,
+        ...incoming.listings.where((item) => seen.add(item.id)),
+      ];
+
+      emit(
+        state.copyWith(
+          isRmcLoadingMore: false,
+          homeResponse: HomeResponseModel(
+            success: existing.success,
+            message: existing.message,
+            data: existing.data.copyWith(
+              rmcListings: existing.data.rmcListings.copyWith(
+                listings: merged,
+                categories: incoming.categories.isNotEmpty
+                    ? incoming.categories
+                    : existing.data.rmcListings.categories,
+                pagination: incoming.pagination,
+              ),
+            ),
+          ),
+        ),
+      );
+    } catch (e) {
+      emit(
+        state.copyWith(
+          isRmcLoadingMore: false,
           errorMessage: e is Exception ? e.toString() : '$e',
         ),
       );
