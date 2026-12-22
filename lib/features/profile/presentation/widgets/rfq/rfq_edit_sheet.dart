@@ -96,179 +96,184 @@ class _RfqEditSheetState extends State<RfqEditSheet> {
         context.read<RfqBloc>().add(const ResetRfqUpdateSuccess());
         Navigator.of(context).pop(true);
       },
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(
-          context.wp(4),
-          context.hp(1.2),
-          context.wp(4),
-          bottom + context.hp(2),
-        ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Center(
-                child: Container(
-                  width: context.wp(12),
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: context.appTheme.border,
-                    borderRadius: BorderRadius.circular(4),
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            context.wp(4),
+            context.hp(1.2),
+            context.wp(4),
+            bottom + context.hp(2),
+          ),
+          child: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Center(
+                  child: Container(
+                    width: context.wp(12),
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: context.appTheme.border,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
                   ),
                 ),
-              ),
-              SizedBox(height: context.hp(1.6)),
-              Text(
-                'Edit request',
-                style: TextStyle(
-                  fontSize: context.sp(16),
-                  fontWeight: FontWeight.w800,
-                  color: context.appTheme.textPrimary,
-                ),
-              ),
-              SizedBox(height: context.hp(0.4)),
-              Text(
-                'You can change the requested price and reason while this RFQ is pending.',
-                style: TextStyle(
-                  fontSize: context.sp(12),
-                  color: context.appTheme.textSecondary,
-                ),
-              ),
-              SizedBox(height: context.hp(1.6)),
-              Text(
-                'Requested Price & Reason',
-                style: TextStyle(
-                  fontSize: context.sp(12),
-                  fontWeight: FontWeight.w700,
-                  color: context.appTheme.textPrimary,
-                ),
-              ),
-              SizedBox(height: context.hp(0.6)),
-              TextField(
-                controller: _notesController,
-                minLines: 2,
-                maxLines: 4,
-                decoration: InputDecoration(
-                  hintText: 'Requesting ₹320/unit because ordering 100 bags',
-                  hintStyle: TextStyle(
-                    color: context.appTheme.textSecondary.withValues(alpha: 0.6),
-                    fontWeight: FontWeight.w400,
-                    fontSize: 14,
-                  ),
-                  filled: true,
-                  fillColor: context.appTheme.background,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(context.radius(12)),
-                    borderSide: BorderSide(color: context.appTheme.border),
-                  ),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(context.radius(12)),
-                    borderSide: BorderSide(color: context.appTheme.border),
+                SizedBox(height: context.hp(1.6)),
+                Text(
+                  'Edit request',
+                  style: TextStyle(
+                    fontSize: context.sp(16),
+                    fontWeight: FontWeight.w800,
+                    color: context.appTheme.textPrimary,
                   ),
                 ),
-              ),
-              SizedBox(height: context.hp(1.6)),
-              ...List.generate(widget.rfq.products.length, (index) {
-                final product = widget.rfq.products[index];
-                return Padding(
-                  padding: EdgeInsets.only(bottom: context.hp(1.2)),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        product.name.isEmpty ? 'Product' : product.name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.sp(13),
-                          fontWeight: FontWeight.w700,
-                          color: context.appTheme.textPrimary,
-                        ),
+                SizedBox(height: context.hp(0.4)),
+                Text(
+                  'You can change the requested price and reason while this RFQ is pending.',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    color: context.appTheme.textSecondary,
+                  ),
+                ),
+                SizedBox(height: context.hp(1.6)),
+                Text(
+                  'Requested Price & Reason',
+                  style: TextStyle(
+                    fontSize: context.sp(12),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+                SizedBox(height: context.hp(0.6)),
+                TextField(
+                  controller: _notesController,
+                  minLines: 2,
+                  maxLines: 4,
+                  decoration: InputDecoration(
+                    hintText: 'Requesting ₹320/unit because ordering 100 bags',
+                    hintStyle: TextStyle(
+                      color: context.appTheme.textSecondary.withValues(
+                        alpha: 0.6,
                       ),
-                      if (product.realPrice > 0 || product.mrp > 0) ...[
-                        SizedBox(height: context.hp(0.2)),
+                      fontWeight: FontWeight.w400,
+                      fontSize: 14,
+                    ),
+                    filled: true,
+                    fillColor: context.appTheme.background,
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(context.radius(12)),
+                      borderSide: BorderSide(color: context.appTheme.border),
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(context.radius(12)),
+                      borderSide: BorderSide(color: context.appTheme.border),
+                    ),
+                  ),
+                ),
+                SizedBox(height: context.hp(1.6)),
+                ...List.generate(widget.rfq.products.length, (index) {
+                  final product = widget.rfq.products[index];
+                  return Padding(
+                    padding: EdgeInsets.only(bottom: context.hp(1.2)),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         Text(
-                          [
-                            if (product.realPrice > 0)
-                              'Price ₹${product.realPrice.toStringAsFixed(2)}',
-                            if (product.mrp > 0 &&
-                                product.mrp != product.realPrice)
-                              'MRP ₹${product.mrp.toStringAsFixed(2)}',
-                          ].join('  ·  '),
+                          product.name.isEmpty ? 'Product' : product.name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
                           style: TextStyle(
-                            fontSize: context.sp(12),
+                            fontSize: context.sp(13),
                             fontWeight: FontWeight.w700,
-                            color: context.appTheme.primary,
+                            color: context.appTheme.textPrimary,
                           ),
                         ),
-                      ],
-                      if (product.availabilityLabel != null) ...[
-                        SizedBox(height: context.hp(0.2)),
+                        if (product.realPrice > 0 || product.mrp > 0) ...[
+                          SizedBox(height: context.hp(0.2)),
+                          Text(
+                            [
+                              if (product.realPrice > 0)
+                                'Price ₹${product.realPrice.toStringAsFixed(2)}',
+                              if (product.mrp > 0 &&
+                                  product.mrp != product.realPrice)
+                                'MRP ₹${product.mrp.toStringAsFixed(2)}',
+                            ].join('  ·  '),
+                            style: TextStyle(
+                              fontSize: context.sp(12),
+                              fontWeight: FontWeight.w700,
+                              color: context.appTheme.primary,
+                            ),
+                          ),
+                        ],
+                        if (product.availabilityLabel != null) ...[
+                          SizedBox(height: context.hp(0.2)),
+                          Text(
+                            product.availabilityLabel!,
+                            style: TextStyle(
+                              fontSize: context.sp(12),
+                              fontWeight: FontWeight.w600,
+                              color: (product.availableStock ?? 0) <= 0
+                                  ? context.appTheme.error
+                                  : context.appTheme.textSecondary,
+                            ),
+                          ),
+                        ],
+                        SizedBox(height: context.hp(0.3)),
                         Text(
-                          product.availabilityLabel!,
+                          'Qty ${product.quantity}${product.unit.isEmpty ? '' : ' ${product.unit}'}',
                           style: TextStyle(
                             fontSize: context.sp(12),
                             fontWeight: FontWeight.w600,
-                            color: (product.availableStock ?? 0) <= 0
-                                ? context.appTheme.error
-                                : context.appTheme.textSecondary,
+                            color: context.appTheme.textSecondary,
                           ),
                         ),
                       ],
-                      SizedBox(height: context.hp(0.3)),
-                      Text(
-                        'Qty ${product.quantity}${product.unit.isEmpty ? '' : ' ${product.unit}'}',
-                        style: TextStyle(
-                          fontSize: context.sp(12),
-                          fontWeight: FontWeight.w600,
-                          color: context.appTheme.textSecondary,
-                        ),
-                      ),
-                    ],
-                  ),
-                );
-              }),
-              SizedBox(height: context.hp(0.6)),
-              BlocBuilder<RfqBloc, RfqState>(
-                buildWhen: (previous, current) =>
-                    previous.isUpdating != current.isUpdating,
-                builder: (context, state) {
-                  return SizedBox(
-                    width: double.infinity,
-                    height: context.hp(5.4),
-                    child: ElevatedButton(
-                      onPressed: state.isUpdating ? null : _save,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: context.appTheme.primary,
-                        foregroundColor: context.appTheme.white,
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(
-                            context.radius(14),
-                          ),
-                        ),
-                      ),
-                      child: state.isUpdating
-                          ? SizedBox(
-                              width: context.wp(5),
-                              height: context.wp(5),
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: context.appTheme.white,
-                              ),
-                            )
-                          : Text(
-                              'Save changes',
-                              style: TextStyle(
-                                fontSize: context.sp(14),
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
                     ),
                   );
-                },
-              ),
-            ],
+                }),
+                SizedBox(height: context.hp(0.6)),
+                BlocBuilder<RfqBloc, RfqState>(
+                  buildWhen: (previous, current) =>
+                      previous.isUpdating != current.isUpdating,
+                  builder: (context, state) {
+                    return SizedBox(
+                      width: double.infinity,
+                      height: context.hp(5.4),
+                      child: ElevatedButton(
+                        onPressed: state.isUpdating ? null : _save,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: context.appTheme.primary,
+                          foregroundColor: context.appTheme.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(
+                              context.radius(14),
+                            ),
+                          ),
+                        ),
+                        child: state.isUpdating
+                            ? SizedBox(
+                                width: context.wp(5),
+                                height: context.wp(5),
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: context.appTheme.white,
+                                ),
+                              )
+                            : Text(
+                                'Save changes',
+                                style: TextStyle(
+                                  fontSize: context.sp(14),
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),

@@ -14,6 +14,8 @@ class CreateRazorpayOrder extends RazorpayEvent {
   final String? couponId;
   final String? deliveryDate;
   final String? rfqId;
+  final String? deliveryMethod;
+  final String? expressQuoteId;
 
   const CreateRazorpayOrder({
     this.notes = 'Online payment',
@@ -22,6 +24,8 @@ class CreateRazorpayOrder extends RazorpayEvent {
     this.couponId,
     this.deliveryDate,
     this.rfqId,
+    this.deliveryMethod,
+    this.expressQuoteId,
   });
 
   @override
@@ -32,6 +36,8 @@ class CreateRazorpayOrder extends RazorpayEvent {
     couponId,
     deliveryDate,
     rfqId,
+    deliveryMethod,
+    expressQuoteId,
   ];
 }
 

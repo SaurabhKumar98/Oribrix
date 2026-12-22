@@ -9,6 +9,20 @@ import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/ad
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
 import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/geo_helper.dart';
 
+String _alternateError(String mobile, String alternate) {
+  final error = const AddressState().validateField(
+    field: 'alternateMobile',
+    value: alternate,
+  );
+  if (error.isNotEmpty) return error;
+  final primary = mobile.trim();
+  final other = alternate.trim();
+  if (other.isNotEmpty && other == primary) {
+    return 'Use a different mobile number';
+  }
+  return '';
+}
+
 class AddressBloc extends Bloc<AddressEvent, AddressState> {
   final AddressRepository repository;
 
@@ -30,13 +44,33 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     on<SetDefaultAddress>(_onSetDefault);
 
     on<FullNameChanged>((event, emit) {
-      emit(state.copyWith(fullName: event.value));
+      final error = state.validateField(field: 'fullName', value: event.value);
+      emit(state.copyWith(fullName: event.value, fullNameError: error));
     });
 
     on<MobileChanged>((event, emit) {
       final error = state.validateField(field: 'mobile', value: event.value);
+      final alternateError = _alternateError(
+        event.value,
+        state.alternateMobile,
+      );
 
-      emit(state.copyWith(mobile: event.value, mobileError: error));
+      emit(
+        state.copyWith(
+          mobile: event.value,
+          mobileError: error,
+          alternateMobileError: alternateError,
+        ),
+      );
+    });
+
+    on<AlternateMobileChanged>((event, emit) {
+      emit(
+        state.copyWith(
+          alternateMobile: event.value,
+          alternateMobileError: _alternateError(state.mobile, event.value),
+        ),
+      );
     });
 
     on<HouseNumberChanged>((event, emit) {
@@ -249,9 +283,19 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     SaveAddressPressed event,
     Emitter<AddressState> emit,
   ) async {
+    final fullNameError = state.validateField(
+      field: 'fullName',
+      value: state.fullName,
+    );
+
     final mobileError = state.validateField(
       field: 'mobile',
       value: state.mobile,
+    );
+
+    final alternateMobileError = _alternateError(
+      state.mobile,
+      state.alternateMobile,
     );
 
     final houseNumberError = state.validateField(
@@ -285,7 +329,9 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
     emit(
       state.copyWith(
+        fullNameError: fullNameError,
         mobileError: mobileError,
+        alternateMobileError: alternateMobileError,
         houseNumberError: houseNumberError,
         addressError: addressError,
         landmarkError: landmarkError,
@@ -297,7 +343,9 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
     );
 
     final hasValidationError =
+        fullNameError.isNotEmpty ||
         mobileError.isNotEmpty ||
+        alternateMobileError.isNotEmpty ||
         houseNumberError.isNotEmpty ||
         addressError.isNotEmpty ||
         landmarkError.isNotEmpty ||
@@ -334,14 +382,15 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
 
       // Site is optional — omit unless user explicitly selected one.
       final selectedSiteId = state.selectedSite?.id.trim();
-      final siteId =
-          (selectedSiteId != null && selectedSiteId.isNotEmpty)
-              ? selectedSiteId
-              : null;
+      final siteId = (selectedSiteId != null && selectedSiteId.isNotEmpty)
+          ? selectedSiteId
+          : null;
 
       final model = AddAddressModel(
         siteId: siteId,
-        mobileNo: state.mobile,
+        fullName: state.fullName.trim(),
+        mobileNo: state.mobile.trim(),
+        alternateMobileNo: state.alternateMobile.trim(),
         address: completeAddress,
         landmark: state.landmark,
         city: state.city,
@@ -352,10 +401,7 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
         addressType: state.type,
       );
 
-      log(
-        'SAVE_ADDRESS body => ${model.toJson()}',
-        name: 'ADD_ADDRESS',
-      );
+      log('SAVE_ADDRESS body => ${model.toJson()}', name: 'ADD_ADDRESS');
 
       await repository.saveAddress(model);
 
@@ -404,7 +450,10 @@ class AddressBloc extends Bloc<AddressEvent, AddressState> {
         siteId: (updateSiteId != null && updateSiteId.isNotEmpty)
             ? updateSiteId
             : null,
+        clearSiteWhenEmpty: true,
+        fullName: event.fullName,
         mobileNo: event.mobileNo,
+        alternateMobileNo: event.alternateMobileNo,
         address: event.address,
         landmark: event.landmark,
         city: event.city,

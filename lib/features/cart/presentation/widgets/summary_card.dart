@@ -12,7 +12,12 @@ class _WaveTopClipper extends CustomClipper<Path> {
     double x = 0;
     while (x < size.width) {
       path.quadraticBezierTo(x + waveWidth / 4, 0, x + waveWidth / 2, amp);
-      path.quadraticBezierTo(x + waveWidth * 3 / 4, amp * 2, x + waveWidth, amp);
+      path.quadraticBezierTo(
+        x + waveWidth * 3 / 4,
+        amp * 2,
+        x + waveWidth,
+        amp,
+      );
       x += waveWidth;
     }
     path
@@ -36,10 +41,15 @@ Widget summaryCard(BuildContext context, CartState state) {
 
   final accent = theme.navy;
   final totalDiscount = cart.cartDiscount;
-  final delivery = cart.deliveryCharges;
-  final isFreeDelivery =
-      delivery <= 0 ||
-      (cart.deliveryDetails?.isGlobalFreeDeliveryApplied ?? false);
+  final expressQuote = state.shiprocketExpressSelected
+      ? state.expressQuote
+      : null;
+  final delivery = expressQuote?.deliveryCharge ?? cart.deliveryCharges;
+  final payable = expressQuote?.payableAmount ?? cart.payableAmount;
+  final isFreeDelivery = expressQuote != null
+      ? delivery <= 0
+      : delivery <= 0 ||
+            (cart.deliveryDetails?.isGlobalFreeDeliveryApplied ?? false);
 
   final productPrice = cart.cartSubTotal;
   final productGst = cart.cartTaxTotal;
@@ -49,7 +59,7 @@ Widget summaryCard(BuildContext context, CartState state) {
   final marketplaceFee = cart.cartPlatformFee;
   final gstOnMarketplaceFee = cart.cartGstOnServiceFee;
 
-  final siteDiscount = cart.siteDiscount;
+  final siteDiscount = cart.activeSiteOffer;
   final hasSiteOffer = siteDiscount != null && siteDiscount.hasDiscount;
   final siteOfferAmount = hasSiteOffer ? siteDiscount.discountAmount : 0.0;
   final siteOfferLabel = hasSiteOffer
@@ -96,8 +106,9 @@ Widget summaryCard(BuildContext context, CartState state) {
                   label,
                   style: TextStyle(
                     fontSize: context.sp(header || bold ? 14 : 13),
-                    fontWeight:
-                        header || bold ? FontWeight.w800 : FontWeight.w500,
+                    fontWeight: header || bold
+                        ? FontWeight.w800
+                        : FontWeight.w500,
                     color: theme.textPrimary,
                   ),
                 ),
@@ -191,22 +202,16 @@ Widget summaryCard(BuildContext context, CartState state) {
               if (hasSiteOffer && siteOfferAmount > 0)
                 row(
                   siteOfferLabel,
-                  valueText(
-                    '-${money(siteOfferAmount)}',
-                    color: theme.success,
-                  ),
+                  valueText('-${money(siteOfferAmount)}', color: theme.success),
                 ),
               if (voucherDiscount > 0)
                 row(
                   'Voucher discount',
-                  valueText(
-                    '-${money(voucherDiscount)}',
-                    color: theme.success,
-                  ),
+                  valueText('-${money(voucherDiscount)}', color: theme.success),
                 ),
               row(
                 'Total payable',
-                valueText(money(cart.payableAmount), bold: true),
+                valueText(money(payable), bold: true),
                 bold: true,
                 showDivider: false,
               ),

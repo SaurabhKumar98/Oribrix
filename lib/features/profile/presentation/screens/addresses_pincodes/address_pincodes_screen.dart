@@ -289,9 +289,10 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                                   },
                                   child: ListView.separated(
                                     controller: _scrollController,
-                                    physics: const AlwaysScrollableScrollPhysics(
-                                      parent: BouncingScrollPhysics(),
-                                    ),
+                                    physics:
+                                        const AlwaysScrollableScrollPhysics(
+                                          parent: BouncingScrollPhysics(),
+                                        ),
                                     padding: EdgeInsets.only(
                                       bottom: context.hp(3),
                                     ),
@@ -334,6 +335,10 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                                         onEdit: () {
                                           showEditAddressBottomSheet(
                                             context,
+                                            fullName: address.fullName,
+                                            mobileNo: address.mobileNo,
+                                            alternateMobileNo:
+                                                address.alternateMobileNo,
                                             address: address.address,
                                             landmark: address.landmark,
                                             city: address.city,
@@ -345,6 +350,9 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                                             sites: state.sites,
                                             onUpdate:
                                                 ({
+                                                  required fullName,
+                                                  required mobileNo,
+                                                  required alternateMobileNo,
                                                   required address,
                                                   required landmark,
                                                   required city,
@@ -361,9 +369,10 @@ class _AddressPincodesViewState extends State<_AddressPincodesView> {
                                                               .addresses[index]
                                                               .addressId,
                                                           siteId: siteId,
-                                                          mobileNo: state
-                                                              .addresses[index]
-                                                              .mobileNo,
+                                                          fullName: fullName,
+                                                          mobileNo: mobileNo,
+                                                          alternateMobileNo:
+                                                              alternateMobileNo,
                                                           address: address,
                                                           landmark: landmark,
                                                           city: city,

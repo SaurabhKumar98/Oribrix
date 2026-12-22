@@ -63,6 +63,8 @@ class AddressModel extends Equatable {
   final String siteName;
   final String fullName;
   final String mobileNo;
+  final String alternateMobileNo;
+  final bool recipientDetailsComplete;
   final String address;
   final String landmark;
   final String city;
@@ -77,6 +79,8 @@ class AddressModel extends Equatable {
     required this.siteName,
     required this.fullName,
     required this.mobileNo,
+    this.alternateMobileNo = '',
+    this.recipientDetailsComplete = false,
     required this.address,
     required this.landmark,
     required this.city,
@@ -93,6 +97,8 @@ class AddressModel extends Equatable {
       siteName: json['siteName']?.toString() ?? '',
       fullName: json['fullName']?.toString() ?? '',
       mobileNo: json['mobileNo']?.toString() ?? '',
+      alternateMobileNo: json['alternateMobileNo']?.toString() ?? '',
+      recipientDetailsComplete: _recipientComplete(json),
       address: json['address']?.toString() ?? '',
       landmark: json['landmark']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
@@ -112,6 +118,8 @@ class AddressModel extends Equatable {
       'siteName': siteName,
       'fullName': fullName,
       'mobileNo': mobileNo,
+      'alternateMobileNo': alternateMobileNo,
+      'recipientDetailsComplete': recipientDetailsComplete,
       'address': address,
       'landmark': landmark,
       'city': city,
@@ -128,6 +136,8 @@ class AddressModel extends Equatable {
     String? siteName,
     String? fullName,
     String? mobileNo,
+    String? alternateMobileNo,
+    bool? recipientDetailsComplete,
     String? address,
     String? landmark,
     String? city,
@@ -142,6 +152,9 @@ class AddressModel extends Equatable {
       siteName: siteName ?? this.siteName,
       fullName: fullName ?? this.fullName,
       mobileNo: mobileNo ?? this.mobileNo,
+      alternateMobileNo: alternateMobileNo ?? this.alternateMobileNo,
+      recipientDetailsComplete:
+          recipientDetailsComplete ?? this.recipientDetailsComplete,
       address: address ?? this.address,
       landmark: landmark ?? this.landmark,
       city: city ?? this.city,
@@ -159,6 +172,8 @@ class AddressModel extends Equatable {
     siteName,
     fullName,
     mobileNo,
+    alternateMobileNo,
+    recipientDetailsComplete,
     address,
     landmark,
     city,
@@ -202,4 +217,12 @@ class AddressPaginationModel extends Equatable {
 
   @override
   List<Object?> get props => [page, limit, total, totalPages];
+}
+
+bool _recipientComplete(Map<String, dynamic> json) {
+  final raw = json['recipientDetailsComplete'];
+  if (raw is bool) return raw;
+  final name = json['fullName']?.toString().trim() ?? '';
+  final mobile = json['mobileNo']?.toString().trim() ?? '';
+  return name.isNotEmpty && RegExp(r'^[6-9][0-9]{9}$').hasMatch(mobile);
 }

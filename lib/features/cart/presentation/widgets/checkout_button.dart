@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
@@ -12,7 +13,11 @@ import 'package:housizy/features/payment/presentation/widgets/razorpay_payment_h
 Widget checkoutButton(BuildContext context, CartState state) {
   final cartBloc = context.read<CartBloc>();
 
-  final payableAmount = state.cart?.cartTotal ?? 0;
+  final expressQuote = state.shiprocketExpressSelected
+      ? state.expressQuote
+      : null;
+  final payableAmount =
+      expressQuote?.payableAmount ?? state.cart?.cartTotal ?? 0;
   final cart = state.cart;
   final quotationCart = state.quotationRfqId.trim().isNotEmpty;
   final hasCartItemError =
@@ -22,8 +27,8 @@ Widget checkoutButton(BuildContext context, CartState state) {
             (item) => item.isRfqExpired || item.issueMessage.isNotEmpty,
           ) ??
           false);
-       final hasCoupon = state.cart?.appliedCouponId != null;
-      final isFullyCovered = hasCoupon && payableAmount <= 0;
+  final hasCoupon = state.cart?.appliedCouponId != null;
+  final isFullyCovered = hasCoupon && payableAmount <= 0;
 
   return Container(
     padding: EdgeInsets.symmetric(
@@ -65,15 +70,15 @@ Widget checkoutButton(BuildContext context, CartState state) {
         SizedBox(
           height: context.hp(4.5),
           child: ElevatedButton(
-  onPressed: state.placingOrder || hasCartItemError
-      ? null
-      : () {
-          if (isFullyCovered) {
-            _handlePayment(context, state, "VOUCHER", cartBloc); // NEW
-          } else {
-            _showPaymentMethodSheet(context, state, cartBloc);
-          }
-        },
+            onPressed: state.placingOrder || hasCartItemError
+                ? null
+                : () {
+                    if (isFullyCovered) {
+                      _handlePayment(context, "VOUCHER", cartBloc);
+                    } else {
+                      _showPaymentMethodSheet(context, state, cartBloc);
+                    }
+                  },
             style: ElevatedButton.styleFrom(
               backgroundColor: Colors.teal,
               disabledBackgroundColor: context.appTheme.primary.withValues(
@@ -119,7 +124,15 @@ void _showPaymentMethodSheet(
 ) {
   String selectedPaymentMethod = "ONLINE";
 
-  bool isCODAvailable = state.cart?.isCodAvailable ?? false;
+  final expressQuote = state.shiprocketExpressSelected
+      ? state.expressQuote
+      : null;
+  final bool isCODAvailable = expressQuote != null
+      ? expressQuote.isCodAvailable
+      : (state.cart?.isCodAvailable ?? false);
+  final String? codUnavailableReason = expressQuote != null && !isCODAvailable
+      ? expressQuote.codUnavailableReason
+      : null;
 
   debugPrint("IsCOD Available: $isCODAvailable");
 
@@ -200,7 +213,17 @@ void _showPaymentMethodSheet(
                             });
                           },
                         )
-                      : SizedBox(),
+                      : (codUnavailableReason != null &&
+                            codUnavailableReason.isNotEmpty)
+                      ? Text(
+                          codUnavailableReason,
+                          style: TextStyle(
+                            fontSize: context.sp(12),
+                            fontWeight: FontWeight.w600,
+                            color: context.appTheme.textSecondary,
+                          ),
+                        )
+                      : const SizedBox(),
 
                   SizedBox(height: context.hp(2)),
 
@@ -213,7 +236,6 @@ void _showPaymentMethodSheet(
 
                         _handlePayment(
                           context,
-                          state,
                           selectedPaymentMethod,
                           cartBloc,
                         );
@@ -339,15 +361,20 @@ Widget _paymentOption({
 
 void _handlePayment(
   BuildContext context,
-  CartState state,
   String paymentMethod,
   CartBloc cartBloc,
 ) {
+  final current = cartBloc.state;
   final expressAvailable =
-      state.cart?.items.any((item) => item.isExpressEligible) ?? false;
-  final isExpress = expressAvailable && (state.cart?.isExpressOpted ?? false);
-  final expectedDate = state.cart?.expectedDelivery?.toDate.trim() ?? '';
-  final deliveryDate = !isExpress && expectedDate.isNotEmpty
+      current.cart?.items.any((item) => item.isExpressEligible) ?? false;
+  final isExpress = expressAvailable && (current.cart?.isExpressOpted ?? false);
+  // Express always gets a quote id before the order is posted. If the
+  // stored id is missing, checkout requests a new quote instead of
+  // placing a normal parcel.
+  final isShiprocket =
+      expressAvailable && (current.shiprocketExpressSelected || isExpress);
+  final expectedDate = current.cart?.expectedDelivery?.toDate.trim() ?? '';
+  final deliveryDate = !isShiprocket && expectedDate.isNotEmpty
       ? expectedDate
       : null;
 
@@ -357,19 +384,94 @@ void _handlePayment(
         paymentMethod: paymentMethod,
         deliveryDate: deliveryDate,
         notes: "",
+        shiprocketExpress: isShiprocket,
       ),
     );
     return;
   }
 
-  _startOnlinePayment(context, state, cartBloc, deliveryDate);
+  if (isShiprocket) {
+    cartBloc.add(
+      const PrepareShiprocketExpressCheckout(paymentMethod: "ONLINE"),
+    );
+    return;
+  }
+
+  _startOnlinePayment(context, current, cartBloc, deliveryDate);
 }
+
+void startExpressOnlinePayment(BuildContext context) {
+  final cartBloc = context.read<CartBloc>();
+  final state = cartBloc.state;
+  final quote = state.expressQuote;
+  if (quote == null || !quote.available) return;
+  _startOnlinePayment(context, state, cartBloc, null, expressQuote: quote);
+}
+
+Future<void> showUpdatedExpressTotalDialog(
+  BuildContext context,
+  ExpressCheckoutConfirmation confirmation,
+) async {
+  final accepted = await showDialog<bool>(
+    context: context,
+    builder: (dialogContext) {
+      final delivery = confirmation.deliveryCharge <= 0
+          ? 'free'
+          : '₹${confirmation.deliveryCharge.toStringAsFixed(2)}';
+      return AlertDialog(
+        title: const Text('Updated Express total'),
+        content: Text(
+          'Delivery is now $delivery. Your total is '
+          '₹${confirmation.payableAmount.toStringAsFixed(2)}.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Review'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Continue'),
+          ),
+        ],
+      );
+    },
+  );
+
+  if (accepted != true || !context.mounted) return;
+
+  final bloc = context.read<CartBloc>();
+  if (confirmation.paymentMethod == 'ONLINE') {
+    bloc.add(
+      PrepareShiprocketExpressCheckout(
+        paymentMethod: 'ONLINE',
+        notes: confirmation.notes,
+        acceptUpdatedQuote: true,
+        acknowledgedQuoteId: confirmation.quoteId,
+      ),
+    );
+    return;
+  }
+
+  bloc.add(
+    PlaceOrder(
+      paymentMethod: confirmation.paymentMethod,
+      deliveryDate: confirmation.deliveryDate,
+      notes: confirmation.notes,
+      shiprocketExpress: true,
+      acceptUpdatedQuote: true,
+      acknowledgedQuoteId: confirmation.quoteId,
+    ),
+  );
+}
+
 void _startOnlinePayment(
   BuildContext context,
   CartState state,
   CartBloc cartBloc,
-  String? deliveryDate,
-) {
+  String? deliveryDate, {
+  ExpressQuoteModel? expressQuote,
+}) {
   final razorpayBloc = sl<RazorpayBloc>();
 
   final addresses = state.cart?.addresses ?? [];
@@ -388,13 +490,15 @@ void _startOnlinePayment(
       return BlocProvider.value(
         value: razorpayBloc,
         child: RazorpayPaymentButton(
-          amount: state.cart?.cartTotal ?? 0, // remaining balance only
+          amount: expressQuote?.payableAmount ?? state.cart?.cartTotal ?? 0,
           notes: "Online payment",
           isRFQorder: false,
           addressId: selectedAddress?.addressId,
           siteId: siteId,
           couponId: state.cart?.appliedCouponId,
-          deliveryDate: deliveryDate,
+          deliveryDate: expressQuote == null ? deliveryDate : null,
+          deliveryMethod: expressQuote == null ? null : 'SHIPROCKET_EXPRESS',
+          expressQuoteId: expressQuote?.quoteId,
           quotationRfqId: state.quotationRfqId.trim().isEmpty
               ? null
               : state.quotationRfqId.trim(),

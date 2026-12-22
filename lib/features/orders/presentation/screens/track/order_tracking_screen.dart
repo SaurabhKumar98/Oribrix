@@ -265,6 +265,11 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
             driverPhone != null && driverPhone.trim().isNotEmpty;
 
         final bool multiple = shipments.length > 1;
+        final bool showExpressStages =
+            _statusKey(tracking?.expressStatus ?? '') == 'MULTIPLE_SHIPMENTS';
+        final double? codPayable = shipment != null && _showShipmentCod(shipment)
+            ? shipment.codAmount
+            : null;
 
         return Scaffold(
           backgroundColor: context.appTheme.background,
@@ -283,53 +288,56 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                       )
                     : const SizedBox())
               : _BottomBar(
-                  child: isPacked
-                      ? Row(
-                          children: [
-                            if (hasDriverPhone) ...[
+                  child: _CodPayableBar(
+                    amount: codPayable,
+                    child: isPacked
+                        ? Row(
+                            children: [
+                              if (hasDriverPhone) ...[
+                                Expanded(
+                                  child: _PressableButton(
+                                    label: 'Call driver',
+                                    icon: Icons.call_rounded,
+                                    filled: true,
+                                    onTap: () =>
+                                        _callDriver(context, driverPhone),
+                                  ),
+                                ),
+                                SizedBox(width: context.wp(3)),
+                              ],
                               Expanded(
                                 child: _PressableButton(
-                                  label: 'Call driver',
-                                  icon: Icons.call_rounded,
-                                  filled: true,
-                                  onTap: () =>
-                                      _callDriver(context, driverPhone),
+                                  label: 'Get in touch',
+                                  icon: Icons.chat_bubble_outline_rounded,
+                                  filled: false,
+                                  onTap: () => _openWhatsApp(context),
                                 ),
                               ),
-                              SizedBox(width: context.wp(3)),
                             ],
-                            Expanded(
-                              child: _PressableButton(
-                                label: 'Get in touch',
-                                icon: Icons.chat_bubble_outline_rounded,
-                                filled: false,
-                                onTap: () => _openWhatsApp(context),
-                              ),
-                            ),
-                          ],
-                        )
-                      : _PressableButton(
-                          label: multiple
-                              ? 'Cancel shipment ${index + 1}'
-                              : 'Cancel order',
-                          icon: Icons.close_rounded,
-                          filled: true,
-                          color: context.appTheme.error,
-                          onTap: shipment == null
-                              ? null
-                              : () {
-                                  final bloc = context.read<TrackingBloc>();
-                                  cancelOrderSheet(
-                                    context,
-                                    orderId: widget.orderId,
-                                    shipmentId: shipment.id,
-                                    shipmentLabel: multiple
-                                        ? 'Shipment ${index + 1}'
-                                        : null,
-                                    trackingBloc: bloc,
-                                  );
-                                },
-                        ),
+                          )
+                        : _PressableButton(
+                            label: multiple
+                                ? 'Cancel shipment ${index + 1}'
+                                : 'Cancel order',
+                            icon: Icons.close_rounded,
+                            filled: true,
+                            color: context.appTheme.error,
+                            onTap: shipment == null
+                                ? null
+                                : () {
+                                    final bloc = context.read<TrackingBloc>();
+                                    cancelOrderSheet(
+                                      context,
+                                      orderId: widget.orderId,
+                                      shipmentId: shipment.id,
+                                      shipmentLabel: multiple
+                                          ? 'Shipment ${index + 1}'
+                                          : null,
+                                      trackingBloc: bloc,
+                                    );
+                                  },
+                          ),
+                  ),
                 ),
           body: tracking == null
               ? RefreshIndicator(
@@ -389,62 +397,74 @@ class _OrderTrackingViewState extends State<_OrderTrackingView> {
                         _buildMap(tracking, shipment),
                         SizedBox(height: context.hp(2)),
                         if (multiple) ...[
-                                _ShipmentTabs(
-                                  shipments: shipments,
-                                  selected: index,
-                                  onSelect: (i) {
-                                    if (i != index || !_userSelectedShipment) {
-                                      setState(() {
-                                        _userSelectedShipment = true;
-                                        _selected = i;
-                                      });
-                                    }
-                                  },
-                                ),
-                                SizedBox(height: context.hp(2)),
-                              ],
-                              AnimatedSwitcher(
-                                duration: const Duration(milliseconds: 250),
-                                switchInCurve: Curves.easeOut,
-                                child: SizedBox(
-                                  key: ValueKey(index),
-                                  width: double.infinity,
-                                  child: Column(
-                                    children: [
-                                      if (hasDriverPhone) ...[
-                                        _DriverCard(
-                                          phone: driverPhone,
-                                          onCall: () =>
-                                              _callDriver(context, driverPhone),
-                                        ),
-                                        SizedBox(height: context.hp(2)),
-                                      ],
-                                      if (shipment != null &&
-                                          shipment.items.isNotEmpty) ...[
-                                        _ItemsCard(
-                                          title: multiple
-                                              ? 'Items in Shipment ${index + 1}'
-                                              : 'Items in this order',
-                                          items: shipment.items,
-                                        ),
-                                        SizedBox(height: context.hp(2)),
-                                      ],
-                                      _TimelineCard(
-                                        title: isReturn
-                                            ? 'Return tracking'
-                                            : multiple
-                                            ? 'Shipment ${index + 1} Tracking'
-                                            : 'Order Tracking',
-                                        steps: timeline,
-                                      ),
-                                    ],
+                          _ShipmentTabs(
+                            shipments: shipments,
+                            selected: index,
+                            showExpressStages: showExpressStages,
+                            onSelect: (i) {
+                              if (i != index || !_userSelectedShipment) {
+                                setState(() {
+                                  _userSelectedShipment = true;
+                                  _selected = i;
+                                });
+                              }
+                            },
+                          ),
+                          SizedBox(height: context.hp(2)),
+                        ],
+                        AnimatedSwitcher(
+                          duration: const Duration(milliseconds: 250),
+                          switchInCurve: Curves.easeOut,
+                          child: SizedBox(
+                            key: ValueKey(index),
+                            width: double.infinity,
+                            child: Column(
+                              children: [
+                                if (hasDriverPhone) ...[
+                                  _DriverCard(
+                                    phone: driverPhone,
+                                    onCall: () =>
+                                        _callDriver(context, driverPhone),
                                   ),
+                                  SizedBox(height: context.hp(2)),
+                                ],
+                                if (shipment != null &&
+                                    _shipmentHasDetails(
+                                      shipment,
+                                      showExpressStage: showExpressStages,
+                                    )) ...[
+                                  _ShipmentMetaCard(
+                                    shipment: shipment,
+                                    showExpressStage: showExpressStages,
+                                  ),
+                                  SizedBox(height: context.hp(2)),
+                                ],
+                                if (shipment != null &&
+                                    shipment.items.isNotEmpty) ...[
+                                  _ItemsCard(
+                                    title: multiple
+                                        ? 'Items in Shipment ${index + 1}'
+                                        : 'Items in this order',
+                                    items: shipment.items,
+                                  ),
+                                  SizedBox(height: context.hp(2)),
+                                ],
+                                _TimelineCard(
+                                  title: isReturn
+                                      ? 'Return tracking'
+                                      : multiple
+                                      ? 'Shipment ${index + 1} Tracking'
+                                      : 'Order Tracking',
+                                  steps: timeline,
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
+                ),
         );
       },
     );
@@ -478,6 +498,31 @@ bool _shipmentStillMoving(ShipmentModel shipment) {
   return _isMovingStatus(shipment.status);
 }
 
+bool _showShipmentCod(ShipmentModel shipment) {
+  if (shipment.codAmount == null) return false;
+  if (_isCancelledStatus(shipment.status)) return false;
+  if (_shipmentFullyCancelled(shipment)) return false;
+  if (_isDeliveredStatus(shipment.status)) return false;
+  return true;
+}
+
+String _shipmentAwb(ShipmentModel shipment) {
+  final fromLogistics = shipment.logistics?.awbNumber.trim() ?? '';
+  if (fromLogistics.isNotEmpty) return fromLogistics;
+  return shipment.awbNumber.trim();
+}
+
+bool _shipmentHasDetails(
+  ShipmentModel shipment, {
+  required bool showExpressStage,
+}) {
+  final stage = showExpressStage && shipment.expressStatus.trim().isNotEmpty;
+  return _showShipmentCod(shipment) ||
+      stage ||
+      _shipmentAwb(shipment).isNotEmpty ||
+      shipment.estimatedDelivery.trim().isNotEmpty;
+}
+
 bool _shipmentFullyCancelled(ShipmentModel shipment) {
   final itemStatuses = shipment.items
       .map((item) => item.status.trim())
@@ -505,11 +550,13 @@ String _pretty(String value) {
 class _ShipmentTabs extends StatelessWidget {
   final List<ShipmentModel> shipments;
   final int selected;
+  final bool showExpressStages;
   final ValueChanged<int> onSelect;
 
   const _ShipmentTabs({
     required this.shipments,
     required this.selected,
+    required this.showExpressStages,
     required this.onSelect,
   });
 
@@ -524,6 +571,10 @@ class _ShipmentTabs extends StatelessWidget {
 
     if (status.isNotEmpty) {
       parts.add(status);
+    }
+
+    if (showExpressStages && s.expressStatus.trim().isNotEmpty) {
+      parts.add(_pretty(s.expressStatus));
     }
 
     return parts.join(' • ');
@@ -586,6 +637,8 @@ class _ShipmentTabs extends StatelessWidget {
                     SizedBox(height: context.hp(0.2)),
                     Text(
                       subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: context.sp(10.5),
                         fontWeight: FontWeight.w600,
@@ -600,6 +653,82 @@ class _ShipmentTabs extends StatelessWidget {
             ),
           );
         },
+      ),
+    );
+  }
+}
+
+class _ShipmentMetaCard extends StatelessWidget {
+  final ShipmentModel shipment;
+  final bool showExpressStage;
+
+  const _ShipmentMetaCard({
+    required this.shipment,
+    required this.showExpressStage,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = context.appTheme;
+    final rows = <(String, String)>[];
+
+    if (showExpressStage && shipment.expressStatus.trim().isNotEmpty) {
+      rows.add(('Stage', _pretty(shipment.expressStatus)));
+    }
+
+    final awb = _shipmentAwb(shipment);
+    if (awb.isNotEmpty) {
+      rows.add(('AWB', awb));
+    }
+
+    final eta = shipment.estimatedDelivery.trim();
+    if (eta.isNotEmpty) {
+      rows.add(('ETA', eta));
+    }
+
+    if (rows.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      width: double.infinity,
+      padding: EdgeInsets.all(context.wp(4.5)),
+      decoration: _cardDecoration(context),
+      child: Column(
+        children: [
+          for (int i = 0; i < rows.length; i++) ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    rows[i].$1,
+                    style: TextStyle(
+                      fontSize: context.sp(13),
+                      fontWeight: FontWeight.w600,
+                      color: theme.textSecondary,
+                    ),
+                  ),
+                ),
+                SizedBox(width: context.wp(3)),
+                Flexible(
+                  child: Text(
+                    rows[i].$2,
+                    textAlign: TextAlign.end,
+                    style: TextStyle(
+                      fontSize: context.sp(13.5),
+                      fontWeight: FontWeight.w800,
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            if (i != rows.length - 1) ...[
+              SizedBox(height: context.hp(1.1)),
+              Divider(height: 1, color: theme.border),
+              SizedBox(height: context.hp(1.1)),
+            ],
+          ],
+        ],
       ),
     );
   }
@@ -1152,6 +1281,49 @@ class _TimelineRow extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CodPayableBar extends StatelessWidget {
+  final double? amount;
+  final Widget child;
+
+  const _CodPayableBar({required this.amount, required this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final payable = amount;
+    if (payable == null) return child;
+
+    final theme = context.appTheme;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            Text(
+              'Payable Amount',
+              style: TextStyle(
+                fontSize: context.sp(12),
+                fontWeight: FontWeight.w600,
+                color: theme.textSecondary,
+              ),
+            ),
+            const Spacer(),
+            Text(
+              '₹${payable.toStringAsFixed(2)}',
+              style: TextStyle(
+                fontSize: context.sp(16),
+                fontWeight: FontWeight.w800,
+                color: theme.textPrimary,
+              ),
+            ),
+          ],
+        ),
+        SizedBox(height: context.hp(1)),
+        child,
+      ],
     );
   }
 }

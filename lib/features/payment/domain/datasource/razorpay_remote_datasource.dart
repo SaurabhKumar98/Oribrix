@@ -9,6 +9,8 @@ abstract class RazorpayRemoteDatasource {
     String? couponId,
     String? deliveryDate,
     String? rfqId,
+    String? deliveryMethod,
+    String? expressQuoteId,
   });
 
   Future<RazorpayVerifyPaymentResponse> verifyPayment({

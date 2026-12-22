@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:developer';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:housizy/core/storage/app_preferences.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
@@ -12,6 +14,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   final CartRepository repository;
 
   bool _initialOfferShown = false;
+  Timer? _expressQuoteTimer;
+  int _expressQuoteSeq = 0;
+  bool _clearingUnavailableExpress = false;
 
   CartBloc(this.repository) : super(CartState()) {
     on<CartInitialLoaded>(_onInitialLoaded);
@@ -38,6 +43,31 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     on<ApplyCoupon>(_onApplyCoupon);
     on<RemoveCoupon>(_onRemoveCoupon);
     on<PlaceOrder>(_onPlaceOrder);
+    on<PrepareShiprocketExpressCheckout>(_onPrepareExpressCheckout);
+    on<SelectShiprocketExpress>((event, emit) {
+      final eligible =
+          state.cart?.items.any((item) => item.isExpressEligible) ?? false;
+      if (!eligible || state.expressQuoteUnavailable) return;
+      emit(state.copyWith(shiprocketExpressSelected: true));
+    });
+    on<ClearShiprocketExpress>((event, emit) {
+      if (!state.shiprocketExpressSelected) return;
+      emit(state.copyWith(shiprocketExpressSelected: false));
+    });
+    on<RefreshExpressQuote>((event, emit) async {
+      await _syncExpressQuote(emit);
+    });
+    on<ClearExpressCheckoutPrompt>((event, emit) {
+      emit(
+        state.copyWith(
+          clearExpressCheckoutConfirmation: true,
+          expressOnlineReady: false,
+        ),
+      );
+    });
+    on<ClearExpressUnavailableMessage>((event, emit) {
+      emit(state.copyWith(clearExpressUnavailableMessage: true));
+    });
 
     on<ClearErrorMessage>((event, emit) {
       emit(state.copyWith(clearError: true));
@@ -64,6 +94,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       name: tag,
     );
   }
+
   Future<CartResponseModel> _fetchCart() async {
     final id = state.quotationRfqId.trim();
     final response = await repository.getCart(rfqId: id.isEmpty ? null : id);
@@ -149,12 +180,15 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           cart: response.data,
           siteOfferPopup: showOffer ? siteDiscount : null,
           clearSiteOfferPopup: !showOffer,
+          shiprocketExpressSelected: _cartWantsExpress(response.data),
         ),
       );
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(state.copyWith(loading: false, errorMessage: e.toString()));
     }
   }
+
   Future<void> _onQuantityIncreased(
     CartQuantityIncreased event,
     Emitter<CartState> emit,
@@ -174,6 +208,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
 
       emit(state.copyWith(cart: response.data, clearUpdatingCartItem: true));
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(
         state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
@@ -200,6 +235,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       );
 
       emit(state.copyWith(cart: response.data, clearUpdatingCartItem: true));
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(
         state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
@@ -221,6 +257,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       emit(
         state.copyWith(cart: cartResponse.data, clearUpdatingCartItem: true),
       );
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(
         state.copyWith(clearUpdatingCartItem: true, errorMessage: e.toString()),
@@ -246,9 +283,8 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
       final fresh = await _fetchCart();
 
-      emit(
-        state.copyWith(cart: fresh.data, clearAddingSuggestedProduct: true),
-      );
+      emit(state.copyWith(cart: fresh.data, clearAddingSuggestedProduct: true));
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(
         state.copyWith(
@@ -264,13 +300,17 @@ class CartBloc extends Bloc<CartEvent, CartState> {
   Map<String, dynamic> _buildCheckoutOptionsBody(UpdateCartInstructions event) {
     final cart = state.cart;
 
-    final isExpressOpted = event.isExpressOpted ?? cart?.isExpressOpted ?? false;
+    final isExpressOpted =
+        event.isExpressOpted ?? cart?.isExpressOpted ?? false;
     final isReferralApplied =
         event.isReferralApplied ?? cart?.isReferralApplied ?? false;
     final gstSelected = event.isGSTSelected ?? cart?.gstSelected ?? false;
 
-    final selectedAddress = cart?.addresses.where((a) => a.isSelect).firstOrNull;
-    final addressId = event.addressId ??
+    final selectedAddress = cart?.addresses
+        .where((a) => a.isSelect)
+        .firstOrNull;
+    final addressId =
+        event.addressId ??
         selectedAddress?.addressId ??
         AppPreferences.getSelectedAddressId();
 
@@ -302,8 +342,12 @@ class CartBloc extends Bloc<CartEvent, CartState> {
         addressId != 'current_location') {
       body['addressId'] = addressId;
     }
-    if (siteId != null && siteId.isNotEmpty) {
-      body['siteId'] = siteId;
+    if (event.addressId != null) {
+      body['siteId'] = (siteId != null && siteId.trim().isNotEmpty)
+          ? siteId.trim()
+          : '';
+    } else if (siteId != null && siteId.trim().isNotEmpty) {
+      body['siteId'] = siteId.trim();
     }
 
     log('CHECKOUT_OPTIONS => $body', name: 'CART_SITE_UPDATE');
@@ -333,9 +377,9 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
       final newSiteId = fresh.data?.activeSiteId;
 
-      final siteChanged = event.addressId != null &&
-          (newSiteId != previousSiteId ||
-              event.addressId != previousAddressId);
+      final siteChanged =
+          event.addressId != null &&
+          (newSiteId != previousSiteId || event.addressId != previousAddressId);
 
       final siteDiscount = fresh.data?.activeSiteOffer;
       final showOffer = siteChanged && siteDiscount != null;
@@ -347,8 +391,10 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           clearError: true,
           siteOfferPopup: showOffer ? siteDiscount : null,
           clearSiteOfferPopup: !showOffer,
+          shiprocketExpressSelected: _cartWantsExpress(fresh.data),
         ),
       );
+      await _syncExpressQuote(emit);
     } catch (e) {
       log('update instructions failed: $e', name: 'CART_SITE_UPDATE');
       emit(
@@ -395,6 +441,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
           cart: fresh.data,
         ),
       );
+      await _syncExpressQuote(emit);
     } catch (e) {
       emit(
         state.copyWith(
@@ -431,15 +478,36 @@ class CartBloc extends Bloc<CartEvent, CartState> {
       // Only include site if this address was saved with a site (optional).
       final siteId = selectedAddress.siteId;
 
+      ExpressQuoteModel? expressQuote;
+      if (event.shiprocketExpress) {
+        expressQuote = await _quoteForCheckout(
+          emit,
+          paymentMethod: event.paymentMethod,
+          deliveryDate: event.deliveryDate,
+          notes: event.notes,
+          acceptUpdatedQuote: event.acceptUpdatedQuote,
+          acknowledgedQuoteId: event.acknowledgedQuoteId,
+        );
+        if (expressQuote == null) return;
+      }
+
+      final quoteId = expressQuote?.quoteId.trim() ?? '';
+      if (event.shiprocketExpress && quoteId.isEmpty) {
+        emit(state.copyWith(placingOrder: false, placeOrderSuccess: false));
+        return;
+      }
+
       final body = <String, dynamic>{
         "addressId": selectedAddress.addressId,
         "paymentMethod": event.paymentMethod,
         if (siteId != null && siteId.isNotEmpty) "siteId": siteId,
         if (couponId != null) "couponId": couponId,
+        if (quoteId.isNotEmpty) "deliveryMethod": "SHIPROCKET_EXPRESS",
+        if (quoteId.isNotEmpty) "expressQuoteId": quoteId,
       };
 
       final deliveryDate = event.deliveryDate?.trim() ?? '';
-      if (deliveryDate.isNotEmpty) {
+      if (expressQuote == null && deliveryDate.isNotEmpty) {
         body["deliveryDate"] = deliveryDate;
       }
       final quotationId = state.quotationRfqId.trim();
@@ -512,5 +580,266 @@ class CartBloc extends Bloc<CartEvent, CartState> {
 
       emit(state.copyWith(cartSummary: summary));
     } catch (_) {}
+  }
+
+  Future<void> _onPrepareExpressCheckout(
+    PrepareShiprocketExpressCheckout event,
+    Emitter<CartState> emit,
+  ) async {
+    emit(
+      state.copyWith(
+        placingOrder: true,
+        placeOrderSuccess: false,
+        clearError: true,
+      ),
+    );
+
+    final quote = await _quoteForCheckout(
+      emit,
+      paymentMethod: event.paymentMethod,
+      notes: event.notes,
+      acceptUpdatedQuote: event.acceptUpdatedQuote,
+      acknowledgedQuoteId: event.acknowledgedQuoteId,
+    );
+    if (quote == null || isClosed) return;
+
+    emit(
+      state.copyWith(
+        placingOrder: false,
+        expressOnlineReady: true,
+        clearExpressCheckoutConfirmation: true,
+      ),
+    );
+  }
+
+  Future<ExpressQuoteModel?> _quoteForCheckout(
+    Emitter<CartState> emit, {
+    required String paymentMethod,
+    String? deliveryDate,
+    String? notes,
+    required bool acceptUpdatedQuote,
+    String? acknowledgedQuoteId,
+  }) async {
+    final cart = state.cart;
+    if (cart == null) {
+      emit(
+        state.copyWith(
+          placingOrder: false,
+          errorMessage: 'Please select a delivery address',
+        ),
+      );
+      return null;
+    }
+
+    final key = _expressContextKey(cart);
+    final current = state.expressQuote;
+    final acknowledgedMismatch =
+        acknowledgedQuoteId != null &&
+        acknowledgedQuoteId.isNotEmpty &&
+        current?.quoteId != acknowledgedQuoteId;
+    final stale =
+        current == null ||
+        !current.available ||
+        current.isExpired ||
+        current.contextKey != key ||
+        acknowledgedMismatch;
+
+    if (!stale) return current;
+
+    try {
+      final fresh = await repository.fetchExpressQuote(
+        couponId: _checkoutCouponId(cart),
+      );
+      if (isClosed) return null;
+
+      final stored = fresh.withContext(key);
+      if (!stored.available || stored.isExpired) {
+        _expressQuoteTimer?.cancel();
+        _hideExpressQuote(emit, stopPlacingOrder: true);
+        return null;
+      }
+
+      _scheduleExpressQuoteExpiry(stored.expiresAt);
+      final totalsChanged =
+          current == null ||
+          current.payableAmount != stored.payableAmount ||
+          current.deliveryCharge != stored.deliveryCharge;
+      final accepted =
+          acceptUpdatedQuote && acknowledgedQuoteId == stored.quoteId;
+
+      if (totalsChanged && !accepted) {
+        emit(
+          state.copyWith(
+            placingOrder: false,
+            expressQuoteLoading: false,
+            expressQuote: stored,
+            shiprocketExpressSelected: true,
+            expressOnlineReady: false,
+            expressCheckoutConfirmation: ExpressCheckoutConfirmation(
+              paymentMethod: paymentMethod,
+              deliveryDate: deliveryDate,
+              notes: notes,
+              quoteId: stored.quoteId,
+              payableAmount: stored.payableAmount,
+              deliveryCharge: stored.deliveryCharge,
+            ),
+          ),
+        );
+        return null;
+      }
+
+      emit(
+        state.copyWith(
+          expressQuote: stored,
+          expressQuoteLoading: false,
+          shiprocketExpressSelected: true,
+        ),
+      );
+      return stored;
+    } catch (_) {
+      if (isClosed) return null;
+      _expressQuoteTimer?.cancel();
+      _hideExpressQuote(emit, stopPlacingOrder: true);
+      return null;
+    }
+  }
+
+  Future<void> _syncExpressQuote(Emitter<CartState> emit) async {
+    final cart = state.cart;
+    final address = cart == null ? null : _selectedCartAddress(cart);
+    final eligible = cart?.items.any((item) => item.isExpressEligible) ?? false;
+    if (cart == null || cart.items.isEmpty || address == null || !eligible) {
+      _expressQuoteTimer?.cancel();
+      if (state.expressQuote != null ||
+          state.shiprocketExpressSelected ||
+          state.expressQuoteLoading ||
+          state.expressQuoteUnavailable) {
+        emit(
+          state.copyWith(
+            clearExpressQuote: true,
+            expressQuoteLoading: false,
+            expressQuoteUnavailable: false,
+            shiprocketExpressSelected: false,
+          ),
+        );
+      }
+      return;
+    }
+
+    if (!cart.isExpressOpted) {
+      _clearingUnavailableExpress = false;
+    }
+
+    final key = _expressContextKey(cart);
+    final current = state.expressQuote;
+    if (current != null &&
+        current.available &&
+        current.contextKey == key &&
+        !current.isExpired) {
+      _scheduleExpressQuoteExpiry(current.expiresAt);
+      return;
+    }
+
+    final requestId = ++_expressQuoteSeq;
+    emit(
+      state.copyWith(expressQuoteLoading: true, expressQuoteUnavailable: false),
+    );
+
+    try {
+      final quote = await repository.fetchExpressQuote(
+        couponId: _checkoutCouponId(cart),
+      );
+      if (requestId != _expressQuoteSeq || isClosed) return;
+
+      final stored = quote.withContext(key);
+      if (!stored.available || stored.isExpired) {
+        _expressQuoteTimer?.cancel();
+        _hideExpressQuote(emit);
+        return;
+      }
+
+      emit(
+        state.copyWith(
+          expressQuoteLoading: false,
+          expressQuoteUnavailable: false,
+          expressQuote: stored,
+        ),
+      );
+      _scheduleExpressQuoteExpiry(stored.expiresAt);
+    } catch (_) {
+      if (requestId != _expressQuoteSeq || isClosed) return;
+      _expressQuoteTimer?.cancel();
+      _hideExpressQuote(emit);
+    }
+  }
+
+  void _hideExpressQuote(
+    Emitter<CartState> emit, {
+    bool stopPlacingOrder = false,
+  }) {
+    final wasOpted = state.cart?.isExpressOpted ?? false;
+    emit(
+      state.copyWith(
+        placingOrder: stopPlacingOrder ? false : state.placingOrder,
+        expressQuoteLoading: false,
+        expressQuoteUnavailable: true,
+        clearExpressQuote: true,
+        shiprocketExpressSelected: false,
+      ),
+    );
+    if (wasOpted && !_clearingUnavailableExpress) {
+      _clearingUnavailableExpress = true;
+      add(const UpdateCartInstructions(isExpressOpted: false));
+    }
+  }
+
+  void _scheduleExpressQuoteExpiry(DateTime? expiresAt) {
+    _expressQuoteTimer?.cancel();
+    if (expiresAt == null || isClosed) return;
+
+    final delay = expiresAt.difference(DateTime.now());
+    if (delay <= Duration.zero) {
+      add(const RefreshExpressQuote());
+      return;
+    }
+
+    _expressQuoteTimer = Timer(delay + const Duration(milliseconds: 200), () {
+      if (!isClosed) add(const RefreshExpressQuote());
+    });
+  }
+
+  bool _cartWantsExpress(CartDataModel? cart) {
+    if (cart == null || !cart.isExpressOpted) return false;
+    return cart.items.any((item) => item.isExpressEligible);
+  }
+
+  CartAddressModel? _selectedCartAddress(CartDataModel cart) {
+    for (final address in cart.addresses) {
+      if (address.isSelect) return address;
+    }
+    return null;
+  }
+
+  String _expressContextKey(CartDataModel cart) {
+    final addressId = _selectedCartAddress(cart)?.addressId ?? '';
+    final coupon = cart.appliedCouponId ?? '';
+    final items = cart.items
+        .map(
+          (item) =>
+              '${item.cartItemId}:${item.productId}:${item.quantity}:${item.totalAmount}',
+        )
+        .join(',');
+    return '$addressId|$coupon|$items';
+  }
+
+  String? _checkoutCouponId(CartDataModel cart) {
+    final coupon = cart.appliedCouponId?.trim() ?? '';
+    return coupon.isEmpty ? null : coupon;
+  }
+
+  @override
+  Future<void> close() {
+    _expressQuoteTimer?.cancel();
+    return super.close();
   }
 }

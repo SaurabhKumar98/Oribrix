@@ -26,6 +26,14 @@ import 'package:url_launcher/url_launcher.dart';
 
 const String _headerBackground = 'assets/images/profile_header_bg.jpg';
 
+/// Keeps the last profile rows above the floating bottom navigation.
+double _navClearance(BuildContext context) {
+  final safe = MediaQuery.paddingOf(context).bottom;
+  final barHeight =
+      context.hp(0.8) * 4 + context.wp(6) + context.hp(0.4) + context.sp(12);
+  return safe + context.hp(1) + barHeight + context.hp(2);
+}
+
 Future<bool> _hasOpenQuotation() async {
   try {
     final history = await sl<RfqRepository>().getRFQHistory(page: 1, limit: 50);
@@ -77,7 +85,7 @@ class _ProfileView extends StatelessWidget {
     } catch (_) {}
     if (!context.mounted) return;
     sl<CartSummaryCubit>().reset();
-    context.go(AppRoutes.dashboard, extra: 0);
+    context.go(AppRoutes.login);
   }
 
   @override
@@ -114,7 +122,7 @@ class _ProfileView extends StatelessWidget {
             },
             child: SingleChildScrollView(
               physics: const AlwaysScrollableScrollPhysics(
-                parent: BouncingScrollPhysics(),
+                parent: ClampingScrollPhysics(),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -250,7 +258,7 @@ class _ProfileView extends StatelessWidget {
                             ),
                           ),
                         ),
-                        SizedBox(height: context.hp(4)),
+                        SizedBox(height: _navClearance(context)),
                       ],
                     ),
                   ),

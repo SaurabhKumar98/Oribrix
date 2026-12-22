@@ -3,6 +3,7 @@ import 'package:housizy/core/network/api_client.dart';
 import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
 class CartRemoteDatasourceImpl implements CartRemoteDatasource {
@@ -88,6 +89,19 @@ class CartRemoteDatasourceImpl implements CartRemoteDatasource {
         'rfqId': rfqId,
       },
       parser: QuotationDeliveryUpdate.fromJson,
+    );
+  }
+
+  @override
+  Future<ExpressQuoteModel> fetchExpressQuote({String? couponId}) {
+    final coupon = couponId?.trim() ?? '';
+    return apiClient.post(
+      url: ApiConstants.expressQuote,
+      data: {
+        'paymentMethod': 'ONLINE',
+        if (coupon.isNotEmpty) 'couponId': coupon,
+      },
+      parser: ExpressQuoteModel.fromJson,
     );
   }
 }

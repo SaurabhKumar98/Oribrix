@@ -4,9 +4,13 @@ import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/features/profile/domain/models/addresses_pincodes/site_names_model.dart';
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
+import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/contact_details_fields.dart';
 
 Future<void> showEditAddressBottomSheet(
   BuildContext context, {
+  required String fullName,
+  required String mobileNo,
+  String alternateMobileNo = '',
   required String address,
   required String landmark,
   required String city,
@@ -17,6 +21,9 @@ Future<void> showEditAddressBottomSheet(
   String? siteName,
   List<SiteNameModel>? sites,
   required Future<void> Function({
+    required String fullName,
+    required String mobileNo,
+    required String alternateMobileNo,
     required String address,
     required String landmark,
     required String city,
@@ -37,6 +44,9 @@ Future<void> showEditAddressBottomSheet(
     ),
     builder: (_) {
       return _EditAddressBottomSheet(
+        fullName: fullName,
+        mobileNo: mobileNo,
+        alternateMobileNo: alternateMobileNo,
         address: address,
         landmark: landmark,
         city: city,
@@ -54,6 +64,9 @@ Future<void> showEditAddressBottomSheet(
 
 class _EditAddressBottomSheet extends StatefulWidget {
   const _EditAddressBottomSheet({
+    required this.fullName,
+    required this.mobileNo,
+    this.alternateMobileNo = '',
     required this.address,
     required this.landmark,
     required this.city,
@@ -66,6 +79,9 @@ class _EditAddressBottomSheet extends StatefulWidget {
     this.sites,
   });
 
+  final String fullName;
+  final String mobileNo;
+  final String alternateMobileNo;
   final String address;
   final String landmark;
   final String city;
@@ -77,6 +93,9 @@ class _EditAddressBottomSheet extends StatefulWidget {
   final List<SiteNameModel>? sites;
 
   final Future<void> Function({
+    required String fullName,
+    required String mobileNo,
+    required String alternateMobileNo,
     required String address,
     required String landmark,
     required String city,
@@ -93,6 +112,9 @@ class _EditAddressBottomSheet extends StatefulWidget {
 }
 
 class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
+  late final TextEditingController nameController;
+  late final TextEditingController mobileController;
+  late final TextEditingController alternateController;
   late final TextEditingController addressController;
   late final TextEditingController landmarkController;
   late final TextEditingController cityController;
@@ -104,6 +126,9 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
 
   late final List<SiteNameModel> siteItems;
 
+  String nameError = '';
+  String mobileError = '';
+  String alternateError = '';
   String houseNumberError = '';
   String addressError = '';
   String landmarkError = '';
@@ -116,6 +141,9 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
   void initState() {
     super.initState();
 
+    nameController = TextEditingController(text: widget.fullName);
+    mobileController = TextEditingController(text: widget.mobileNo);
+    alternateController = TextEditingController(text: widget.alternateMobileNo);
     addressController = TextEditingController(text: widget.address);
     landmarkController = TextEditingController(text: widget.landmark);
     cityController = TextEditingController(text: widget.city);
@@ -123,13 +151,19 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
     pinController = TextEditingController(text: widget.pinCode);
 
     selectedType = widget.addressType;
-    selectedSiteId = widget.siteId;
+    final initialSite = widget.siteId?.trim();
+    selectedSiteId = (initialSite != null && initialSite.isNotEmpty)
+        ? initialSite
+        : null;
 
     siteItems = widget.sites ?? [];
   }
 
   @override
   void dispose() {
+    nameController.dispose();
+    mobileController.dispose();
+    alternateController.dispose();
     addressController.dispose();
     landmarkController.dispose();
     cityController.dispose();
@@ -143,6 +177,23 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
     final input = value.trim();
 
     switch (field) {
+      case 'fullName':
+        return AddressState().validateField(field: 'fullName', value: input);
+
+      case 'mobile':
+        return AddressState().validateField(field: 'mobile', value: input);
+
+      case 'alternateMobile':
+        final error = AddressState().validateField(
+          field: 'alternateMobile',
+          value: input,
+        );
+        if (error.isNotEmpty) return error;
+        if (input.isNotEmpty && input == mobileController.text.trim()) {
+          return 'Use a different mobile number';
+        }
+        return '';
+
       case 'houseNumber':
         return AddressState().validateField(field: 'houseNumber', value: input);
 
@@ -170,7 +221,12 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
   }
 
   bool isFormValid() {
-    return addressController.text.trim().isNotEmpty &&
+    return nameController.text.trim().isNotEmpty &&
+        mobileController.text.trim().isNotEmpty &&
+        nameError.isEmpty &&
+        mobileError.isEmpty &&
+        alternateError.isEmpty &&
+        addressController.text.trim().isNotEmpty &&
         landmarkController.text.trim().isNotEmpty &&
         cityController.text.trim().isNotEmpty &&
         stateController.text.trim().isNotEmpty &&
@@ -187,6 +243,15 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
 
   void validateAll() {
     setState(() {
+      nameError = validateField(field: 'fullName', value: nameController.text);
+      mobileError = validateField(
+        field: 'mobile',
+        value: mobileController.text,
+      );
+      alternateError = validateField(
+        field: 'alternateMobile',
+        value: alternateController.text,
+      );
       addressError = validateField(
         field: 'address',
         value: addressController.text,
@@ -211,10 +276,35 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
   Widget build(BuildContext context) {
     final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
 
-    final bool isValidSelection =
-        selectedSiteId != null && siteItems.any((e) => e.id == selectedSiteId);
-
-    final String? dropdownValue = isValidSelection ? selectedSiteId : null;
+    final currentSiteId = selectedSiteId?.trim() ?? '';
+    final siteOptions = <SiteNameModel>[];
+    final seenSiteIds = <String>{};
+    if (currentSiteId.isNotEmpty) {
+      siteOptions.add(
+        SiteNameModel(
+          id: currentSiteId,
+          siteName: (widget.siteName ?? '').trim().isEmpty
+              ? (siteItems
+                        .where((site) => site.id.trim() == currentSiteId)
+                        .map((site) => site.siteName.trim())
+                        .where((name) => name.isNotEmpty)
+                        .firstOrNull ??
+                    'Current site')
+              : widget.siteName!.trim(),
+        ),
+      );
+      seenSiteIds.add(currentSiteId);
+    }
+    for (final site in siteItems) {
+      final id = site.id.trim();
+      if (id.isEmpty || !seenSiteIds.add(id)) continue;
+      siteOptions.add(SiteNameModel(id: id, siteName: site.siteName));
+    }
+    // Empty string is the single "No site" value. Site ids are unique.
+    const noSite = '';
+    final dropdownValue = seenSiteIds.contains(currentSiteId)
+        ? currentSiteId
+        : noSite;
 
     return Container(
       constraints: BoxConstraints(
@@ -271,7 +361,40 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
                 ],
               ),
 
-              SizedBox(height: context.hp(1.2)),
+              SizedBox(height: context.hp(1.6)),
+
+              ContactDetailsFields(
+                nameController: nameController,
+                mobileController: mobileController,
+                alternateController: alternateController,
+                nameError: nameError,
+                mobileError: mobileError,
+                alternateError: alternateError,
+                onNameChanged: (value) {
+                  setState(() {
+                    nameError = validateField(field: 'fullName', value: value);
+                  });
+                },
+                onMobileChanged: (value) {
+                  setState(() {
+                    mobileError = validateField(field: 'mobile', value: value);
+                    alternateError = validateField(
+                      field: 'alternateMobile',
+                      value: alternateController.text,
+                    );
+                  });
+                },
+                onAlternateChanged: (value) {
+                  setState(() {
+                    alternateError = validateField(
+                      field: 'alternateMobile',
+                      value: value,
+                    );
+                  });
+                },
+              ),
+
+              SizedBox(height: context.hp(1.6)),
 
               _field(
                 context,
@@ -313,7 +436,7 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
               Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  'Site Name',
+                  'Site name (optional)',
                   style: TextStyle(
                     fontWeight: FontWeight.w700,
                     fontSize: context.sp(14),
@@ -323,52 +446,38 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
 
               SizedBox(height: context.hp(.8)),
 
-              widget.siteId != null && widget.siteId!.isNotEmpty
-                  ? Container(
-                      width: double.infinity,
-                      padding: EdgeInsets.symmetric(
-                        horizontal: context.wp(4),
-                        vertical: context.hp(1.8),
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.grey.shade100,
-                        borderRadius: BorderRadius.circular(context.radius(16)),
-                      ),
+              DropdownButtonFormField<String>(
+                initialValue: dropdownValue,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: Colors.grey.shade100,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(context.radius(16)),
+                    borderSide: BorderSide.none,
+                  ),
+                ),
+                items: [
+                  const DropdownMenuItem<String>(
+                    value: noSite,
+                    child: Text('No site'),
+                  ),
+                  ...siteOptions.map(
+                    (site) => DropdownMenuItem<String>(
+                      value: site.id,
                       child: Text(
-                        widget.siteName ?? '',
-                        style: TextStyle(
-                          fontSize: context.sp(15),
-                          fontWeight: FontWeight.w500,
-                        ),
+                        site.siteName.trim().isEmpty ? site.id : site.siteName,
                       ),
-                    )
-                  : DropdownButtonFormField<String>(
-                      initialValue: dropdownValue,
-                      hint: const Text('Select Site'),
-                      decoration: InputDecoration(
-                        filled: true,
-                        fillColor: Colors.grey.shade100,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(
-                            context.radius(16),
-                          ),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                      items: siteItems
-                          .map(
-                            (site) => DropdownMenuItem<String>(
-                              value: site.id,
-                              child: Text(site.siteName),
-                            ),
-                          )
-                          .toList(),
-                      onChanged: (value) {
-                        setState(() {
-                          selectedSiteId = value;
-                        });
-                      },
                     ),
+                  ),
+                ],
+                onChanged: (value) {
+                  final next = value?.trim() ?? '';
+                  setState(() {
+                    selectedSiteId = next.isEmpty ? null : next;
+                  });
+                },
+              ),
 
               SizedBox(height: context.hp(1.2)),
 
@@ -521,6 +630,9 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
                           }
 
                           await widget.onUpdate(
+                            fullName: nameController.text.trim(),
+                            mobileNo: mobileController.text.trim(),
+                            alternateMobileNo: alternateController.text.trim(),
                             address: addressController.text.trim(),
                             landmark: landmarkController.text.trim(),
                             city: cityController.text.trim(),
@@ -531,7 +643,7 @@ class _EditAddressBottomSheetState extends State<_EditAddressBottomSheet> {
                           );
 
                           if (mounted) {
-                             context.pop();
+                            context.pop();
                           }
                         }
                       : null,
@@ -607,7 +719,7 @@ Widget _field(
           hintText: 'Enter $title',
           hintStyle: TextStyle(
             fontSize: context.sp(12),
-            color: context.appTheme.textSecondary
+            color: context.appTheme.textSecondary,
           ),
           filled: true,
           fillColor: Colors.grey.shade100,

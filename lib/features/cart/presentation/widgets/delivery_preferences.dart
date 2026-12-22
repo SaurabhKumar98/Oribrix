@@ -6,20 +6,70 @@ import 'package:housizy/features/cart/presentation/bloc/cart_bloc.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_event.dart';
 import 'package:housizy/features/cart/presentation/bloc/cart_state.dart';
 
+Widget _expressEstimate(BuildContext context, int minutes) {
+  final theme = context.appTheme;
+  return Row(
+    children: [
+      Flexible(
+        child: Text(
+          'Estimated delivery in',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: context.sp(11),
+            fontWeight: FontWeight.w500,
+            color: theme.textSecondary,
+          ),
+        ),
+      ),
+      SizedBox(width: context.wp(1.4)),
+      Container(
+        padding: EdgeInsets.symmetric(
+          horizontal: context.wp(1.5),
+          vertical: context.hp(0.2),
+        ),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFFE14A),
+          borderRadius: BorderRadius.circular(context.radius(6)),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              Icons.bolt_rounded,
+              size: context.sp(12),
+              color: const Color(0xFF1A1A1A),
+            ),
+            SizedBox(width: context.wp(0.3)),
+            Text(
+              '$minutes min',
+              style: TextStyle(
+                fontSize: context.sp(11),
+                fontWeight: FontWeight.w800,
+                color: const Color(0xFF1A1A1A),
+                height: 1.1,
+              ),
+            ),
+          ],
+        ),
+      ),
+    ],
+  );
+}
+
 Widget deliveryPreference(BuildContext context) {
   return BlocBuilder<CartBloc, CartState>(
     builder: (context, state) {
       final theme = context.appTheme;
 
-      final hasExpressDelivery =
-          state.cart?.items.any((item) => item.isExpressEligible == true) ??
-          false;
       final isExpress = state.cart?.isExpressOpted ?? false;
       final expected = state.cart?.expectedDelivery;
-
-      if (!hasExpressDelivery && expected == null) {
-        return const SizedBox.shrink();
-      }
+      final hasExpressDelivery =
+          state.cart?.items.any((item) => item.isExpressEligible) ?? false;
+      final expressEnabled =
+          hasExpressDelivery && !state.expressQuoteUnavailable;
+      final expressSelected = expressEnabled && state.shiprocketExpressSelected;
+      final estimateMinutes = state.expressQuote?.estimatedDeliveryMinutes;
 
       Widget radioDot(bool selected) {
         return Container(
@@ -43,25 +93,35 @@ Widget deliveryPreference(BuildContext context) {
         required bool selected,
         required VoidCallback onTap,
         String? badge,
+        bool enabled = true,
+        Color? subtitleColor,
+        Widget? subtitleWidget,
       }) {
+        final effectiveIcon = enabled ? iconColor : theme.textSecondary;
+        final titleColor = enabled ? theme.textPrimary : theme.textSecondary;
+        final subColor = subtitleColor ?? theme.textSecondary;
         return InkWell(
           borderRadius: BorderRadius.circular(context.radius(14)),
-          onTap: onTap,
+          onTap: enabled ? onTap : null,
           child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: context.wp(3),
               vertical: context.hp(1),
             ),
             decoration: BoxDecoration(
-              color: selected
+              color: !enabled
+                  ? theme.border.withValues(alpha: 0.18)
+                  : selected
                   ? theme.navy.withValues(alpha: 0.07)
                   : theme.white,
               borderRadius: BorderRadius.circular(context.radius(14)),
               border: Border.all(
-                color: selected
+                color: !enabled
+                    ? theme.border.withValues(alpha: 0.5)
+                    : selected
                     ? theme.navy
                     : theme.border.withValues(alpha: 0.7),
-                width: selected ? 1.2 : 0.8,
+                width: selected && enabled ? 1.2 : 0.8,
               ),
             ),
             child: Row(
@@ -70,10 +130,12 @@ Widget deliveryPreference(BuildContext context) {
                   width: context.wp(9),
                   height: context.wp(9),
                   decoration: BoxDecoration(
-                    color: iconColor.withValues(alpha: 0.12),
+                    color: effectiveIcon.withValues(
+                      alpha: enabled ? 0.12 : 0.08,
+                    ),
                     borderRadius: BorderRadius.circular(context.radius(10)),
                   ),
-                  child: Icon(icon, size: context.sp(18), color: iconColor),
+                  child: Icon(icon, size: context.sp(18), color: effectiveIcon),
                 ),
                 SizedBox(width: context.wp(3)),
                 Expanded(
@@ -89,7 +151,7 @@ Widget deliveryPreference(BuildContext context) {
                             style: TextStyle(
                               fontSize: context.sp(13.5),
                               fontWeight: FontWeight.w700,
-                              color: theme.textPrimary,
+                              color: titleColor,
                             ),
                           ),
                           if (badge != null && badge.isNotEmpty)
@@ -115,23 +177,29 @@ Widget deliveryPreference(BuildContext context) {
                             ),
                         ],
                       ),
-                      if (subtitle.isNotEmpty) ...[
-                      SizedBox(height: context.hp(0.2)),
-                      Text(
-                        subtitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: context.sp(11.5),
-                          color: theme.textSecondary,
+                      if (subtitleWidget != null) ...[
+                        SizedBox(height: context.hp(0.35)),
+                        subtitleWidget,
+                      ] else if (subtitle.isNotEmpty) ...[
+                        SizedBox(height: context.hp(0.2)),
+                        Text(
+                          subtitle,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: context.sp(11.5),
+                            fontWeight: enabled
+                                ? FontWeight.w500
+                                : FontWeight.w700,
+                            color: subColor,
+                          ),
                         ),
-                      ),
                       ],
                     ],
                   ),
                 ),
                 SizedBox(width: context.wp(2)),
-                radioDot(selected),
+                radioDot(enabled && selected),
               ],
             ),
           ),
@@ -156,21 +224,26 @@ Widget deliveryPreference(BuildContext context) {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            if (hasExpressDelivery) ...[
-              option(
-                icon: Icons.flash_on_rounded,
-                iconColor: Colors.orange,
-                title: 'Express Delivery',
-                subtitle: 'Get it within 60 minutes',
-                selected: isExpress,
-                onTap: () {
-                  context.read<CartBloc>().add(
-                    UpdateCartInstructions(isExpressOpted: true),
-                  );
-                },
-              ),
-              if (expected != null) SizedBox(height: context.hp(1)),
-            ],
+            option(
+              icon: Icons.flash_on_rounded,
+              iconColor: Colors.orange,
+              title: 'Express Delivery',
+              subtitle: expressEnabled ? '' : 'Not available',
+              subtitleColor: expressEnabled ? null : theme.error,
+              subtitleWidget: expressEnabled && estimateMinutes != null
+                  ? _expressEstimate(context, estimateMinutes)
+                  : null,
+              selected: expressSelected,
+              enabled: expressEnabled,
+              onTap: () {
+                final bloc = context.read<CartBloc>();
+                bloc.add(const SelectShiprocketExpress());
+                if (!isExpress) {
+                  bloc.add(const UpdateCartInstructions(isExpressOpted: true));
+                }
+              },
+            ),
+            if (expected != null) SizedBox(height: context.hp(1)),
             if (expected != null)
               option(
                 icon: Icons.local_shipping_outlined,
@@ -178,10 +251,12 @@ Widget deliveryPreference(BuildContext context) {
                 title: expected.title,
                 subtitle: expected.windowLabel,
                 badge: expected.isCargo ? 'Cargo Delivery' : null,
-                selected: !isExpress || !hasExpressDelivery,
+                selected: !expressSelected,
                 onTap: () {
+                  final bloc = context.read<CartBloc>();
+                  bloc.add(const ClearShiprocketExpress());
                   if (isExpress) {
-                    context.read<CartBloc>().add(
+                    bloc.add(
                       const UpdateCartInstructions(isExpressOpted: false),
                     );
                   }

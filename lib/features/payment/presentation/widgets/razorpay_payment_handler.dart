@@ -22,6 +22,8 @@ class RazorpayPaymentButton extends StatefulWidget {
   final String? couponId;
   final String? deliveryDate;
   final String? quotationRfqId;
+  final String? deliveryMethod;
+  final String? expressQuoteId;
   final VoidCallback? onFinished;
   const RazorpayPaymentButton({
     super.key,
@@ -34,6 +36,8 @@ class RazorpayPaymentButton extends StatefulWidget {
     this.couponId,
     this.deliveryDate,
     this.quotationRfqId,
+    this.deliveryMethod,
+    this.expressQuoteId,
     this.onFinished,
   });
 
@@ -65,37 +69,36 @@ class _RazorpayPaymentButtonState extends State<RazorpayPaymentButton> {
     });
   }
 
- void _createOrder() {
-  if (!mounted) return;
+  void _createOrder() {
+    if (!mounted) return;
 
-  if (_orderRequested) {
-    debugPrint("Razorpay order already requested");
-    return;
+    if (_orderRequested) {
+      debugPrint("Razorpay order already requested");
+      return;
+    }
+
+    _orderRequested = true;
+
+    debugPrint("Creating Razorpay order...");
+
+    if (widget.isRFQorder) {
+      context.read<RazorpayBloc>().add(CreateRFQOrder(rfqId: widget.rfqId));
+    } else {
+      context.read<RazorpayBloc>().add(
+        CreateRazorpayOrder(
+          notes: widget.notes,
+          addressId: widget.addressId,
+          siteId: widget.siteId,
+          couponId: widget.couponId,
+          deliveryDate: widget.deliveryDate,
+          rfqId: widget.quotationRfqId,
+          deliveryMethod: widget.deliveryMethod,
+          expressQuoteId: widget.expressQuoteId,
+        ),
+      );
+    }
   }
 
-  _orderRequested = true;
-
-  debugPrint("Creating Razorpay order...");
-
-  if (widget.isRFQorder) {
-    context.read<RazorpayBloc>().add(
-      CreateRFQOrder(
-        rfqId: widget.rfqId,
-      ),
-    );
-  } else {
-    context.read<RazorpayBloc>().add(
-      CreateRazorpayOrder(
-        notes: widget.notes,
-        addressId: widget.addressId,
-        siteId: widget.siteId,
-        couponId: widget.couponId,
-        deliveryDate: widget.deliveryDate,
-        rfqId: widget.quotationRfqId,
-      ),
-    );
-  }
-}
   void _openRazorpay(RazorpayState state) {
     if (!mounted) return;
 

@@ -60,6 +60,7 @@ class ApiConstants {
   static const String updateCartCheckOut = "/api/v1/cart/checkout-options";
   static const String cartSummary = "/api/v1/cart/summary";
   static const String cartDeliveryCharges = "/api/v1/cart/delivery-charges";
+  static const String expressQuote = "/api/v1/cart/express-quote";
   //orders
   static const String orders = "/api/v1/order";
   static const String verifyPayment = "/api/v1/order/verify-payment";

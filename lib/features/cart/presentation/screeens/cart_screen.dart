@@ -26,6 +26,7 @@ import 'package:housizy/features/cart/presentation/widgets/delivery_tile.dart';
 import 'package:housizy/features/cart/presentation/widgets/gstSelectioncard.dart';
 import 'package:housizy/features/cart/presentation/widgets/showSiteOfferDialog.dart';
 import 'package:housizy/features/cart/presentation/widgets/summary_card.dart';
+import 'package:housizy/features/profile/domain/repository/addresses_pincodes/address_repository.dart';
 
 class CartScreen extends StatelessWidget {
   final bool isBackButton;
@@ -39,9 +40,7 @@ class CartScreen extends StatelessWidget {
     return BlocProvider(
       create: (_) => sl<CartBloc>()
         ..add(
-          CartInitialLoaded(
-            rfqId: quotationId.isEmpty ? null : quotationId,
-          ),
+          CartInitialLoaded(rfqId: quotationId.isEmpty ? null : quotationId),
         ),
       child: _CartView(
         isBackButton: isBackButton,
@@ -86,6 +85,57 @@ class _CartViewState extends State<_CartView> {
       _summaryCubit?.getCartSummary();
     }
     super.dispose();
+  }
+
+  Future<List<CartAddressModel>> _loadDeliveryAddresses(
+    List<CartAddressModel> fallback,
+  ) async {
+    try {
+      final repo = sl<AddressRepository>();
+      final first = await repo.getAddresses(page: 1);
+      final saved = [...first.data.addresses];
+      final pages = first.data.pagination.totalPages;
+      for (var page = 2; page <= pages && page <= 5; page++) {
+        final next = await repo.getAddresses(page: page);
+        saved.addAll(next.data.addresses);
+      }
+      if (saved.isEmpty) return fallback;
+
+      final selectedId = fallback
+          .where((address) => address.isSelect)
+          .map((address) => address.addressId)
+          .firstOrNull;
+
+      final mapped = saved.map((address) {
+        final site = address.siteId.trim();
+        return CartAddressModel(
+          addressId: address.addressId,
+          siteId: site.isEmpty ? null : site,
+          siteName: address.siteName.trim().isEmpty ? null : address.siteName,
+          fullName: address.fullName,
+          mobileNo: address.mobileNo,
+          alternateMobileNo: address.alternateMobileNo,
+          recipientDetailsComplete: address.recipientDetailsComplete,
+          address: address.address,
+          landmark: address.landmark,
+          city: address.city,
+          state: address.state,
+          pinCode: address.pinCode,
+          addressType: address.addressType,
+          isSelect: selectedId != null
+              ? address.addressId == selectedId
+              : address.isSelect,
+        );
+      }).toList();
+
+      final known = mapped.map((address) => address.addressId).toSet();
+      for (final extra in fallback) {
+        if (!known.contains(extra.addressId)) mapped.add(extra);
+      }
+      return mapped;
+    } catch (_) {
+      return fallback;
+    }
   }
 
   void _handleItemRemoved(String productId) {
@@ -158,9 +208,7 @@ class _CartViewState extends State<_CartView> {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(context.radius(16)),
         side: BorderSide(
-          color: isApplied
-              ? theme.navy
-              : theme.border.withValues(alpha: 0.6),
+          color: isApplied ? theme.navy : theme.border.withValues(alpha: 0.6),
           width: isApplied ? 1.2 : 0.8,
         ),
       ),
@@ -267,6 +315,7 @@ class _CartViewState extends State<_CartView> {
       ),
     );
   }
+
   Widget _sectionHeader(BuildContext context, String title, {String? badge}) {
     final theme = context.appTheme;
 
@@ -323,9 +372,7 @@ class _CartViewState extends State<_CartView> {
     return Column(
       children: [
         SizedBox(height: context.hp(4)),
-        Center(
-          child: AppLottie(asset: AppLottieAssets.cartEmpty, height: 260),
-        ),
+        Center(child: AppLottie(asset: AppLottieAssets.cartEmpty, height: 260)),
         SizedBox(height: context.hp(1)),
         Text(
           'Your cart is empty',
@@ -414,6 +461,7 @@ class _CartViewState extends State<_CartView> {
                   showAddressBottomSheet(
                     context,
                     addresses: addresses,
+                    loadAddresses: () => _loadDeliveryAddresses(addresses),
                     onSelect: (address) async {
                       await AppPreferences.saveLocation(
                         addressId: address.addressId,
@@ -441,9 +489,7 @@ class _CartViewState extends State<_CartView> {
                       }
 
                       if (result == true) {
-                        context.read<CartBloc>().add(
-                          const CartInitialLoaded(),
-                        );
+                        context.read<CartBloc>().add(const CartInitialLoaded());
                       }
                     },
                     onUseLiveLocation: (prefill) async {
@@ -457,9 +503,7 @@ class _CartViewState extends State<_CartView> {
                       if (!context.mounted) return;
 
                       if (result == true) {
-                        context.read<CartBloc>().add(
-                          const CartInitialLoaded(),
-                        );
+                        context.read<CartBloc>().add(const CartInitialLoaded());
                       }
                     },
                   );
@@ -493,7 +537,8 @@ class _CartViewState extends State<_CartView> {
     }
 
     // Live address id is not in cart.addresses after PATCH — show from prefs.
-    final isLive = prefsId == 'current_location' ||
+    final isLive =
+        prefsId == 'current_location' ||
         (prefsId != null &&
             prefsId.isNotEmpty &&
             prefsLat != null &&
@@ -574,6 +619,23 @@ class _CartViewState extends State<_CartView> {
             final offer = state.siteOfferPopup!;
             context.read<CartBloc>().add(const ClearSiteOfferPopup());
             showSiteOfferDialog(context, offer);
+          },
+        ),
+        BlocListener<CartBloc, CartState>(
+          listenWhen: (prev, curr) =>
+              prev.expressCheckoutConfirmation !=
+                  curr.expressCheckoutConfirmation ||
+              prev.expressOnlineReady != curr.expressOnlineReady,
+          listener: (context, state) {
+            final confirmation = state.expressCheckoutConfirmation;
+            final onlineReady = state.expressOnlineReady;
+            if (confirmation == null && !onlineReady) return;
+            context.read<CartBloc>().add(const ClearExpressCheckoutPrompt());
+            if (confirmation != null) {
+              showUpdatedExpressTotalDialog(context, confirmation);
+            } else if (onlineReady) {
+              startExpressOnlinePayment(context);
+            }
           },
         ),
       ],
@@ -703,16 +765,10 @@ class _CartViewState extends State<_CartView> {
                                 },
                               ),
                             ],
-                            if ((state.cart?.items.any(
-                                      (item) => item.isExpressEligible,
-                                    ) ??
-                                    false) ||
-                                state.cart?.expectedDelivery != null) ...[
-                              SizedBox(height: context.hp(1.8)),
-                              _sectionHeader(context, 'Delivery'),
-                              SizedBox(height: context.hp(0.9)),
-                              deliveryPreference(context),
-                            ],
+                            SizedBox(height: context.hp(1.8)),
+                            _sectionHeader(context, 'Delivery'),
+                            SizedBox(height: context.hp(0.9)),
+                            deliveryPreference(context),
                             SizedBox(height: context.hp(1.8)),
                             summaryCard(context, state),
                             SizedBox(height: context.hp(1.8)),

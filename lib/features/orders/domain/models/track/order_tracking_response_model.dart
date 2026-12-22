@@ -101,6 +101,7 @@ class OrderTrackingModel {
   final DestinationModel? apiDestination;
   final LogisticsModel? logistics;
   final List<ShipmentModel> shipments;
+  final String expressStatus;
 
   const OrderTrackingModel({
     required this.orderId,
@@ -108,6 +109,7 @@ class OrderTrackingModel {
     required this.estimatedDelivery,
     this.trackingType = '',
     this.isReturn = false,
+    this.expressStatus = '',
     required this.trackingTimeline,
     this.warehouse,
     this.destination,
@@ -204,6 +206,7 @@ class OrderTrackingModel {
       shipments: (json['shipments'] as List? ?? [])
           .map((e) => ShipmentModel.fromJson(_map(e)))
           .toList(),
+      expressStatus: _str(json['expressStatus']),
     );
   }
 
@@ -234,6 +237,9 @@ class ShipmentModel {
   final List<TrackingTimelineModel> trackingTimeline;
   final WarehouseModel? warehouse;
   final LogisticsModel? logistics;
+  final double? codAmount;
+  final String expressStatus;
+  final String awbNumber;
 
   const ShipmentModel({
     required this.id,
@@ -243,6 +249,9 @@ class ShipmentModel {
     required this.trackingTimeline,
     this.warehouse,
     this.logistics,
+    this.codAmount,
+    this.expressStatus = '',
+    this.awbNumber = '',
   });
 
   factory ShipmentModel.fromJson(Map<String, dynamic> json) {
@@ -252,7 +261,9 @@ class ShipmentModel {
     return ShipmentModel(
       id: _str(json['_id'] ?? json['shipmentId'] ?? json['id']),
       status: _str(json['status'] ?? json['currentStatus']),
-      estimatedDelivery: _str(json['estimatedDelivery']),
+      estimatedDelivery: _str(
+        json['estimatedDelivery'] ?? json['eta'] ?? json['etaLabel'],
+      ),
       items: (rawItems as List? ?? [])
           .map((e) => ShipmentItemModel.fromJson(_map(e)))
           .toList(),
@@ -265,6 +276,9 @@ class ShipmentModel {
       logistics: json['logistics'] == null
           ? null
           : LogisticsModel.fromJson(_map(json['logistics'])),
+      codAmount: (json['codAmount'] as num?)?.toDouble(),
+      expressStatus: _str(json['expressStatus']),
+      awbNumber: _str(json['awbNumber'] ?? json['awb']),
     );
   }
 }

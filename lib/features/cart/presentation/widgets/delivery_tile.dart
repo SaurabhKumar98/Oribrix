@@ -17,7 +17,8 @@ String _title(CartAddressModel address) {
 }
 
 String _subtitle(CartAddressModel address) {
-  final isLive = address.addressType.toLowerCase() == 'live' ||
+  final isLive =
+      address.addressType.toLowerCase() == 'live' ||
       address.addressId == 'current_location';
 
   if (isLive) {
@@ -138,6 +139,37 @@ Widget deliveryCheckoutAddress(
                   color: context.appTheme.textSecondary,
                 ),
               ),
+              if (address.fullName.trim().isNotEmpty ||
+                  address.mobileNo.trim().isNotEmpty) ...[
+                SizedBox(height: context.hp(0.25)),
+                Text(
+                  [
+                    if (address.fullName.trim().isNotEmpty)
+                      address.fullName.trim(),
+                    if (address.mobileNo.trim().isNotEmpty)
+                      '+91 ${address.mobileNo.trim()}',
+                  ].join(' · '),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(11),
+                    fontWeight: FontWeight.w700,
+                    color: context.appTheme.textPrimary,
+                  ),
+                ),
+              ],
+              if (!address.recipientDetailsComplete &&
+                  address.addressType.toLowerCase() != 'live') ...[
+                SizedBox(height: context.hp(0.3)),
+                Text(
+                  'Add name and phone for delivery',
+                  style: TextStyle(
+                    fontSize: context.sp(11),
+                    fontWeight: FontWeight.w700,
+                    color: Colors.orange.shade800,
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -166,7 +198,6 @@ Widget deliveryCheckoutAddress(
     ),
   );
 }
-
 
 // class DeliveryTile extends StatefulWidget {
 //   final CartAddressModel address;

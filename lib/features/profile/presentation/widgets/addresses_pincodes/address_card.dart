@@ -50,10 +50,15 @@ Widget addressCard(
 
   final fullAddress = [
     line1,
-    if (line2.isNotEmpty) "$line2 - ${address.pinCode}" else "${address.pinCode}",
+    if (line2.isNotEmpty)
+      "$line2 - ${address.pinCode}"
+    else
+      "${address.pinCode}",
   ].where((e) => e.isNotEmpty).join('\n');
 
   final hasMobile = (mobileRaw ?? '').trim().isNotEmpty;
+  final recipientName = address.fullName.trim();
+  final needsContact = !address.recipientDetailsComplete;
 
   return Container(
     clipBehavior: Clip.antiAlias,
@@ -181,6 +186,30 @@ Widget addressCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (recipientName.isNotEmpty)
+                Text(
+                  recipientName,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: context.sp(13.5),
+                    fontWeight: FontWeight.w800,
+                    color: theme.textPrimary,
+                  ),
+                ),
+              if (hasMobile) ...[
+                SizedBox(height: context.hp(0.25)),
+                Text(
+                  '+91 ${mobileRaw!.trim()}',
+                  style: TextStyle(
+                    fontSize: context.sp(12.5),
+                    fontWeight: FontWeight.w600,
+                    color: theme.textSecondary,
+                  ),
+                ),
+              ],
+              if (recipientName.isNotEmpty || hasMobile)
+                SizedBox(height: context.hp(0.8)),
               Text(
                 fullAddress,
                 style: TextStyle(
@@ -190,39 +219,34 @@ Widget addressCard(
                   color: theme.textSecondary,
                 ),
               ),
-              if (hasMobile) ...[
-                SizedBox(height: context.hp(1.1)),
+              if (needsContact) ...[
+                SizedBox(height: context.hp(1)),
                 Container(
+                  width: double.infinity,
                   padding: EdgeInsets.symmetric(
                     horizontal: context.wp(2.8),
-                    vertical: context.hp(0.7),
+                    vertical: context.hp(0.8),
                   ),
                   decoration: BoxDecoration(
-                    color: theme.background,
+                    color: Colors.orange.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(context.radius(10)),
                   ),
                   child: Row(
-                    mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        Icons.phone_outlined,
-                        size: context.sp(14),
-                        color: theme.textSecondary,
+                        Icons.error_outline_rounded,
+                        size: context.sp(15),
+                        color: Colors.orange.shade800,
                       ),
                       SizedBox(width: context.wp(1.8)),
-                      Text(
-                        "Alternate: ",
-                        style: TextStyle(
-                          fontSize: context.sp(12),
-                          color: theme.textSecondary,
-                        ),
-                      ),
-                      Text(
-                        mobileRaw!,
-                        style: TextStyle(
-                          fontSize: context.sp(12),
-                          fontWeight: FontWeight.w700,
-                          color: theme.textPrimary,
+                      Expanded(
+                        child: Text(
+                          'Add name and phone for delivery',
+                          style: TextStyle(
+                            fontSize: context.sp(12),
+                            fontWeight: FontWeight.w700,
+                            color: Colors.orange.shade800,
+                          ),
                         ),
                       ),
                     ],

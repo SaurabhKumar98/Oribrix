@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 
 class CartState extends Equatable {
   final bool loading;
@@ -18,6 +19,7 @@ class CartState extends Equatable {
   final DateTime? selectedDeliveryDate;
 
   final bool applyingCoupon;
+
   /// Coupon currently being applied/removed — only that button shows loading.
   final String? applyingCouponId;
 
@@ -27,6 +29,14 @@ class CartState extends Equatable {
 
   final SiteDiscountModel? siteOfferPopup;
   final String quotationRfqId;
+
+  final ExpressQuoteModel? expressQuote;
+  final bool expressQuoteLoading;
+  final bool expressQuoteUnavailable;
+  final String? expressUnavailableMessage;
+  final bool shiprocketExpressSelected;
+  final ExpressCheckoutConfirmation? expressCheckoutConfirmation;
+  final bool expressOnlineReady;
 
   CartState({
     this.loading = false,
@@ -45,6 +55,13 @@ class CartState extends Equatable {
     this.placeOrderMessage,
     this.siteOfferPopup,
     this.quotationRfqId = '',
+    this.expressQuote,
+    this.expressQuoteLoading = false,
+    this.expressQuoteUnavailable = false,
+    this.expressUnavailableMessage,
+    this.shiprocketExpressSelected = false,
+    this.expressCheckoutConfirmation,
+    this.expressOnlineReady = false,
     DateTime? selectedDeliveryDate,
   }) : selectedDeliveryDate = selectedDeliveryDate ?? DateTime.now();
 
@@ -82,6 +99,16 @@ class CartState extends Equatable {
     SiteDiscountModel? siteOfferPopup,
     bool clearSiteOfferPopup = false,
     String? quotationRfqId,
+    ExpressQuoteModel? expressQuote,
+    bool clearExpressQuote = false,
+    bool? expressQuoteLoading,
+    bool? expressQuoteUnavailable,
+    String? expressUnavailableMessage,
+    bool clearExpressUnavailableMessage = false,
+    bool? shiprocketExpressSelected,
+    ExpressCheckoutConfirmation? expressCheckoutConfirmation,
+    bool clearExpressCheckoutConfirmation = false,
+    bool? expressOnlineReady,
   }) {
     return CartState(
       loading: loading ?? this.loading,
@@ -111,6 +138,21 @@ class CartState extends Equatable {
           ? null
           : siteOfferPopup ?? this.siteOfferPopup,
       quotationRfqId: quotationRfqId ?? this.quotationRfqId,
+      expressQuote: clearExpressQuote
+          ? null
+          : expressQuote ?? this.expressQuote,
+      expressQuoteLoading: expressQuoteLoading ?? this.expressQuoteLoading,
+      expressQuoteUnavailable:
+          expressQuoteUnavailable ?? this.expressQuoteUnavailable,
+      expressUnavailableMessage: clearExpressUnavailableMessage
+          ? null
+          : expressUnavailableMessage ?? this.expressUnavailableMessage,
+      shiprocketExpressSelected:
+          shiprocketExpressSelected ?? this.shiprocketExpressSelected,
+      expressCheckoutConfirmation: clearExpressCheckoutConfirmation
+          ? null
+          : expressCheckoutConfirmation ?? this.expressCheckoutConfirmation,
+      expressOnlineReady: expressOnlineReady ?? this.expressOnlineReady,
     );
   }
 
@@ -133,5 +175,12 @@ class CartState extends Equatable {
     placeOrderMessage,
     quotationRfqId,
     siteOfferPopup,
+    expressQuote,
+    expressQuoteLoading,
+    expressQuoteUnavailable,
+    expressUnavailableMessage,
+    shiprocketExpressSelected,
+    expressCheckoutConfirmation,
+    expressOnlineReady,
   ];
 }

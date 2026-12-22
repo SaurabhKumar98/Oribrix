@@ -8,9 +8,17 @@ class SiteNameModel extends Equatable {
 
   factory SiteNameModel.fromJson(Map<String, dynamic> json) {
     return SiteNameModel(
-      id: json['_id'] ?? '',
-      siteName: json['siteName'] ?? '',
+      id: _siteId(json),
+      siteName: json['siteName']?.toString() ?? '',
     );
+  }
+
+  static String _siteId(Map<String, dynamic> json) {
+    for (final key in ['_id', 'id', 'siteId']) {
+      final value = json[key]?.toString().trim() ?? '';
+      if (value.isNotEmpty) return value;
+    }
+    return '';
   }
 
   @override

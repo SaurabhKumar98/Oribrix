@@ -57,6 +57,8 @@ class OrderDetailsModel {
   final double totalAmount;
   final double payableAmount;
 
+  final bool isRfqOrder;
+
   final OrderBillDetailsModel? billDetails;
 
   final String paymentMethod;
@@ -105,6 +107,7 @@ class OrderDetailsModel {
     required this.gstOnMarketplaceFee,
     required this.totalAmount,
     required this.payableAmount,
+    this.isRfqOrder = false,
     this.billDetails,
     required this.paymentMethod,
     required this.paymentStatus,
@@ -178,6 +181,8 @@ class OrderDetailsModel {
       gstOnMarketplaceFee: _moneyAmount(json['gstOnMarketplaceFee']),
       totalAmount: _toDouble(json['totalAmount']),
       payableAmount: _toDouble(json['payableAmount']),
+
+      isRfqOrder: json['isRfqOrder'] == true,
 
       billDetails: json['billDetails'] is Map
           ? OrderBillDetailsModel.fromJson(
@@ -364,6 +369,12 @@ class OrderItemModel {
   /// Per-item status from the API, e.g. PLACED, CANCELLED, DELIVERED.
   final String itemStatus;
 
+  final bool isRfqItem;
+  final String rfqNumber;
+  final String productPriceLabel;
+  final double? sellingPrice;
+  final double? baseTotal;
+
   const OrderItemModel({
     required this.id,
     this.vendorProduct,
@@ -382,6 +393,11 @@ class OrderItemModel {
     this.refundAmount = 0,
     required this.isReturn,
     this.itemStatus = '',
+    this.isRfqItem = false,
+    this.rfqNumber = '',
+    this.productPriceLabel = '',
+    this.sellingPrice,
+    this.baseTotal,
   });
 
   factory OrderItemModel.fromJson(Map<String, dynamic> json) {
@@ -421,6 +437,16 @@ class OrderItemModel {
           (json['itemStatus'] ?? json['status'] ?? json['currentStatus'])
               ?.toString() ??
           '',
+
+      isRfqItem: json['isRfqItem'] == true,
+      rfqNumber: json['rfqNumber']?.toString() ?? '',
+      productPriceLabel: json['productPriceLabel']?.toString() ?? '',
+      sellingPrice: json.containsKey('sellingPrice')
+          ? _toNullableDouble(json['sellingPrice'])
+          : null,
+      baseTotal: json.containsKey('baseTotal')
+          ? _toNullableDouble(json['baseTotal'])
+          : null,
     );
   }
 }
@@ -576,6 +602,7 @@ class OrderBillDetailsModel {
   final OrderBillMoneyModel? gstOnMarketplaceFee;
   final OrderBillMoneyModel? discount;
   final List<OrderBillBreakdownItemModel> breakdown;
+  final double? totalPayable;
 
   const OrderBillDetailsModel({
     required this.itemsTotal,
@@ -587,6 +614,7 @@ class OrderBillDetailsModel {
     this.gstOnMarketplaceFee,
     this.discount,
     required this.breakdown,
+    this.totalPayable,
   });
 
   factory OrderBillDetailsModel.fromJson(Map<String, dynamic> json) {
@@ -633,6 +661,9 @@ class OrderBillDetailsModel {
             ),
           )
           .toList(),
+      totalPayable: json.containsKey('totalPayable')
+          ? _toDouble(json['totalPayable'])
+          : null,
     );
   }
 }

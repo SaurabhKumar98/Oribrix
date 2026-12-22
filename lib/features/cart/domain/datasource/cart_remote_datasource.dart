@@ -1,5 +1,6 @@
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
 abstract class CartRemoteDatasource {
@@ -25,4 +26,6 @@ abstract class CartRemoteDatasource {
     required bool isExpressOpted,
     required String rfqId,
   });
+
+  Future<ExpressQuoteModel> fetchExpressQuote({String? couponId});
 }

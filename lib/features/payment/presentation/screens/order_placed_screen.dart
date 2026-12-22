@@ -2,10 +2,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:housizy/core/constants/app_lottie_assets.dart';
+import 'package:housizy/core/di/service_locator.dart';
 import 'package:housizy/core/extensions/build_context_extension.dart';
 import 'package:housizy/core/router/app_routes.dart';
 import 'package:housizy/core/theme/theme_extension.dart';
 import 'package:housizy/core/utils/app_lottie.dart';
+import 'package:housizy/features/cart/presentation/cubit/cart_summary_cubit.dart';
 
 class OrderPlacedScreen extends StatefulWidget {
   const OrderPlacedScreen({super.key});
@@ -24,6 +26,10 @@ class _OrderPlacedScreenState extends State<OrderPlacedScreen> {
   @override
   void initState() {
     super.initState();
+
+    final cartSummary = sl<CartSummaryCubit>();
+    cartSummary.reset();
+    cartSummary.refresh();
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (!mounted || _hasNavigated) {

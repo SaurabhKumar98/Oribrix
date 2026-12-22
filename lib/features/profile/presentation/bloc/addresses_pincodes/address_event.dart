@@ -30,6 +30,15 @@ class FullNameChanged extends AddressEvent {
   List<Object?> get props => [value];
 }
 
+class AlternateMobileChanged extends AddressEvent {
+  final String value;
+
+  const AlternateMobileChanged(this.value);
+
+  @override
+  List<Object?> get props => [value];
+}
+
 class MobileChanged extends AddressEvent {
   final String value;
 
@@ -121,7 +130,9 @@ class UpdateAddressPressed extends AddressEvent {
 class UpdateAddressEvent extends AddressEvent {
   final String addressId;
   final String? siteId;
+  final String fullName;
   final String mobileNo;
+  final String alternateMobileNo;
   final String address;
   final String landmark;
   final String city;
@@ -132,7 +143,9 @@ class UpdateAddressEvent extends AddressEvent {
   const UpdateAddressEvent({
     required this.addressId,
     this.siteId,
+    required this.fullName,
     required this.mobileNo,
+    this.alternateMobileNo = '',
     required this.address,
     required this.landmark,
     required this.city,
@@ -145,7 +158,9 @@ class UpdateAddressEvent extends AddressEvent {
   List<Object?> get props => [
     addressId,
     siteId,
+    fullName,
     mobileNo,
+    alternateMobileNo,
     address,
     landmark,
     city,
@@ -220,12 +235,12 @@ class PrefillAddressFromLiveLocation extends AddressEvent {
 
   @override
   List<Object?> get props => [
-        address,
-        landmark,
-        city,
-        state,
-        pincode,
-        latitude,
-        longitude,
-      ];
+    address,
+    landmark,
+    city,
+    state,
+    pincode,
+    latitude,
+    longitude,
+  ];
 }

@@ -17,6 +17,8 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
     String? couponId,
     String? deliveryDate,
     String? rfqId,
+    String? deliveryMethod,
+    String? expressQuoteId,
   }) async {
     final quotationId = rfqId?.trim() ?? '';
     return await apiClient.post(
@@ -30,6 +32,10 @@ class RazorpayRemoteDatasourceImpl implements RazorpayRemoteDatasource {
         if (deliveryDate != null && deliveryDate.trim().isNotEmpty)
           'deliveryDate': deliveryDate.trim(),
         if (quotationId.isNotEmpty) 'rfqId': quotationId,
+        if (deliveryMethod != null && deliveryMethod.trim().isNotEmpty)
+          'deliveryMethod': deliveryMethod.trim(),
+        if (expressQuoteId != null && expressQuoteId.trim().isNotEmpty)
+          'expressQuoteId': expressQuoteId.trim(),
       },
       parser: RazorpayCreateOrderResponse.fromJson,
     );

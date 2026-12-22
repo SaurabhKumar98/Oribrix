@@ -11,6 +11,7 @@ import 'package:housizy/features/profile/domain/models/addresses_pincodes/add_ad
 Future<void> showAddressBottomSheet(
   BuildContext context, {
   required List<CartAddressModel> addresses,
+  required Future<List<CartAddressModel>> Function() loadAddresses,
   required Function(CartAddressModel) onSelect,
   required VoidCallback onAddAddress,
   required Future<void> Function(AddAddressPrefill prefill) onUseLiveLocation,
@@ -26,6 +27,7 @@ Future<void> showAddressBottomSheet(
     builder: (_) {
       return _AddressBottomSheetBody(
         addresses: addresses,
+        loadAddresses: loadAddresses,
         onSelect: onSelect,
         onAddAddress: onAddAddress,
         onUseLiveLocation: onUseLiveLocation,
@@ -36,12 +38,14 @@ Future<void> showAddressBottomSheet(
 
 class _AddressBottomSheetBody extends StatefulWidget {
   final List<CartAddressModel> addresses;
+  final Future<List<CartAddressModel>> Function() loadAddresses;
   final Function(CartAddressModel) onSelect;
   final VoidCallback onAddAddress;
   final Future<void> Function(AddAddressPrefill prefill) onUseLiveLocation;
 
   const _AddressBottomSheetBody({
     required this.addresses,
+    required this.loadAddresses,
     required this.onSelect,
     required this.onAddAddress,
     required this.onUseLiveLocation,
@@ -54,6 +58,22 @@ class _AddressBottomSheetBody extends StatefulWidget {
 
 class _AddressBottomSheetBodyState extends State<_AddressBottomSheetBody> {
   bool _isFetchingLiveLocation = false;
+  late List<CartAddressModel> _addresses;
+
+  @override
+  void initState() {
+    super.initState();
+    _addresses = widget.addresses;
+    _reloadAddresses();
+  }
+
+  Future<void> _reloadAddresses() async {
+    try {
+      final latest = await widget.loadAddresses();
+      if (!mounted) return;
+      setState(() => _addresses = latest);
+    } catch (_) {}
+  }
 
   Future<void> _handleLiveLocation() async {
     if (_isFetchingLiveLocation) return;
@@ -67,6 +87,7 @@ class _AddressBottomSheetBodyState extends State<_AddressBottomSheetBody> {
       // Do not pop before push — closing the sheet first races with go_router
       // and drops Add Address navigation.
       await widget.onUseLiveLocation(prefill);
+      await _reloadAddresses();
     } catch (e) {
       if (!mounted) return;
       AppToast.error(context, e.toString());
@@ -101,9 +122,7 @@ class _AddressBottomSheetBodyState extends State<_AddressBottomSheetBody> {
     }
 
     final position = await Geolocator.getCurrentPosition(
-      locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.high,
-      ),
+      locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
     );
 
     var address = '';
@@ -136,8 +155,8 @@ class _AddressBottomSheetBodyState extends State<_AddressBottomSheetBody> {
         landmark = (p.subLocality ?? '').trim().isNotEmpty
             ? p.subLocality!.trim()
             : ((p.name ?? '').trim().isNotEmpty
-                ? p.name!.trim()
-                : 'Near current location');
+                  ? p.name!.trim()
+                  : 'Near current location');
 
         city = (p.locality ?? '').trim();
         if (city.isEmpty) {
@@ -215,9 +234,9 @@ class _AddressBottomSheetBodyState extends State<_AddressBottomSheetBody> {
               Expanded(
                 child: ListView.builder(
                   padding: EdgeInsets.zero,
-                  itemCount: widget.addresses.length,
+                  itemCount: _addresses.length,
                   itemBuilder: (context, index) {
-                    final address = widget.addresses[index];
+                    final address = _addresses[index];
 
                     return _addressCard(
                       context,
@@ -440,6 +459,36 @@ Widget _addressCard(
                     fontSize: context.sp(10),
                   ),
                 ),
+                if (address.fullName.trim().isNotEmpty ||
+                    address.mobileNo.trim().isNotEmpty) ...[
+                  SizedBox(height: context.hp(0.3)),
+                  Text(
+                    [
+                      if (address.fullName.trim().isNotEmpty)
+                        address.fullName.trim(),
+                      if (address.mobileNo.trim().isNotEmpty)
+                        '+91 ${address.mobileNo.trim()}',
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: context.appTheme.textPrimary,
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
+                if (!address.recipientDetailsComplete) ...[
+                  SizedBox(height: context.hp(0.45)),
+                  Text(
+                    'Add name and phone for delivery',
+                    style: TextStyle(
+                      color: Colors.orange.shade800,
+                      fontSize: context.sp(11),
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),

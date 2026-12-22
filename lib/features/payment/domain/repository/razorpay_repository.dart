@@ -9,6 +9,8 @@ abstract class RazorpayRepository {
     String? couponId,
     String? deliveryDate,
     String? rfqId,
+    String? deliveryMethod,
+    String? expressQuoteId,
   });
 
   Future<RazorpayVerifyPaymentResponse> verifyPayment({

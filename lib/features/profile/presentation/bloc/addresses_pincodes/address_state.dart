@@ -24,6 +24,7 @@ class AddressState extends Equatable {
 
   final String fullName;
   final String mobile;
+  final String alternateMobile;
   final String houseNumber;
   final String address;
   final String landmark;
@@ -34,7 +35,9 @@ class AddressState extends Equatable {
   final double? latitude;
   final double? longitude;
 
+  final String fullNameError;
   final String mobileError;
+  final String alternateMobileError;
   final String houseNumberError;
   final String addressError;
   final String landmarkError;
@@ -61,6 +64,7 @@ class AddressState extends Equatable {
     this.selectedAddress,
     this.fullName = '',
     this.mobile = '',
+    this.alternateMobile = '',
     this.houseNumber = '',
     this.address = '',
     this.landmark = '',
@@ -70,7 +74,9 @@ class AddressState extends Equatable {
     this.type = 'Home',
     this.latitude,
     this.longitude,
+    this.fullNameError = '',
     this.mobileError = '',
+    this.alternateMobileError = '',
     this.houseNumberError = '',
     this.addressError = '',
     this.landmarkError = '',
@@ -88,10 +94,24 @@ class AddressState extends Equatable {
     final input = value.trim();
 
     switch (field) {
+      case 'fullName':
+        if (input.isEmpty) return 'Name is required';
+        if (input.length < 2 || !nameRegex.hasMatch(input)) {
+          return 'Enter a valid name';
+        }
+        return '';
+
       case 'mobile':
+        if (input.isEmpty) return 'Mobile number is required';
+        if (!mobileRegex.hasMatch(input)) {
+          return 'Enter a valid 10-digit mobile number';
+        }
+        return '';
+
+      case 'alternateMobile':
         if (input.isEmpty) return '';
         if (!mobileRegex.hasMatch(input)) {
-          return 'Enter a valid mobile number';
+          return 'Enter a valid 10-digit mobile number';
         }
         return '';
 
@@ -177,6 +197,7 @@ class AddressState extends Equatable {
     bool clearSelectedAddress = false,
     String? fullName,
     String? mobile,
+    String? alternateMobile,
     String? houseNumber,
     String? address,
     String? landmark,
@@ -187,7 +208,9 @@ class AddressState extends Equatable {
     double? latitude,
     double? longitude,
     bool clearCoordinates = false,
+    String? fullNameError,
     String? mobileError,
+    String? alternateMobileError,
     String? houseNumberError,
     String? addressError,
     String? landmarkError,
@@ -218,6 +241,7 @@ class AddressState extends Equatable {
           : selectedAddress ?? this.selectedAddress,
       fullName: fullName ?? this.fullName,
       mobile: mobile ?? this.mobile,
+      alternateMobile: alternateMobile ?? this.alternateMobile,
       houseNumber: houseNumber ?? this.houseNumber,
       address: address ?? this.address,
       landmark: landmark ?? this.landmark,
@@ -227,7 +251,9 @@ class AddressState extends Equatable {
       type: type ?? this.type,
       latitude: clearCoordinates ? null : latitude ?? this.latitude,
       longitude: clearCoordinates ? null : longitude ?? this.longitude,
+      fullNameError: fullNameError ?? this.fullNameError,
       mobileError: mobileError ?? this.mobileError,
+      alternateMobileError: alternateMobileError ?? this.alternateMobileError,
       houseNumberError: houseNumberError ?? this.houseNumberError,
       addressError: addressError ?? this.addressError,
       landmarkError: landmarkError ?? this.landmarkError,
@@ -255,6 +281,7 @@ class AddressState extends Equatable {
     selectedAddress,
     fullName,
     mobile,
+    alternateMobile,
     houseNumber,
     address,
     landmark,
@@ -264,7 +291,9 @@ class AddressState extends Equatable {
     type,
     latitude,
     longitude,
+    fullNameError,
     mobileError,
+    alternateMobileError,
     houseNumberError,
     addressError,
     landmarkError,

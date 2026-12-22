@@ -400,12 +400,16 @@ class _SummaryCard extends StatelessWidget {
       () => order.paymentStatus,
       () => order.payment?.status,
     ])?.toString();
-    final total = _num(_pick([
-      () => order.payableAmount,
-      () => order.totalAmount,
-      () => order.grandTotal,
-      () => order.total,
-    ]));
+    final billPayable = order is OrderDetailsModel
+        ? order.billDetails?.totalPayable
+        : null;
+    final total = billPayable ??
+        _num(_pick([
+          () => order.payableAmount,
+          () => order.totalAmount,
+          () => order.grandTotal,
+          () => order.total,
+        ]));
 
     final fg = _statusFg(status);
     final bg = _statusBg(status);
@@ -749,11 +753,16 @@ class _ItemRow extends StatelessWidget {
     final image =
         _pick([() => item.productImage, () => item.image])?.toString() ?? '';
     final qty = _num(_pick([() => item.quantity, () => item.qty])) ?? 1;
-    final unit = _num(_pick([() => item.price]));
-    final lineTotal = _num(_pick([() => item.totalAmount]));
-    final shownTotal = lineTotal != null && lineTotal > 0
-        ? lineTotal
-        : (unit != null && unit > 0 ? unit : null);
+    final sellingPrice = _num(_pick([() => item.sellingPrice]));
+    final unit = sellingPrice ?? _num(_pick([() => item.price]));
+    final baseTotal = _num(_pick([() => item.baseTotal]));
+    final lineTotal = baseTotal ?? _num(_pick([() => item.totalAmount]));
+    final shownTotal = lineTotal ?? (unit != null && unit > 0 ? unit : null);
+    final isRfqItem = _pick([() => item.isRfqItem]) == true;
+    final rfqNumber = _pick([() => item.rfqNumber])?.toString().trim() ?? '';
+    final priceLabel =
+        _pick([() => item.productPriceLabel])?.toString().trim() ?? '';
+    final rfqBadge = priceLabel.isNotEmpty ? priceLabel : 'RFQ Price';
 
     final gstPercentage =
         _num(_pick([() => item.gstPercentage, () => item.gst])) ?? 0;
@@ -828,6 +837,45 @@ class _ItemRow extends StatelessWidget {
                         isCancelled ? TextDecoration.lineThrough : null,
                   ),
                 ),
+                if (isRfqItem) ...[
+                  SizedBox(height: context.hp(0.5)),
+                  Wrap(
+                    spacing: context.wp(1.5),
+                    runSpacing: context.hp(0.3),
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.wp(2),
+                          vertical: context.hp(0.2),
+                        ),
+                        decoration: BoxDecoration(
+                          color: theme.primary.withValues(alpha: 0.12),
+                          borderRadius: BorderRadius.circular(
+                            context.radius(8),
+                          ),
+                        ),
+                        child: Text(
+                          rfqBadge,
+                          style: TextStyle(
+                            fontSize: context.sp(10),
+                            fontWeight: FontWeight.w800,
+                            color: theme.primary,
+                          ),
+                        ),
+                      ),
+                      if (rfqNumber.isNotEmpty)
+                        Text(
+                          rfqNumber,
+                          style: TextStyle(
+                            fontSize: context.sp(10.5),
+                            fontWeight: FontWeight.w700,
+                            color: theme.primary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
                 SizedBox(height: context.hp(0.6)),
                 Text(
                   unit != null
@@ -900,8 +948,8 @@ class _ItemRow extends StatelessWidget {
                     'productName': item.productName,
                     'productImage': item.productImage,
                     'quantity': item.quantity,
-                    'itemPrice': item.price,
-                    'itemTotalAmount': item.totalAmount,
+                    'itemPrice': unit ?? item.price,
+                    'itemTotalAmount': shownTotal ?? item.totalAmount,
                     'refundAmount': item.refundAmount,
                   },
                 );
@@ -1099,6 +1147,26 @@ class _BillCard extends StatelessWidget {
 
       _placeProductGstAboveDiscount(rows);
 
+      final payable = bill.totalPayable;
+      if (payable != null) {
+        final totalIndex = rows.indexWhere((item) => item.isTotal);
+        final totalRow = OrderBillBreakdownItemModel(
+          label: totalIndex >= 0 && rows[totalIndex].label.trim().isNotEmpty
+              ? rows[totalIndex].label
+              : 'Total payable',
+          key: totalIndex >= 0 ? rows[totalIndex].key : 'totalPayable',
+          value: payable,
+          formattedValue: money(payable),
+          isFree: false,
+          isTotal: true,
+        );
+        if (totalIndex >= 0) {
+          rows[totalIndex] = totalRow;
+        } else {
+          rows.add(totalRow);
+        }
+      }
+
       for (var i = 0; i < rows.length; i++) {
         final item = rows[i];
         final isLast = i == rows.length - 1;
@@ -1159,7 +1227,8 @@ class _BillCard extends StatelessWidget {
           0;
       final discount = _orderDiscountAmount(typed, order, bill);
       final couponDiscount = typed?.couponDiscount ?? 0;
-      final total = typed?.payableAmount ??
+      final total = bill?.totalPayable ??
+          typed?.payableAmount ??
           _num(_pick([
             () => order.payableAmount,
             () => order.totalAmount,
@@ -1167,7 +1236,12 @@ class _BillCard extends StatelessWidget {
           0;
 
       lineRows.addAll([
-        row('Product price', valueText(money(productPrice))),
+        row(
+          bill?.productPriceLabel.trim().isNotEmpty == true
+              ? bill!.productPriceLabel.trim()
+              : 'Product price',
+          valueText(money(productPrice)),
+        ),
         if (tax > 0) row('GST on product', valueText(money(tax))),
         row('Marketplace fee', valueText(money(marketplaceFee))),
         row(

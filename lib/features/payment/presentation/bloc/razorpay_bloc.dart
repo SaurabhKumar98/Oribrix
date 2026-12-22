@@ -29,6 +29,8 @@ class RazorpayBloc extends Bloc<RazorpayEvent, RazorpayState> {
         couponId: event.couponId,
         deliveryDate: event.deliveryDate,
         rfqId: event.rfqId,
+        deliveryMethod: event.deliveryMethod,
+        expressQuoteId: event.expressQuoteId,
       );
 
       if (!response.success || response.data == null) {

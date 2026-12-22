@@ -1,6 +1,7 @@
 import 'package:housizy/features/cart/domain/datasource/cart_remote_datasource.dart';
 import 'package:housizy/features/cart/domain/models/cart_response_model.dart';
 import 'package:housizy/features/cart/domain/models/cart_summary_model.dart';
+import 'package:housizy/features/cart/domain/models/express_quote_model.dart';
 import 'package:housizy/features/cart/domain/repository/cart_repository.dart';
 import 'package:housizy/features/discover/domain/models/cart/update_cart_request_model.dart';
 
@@ -54,5 +55,10 @@ class CartRepositoryImpl implements CartRepository {
       isExpressOpted: isExpressOpted,
       rfqId: rfqId,
     );
+  }
+
+  @override
+  Future<ExpressQuoteModel> fetchExpressQuote({String? couponId}) {
+    return remoteDatasource.fetchExpressQuote(couponId: couponId);
   }
 }

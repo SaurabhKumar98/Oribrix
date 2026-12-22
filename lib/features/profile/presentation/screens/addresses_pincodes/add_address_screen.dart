@@ -14,6 +14,7 @@ import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/ad
 import 'package:housizy/features/profile/presentation/bloc/addresses_pincodes/address_state.dart';
 import 'package:housizy/features/profile/presentation/bloc/project_sites/projects_bloc.dart';
 import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/address_input_field.dart';
+import 'package:housizy/features/profile/presentation/widgets/addresses_pincodes/contact_details_fields.dart';
 import 'package:housizy/features/profile/presentation/widgets/projects_sites/show_add_site_bottomsheet.dart';
 
 class AddAddressScreen extends StatelessWidget {
@@ -62,6 +63,9 @@ class _AddAddressView extends StatefulWidget {
 }
 
 class _AddAddressViewState extends State<_AddAddressView> {
+  late final TextEditingController _nameController;
+  late final TextEditingController _mobileController;
+  late final TextEditingController _alternateController;
   late final TextEditingController _houseController;
   late final TextEditingController _addressController;
   late final TextEditingController _landmarkController;
@@ -74,6 +78,9 @@ class _AddAddressViewState extends State<_AddAddressView> {
     super.initState();
     final p = widget.prefill;
     // House / building intentionally empty — user fills manually.
+    _nameController = TextEditingController();
+    _mobileController = TextEditingController();
+    _alternateController = TextEditingController();
     _houseController = TextEditingController();
     _addressController = TextEditingController(text: p?.address ?? '');
     _landmarkController = TextEditingController(text: p?.landmark ?? '');
@@ -84,6 +91,9 @@ class _AddAddressViewState extends State<_AddAddressView> {
 
   @override
   void dispose() {
+    _nameController.dispose();
+    _mobileController.dispose();
+    _alternateController.dispose();
     _houseController.dispose();
     _addressController.dispose();
     _landmarkController.dispose();
@@ -105,6 +115,8 @@ class _AddAddressViewState extends State<_AddAddressView> {
 
   bool _canSave(AddressState state) {
     final hasEmptyRequired =
+        state.fullName.trim().isEmpty ||
+        state.mobile.trim().isEmpty ||
         state.houseNumber.trim().isEmpty ||
         state.address.trim().isEmpty ||
         state.landmark.trim().isEmpty ||
@@ -114,6 +126,9 @@ class _AddAddressViewState extends State<_AddAddressView> {
         state.type.trim().isEmpty;
 
     final hasError =
+        state.fullNameError.isNotEmpty ||
+        state.mobileError.isNotEmpty ||
+        state.alternateMobileError.isNotEmpty ||
         state.houseNumberError.isNotEmpty ||
         state.addressError.isNotEmpty ||
         state.landmarkError.isNotEmpty ||
@@ -171,7 +186,7 @@ class _AddAddressViewState extends State<_AddAddressView> {
                   _SectionCard(
                     icon: Icons.apartment_rounded,
                     title: 'Project site',
-                    subtitle: 'Link this address to one of your sites',
+                    subtitle: 'Optional. Nothing is selected until you pick a site',
                     action: TextButton.icon(
                       onPressed: _addSite,
                       style: TextButton.styleFrom(
@@ -405,22 +420,26 @@ class _AddAddressViewState extends State<_AddAddressView> {
 
                   // ---------------- CONTACT ----------------
                   _SectionCard(
-                    icon: Icons.phone_outlined,
-                    title: 'Contact',
-                    subtitle: 'Optional',
-                    child: addressInputField(
-                      context,
-                      inputFormatters: [
-                        FilteringTextInputFormatter.digitsOnly,
-                        LengthLimitingTextInputFormatter(10),
-                      ],
-                      title: 'Alternate Mobile Number',
-                      hint: 'Enter mobile number',
-                      keyboardType: TextInputType.phone,
-                      requiredField: false,
-                      errorText: state.mobileError,
-                      onChanged: (value) {
+                    icon: Icons.person_outline_rounded,
+                    title: 'Contact details',
+                    subtitle: 'For delivery updates',
+                    child: ContactDetailsFields(
+                      nameController: _nameController,
+                      mobileController: _mobileController,
+                      alternateController: _alternateController,
+                      nameError: state.fullNameError,
+                      mobileError: state.mobileError,
+                      alternateError: state.alternateMobileError,
+                      onNameChanged: (value) {
+                        context.read<AddressBloc>().add(FullNameChanged(value));
+                      },
+                      onMobileChanged: (value) {
                         context.read<AddressBloc>().add(MobileChanged(value));
+                      },
+                      onAlternateChanged: (value) {
+                        context.read<AddressBloc>().add(
+                          AlternateMobileChanged(value),
+                        );
                       },
                     ),
                   ),
@@ -587,9 +606,7 @@ class _TypeTile extends StatelessWidget {
         duration: const Duration(milliseconds: 160),
         padding: EdgeInsets.symmetric(vertical: context.hp(1.4)),
         decoration: BoxDecoration(
-          color: selected
-              ? theme.navy.withValues(alpha: 0.08)
-              : theme.white,
+          color: selected ? theme.navy.withValues(alpha: 0.08) : theme.white,
           borderRadius: BorderRadius.circular(context.radius(14)),
           border: Border.all(
             color: selected ? theme.navy : theme.border,

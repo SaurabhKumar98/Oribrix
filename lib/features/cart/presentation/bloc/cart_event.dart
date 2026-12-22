@@ -86,14 +86,14 @@ class UpdateCartInstructions extends CartEvent {
 
   @override
   List<Object?> get props => [
-        addressId,
-        siteId,
-        isExpressOpted,
-        isReferralApplied,
-        isGSTSelected,
-        appliedCouponId,
-        clearAppliedCoupon,
-      ];
+    addressId,
+    siteId,
+    isExpressOpted,
+    isReferralApplied,
+    isGSTSelected,
+    appliedCouponId,
+    clearAppliedCoupon,
+  ];
 }
 
 class ClearSiteOfferPopup extends CartEvent {
@@ -128,15 +128,70 @@ class PlaceOrder extends CartEvent {
   final String paymentMethod;
   final String? deliveryDate;
   final String? notes;
+  final bool shiprocketExpress;
+  final bool acceptUpdatedQuote;
+  final String? acknowledgedQuoteId;
 
   const PlaceOrder({
     required this.paymentMethod,
     this.deliveryDate,
     this.notes,
+    this.shiprocketExpress = false,
+    this.acceptUpdatedQuote = false,
+    this.acknowledgedQuoteId,
   });
 
   @override
-  List<Object?> get props => [paymentMethod, deliveryDate, notes];
+  List<Object?> get props => [
+    paymentMethod,
+    deliveryDate,
+    notes,
+    shiprocketExpress,
+    acceptUpdatedQuote,
+    acknowledgedQuoteId,
+  ];
+}
+
+class PrepareShiprocketExpressCheckout extends CartEvent {
+  final String paymentMethod;
+  final String? notes;
+  final bool acceptUpdatedQuote;
+  final String? acknowledgedQuoteId;
+
+  const PrepareShiprocketExpressCheckout({
+    required this.paymentMethod,
+    this.notes,
+    this.acceptUpdatedQuote = false,
+    this.acknowledgedQuoteId,
+  });
+
+  @override
+  List<Object?> get props => [
+    paymentMethod,
+    notes,
+    acceptUpdatedQuote,
+    acknowledgedQuoteId,
+  ];
+}
+
+class SelectShiprocketExpress extends CartEvent {
+  const SelectShiprocketExpress();
+}
+
+class ClearShiprocketExpress extends CartEvent {
+  const ClearShiprocketExpress();
+}
+
+class RefreshExpressQuote extends CartEvent {
+  const RefreshExpressQuote();
+}
+
+class ClearExpressCheckoutPrompt extends CartEvent {
+  const ClearExpressCheckoutPrompt();
+}
+
+class ClearExpressUnavailableMessage extends CartEvent {
+  const ClearExpressUnavailableMessage();
 }
 
 class ClearErrorMessage extends CartEvent {

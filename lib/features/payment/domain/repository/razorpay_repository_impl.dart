@@ -16,6 +16,8 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
     String? couponId,
     String? deliveryDate,
     String? rfqId,
+    String? deliveryMethod,
+    String? expressQuoteId,
   }) {
     return datasource.createOrder(
       notes: notes,
@@ -24,6 +26,8 @@ class RazorpayRepositoryImpl implements RazorpayRepository {
       couponId: couponId,
       deliveryDate: deliveryDate,
       rfqId: rfqId,
+      deliveryMethod: deliveryMethod,
+      expressQuoteId: expressQuoteId,
     );
   }
 

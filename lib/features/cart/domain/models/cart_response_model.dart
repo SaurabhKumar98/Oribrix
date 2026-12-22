@@ -174,9 +174,7 @@ class QuotationDeliveryUpdate {
 
   factory QuotationDeliveryUpdate.fromJson(Map<String, dynamic> json) {
     final data = json['data'];
-    final map = data is Map
-        ? Map<String, dynamic>.from(data)
-        : json;
+    final map = data is Map ? Map<String, dynamic>.from(data) : json;
     final expiryRaw = map['rfqExpiry'] ?? json['rfqExpiry'];
     final expiry = expiryRaw is Map
         ? RfqExpiry.fromJson(Map<String, dynamic>.from(expiryRaw))
@@ -283,52 +281,32 @@ class CartDataModel {
     this.isAllItemsAvailable = true,
   });
 
+  /// Site the customer actually put on the selected address.
+  /// A cart-level site id or an `isSelected` flag is not a choice.
   String? get activeSiteId {
-    final fromCart = siteId;
-    if (fromCart != null && fromCart.isNotEmpty) return fromCart;
-
     final fromAddress = addresses
         .where((a) => a.isSelect)
         .firstOrNull
-        ?.siteId;
+        ?.siteId
+        ?.trim();
     if (fromAddress != null && fromAddress.isNotEmpty) return fromAddress;
-
     return null;
   }
 
   SiteDiscountModel? get activeSiteOffer {
     final activeId = activeSiteId;
+    if (activeId == null) return null;
 
-    SiteDiscountModel? match;
-
-    if (activeId != null) {
-      for (final s in availableSites) {
-        if (s.siteId == activeId) {
-          match = s;
-          break;
-        }
-      }
-    }
-
-    if (match == null) {
-      for (final s in availableSites) {
-        if (s.isSelected) {
-          match = s;
-          break;
-        }
-      }
-    }
-
-    if (match != null) {
-      if (match.hasDiscount) return match;
-      if (match.isDiscountUsed) return null;
+    for (final site in availableSites) {
+      if (site.siteId == activeId && site.hasDiscount) return site;
     }
 
     for (final candidate in [siteDiscount, siteOffer]) {
       if (candidate == null || !candidate.hasDiscount) continue;
-      if (activeId == null ||
-          candidate.siteId == null ||
-          candidate.siteId == activeId) {
+      final candidateId = candidate.siteId?.trim();
+      if (candidateId == null ||
+          candidateId.isEmpty ||
+          candidateId == activeId) {
         return candidate;
       }
     }
@@ -559,6 +537,7 @@ class ExpectedDeliveryModel {
     return to;
   }
 }
+
 class CartItemModel {
   final String cartItemId;
   final String productId;
@@ -754,7 +733,10 @@ class CartAddressModel {
   final String addressId;
   final String? siteId;
   final String? siteName;
+  final String fullName;
   final String mobileNo;
+  final String alternateMobileNo;
+  final bool recipientDetailsComplete;
   final String address;
   final String landmark;
   final String city;
@@ -769,7 +751,10 @@ class CartAddressModel {
     required this.addressId,
     this.siteId,
     this.siteName,
+    this.fullName = '',
     required this.mobileNo,
+    this.alternateMobileNo = '',
+    this.recipientDetailsComplete = true,
     required this.address,
     required this.landmark,
     required this.city,
@@ -786,7 +771,12 @@ class CartAddressModel {
       addressId: json['addressId']?.toString() ?? '',
       siteId: json['siteId']?.toString(),
       siteName: json['siteName']?.toString(),
+      fullName: json['fullName']?.toString() ?? '',
       mobileNo: json['mobileNo']?.toString() ?? '',
+      alternateMobileNo: json['alternateMobileNo']?.toString() ?? '',
+      recipientDetailsComplete: json['recipientDetailsComplete'] is bool
+          ? json['recipientDetailsComplete'] as bool
+          : _cartRecipientComplete(json),
       address: json['address']?.toString() ?? '',
       landmark: json['landmark']?.toString() ?? '',
       city: json['city']?.toString() ?? '',
@@ -804,7 +794,10 @@ class CartAddressModel {
       'addressId': addressId,
       'siteId': siteId,
       'siteName': siteName,
+      'fullName': fullName,
       'mobileNo': mobileNo,
+      'alternateMobileNo': alternateMobileNo,
+      'recipientDetailsComplete': recipientDetailsComplete,
       'address': address,
       'landmark': landmark,
       'city': city,
@@ -821,7 +814,10 @@ class CartAddressModel {
     String? addressId,
     String? siteId,
     String? siteName,
+    String? fullName,
     String? mobileNo,
+    String? alternateMobileNo,
+    bool? recipientDetailsComplete,
     String? address,
     String? landmark,
     String? city,
@@ -836,7 +832,11 @@ class CartAddressModel {
       addressId: addressId ?? this.addressId,
       siteId: siteId ?? this.siteId,
       siteName: siteName ?? this.siteName,
+      fullName: fullName ?? this.fullName,
       mobileNo: mobileNo ?? this.mobileNo,
+      alternateMobileNo: alternateMobileNo ?? this.alternateMobileNo,
+      recipientDetailsComplete:
+          recipientDetailsComplete ?? this.recipientDetailsComplete,
       address: address ?? this.address,
       landmark: landmark ?? this.landmark,
       city: city ?? this.city,
@@ -848,6 +848,12 @@ class CartAddressModel {
       longitude: longitude ?? this.longitude,
     );
   }
+}
+
+bool _cartRecipientComplete(Map<String, dynamic> json) {
+  final name = json['fullName']?.toString().trim() ?? '';
+  final mobile = json['mobileNo']?.toString().trim() ?? '';
+  return name.isNotEmpty && RegExp(r'^[6-9][0-9]{9}$').hasMatch(mobile);
 }
 
 class ApplicableOfferModel {
