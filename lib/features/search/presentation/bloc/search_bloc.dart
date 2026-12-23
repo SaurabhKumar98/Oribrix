@@ -146,7 +146,7 @@ class SearchBloc extends Bloc<SearchEvent, SearchState> {
         ? state.productPagination.limit
         : state.rmcPagination.limit > 0
         ? state.rmcPagination.limit
-        : 10;
+        : 12;
     emit(
       state.copyWith(
         isProductsLoadingMore: true,

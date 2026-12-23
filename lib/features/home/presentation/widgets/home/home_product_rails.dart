@@ -127,7 +127,7 @@ class _HomeProductRailState extends State<HomeProductRail> {
                   child: _MiniProductCard(
                     key: ValueKey('${product.productId}_${product.itemCount}'),
                     product: product,
-                    showBadge: widget.indicator == RailIndicator.bar,
+                    showBadge: true,
                   ),
                 ),
               );
@@ -219,14 +219,36 @@ class _Dots extends StatelessWidget {
   }
 }
 
+class HomeProductCard extends StatelessWidget {
+  final HomeMiniProduct product;
+  final bool compact;
+
+  const HomeProductCard({
+    super.key,
+    required this.product,
+    this.compact = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return _MiniProductCard(
+      product: product,
+      showBadge: true,
+      compact: compact,
+    );
+  }
+}
+
 class _MiniProductCard extends StatefulWidget {
   final HomeMiniProduct product;
   final bool showBadge;
+  final bool compact;
 
   const _MiniProductCard({
     super.key,
     required this.product,
     required this.showBadge,
+    this.compact = false,
   });
 
   @override
@@ -432,40 +454,70 @@ class _MiniProductCardState extends State<_MiniProductCard> {
                             color: theme.textSecondary,
                           ),
                         ),
-                      SizedBox(height: context.hp(0.5)),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Flexible(
+                      SizedBox(height: context.hp(0.4)),
+                      if (widget.compact) ...[
+                        SizedBox(
+                          width: double.infinity,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
                             child: Text(
                               _price(p.sellingPrice),
                               maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: context.sp(14),
+                                fontSize: context.sp(12),
                                 fontWeight: FontWeight.w800,
                                 color: theme.textPrimary,
                               ),
                             ),
                           ),
-                          if (hasMrp && widget.showBadge) ...[
-                            SizedBox(width: context.wp(1.2)),
+                        ),
+                        if (hasMrp)
+                          Text(
+                            _price(p.mrp),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: context.sp(9),
+                              color: theme.textSecondary,
+                              decoration: TextDecoration.lineThrough,
+                            ),
+                          ),
+                      ]
+                      else
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
                             Flexible(
                               child: Text(
-                                _price(p.mrp),
+                                _price(p.sellingPrice),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: context.sp(9.5),
-                                  color: theme.textSecondary,
-                                  decoration: TextDecoration.lineThrough,
+                                  fontSize: context.sp(14),
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.textPrimary,
                                 ),
                               ),
                             ),
+                            if (hasMrp && widget.showBadge) ...[
+                              SizedBox(width: context.wp(1.2)),
+                              Flexible(
+                                child: Text(
+                                  _price(p.mrp),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: context.sp(9.5),
+                                    color: theme.textSecondary,
+                                    decoration: TextDecoration.lineThrough,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ],
-                        ],
-                      ),
+                        ),
                     ],
                   ),
                 ),

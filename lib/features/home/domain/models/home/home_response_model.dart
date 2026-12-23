@@ -31,30 +31,45 @@ class HomeResponseModel extends Equatable {
 class HomePagination extends Equatable {
   final int page;
   final int limit;
+  final int rmcLimit;
   final int total;
   final int totalPages;
   final bool hasNextPage;
+  final int? nextPage;
 
   const HomePagination({
     this.page = 1,
     this.limit = 0,
+    this.rmcLimit = 4,
     this.total = 0,
     this.totalPages = 0,
     this.hasNextPage = false,
+    this.nextPage,
   });
 
   factory HomePagination.fromJson(Map<String, dynamic> json) {
+    final next = json['nextPage'];
     return HomePagination(
       page: json['page'] == null ? 1 : _parseInt(json['page']),
       limit: _parseInt(json['limit']),
+      rmcLimit: json['rmcLimit'] == null ? 4 : _parseInt(json['rmcLimit']),
       total: _parseInt(json['total']),
       totalPages: _parseInt(json['totalPages']),
       hasNextPage: json['hasNextPage'] == true,
+      nextPage: next == null ? null : _parseInt(next),
     );
   }
 
   @override
-  List<Object?> get props => [page, limit, total, totalPages, hasNextPage];
+  List<Object?> get props => [
+    page,
+    limit,
+    rmcLimit,
+    total,
+    totalPages,
+    hasNextPage,
+    nextPage,
+  ];
 }
 
 class HomeData extends Equatable {
@@ -67,6 +82,8 @@ class HomeData extends Equatable {
   final List<HomeMiniProduct> smallPrices;
   final List<HomeMiniProduct> recommended;
   final List<HomeMiniProduct> newArrivals;
+  final List<HomeMiniProduct> products;
+  final HomePagination feedPagination;
   final RmcListingsPage rmcListings;
 
   const HomeData({
@@ -79,6 +96,8 @@ class HomeData extends Equatable {
     this.smallPrices = const [],
     this.recommended = const [],
     this.newArrivals = const [],
+    this.products = const [],
+    this.feedPagination = const HomePagination(),
     this.rmcListings = RmcListingsPage.empty,
   });
 
@@ -92,6 +111,8 @@ class HomeData extends Equatable {
     List<HomeMiniProduct>? smallPrices,
     List<HomeMiniProduct>? recommended,
     List<HomeMiniProduct>? newArrivals,
+    List<HomeMiniProduct>? products,
+    HomePagination? feedPagination,
     RmcListingsPage? rmcListings,
   }) {
     return HomeData(
@@ -104,6 +125,8 @@ class HomeData extends Equatable {
       smallPrices: smallPrices ?? this.smallPrices,
       recommended: recommended ?? this.recommended,
       newArrivals: newArrivals ?? this.newArrivals,
+      products: products ?? this.products,
+      feedPagination: feedPagination ?? this.feedPagination,
       rmcListings: rmcListings ?? this.rmcListings,
     );
   }
@@ -113,8 +136,10 @@ class HomeData extends Equatable {
 
     final categoryWise =
         ((json['categoryWise'] ?? json['categoryWiseProducts']) as List? ?? [])
-            .map((e) =>
-                CategoryWiseProductModel.fromJson(e as Map<String, dynamic>))
+            .map(
+              (e) =>
+                  CategoryWiseProductModel.fromJson(e as Map<String, dynamic>),
+            )
             .toList();
 
     final trending = ((json['trendingNow'] ?? json['trending']) as List? ?? [])
@@ -153,11 +178,13 @@ class HomeData extends Equatable {
             : b.rating,
         bulkPricing: b.bulkPricing.isEmpty && p != null
             ? (p.bulkPricing as List)
-                .map((x) => BestSellerBulkPricingModel(
+                  .map(
+                    (x) => BestSellerBulkPricingModel(
                       minQty: x.minQty as int,
                       price: x.price as double,
-                    ))
-                .toList()
+                    ),
+                  )
+                  .toList()
             : b.bulkPricing,
       );
     }).toList();
@@ -172,6 +199,10 @@ class HomeData extends Equatable {
         return m.copyWith(itemCount: count);
       }).toList();
     }
+
+    final paginationJson = json['pagination'] is Map
+        ? Map<String, dynamic>.from(json['pagination'] as Map)
+        : const <String, dynamic>{};
 
     return HomeData(
       latestOrder: latest is Map<String, dynamic>
@@ -189,23 +220,27 @@ class HomeData extends Equatable {
       smallPrices: mini('smallPrices'),
       recommended: mini('recommendedForYou'),
       newArrivals: mini('newArrivals'),
+      products: mini('products'),
+      feedPagination: HomePagination.fromJson(paginationJson),
       rmcListings: RmcListingsPage.fromData(rmcMap(json['rmcListings'])),
     );
   }
 
   @override
   List<Object?> get props => [
-        latestOrder,
-        banners,
-        categories,
-        categoryWise,
-        trending,
-        bestSellers,
-        smallPrices,
-        recommended,
-        newArrivals,
-        rmcListings,
-      ];
+    latestOrder,
+    banners,
+    categories,
+    categoryWise,
+    trending,
+    bestSellers,
+    smallPrices,
+    recommended,
+    newArrivals,
+    products,
+    feedPagination,
+    rmcListings,
+  ];
 }
 
 class HomeMiniProduct extends Equatable {
@@ -276,16 +311,16 @@ class HomeMiniProduct extends Equatable {
 
   @override
   List<Object?> get props => [
-        productId,
-        name,
-        image,
-        categoryName,
-        sellingPrice,
-        mrp,
-        stockQuantity,
-        isOutOfStock,
-        itemCount,
-      ];
+    productId,
+    name,
+    image,
+    categoryName,
+    sellingPrice,
+    mrp,
+    stockQuantity,
+    isOutOfStock,
+    itemCount,
+  ];
 }
 
 class LatestOrder extends Equatable {
@@ -323,14 +358,14 @@ class LatestOrder extends Equatable {
 
   @override
   List<Object?> get props => [
-        id,
-        orderId,
-        status,
-        driverName,
-        createdAt,
-        itemCount,
-        deliveryAddress,
-      ];
+    id,
+    orderId,
+    status,
+    driverName,
+    createdAt,
+    itemCount,
+    deliveryAddress,
+  ];
 }
 
 class DeliveryAddress extends Equatable {
@@ -366,14 +401,14 @@ class DeliveryAddress extends Equatable {
 
   @override
   List<Object?> get props => [
-        fullName,
-        mobileNo,
-        address,
-        landmark,
-        city,
-        state,
-        pinCode,
-      ];
+    fullName,
+    mobileNo,
+    address,
+    landmark,
+    city,
+    state,
+    pinCode,
+  ];
 }
 
 class HomeCategory extends Equatable {
@@ -451,19 +486,19 @@ class TrendingProduct extends Equatable {
 
   @override
   List<Object?> get props => [
-        vendorProductId,
-        productId,
-        name,
-        image,
-        sellingPrice,
-        mrp,
-        stockQuantity,
-        isOutOfStock,
-        color,
-        backgroundColor,
-        textColor,
-        colors,
-      ];
+    vendorProductId,
+    productId,
+    name,
+    image,
+    sellingPrice,
+    mrp,
+    stockQuantity,
+    isOutOfStock,
+    color,
+    backgroundColor,
+    textColor,
+    colors,
+  ];
 }
 
 int? _readStock(Map<String, dynamic> json) {

@@ -48,6 +48,9 @@ class HomeState extends Equatable {
     String? successMessage,
     bool clearError = false,
     bool clearSuccess = false,
+    int? page,
+    bool? hasMore,
+    bool? isPaginationLoading,
     bool? isRmcLoadingMore,
   }) {
     return HomeState(
@@ -58,9 +61,9 @@ class HomeState extends Equatable {
       errorMessage: clearError ? null : errorMessage ?? this.errorMessage,
       successMessage:
           clearSuccess ? null : successMessage ?? this.successMessage,
-      page: page,
-      hasMore: hasMore,
-      isPaginationLoading: isPaginationLoading,
+      page: page ?? this.page,
+      hasMore: hasMore ?? this.hasMore,
+      isPaginationLoading: isPaginationLoading ?? this.isPaginationLoading,
       isBestSellersLoading: isBestSellersLoading,
       isRmcLoadingMore: isRmcLoadingMore ?? this.isRmcLoadingMore,
     );

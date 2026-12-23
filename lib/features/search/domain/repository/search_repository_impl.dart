@@ -11,7 +11,7 @@ class SearchRepositoryImpl implements SearchRepository {
   Future<SearchResponseModel> getSearchProducts({
     required String query,
     int page = 1,
-    int limit = 10,
+    int limit = 12,
   }) {
     return datasource.getSearchProducts(
       searchQuery: query,

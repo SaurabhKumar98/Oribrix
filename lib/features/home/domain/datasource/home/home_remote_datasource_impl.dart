@@ -10,10 +10,46 @@ class HomeRemoteDatasourceImpl extends BaseRemoteDatasource
   HomeRemoteDatasourceImpl(this.apiClient);
 
   @override
-  Future<HomeResponseModel> getHomeData({int rmcPage = 1, int rmcLimit = 10}) {
+  Future<HomeResponseModel> getHomeData({
+    int limit = 12,
+    int rmcLimit = 4,
+    String? q,
+  }) {
     return apiClient.get(
       url: ApiConstants.home,
-      queryParameters: {'rmcPage': rmcPage, 'rmcLimit': rmcLimit},
+      queryParameters: {
+        'view': 'initial',
+        'limit': limit,
+        'rmcLimit': rmcLimit,
+        if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+      },
+      parser: HomeResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<HomeResponseModel> getHomeSections() {
+    return apiClient.get(
+      url: ApiConstants.home,
+      parser: HomeResponseModel.fromJson,
+    );
+  }
+
+  @override
+  Future<HomeResponseModel> getHomeFeed({
+    required int page,
+    int limit = 12,
+    int rmcLimit = 4,
+    String? q,
+  }) {
+    return apiClient.get(
+      url: ApiConstants.homeFeed,
+      queryParameters: {
+        'page': page,
+        'limit': limit,
+        'rmcLimit': rmcLimit,
+        if (q != null && q.trim().isNotEmpty) 'q': q.trim(),
+      },
       parser: HomeResponseModel.fromJson,
     );
   }

@@ -39,6 +39,7 @@ class ApiConstants {
   static const String referAndEarn = "/api/customer/v1/referral";
   //Home
   static const String home = '/api/v1/mobile/home';
+  static const String homeFeed = '/api/v1/mobile/home/feed';
   static const String bestSellers = "/api/v1/vendor-product/bestsellers";
   static const String notifications = "/api/notification/v1/customer";
   static const String updateHomeAddress = "/api/customer/v1/select-address";

@@ -132,11 +132,7 @@ class _HomeViewState extends State<_HomeView> {
         'HOME APPLY CART => productId=$productId itemCount=$itemCount',
       );
 
-      applyCartItemCount(
-        context,
-        productId: productId,
-        itemCount: itemCount,
-      );
+      applyCartItemCount(context, productId: productId, itemCount: itemCount);
     }
   }
 
@@ -216,7 +212,8 @@ class _HomeViewState extends State<_HomeView> {
             params['categoryId']?.toString() ?? banner.referenceId;
         if (categoryId == null || categoryId.isEmpty) return;
 
-        final title = params['categoryName']?.toString() ??
+        final title =
+            params['categoryName']?.toString() ??
             banner.categoryName ??
             hint?.title ??
             '';
@@ -395,7 +392,7 @@ class _HomeViewState extends State<_HomeView> {
               title: 'Small prices. Big builds.',
               products: items,
               cardWidthFactor: 36,
-              heightFactor: 23,
+              heightFactor: 30,
               indicator: RailIndicator.bar,
               onViewAll: () => context.read<DashboardCubit>().changeTab(1),
             ),
@@ -419,8 +416,8 @@ class _HomeViewState extends State<_HomeView> {
             child: HomeProductRail(
               title: 'Recommended for You',
               products: items,
-              cardWidthFactor: 29,
-              heightFactor: 21,
+              cardWidthFactor: 42,
+              heightFactor: 28,
               indicator: RailIndicator.dots,
               onViewAll: () => context.read<DashboardCubit>().changeTab(1),
             ),
@@ -451,10 +448,123 @@ class _HomeViewState extends State<_HomeView> {
           child: HomeProductRail(
             title: 'New Arrivals',
             products: items,
-            cardWidthFactor: 29,
-            heightFactor: 21,
+            cardWidthFactor: 42,
+            heightFactor: 28,
             indicator: RailIndicator.dots,
             onViewAll: () => context.read<DashboardCubit>().changeTab(1),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildProductFeed(BuildContext context) {
+    return BlocBuilder<HomeBloc, HomeState>(
+      buildWhen: (previous, current) =>
+          previous.data?.products != current.data?.products,
+      builder: (context, state) {
+        final products = state.data?.products ?? const [];
+        if (products.isEmpty) {
+          return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
+
+        final side = context.wp(3.5);
+        final gap = context.wp(2);
+        final cellWidth =
+            (MediaQuery.sizeOf(context).width - side * 2 - gap * 2) / 3;
+        // Image stays square; name and price sit just under it.
+        final cellHeight = cellWidth + context.hp(8.2);
+
+        return SliverPadding(
+          padding: EdgeInsets.fromLTRB(
+            side,
+            context.hp(1.5),
+            side,
+            context.hp(1),
+          ),
+          sliver: SliverMainAxisGroup(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: EdgeInsets.only(bottom: context.hp(1.2)),
+                  child: Text(
+                    'Others',
+                    style: TextStyle(
+                      fontSize: context.sp(20),
+                      fontWeight: FontWeight.w800,
+                      color: context.appTheme.textPrimary,
+                    ),
+                  ),
+                ),
+              ),
+              SliverGrid(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 3,
+                  mainAxisSpacing: context.hp(1.2),
+                  crossAxisSpacing: gap,
+                  mainAxisExtent: cellHeight,
+                ),
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final product = products[index];
+                  return HomeProductCard(
+                    key: ValueKey('${product.productId}_${product.itemCount}'),
+                    product: product,
+                    compact: true,
+                  );
+                }, childCount: products.length),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildFeedLoader(BuildContext context) {
+    return BlocBuilder<HomeBloc, HomeState>(
+      buildWhen: (previous, current) =>
+          previous.isPaginationLoading != current.isPaginationLoading ||
+          previous.hasMore != current.hasMore ||
+          previous.data?.products != current.data?.products,
+      builder: (context, state) {
+        final hasProducts = state.data?.products.isNotEmpty ?? false;
+        if (state.isPaginationLoading) {
+          return SliverToBoxAdapter(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: context.hp(2)),
+              child: Center(
+                child: SizedBox(
+                  width: context.wp(6),
+                  height: context.wp(6),
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.4,
+                    color: context.appTheme.primary,
+                  ),
+                ),
+              ),
+            ),
+          );
+        }
+        if (!hasProducts || state.hasMore) {
+          return const SliverToBoxAdapter(child: SizedBox.shrink());
+        }
+        return SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              context.wp(6),
+              context.hp(1.2),
+              context.wp(6),
+              context.hp(1),
+            ),
+            child: Text(
+              "You've explored all products",
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: context.sp(12.5),
+                fontWeight: FontWeight.w600,
+                color: context.appTheme.textSecondary,
+              ),
+            ),
           ),
         );
       },
@@ -466,23 +576,34 @@ class _HomeViewState extends State<_HomeView> {
       color: context.appTheme.primary,
       backgroundColor: context.appTheme.background,
       onRefresh: _onRefresh,
-      child: CustomScrollView(
-        physics: const AlwaysScrollableScrollPhysics(),
-        cacheExtent: 600,
-        slivers: [
-          _buildTopSection(context),
-          _buildBestSellers(context),
-          _buildCategoriesHeader(context),
-          _buildCategoriesGrid(context),
-          _buildCategoriesSeeAll(context),
-          _buildOrderAndTrending(context),
-          _buildSmallPrices(context),
-          _buildRecommended(context),
-          _buildWhyChooseUs(context),
-          const SliverToBoxAdapter(child: HomeRmcSection()),
-          _buildNewArrivals(context),
-          SliverToBoxAdapter(child: SizedBox(height: context.hp(16))),
-        ],
+      child: NotificationListener<ScrollNotification>(
+        onNotification: (notification) {
+          if (notification.metrics.axis != Axis.vertical) return false;
+          final metrics = notification.metrics;
+          if (metrics.pixels < metrics.maxScrollExtent - 480) return false;
+          context.read<HomeBloc>().add(const HomeFeedLoadMore());
+          return false;
+        },
+        child: CustomScrollView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          cacheExtent: 600,
+          slivers: [
+            _buildTopSection(context),
+            _buildBestSellers(context),
+            _buildCategoriesHeader(context),
+            _buildCategoriesGrid(context),
+            _buildCategoriesSeeAll(context),
+            _buildOrderAndTrending(context),
+            _buildSmallPrices(context),
+            _buildRecommended(context),
+            _buildWhyChooseUs(context),
+            const SliverToBoxAdapter(child: HomeRmcSection()),
+            _buildNewArrivals(context),
+            _buildProductFeed(context),
+            _buildFeedLoader(context),
+            SliverToBoxAdapter(child: SizedBox(height: context.hp(16))),
+          ],
+        ),
       ),
     );
   }
@@ -509,7 +630,8 @@ class _HomeViewState extends State<_HomeView> {
 
   Widget _buildBody(BuildContext context, HomeState state) {
     final bool firstLoad = state.homeResponse == null && state.isLoading;
-    final bool failed = state.homeResponse == null &&
+    final bool failed =
+        state.homeResponse == null &&
         !state.isLoading &&
         (state.errorMessage ?? '').isNotEmpty;
 
@@ -555,6 +677,8 @@ class _HomeViewState extends State<_HomeView> {
         buildWhen: (p, c) =>
             p.homeResponse != c.homeResponse ||
             p.isLoading != c.isLoading ||
+            p.isPaginationLoading != c.isPaginationLoading ||
+            p.hasMore != c.hasMore ||
             p.errorMessage != c.errorMessage,
         builder: (context, state) {
           return Scaffold(

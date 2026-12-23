@@ -8,7 +8,31 @@ class HomeRepositoryImpl implements HomeRepository {
   HomeRepositoryImpl(this.remoteDatasource);
 
   @override
-  Future<HomeResponseModel> getHomeData({int rmcPage = 1, int rmcLimit = 10}) {
-    return remoteDatasource.getHomeData(rmcPage: rmcPage, rmcLimit: rmcLimit);
+  Future<HomeResponseModel> getHomeData({
+    int limit = 12,
+    int rmcLimit = 4,
+    String? q,
+  }) {
+    return remoteDatasource.getHomeData(limit: limit, rmcLimit: rmcLimit, q: q);
+  }
+
+  @override
+  Future<HomeResponseModel> getHomeSections() {
+    return remoteDatasource.getHomeSections();
+  }
+
+  @override
+  Future<HomeResponseModel> getHomeFeed({
+    required int page,
+    int limit = 12,
+    int rmcLimit = 4,
+    String? q,
+  }) {
+    return remoteDatasource.getHomeFeed(
+      page: page,
+      limit: limit,
+      rmcLimit: rmcLimit,
+      q: q,
+    );
   }
 }

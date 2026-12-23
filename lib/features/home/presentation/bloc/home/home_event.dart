@@ -19,6 +19,10 @@ class HomeRmcLoadMore extends HomeEvent {
   const HomeRmcLoadMore();
 }
 
+class HomeFeedLoadMore extends HomeEvent {
+  const HomeFeedLoadMore();
+}
+
 /// Re-merge live cart quantities onto home product cards (no full home reload).
 class HomeCartQuantitiesSynced extends HomeEvent {
   const HomeCartQuantitiesSynced();

@@ -5,7 +5,7 @@ abstract class SearchRepository {
   Future<SearchResponseModel> getSearchProducts({
     required String query,
     int page = 1,
-    int limit = 10,
+    int limit = 12,
   });
 
   Future<GeneralModel> clearSearchHistory();

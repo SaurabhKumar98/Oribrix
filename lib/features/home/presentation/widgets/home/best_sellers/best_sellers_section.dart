@@ -39,7 +39,7 @@ class BestSellersSection extends StatelessWidget {
         return Container(
           width: double.infinity,
           margin: EdgeInsets.symmetric(horizontal: context.wp(3)),
-          padding: EdgeInsets.only(top: context.hp(2), bottom: context.hp(2)),
+          padding: EdgeInsets.only(top: context.hp(1.4), bottom: context.hp(1.4)),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
@@ -157,7 +157,7 @@ class BestSellersSection extends StatelessWidget {
                   ],
                 ),
               ),
-              SizedBox(height: context.hp(1.8)),
+              SizedBox(height: context.hp(1.2)),
               _BestSellersCarousel(products: products),
             ],
           ),
@@ -188,7 +188,7 @@ class _BestSellersCarouselState extends State<_BestSellersCarousel> {
   @override
   void initState() {
     super.initState();
-    _controller = PageController(viewportFraction: 1 / 3);
+    _controller = PageController(viewportFraction: 1 / 4);
     _startAutoPlay();
   }
 
@@ -248,7 +248,7 @@ class _BestSellersCarouselState extends State<_BestSellersCarousel> {
     return Padding(
       padding: EdgeInsets.only(left: context.wp(2)),
       child: SizedBox(
-        height: context.hp(27.5),
+        height: context.hp(20),
         child: NotificationListener<ScrollNotification>(
           onNotification: _onScroll,
           child: PageView.builder(

@@ -935,7 +935,7 @@ class _DiscoverViewState extends State<_DiscoverView> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        const crossAxisCount = 2;
+        const crossAxisCount = 3;
         final sidePadding = context.wp(4);
         final crossSpacing = context.wp(3);
         final cellWidth =

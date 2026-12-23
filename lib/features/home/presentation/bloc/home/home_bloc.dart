@@ -5,16 +5,17 @@ import 'package:housizy/features/home/domain/models/home/home_response_model.dar
 import 'package:housizy/features/home/domain/repository/home/home_repository.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_event.dart';
 import 'package:housizy/features/home/presentation/bloc/home/home_state.dart';
-import 'package:housizy/features/rmc/domain/rmc_rules.dart';
 
 class HomeBloc extends Bloc<HomeEvent, HomeState> {
   final HomeRepository homeRepository;
   final CartRepository cartRepository;
 
-  HomeBloc(this.homeRepository, this.cartRepository) : super(const HomeState()) {
+  HomeBloc(this.homeRepository, this.cartRepository)
+    : super(const HomeState()) {
     on<HomeInitialLoaded>(_load);
     on<HomeRefreshed>(_load);
-    on<HomeRmcLoadMore>(_loadMoreRmc);
+    on<HomeFeedLoadMore>((event, emit) => _loadMoreFeed(event, emit));
+    on<HomeRmcLoadMore>((event, emit) => _loadMoreFeed(event, emit));
     on<HomeCartQuantitiesSynced>((e, emit) => _syncCartQuantities(emit));
     on<HomeMessagesCleared>(
       (e, emit) => emit(state.copyWith(clearError: true, clearSuccess: true)),
@@ -28,30 +29,52 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     );
   }
 
-  /// The ONE and only API call of the home screen.
   Future<void> _load(HomeEvent event, Emitter<HomeState> emit) async {
     if (state.isLoading) return;
 
-    emit(state.copyWith(isLoading: true, clearError: true, clearSuccess: true));
+    emit(
+      state.copyWith(
+        isLoading: true,
+        isPaginationLoading: false,
+        hasMore: false,
+        page: 1,
+        clearError: true,
+        clearSuccess: true,
+      ),
+    );
 
     try {
       final result = await homeRepository.getHomeData();
-
-      if (result.success) {
-        emit(
-          state.copyWith(
-            isLoading: false,
-            homeResponse: result,
-            bestSellers: result.data.bestSellers,
-            categoryWiseData: result.data.categoryWise,
-          ),
-        );
-
-        // Home API often omits cart qty — merge from cart so cards match cart.
-        await _syncCartQuantities(emit);
-      } else {
+      if (!result.success) {
         emit(state.copyWith(isLoading: false, errorMessage: result.message));
+        return;
       }
+
+      HomeData data = result.data;
+      try {
+        final sections = await homeRepository.getHomeSections();
+        if (sections.success) {
+          data = _mergeSections(data, sections.data);
+        }
+      } catch (_) {}
+
+      final pagination = data.feedPagination;
+      emit(
+        state.copyWith(
+          isLoading: false,
+          page: pagination.page,
+          hasMore: pagination.hasNextPage,
+          homeResponse: HomeResponseModel(
+            success: result.success,
+            message: result.message,
+            data: data,
+          ),
+          bestSellers: data.bestSellers,
+          categoryWiseData: data.categoryWise,
+        ),
+      );
+
+      await _syncCartQuantities(emit);
     } catch (e) {
       emit(
         state.copyWith(
@@ -62,61 +85,99 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     }
   }
 
-  Future<void> _loadMoreRmc(
-    HomeRmcLoadMore event,
-    Emitter<HomeState> emit,
-  ) async {
-    final current = state.data?.rmcListings;
-    if (current == null || state.isLoading || state.isRmcLoadingMore) return;
-    if (!rmcHasMore(
-      pagination: current.pagination,
-      itemCount: current.listings.length,
-    )) {
+  HomeData _mergeSections(HomeData feed, HomeData sections) {
+    return feed.copyWith(
+      latestOrder: feed.latestOrder ?? sections.latestOrder,
+      banners: feed.banners.isNotEmpty ? feed.banners : sections.banners,
+      categories: feed.categories.isNotEmpty
+          ? feed.categories
+          : sections.categories,
+      categoryWise: sections.categoryWise,
+      trending: sections.trending,
+      bestSellers: sections.bestSellers.isNotEmpty
+          ? sections.bestSellers
+          : feed.bestSellers,
+      smallPrices: sections.smallPrices,
+      recommended: sections.recommended,
+      newArrivals: sections.newArrivals,
+    );
+  }
+
+  Future<void> _loadMoreFeed(HomeEvent event, Emitter<HomeState> emit) async {
+    final existing = state.homeResponse;
+    final pagination = existing?.data.feedPagination;
+    if (existing == null || pagination == null) return;
+    if (state.isLoading ||
+        state.isPaginationLoading ||
+        state.isRmcLoadingMore) {
       return;
     }
+    if (!pagination.hasNextPage) return;
 
-    emit(state.copyWith(isRmcLoadingMore: true, clearError: true));
+    final nextPage = pagination.nextPage ?? pagination.page + 1;
+    emit(
+      state.copyWith(
+        isPaginationLoading: true,
+        isRmcLoadingMore: true,
+        clearError: true,
+      ),
+    );
 
     try {
-      final limit = current.pagination.limit > 0 ? current.pagination.limit : 10;
-      final result = await homeRepository.getHomeData(
-        rmcPage: current.pagination.page + 1,
-        rmcLimit: limit,
+      final result = await homeRepository.getHomeFeed(
+        page: nextPage,
+        limit: pagination.limit > 0 ? pagination.limit : 12,
+        rmcLimit: pagination.rmcLimit > 0 ? pagination.rmcLimit : 4,
       );
-      final existing = state.homeResponse;
-      if (existing == null) {
-        emit(state.copyWith(isRmcLoadingMore: false));
-        return;
-      }
-
-      final incoming = result.data.rmcListings;
-      final seen = existing.data.rmcListings.listings.map((item) => item.id).toSet();
-      final merged = [
-        ...existing.data.rmcListings.listings,
-        ...incoming.listings.where((item) => seen.add(item.id)),
+      final current = state.homeResponse ?? existing;
+      final seenProducts = current.data.products
+          .map((item) => item.productId)
+          .toSet();
+      final products = [
+        ...current.data.products,
+        ...result.data.products.where(
+          (item) => seenProducts.add(item.productId),
+        ),
       ];
+      final seenListings = current.data.rmcListings.listings
+          .map((item) => item.id)
+          .toSet();
+      final listings = [
+        ...current.data.rmcListings.listings,
+        ...result.data.rmcListings.listings.where(
+          (item) => seenListings.add(item.id),
+        ),
+      ];
+      final next = result.data.feedPagination;
 
       emit(
         state.copyWith(
+          isPaginationLoading: false,
           isRmcLoadingMore: false,
+          page: next.page,
+          hasMore: next.hasNextPage,
           homeResponse: HomeResponseModel(
-            success: existing.success,
-            message: existing.message,
-            data: existing.data.copyWith(
-              rmcListings: existing.data.rmcListings.copyWith(
-                listings: merged,
-                categories: incoming.categories.isNotEmpty
-                    ? incoming.categories
-                    : existing.data.rmcListings.categories,
-                pagination: incoming.pagination,
+            success: current.success,
+            message: current.message,
+            data: current.data.copyWith(
+              products: products,
+              feedPagination: next,
+              rmcListings: current.data.rmcListings.copyWith(
+                listings: listings,
+                categories: result.data.rmcListings.categories.isNotEmpty
+                    ? result.data.rmcListings.categories
+                    : current.data.rmcListings.categories,
+                pagination: result.data.rmcListings.pagination,
               ),
             ),
           ),
         ),
       );
+      await _syncCartQuantities(emit);
     } catch (e) {
       emit(
         state.copyWith(
+          isPaginationLoading: false,
           isRmcLoadingMore: false,
           errorMessage: e is Exception ? e.toString() : '$e',
         ),
@@ -133,9 +194,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
 
     List<HomeMiniProduct> mapMini(List<HomeMiniProduct> list) {
       return list
-          .map(
-            (p) => p.copyWith(itemCount: counts[p.productId] ?? 0),
-          )
+          .map((p) => p.copyWith(itemCount: counts[p.productId] ?? 0))
           .toList();
     }
 
@@ -163,6 +222,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
             smallPrices: mapMini(data.smallPrices),
             recommended: mapMini(data.recommended),
             newArrivals: mapMini(data.newArrivals),
+            products: mapMini(data.products),
           ),
         ),
       ),
@@ -198,6 +258,7 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
           smallPrices: _mapMini(data.smallPrices, productId, itemCount),
           recommended: _mapMini(data.recommended, productId, itemCount),
           newArrivals: _mapMini(data.newArrivals, productId, itemCount),
+          products: _mapMini(data.products, productId, itemCount),
         ),
       );
     }
